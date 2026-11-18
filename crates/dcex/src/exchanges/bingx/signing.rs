@@ -100,7 +100,7 @@ impl ResponseValidator for BingxResponseValidator {
         let data = if response.body.is_empty() {
             json!({"code": 0})
         } else {
-            response.json()?
+            response.json_or_status("BingX")?
         };
         let code = data
             .as_object()

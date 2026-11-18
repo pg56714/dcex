@@ -5,7 +5,7 @@ use crate::Result;
 use crate::http::HttpResponse;
 
 pub(super) fn validate_response(response: &HttpResponse) -> Result<Value> {
-    let data = response.json()?;
+    let data = response.json_or_status("MEXC")?;
     response.ensure_success("MEXC")?;
     if let Some(object) = data.as_object() {
         let code = object.get("code");

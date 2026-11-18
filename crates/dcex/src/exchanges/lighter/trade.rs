@@ -2,6 +2,9 @@ mod account_config;
 mod grouped_orders;
 mod pools;
 
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
+
 pub(in crate::exchanges::lighter) use serde_json::json;
 
 pub(in crate::exchanges::lighter) use crate::exchange::ValidatedResponse;
@@ -25,6 +28,30 @@ pub struct LighterSignedTransaction {
     pub tx_info: String,
     pub tx_hash: String,
 }
+
+/// Methods that sign a transaction with the server's next nonce and then send it.
+const NONCE_TAKING_METHODS: &[&str] = &[
+    "withdraw_l2",
+    "approve_integrator",
+    "transfer_l2_account",
+    "create_public_pool",
+    "update_public_pool",
+    "mint_shares",
+    "burn_shares",
+    "stake_assets",
+    "unstake_assets",
+    "create_sub_account",
+    "change_api_key_signed",
+    "update_account_config",
+    "update_account_asset_config",
+    "create_grouped_orders",
+    "create_order",
+    "cancel_order",
+    "modify_order",
+    "cancel_all_orders",
+    "update_leverage",
+    "update_margin",
+];
 
 impl LighterClient {
     pub async fn sign_request(
@@ -50,6 +77,7 @@ impl LighterClient {
         method_name: &str,
         params: &LighterParams,
     ) -> Result<Option<ValidatedResponse>> {
+        let _nonce_turn = self.nonce_turn(method_name, params).await;
         match method_name {
             "withdraw_l2" | "approve_integrator" => {
                 self.withdraw_l2_request(method_name, params).await
@@ -247,6 +275,37 @@ impl LighterClient {
             )),
             _ => Ok(None),
         }
+    }
+
+    /// Transactions on one API key that take the server's next nonce go out one at a
+    /// time, across every client in the process: two that fetched it together would both
+    /// sign the same nonce and the exchange would reject one. The turn lasts until the
+    /// transaction has been sent. A caller-supplied nonce takes no turn.
+    async fn nonce_turn(
+        &self,
+        method_name: &str,
+        params: &LighterParams,
+    ) -> Option<tokio::sync::OwnedMutexGuard<()>> {
+        type Turns = HashMap<(String, u64, u64), Arc<tokio::sync::Mutex<()>>>;
+        static TURNS: LazyLock<Mutex<Turns>> = LazyLock::new(Mutex::default);
+
+        if !NONCE_TAKING_METHODS.contains(&method_name) || params.get("nonce").is_some() {
+            return None;
+        }
+        // Without both indexes the request fails before it fetches a nonce.
+        let account_index = self.account_index?;
+        let api_key_index = params
+            .optional_u64("api_key_index")
+            .ok()
+            .flatten()
+            .or(self.api_key_index)?;
+        let turn = TURNS
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .entry((self.base_url.clone(), account_index, api_key_index))
+            .or_default()
+            .clone();
+        Some(turn.lock_owned().await)
     }
 
     async fn sign_request_params(

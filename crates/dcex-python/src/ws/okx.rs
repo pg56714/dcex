@@ -32,10 +32,12 @@ impl PythonOkxPublicWebSocketClient {
         })
     }
 
-    fn set_product_table(&self, table: PyRef<'_, PythonProductTable>) -> PyResult<()> {
-        let mut client = self.client.try_lock().map_err(|_| {
-            PyRuntimeError::new_err("OKX WebSocket client is busy; try again later.")
-        })?;
+    fn set_product_table(
+        &self,
+        py: Python<'_>,
+        table: PyRef<'_, PythonProductTable>,
+    ) -> PyResult<()> {
+        let mut client = self.client.lock_sync(py)?;
         client.set_product_table(table.table.clone());
         Ok(())
     }
@@ -484,11 +486,8 @@ impl PythonOkxPrivateWebSocketClient {
         })
     }
 
-    fn is_logged_in(&self) -> PyResult<bool> {
-        let client = self
-            .client
-            .try_lock()
-            .map_err(|_| PyRuntimeError::new_err("OKX WebSocket client is busy."))?;
+    fn is_logged_in(&self, py: Python<'_>) -> PyResult<bool> {
+        let client = self.client.lock_sync(py)?;
         Ok(client.is_logged_in())
     }
 

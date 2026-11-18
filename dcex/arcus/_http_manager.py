@@ -65,11 +65,14 @@ class HTTPManager(BaseHTTPManager):
         try:
             response, data = request_native_json(self._native_client, kind, method_name, params)
         except RuntimeError as exc:
+            status_code, resp_headers = self._exception_response_details(exc)
             raise FailedRequestError(
                 request=f"Arcus {method_name}",
                 message=str(exc),
-                status_code=getattr(exc, "status_code", None),
+                status_code=status_code,
                 time=str(generate_timestamp(iso_format=True)),
+                resp_headers=resp_headers,
+                response_data=getattr(exc, "response_data", None),
             ) from exc
         self._store_response_headers(response)
         return data
@@ -125,11 +128,14 @@ class SpotHTTPManager(BaseHTTPManager):
         try:
             response, data = request_native_json(self._native_client, kind, method_name, params)
         except RuntimeError as exc:
+            status_code, resp_headers = self._exception_response_details(exc)
             raise FailedRequestError(
                 request=f"Arcus Spot {method_name}",
                 message=str(exc),
-                status_code=getattr(exc, "status_code", None),
+                status_code=status_code,
                 time=str(generate_timestamp(iso_format=True)),
+                resp_headers=resp_headers,
+                response_data=getattr(exc, "response_data", None),
             ) from exc
         self._store_response_headers(response)
         return data

@@ -33,14 +33,45 @@ def parse_params_to_str(query: dict[str, Any]) -> str:
     return "?" + "&".join(parts)
 
 
+# OKX's top-level code for a batch in which some items succeeded and others failed.
+_PARTIAL_SUCCESS = "2"
+
+
+def _item_succeeded(item: object) -> bool:
+    return isinstance(item, dict) and str(item.get("sCode")) == "0"
+
+
 def _okx_error_details(data: dict[str, Any]) -> tuple[str, str]:
     api_code = str(data.get("code"))
     error_message = str(data.get("msg") or "")
     rows = data.get("data")
-    if isinstance(rows, list) and rows and isinstance(rows[0], dict):
-        api_code = str(rows[0].get("sCode") or api_code)
-        error_message = str(rows[0].get("sMsg") or error_message)
+    # Each item of a batch carries its own result. The first item that did not succeed
+    # explains the error; an earlier one may have succeeded with sCode "0".
+    failed = next(
+        (row for row in rows if not _item_succeeded(row)) if isinstance(rows, list) else iter(()),
+        None,
+    )
+    if isinstance(failed, dict):
+        api_code = str(failed.get("sCode") or api_code)
+        error_message = str(failed.get("sMsg") or error_message)
     return api_code, error_message
+
+
+def _okx_failure(data: dict[str, Any]) -> tuple[str, str, Any]:
+    """Return the error code, message and, for a partial batch, every item's result."""
+    api_code, error_message = _okx_error_details(data)
+    if str(data.get("code")) != _PARTIAL_SUCCESS:
+        return api_code, error_message, None
+    # Keep every item's result: the caller must see which orders went through rather
+    # than send the whole batch again.
+    items = data.get("data")
+    rows = items if isinstance(items, list) else []
+    failed = sum(1 for row in rows if not _item_succeeded(row))
+    return (
+        api_code,
+        f"{error_message} ({failed} of {len(rows)} batch items failed)",
+        items,
+    )
 
 
 @dataclass
@@ -107,11 +138,14 @@ class HTTPManager(BaseHTTPManager):
                 params,
             )
         except RuntimeError as exc:
+            status_code, resp_headers = self._exception_response_details(exc)
             raise FailedRequestError(
                 request=f"OKX {method_name} | Params: {params}",
                 message=str(exc),
-                status_code=getattr(exc, "status_code", None),
+                status_code=status_code,
                 time=str(generate_timestamp(iso_format=True)),
+                resp_headers=resp_headers,
+                response_data=getattr(exc, "response_data", None),
             ) from exc
         self._store_response_headers(response)
         return data
@@ -228,7 +262,7 @@ class HTTPManager(BaseHTTPManager):
                 )
 
             if data.get("code", "0") != "0":
-                api_code, error_message = _okx_error_details(data)
+                api_code, error_message, items = _okx_failure(data)
                 self._log_failed_request(
                     api_error_message("OKX", response.status_code, api_code, error_message),
                     api_code,
@@ -239,6 +273,7 @@ class HTTPManager(BaseHTTPManager):
                     status_code=response.status_code,
                     time=str(timestamp),
                     resp_headers=dict(response.headers),
+                    response_data=items,
                 )
 
             if not response.status_code // 100 == 2:

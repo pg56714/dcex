@@ -147,7 +147,7 @@ impl MexcClient {
             .execute(HttpRequest::new(HttpMethod::Get, &self.base_url, SPOT_TIME))
             .await?;
         let local_end = unix_timestamp_ms()?;
-        let data = response.json()?;
+        let data = response.json_or_status("MEXC")?;
         let server_time = data
             .get("serverTime")
             .and_then(|value| {

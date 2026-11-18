@@ -115,6 +115,7 @@ class HTTPManager(BaseHTTPManager):
                 status_code=status_code,
                 time=str(generate_timestamp(iso_format=True)),
                 resp_headers=resp_headers,
+                response_data=getattr(exc, "response_data", None),
             ) from exc
         self._store_response_headers(response)
         return data

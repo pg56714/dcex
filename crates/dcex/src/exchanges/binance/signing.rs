@@ -75,7 +75,7 @@ pub(super) struct BinanceResponseValidator;
 
 impl ResponseValidator for BinanceResponseValidator {
     fn validate(&self, response: &HttpResponse) -> Result<Value> {
-        let data = response.json()?;
+        let data = response.json_or_status("Binance")?;
         if let Some(object) = data.as_object()
             && let Some(code) = object.get("code")
             && !is_success_code(&json_value_string(code))

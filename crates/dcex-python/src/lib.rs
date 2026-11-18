@@ -274,12 +274,6 @@ impl<T> WsCell<T> {
         self.client.lock().await
     }
 
-    pub(crate) fn try_lock(
-        &self,
-    ) -> Result<tokio::sync::MutexGuard<'_, T>, tokio::sync::TryLockError> {
-        self.client.try_lock()
-    }
-
     /// Wait for the next message, stepping aside whenever another call needs the client.
     /// `receive` restarts after each interruption, so it must lose nothing when dropped
     /// while waiting; a message that is already there always wins over an interruption.
@@ -312,6 +306,33 @@ impl<T> WsCell<T> {
                 }
             }
         }
+    }
+}
+
+/// How long a synchronous call (a getter or a setting) waits for the client before it
+/// reports the client busy. It blocks the asyncio thread, so the wait stays short; a
+/// receive waiting for a message steps aside at once.
+const SYNC_CALL_WAIT: Duration = Duration::from_millis(200);
+
+impl<T: Send> WsCell<T> {
+    /// Take the client for a synchronous call. A receive waiting for a message steps
+    /// aside as it does for any other call, so a getter answers while a stream is being
+    /// read; only a call that keeps the client longer, such as a connect, makes it fail.
+    pub(crate) fn lock_sync(&self, py: Python<'_>) -> PyResult<tokio::sync::MutexGuard<'_, T>> {
+        if let Ok(client) = self.client.try_lock() {
+            return Ok(client);
+        }
+        let busy = || PyRuntimeError::new_err("WebSocket client is busy; try again later.");
+        // Blocking on the runtime from one of its own threads would panic.
+        if tokio::runtime::Handle::try_current().is_ok() {
+            return Err(busy());
+        }
+        py.detach(|| {
+            // The timer is created inside the runtime: it needs the runtime's clock.
+            dcex::http::shared_runtime()
+                .block_on(async { tokio::time::timeout(SYNC_CALL_WAIT, self.lock()).await.ok() })
+        })
+        .ok_or_else(busy)
     }
 }
 

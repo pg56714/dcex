@@ -161,3 +161,13 @@ async fn concurrent_first_signed_requests_share_one_time_sync() {
 
     assert_eq!(handle.join().expect("server"), 1);
 }
+
+#[test]
+fn an_html_error_page_reports_its_http_status() {
+    let error =
+        super::super::signing::validate_response(&crate::http::html_error_page(502)).unwrap_err();
+    assert!(
+        matches!(error, crate::DcexError::HttpStatus { status: 502, .. }),
+        "{error}"
+    );
+}

@@ -508,3 +508,15 @@ fn portfolio_margin_order_amendments_use_signed_route() {
     assert!(request_line.starts_with("GET /papi/v1/um/orderAmendment?"));
     assert!(request_line.contains("orderId=123"));
 }
+
+#[test]
+fn an_html_error_page_reports_its_http_status() {
+    use crate::exchange::ResponseValidator;
+    let error = super::super::signing::BinanceResponseValidator
+        .validate(&crate::http::html_error_page(502))
+        .unwrap_err();
+    assert!(
+        matches!(error, crate::DcexError::HttpStatus { status: 502, .. }),
+        "{error}"
+    );
+}

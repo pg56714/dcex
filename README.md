@@ -158,7 +158,7 @@ table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 
 ## Lighter nonces
 
-Every Lighter transaction method accepts `nonce`. Without it, dcex asks the exchange for the next nonce, which costs one request per transaction. Trading systems usually keep the nonce themselves:
+Every Lighter transaction method accepts `nonce`. Without it, dcex asks the exchange for the next nonce, which costs one request per transaction; within a process, such transactions on one API key go out one at a time, so two concurrent calls never sign the same nonce. Trading systems usually keep the nonce themselves:
 
 - Read the starting value once per API key with `get_next_nonce(api_key_index=...)`.
 - Increment it locally and pass `nonce=` with each transaction, holding a lock if several tasks share the key.

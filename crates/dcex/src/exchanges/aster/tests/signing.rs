@@ -49,3 +49,13 @@ fn signed_futures_request_includes_user_before_signer() {
     );
     assert!(request.path.contains("signature=0x"));
 }
+
+#[test]
+fn an_html_error_page_reports_its_http_status() {
+    let error =
+        super::super::client::validate_response(&crate::http::html_error_page(502)).unwrap_err();
+    assert!(
+        matches!(error, crate::DcexError::HttpStatus { status: 502, .. }),
+        "{error}"
+    );
+}

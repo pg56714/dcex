@@ -16,19 +16,19 @@ struct PythonLighterPrivateWebSocketClient {
 
 #[pymethods]
 impl PythonLighterPublicWebSocketClient {
-    fn resolve_market_symbol(&self, symbol: &str) -> PyResult<u64> {
+    fn resolve_market_symbol(&self, py: Python<'_>, symbol: &str) -> PyResult<u64> {
         self.client
-            .try_lock()
-            .map_err(|_| PyRuntimeError::new_err("WebSocket client is busy"))?
+            .lock_sync(py)?
             .resolve_market_symbol(symbol)
             .map_err(to_py_runtime_error)
     }
 
-    fn set_product_table(&self, table: PyRef<'_, PythonProductTable>) -> PyResult<()> {
-        let mut client = self
-            .client
-            .try_lock()
-            .map_err(|_| PyRuntimeError::new_err("WebSocket client is busy"))?;
+    fn set_product_table(
+        &self,
+        py: Python<'_>,
+        table: PyRef<'_, PythonProductTable>,
+    ) -> PyResult<()> {
+        let mut client = self.client.lock_sync(py)?;
         client.set_product_table(table.table.clone());
         Ok(())
     }
@@ -343,22 +343,19 @@ impl PythonLighterPrivateWebSocketClient {
         })
     }
 
-    fn account_index(&self) -> PyResult<u64> {
-        let client = self.client.try_lock().map_err(|_| {
-            PyRuntimeError::new_err("Lighter WebSocket client is busy; try again later.")
-        })?;
+    fn account_index(&self, py: Python<'_>) -> PyResult<u64> {
+        let client = self.client.lock_sync(py)?;
         Ok(client.account_index())
     }
 
     #[pyo3(signature = (deadline=None, api_key_index=None))]
     fn create_auth_token(
         &self,
+        py: Python<'_>,
         deadline: Option<u64>,
         api_key_index: Option<u64>,
     ) -> PyResult<String> {
-        let client = self.client.try_lock().map_err(|_| {
-            PyRuntimeError::new_err("Lighter WebSocket client is busy; try again later.")
-        })?;
+        let client = self.client.lock_sync(py)?;
         match (deadline, api_key_index) {
             (None, None) => client.create_auth_token(),
             (Some(deadline), None) => client.create_auth_token_with_deadline(deadline),

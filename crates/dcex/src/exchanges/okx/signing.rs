@@ -1,10 +1,13 @@
 use serde_json::Value;
 
-use crate::Result;
-use crate::http::{HttpMethod, HttpResponse};
+use crate::http::{HttpMethod, HttpResponse, api_error_message};
+use crate::{DcexError, Result};
+
+/// OKX's top-level code for a batch in which some items succeeded and others failed.
+const PARTIAL_SUCCESS: &str = "2";
 
 pub(super) fn validate_response(response: &HttpResponse) -> Result<Value> {
-    let data = response.json()?;
+    let data = response.json_or_status("OKX")?;
     if !data.is_object() {
         return Err(response.api_error(
             "OKX",
@@ -12,18 +15,41 @@ pub(super) fn validate_response(response: &HttpResponse) -> Result<Value> {
             &format!("Unexpected response type: {}", data_type_name(&data)),
         ));
     }
-    if data
+    let code = data
         .as_object()
         .and_then(|object| object.get("code"))
         .map(json_value_string)
-        .unwrap_or_else(|| "0".to_string())
-        != "0"
-    {
-        let (code, message) = okx_error_details(&data);
-        return Err(response.api_error("OKX", Some(&code), &message));
+        .unwrap_or_else(|| "0".to_string());
+    if code != "0" {
+        let (api_code, message) = okx_error_details(&data);
+        if code == PARTIAL_SUCCESS {
+            // Keep every item's result: the caller must see which orders went through
+            // rather than send the whole batch again.
+            let items = data.get("data").cloned().unwrap_or(Value::Null);
+            let message = partial_success_message(&message, &items);
+            return Err(DcexError::ExchangeResponse {
+                status: response.status,
+                message: api_error_message("OKX", response.status, Some(&api_code), &message),
+                headers: response.header_pairs(),
+                data: Box::new(items),
+            });
+        }
+        return Err(response.api_error("OKX", Some(&api_code), &message));
     }
     response.ensure_success("OKX")?;
     Ok(data)
+}
+
+/// `message` followed by how many batch items failed, e.g. "(1 of 2 batch items failed)".
+fn partial_success_message(message: &str, items: &Value) -> String {
+    let items = items.as_array().map(Vec::as_slice).unwrap_or_default();
+    let failed = items.iter().filter(|item| !item_succeeded(item)).count();
+    format!("{message} ({failed} of {} batch items failed)", items.len())
+}
+
+/// Whether one item of a batch response succeeded (`sCode` "0").
+fn item_succeeded(item: &Value) -> bool {
+    item.get("sCode").map(json_value_string).as_deref() == Some("0")
 }
 
 fn okx_error_details(data: &Value) -> (String, String) {
@@ -38,10 +64,12 @@ fn okx_error_details(data: &Value) -> (String, String) {
         .get("msg")
         .map(json_value_string)
         .unwrap_or_else(|| "".to_string());
+    // Each item of a batch carries its own result. The first item that did not succeed
+    // explains the error; an earlier one may have succeeded with sCode "0".
     if let Some(row) = object
         .get("data")
         .and_then(Value::as_array)
-        .and_then(|rows| rows.first())
+        .and_then(|rows| rows.iter().find(|row| !item_succeeded(row)))
         .and_then(Value::as_object)
     {
         if let Some(code) = row

@@ -110,3 +110,26 @@ async fn missing_listen_keys_are_errors() {
     assert!(MexcPrivateWebSocket::new(" ".into(), "s".into(), Duration::from_secs(1)).is_err());
     assert!(MexcPrivateWebSocket::new("k".into(), " ".into(), Duration::from_secs(1)).is_err());
 }
+
+#[tokio::test]
+async fn connecting_again_keeps_the_open_stream_and_its_listen_key() {
+    let mut peer = TestPeer::start().await;
+    let (http, calls) = http_sequence(vec![json!({"listenKey": "lk-3"}).to_string()]);
+    let mut ws = client(&http, &format!("{}/ws", peer.url));
+    assert_eq!(ws.connect().await.unwrap(), "lk-3");
+    peer.wait_connections(1).await;
+    ws.subscribe_orders().await.unwrap();
+    peer.next_json().await;
+
+    // A second connect neither mints a key nor replaces the stream.
+    assert_eq!(ws.connect().await.unwrap(), "lk-3");
+    assert!(ws.is_connected());
+    assert!(
+        tokio::time::timeout(Duration::from_millis(200), peer.next_handshake())
+            .await
+            .is_err()
+    );
+    ws.ping().await.unwrap();
+    assert_eq!(peer.next_json().await, json!({"method": "PING"}));
+    assert_eq!(calls.join().unwrap().len(), 1);
+}

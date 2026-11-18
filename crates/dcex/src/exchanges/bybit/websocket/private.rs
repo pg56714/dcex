@@ -71,8 +71,9 @@ impl BybitPrivateWebSocket {
         self.connection.is_connected()
     }
 
+    /// Whether this connection authenticated; false once it has closed.
     pub fn is_authenticated(&self) -> bool {
-        self.authenticated
+        self.authenticated && self.connection.is_connected()
     }
 
     pub async fn connect(&mut self) -> Result<()> {

@@ -16,11 +16,12 @@ struct PythonMexcPrivateWebSocketClient {
 
 #[pymethods]
 impl PythonMexcPublicWebSocketClient {
-    fn set_product_table(&self, table: PyRef<'_, PythonProductTable>) -> PyResult<()> {
-        let mut client = self
-            .client
-            .try_lock()
-            .map_err(|_| PyRuntimeError::new_err("WebSocket client is busy"))?;
+    fn set_product_table(
+        &self,
+        py: Python<'_>,
+        table: PyRef<'_, PythonProductTable>,
+    ) -> PyResult<()> {
+        let mut client = self.client.lock_sync(py)?;
         client.set_product_table(table.table.clone());
         Ok(())
     }
@@ -368,10 +369,8 @@ impl PythonMexcPrivateWebSocketClient {
         })
     }
 
-    fn listen_key(&self) -> PyResult<Option<String>> {
-        let client = self.client.try_lock().map_err(|_| {
-            PyRuntimeError::new_err("MEXC WebSocket client is busy; try again later.")
-        })?;
+    fn listen_key(&self, py: Python<'_>) -> PyResult<Option<String>> {
+        let client = self.client.lock_sync(py)?;
         Ok(client.listen_key().map(ToString::to_string))
     }
 
@@ -394,11 +393,12 @@ struct PythonMexcFuturesWebSocketClient {
 
 #[pymethods]
 impl PythonMexcFuturesWebSocketClient {
-    fn set_product_table(&self, table: PyRef<'_, PythonProductTable>) -> PyResult<()> {
-        let mut client = self
-            .client
-            .try_lock()
-            .map_err(|_| PyRuntimeError::new_err("WebSocket client is busy"))?;
+    fn set_product_table(
+        &self,
+        py: Python<'_>,
+        table: PyRef<'_, PythonProductTable>,
+    ) -> PyResult<()> {
+        let mut client = self.client.lock_sync(py)?;
         client.set_product_table(table.table.clone());
         Ok(())
     }

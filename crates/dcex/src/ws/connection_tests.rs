@@ -203,3 +203,50 @@ async fn server_close_marks_the_connection_closed_and_allows_reconnect() {
     conn.close().await.unwrap();
     assert!(!conn.is_connected());
 }
+
+#[tokio::test]
+async fn abrupt_disconnect_marks_the_connection_closed_and_allows_reconnect() {
+    let mut peer = TestPeer::start().await;
+    let mut conn = connection(&peer.url, Duration::from_secs(5));
+    conn.connect().await.unwrap();
+    peer.wait_connections(1).await;
+
+    // The peer goes away without a Close frame, as a network failure does.
+    peer.drop_connection();
+    assert!(matches!(
+        conn.recv_text().await.unwrap_err(),
+        DcexError::Transport(_)
+    ));
+    assert!(!conn.is_connected());
+    // Closing what is already gone is not an error, and connect dials again.
+    conn.close().await.unwrap();
+    conn.connect().await.unwrap();
+    peer.wait_connections(1).await;
+
+    peer.drop_connection();
+    assert!(matches!(
+        conn.recv_bytes().await.unwrap_err(),
+        DcexError::Transport(_)
+    ));
+    assert!(!conn.is_connected());
+    conn.connect().await.unwrap();
+    peer.wait_connections(1).await;
+    conn.send_text("after reconnect").await.unwrap();
+    assert_eq!(peer.next_text().await, "after reconnect");
+}
+
+#[tokio::test]
+async fn closing_a_connection_the_peer_dropped_succeeds() {
+    let mut peer = TestPeer::start().await;
+    let mut conn = connection(&peer.url, Duration::from_secs(5));
+    conn.connect().await.unwrap();
+    peer.wait_connections(1).await;
+    peer.drop_connection();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+
+    conn.close().await.unwrap();
+    assert!(!conn.is_connected());
+    conn.connect().await.unwrap();
+    peer.wait_connections(1).await;
+    assert!(conn.is_connected());
+}

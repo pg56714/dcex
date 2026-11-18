@@ -32,10 +32,12 @@ impl PythonHyperliquidPublicWebSocketClient {
         })
     }
 
-    fn set_product_table(&self, table: PyRef<'_, PythonProductTable>) -> PyResult<()> {
-        let mut client = self.client.try_lock().map_err(|_| {
-            PyRuntimeError::new_err("Hyperliquid WebSocket client is busy; try again later.")
-        })?;
+    fn set_product_table(
+        &self,
+        py: Python<'_>,
+        table: PyRef<'_, PythonProductTable>,
+    ) -> PyResult<()> {
+        let mut client = self.client.lock_sync(py)?;
         client.set_product_table(table.table.clone());
         Ok(())
     }
@@ -324,17 +326,17 @@ impl PythonHyperliquidPrivateWebSocketClient {
         .map_err(to_py_runtime_error)
     }
 
-    fn user(&self) -> PyResult<String> {
-        let client = self.client.try_lock().map_err(|_| {
-            PyRuntimeError::new_err("Hyperliquid WebSocket client is busy; try again later.")
-        })?;
+    fn user(&self, py: Python<'_>) -> PyResult<String> {
+        let client = self.client.lock_sync(py)?;
         Ok(client.user().to_string())
     }
 
-    fn set_product_table(&self, table: PyRef<'_, PythonProductTable>) -> PyResult<()> {
-        let mut client = self.client.try_lock().map_err(|_| {
-            PyRuntimeError::new_err("Hyperliquid WebSocket client is busy; try again later.")
-        })?;
+    fn set_product_table(
+        &self,
+        py: Python<'_>,
+        table: PyRef<'_, PythonProductTable>,
+    ) -> PyResult<()> {
+        let mut client = self.client.lock_sync(py)?;
         client.set_product_table(table.table.clone());
         Ok(())
     }

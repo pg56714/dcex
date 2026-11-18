@@ -108,3 +108,15 @@ fn unsigned_post_json_does_not_duplicate_fields_in_query() {
         _ => panic!("unsigned POST must preserve its JSON body"),
     }
 }
+
+#[test]
+fn an_html_error_page_reports_its_http_status() {
+    use crate::exchange::ResponseValidator;
+    let error = super::super::signing::BingxResponseValidator
+        .validate(&crate::http::html_error_page(502))
+        .unwrap_err();
+    assert!(
+        matches!(error, crate::DcexError::HttpStatus { status: 502, .. }),
+        "{error}"
+    );
+}

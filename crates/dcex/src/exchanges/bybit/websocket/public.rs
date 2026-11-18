@@ -67,6 +67,10 @@ impl BybitPublicWebSocket {
     }
 
     pub async fn connect(&mut self) -> Result<()> {
+        // Subscriptions belong to a connection: only a new one starts without any.
+        if self.connection.is_connected() {
+            return Ok(());
+        }
         self.connection.connect().await?;
         self.subscriptions.clear();
         Ok(())

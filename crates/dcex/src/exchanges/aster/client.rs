@@ -560,7 +560,7 @@ pub(in crate::exchanges::aster) fn exchange_symbol_fallback(
 }
 
 pub(super) fn validate_response(response: &HttpResponse) -> Result<Value> {
-    let data = response.json()?;
+    let data = response.json_or_status("Aster")?;
     response.ensure_success("Aster")?;
     if let Some(object) = data.as_object() {
         let code = object.get("code");

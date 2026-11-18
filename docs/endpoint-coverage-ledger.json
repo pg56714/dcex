@@ -104124,19 +104124,19 @@
     }
   ],
   "verification": {
-    "rust_passed": 693,
-    "rust_live_ignored": 53,
-    "python_full_collection": 24134,
-    "python_passed": 24134,
+    "rust_passed": 945,
+    "rust_live_ignored": 22,
+    "python_full_collection": 21521,
+    "python_passed": 21521,
     "python_skipped": 0,
     "python_xfailed": 0,
     "outstanding_test_failures": 0,
     "native_extension_rebuilt": true,
     "native_profile": "release",
-    "live_authenticated_operations": false,
-    "clippy_existing_warnings": 14,
-    "note": "Order and ownership verification: Rust workspace/all-features (CARGO_PROFILE_TEST_DEBUG=0; assertions unchanged) 693 passed, 53 live ignored; Python 24134 passed, 944 live/private/stateful/generated cases deselected. Release native rebuilt after .pyd holder and exclusive-access checks. 278 order wire regressions pass; ratio and convenience-volume regressions have 80 failing-before cases. Fund literal, transport caller and financial exemption mutations cover every requested bypass. All 11 generators pass read-only --check with unchanged contents and mtimes. Full pre-commit, Ruff, Pyright, rustfmt and Clippy pass (14/173 existing Clippy warnings). Public Ondo spot routes/product table implemented; private spot trading blocked pending official specifications. No private live operations were invoked. Subsequent TLS-verified public probes confirmed all four Ondo spot GET routes and book-channel WS data; the earlier Python TLS failure was local to its CA bundle.",
-    "python_deselected": 944,
-    "clippy_all_targets_warnings": 173
+    "live_authenticated_operations": true,
+    "clippy_existing_warnings": 0,
+    "note": "Run of 2026-11-17 on dev: Rust workspace/all-features 945 passed, 22 live tests ignored; Python (default markers) 21521 passed, 1010 live/private/stateful/generated cases deselected; no failures. Release native extension rebuilt before the Python run. Clippy (workspace, all targets, all features) reports no warnings; rustfmt, Ruff, Pyright and every generator --check pass. Authenticated live calls were limited to the read-only private smoke (scripts/live/smoke_private.py --run): each reviewed read endpoint once per exchange, outcomes only. No orders, transfers, withdrawals or account changes were submitted. The ledger rows were not re-reviewed against the official documentation in this run; reviewed stays 2026-09-30.",
+    "python_deselected": 1010,
+    "clippy_all_targets_warnings": 0
   }
 }

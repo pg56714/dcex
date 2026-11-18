@@ -74,6 +74,14 @@ impl MexcPrivateWebSocket {
     }
 
     pub async fn connect(&mut self) -> Result<String> {
+        // Already connected: keep the stream, its subscriptions and its listen key rather
+        // than mint another key and drop the open connection.
+        if self.connection.is_connected() {
+            return self
+                .listen_key
+                .clone()
+                .ok_or_else(|| DcexError::Runtime("missing MEXC listen key.".to_string()));
+        }
         let listen_key = self.create_listen_key().await?;
         self.connection = WebSocketConnection::new(WebSocketConfig::new(
             private_ws_url(&self.ws_base_url, &listen_key)?,

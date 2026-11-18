@@ -133,6 +133,19 @@ impl HttpResponse {
         })
     }
 
+    /// The JSON body, for an exchange whose errors carry their code in a JSON body. A body
+    /// that is not JSON on an error status, such as the HTML page a gateway serves during
+    /// an outage, is reported as that HTTP status rather than as a decode failure.
+    pub fn json_or_status(&self, exchange: &str) -> Result<Value> {
+        self.json().map_err(|error| match error {
+            DcexError::Decode(_) if !(200..300).contains(&self.status) => {
+                let (code, message) = error_parts(&self.body);
+                self.api_error(exchange, code.as_deref(), &message)
+            }
+            error => error,
+        })
+    }
+
     pub fn header_pairs(&self) -> Vec<(String, String)> {
         self.headers
             .iter()
@@ -345,6 +358,16 @@ pub fn shared_runtime() -> &'static Runtime {
     })
 }
 
+/// The HTML page an exchange's gateway serves with `status` during an outage.
+#[cfg(test)]
+pub(crate) fn html_error_page(status: u16) -> HttpResponse {
+    HttpResponse {
+        status,
+        headers: BTreeMap::from([("content-type".to_string(), "text/html".to_string())]),
+        body: b"<html><body><h1>502 Bad Gateway</h1></body></html>".to_vec(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -528,6 +551,39 @@ X-Test: yes\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{\"ok\":true}",
             assert_eq!(error.to_string(), expected);
             assert!(matches!(error, DcexError::HttpStatus { status: 400, .. }));
         }
+    }
+
+    #[test]
+    fn json_or_status_reports_a_non_json_error_page_as_its_status() {
+        let error = html_error_page(502)
+            .json_or_status("Bybit")
+            .expect_err("an error page");
+        assert!(
+            matches!(error, DcexError::HttpStatus { status: 502, .. }),
+            "{error}"
+        );
+        assert!(
+            error
+                .to_string()
+                .starts_with("Bybit API Error: [HTTP 502] <html>")
+        );
+        // A JSON error body is still handed to the exchange's own error parsing.
+        let response = HttpResponse {
+            status: 400,
+            headers: BTreeMap::new(),
+            body: br#"{"retCode":10001,"retMsg":"bad"}"#.to_vec(),
+        };
+        assert_eq!(response.json_or_status("Bybit").unwrap()["retCode"], 10001);
+        // A successful response that is not JSON is still a decode failure.
+        let response = HttpResponse {
+            status: 200,
+            headers: BTreeMap::new(),
+            body: b"<html>".to_vec(),
+        };
+        assert!(matches!(
+            response.json_or_status("Bybit"),
+            Err(DcexError::Decode(_))
+        ));
     }
 
     #[test]

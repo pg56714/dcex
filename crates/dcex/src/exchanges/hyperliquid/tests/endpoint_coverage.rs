@@ -1949,3 +1949,36 @@ fn malformed_mid_price_metadata_is_reported_without_ordering() {
     );
     assert_eq!(recorded[1].body["action"]["orders"][0]["p"], "105");
 }
+
+#[test]
+fn nonces_increase_even_within_one_millisecond() {
+    let nonces: Vec<u64> = (0..1_000)
+        .map(|_| super::super::client::next_nonce().expect("nonce"))
+        .collect();
+    assert!(nonces.windows(2).all(|pair| pair[0] < pair[1]));
+}
+
+#[test]
+fn concurrent_signed_actions_get_distinct_nonces() {
+    let ok = "{\"status\":\"ok\",\"response\":{\"type\":\"default\"}}";
+    let (base_url, server) = serve_sequence(vec![ok; 4]);
+    let client = signing_client(base_url);
+    crate::http::block_on(async move {
+        tokio::try_join!(
+            client.private_request("schedule_cancel", Vec::new()),
+            client.private_request("schedule_cancel", Vec::new()),
+            client.private_request("schedule_cancel", Vec::new()),
+            client.private_request("schedule_cancel", Vec::new()),
+        )
+    })
+    .expect("schedule cancel actions");
+    let mut nonces: Vec<u64> = server
+        .join()
+        .expect("server")
+        .iter()
+        .map(|recorded| recorded.body["nonce"].as_u64().expect("nonce"))
+        .collect();
+    nonces.sort_unstable();
+    nonces.dedup();
+    assert_eq!(nonces.len(), 4, "{nonces:?}");
+}

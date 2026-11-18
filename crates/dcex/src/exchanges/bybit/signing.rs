@@ -35,7 +35,7 @@ fn json_u64(value: &Value) -> Option<u64> {
 }
 
 pub(super) fn validate_response(response: &HttpResponse) -> Result<Value> {
-    let data = response.json()?;
+    let data = response.json_or_status("Bybit")?;
     let code = data
         .as_object()
         .and_then(|object| object.get("retCode"))

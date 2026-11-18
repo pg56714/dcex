@@ -49,16 +49,16 @@ Method counts include aliases and signing helpers, not endpoints.
 ## Verification and limits
 
 <!-- VERIFICATION -->
-- Rust passed: `693`
-- Rust live ignored: `53`
-- Python passed: `24134`
-- Python deselected: `944`
+- Rust passed: `945`
+- Rust live ignored: `22`
+- Python passed: `21521`
+- Python deselected: `1010`
 - Python skipped: `0`
 - Python xfailed: `0`
 - Outstanding test failures: `0`
 - Native extension rebuilt: `True`
 - Native build profile: `release`
-- Existing Clippy warnings: `14`
+- Existing Clippy warnings: `0`
 <!-- /VERIFICATION -->
 
 Offline tests verify routes, HTTP methods, parameters, signatures, WebSocket messages and response handling. They do not establish live account eligibility or exchange availability. No live orders, withdrawals or account-administration requests were submitted.

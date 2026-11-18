@@ -11,10 +11,13 @@ struct PythonArcusWebSocketClient {
 
 #[pymethods]
 impl PythonArcusWebSocketClient {
-    fn set_product_table(&self, table: PyRef<'_, PythonProductTable>) -> PyResult<()> {
+    fn set_product_table(
+        &self,
+        py: Python<'_>,
+        table: PyRef<'_, PythonProductTable>,
+    ) -> PyResult<()> {
         self.client
-            .try_lock()
-            .map_err(|_| PyRuntimeError::new_err("WebSocket client is busy"))?
+            .lock_sync(py)?
             .set_product_table(table.table.clone());
         Ok(())
     }
@@ -36,12 +39,8 @@ impl PythonArcusWebSocketClient {
         })
     }
 
-    fn is_connected(&self) -> PyResult<bool> {
-        Ok(self
-            .client
-            .try_lock()
-            .map_err(|_| PyRuntimeError::new_err("Arcus WebSocket is busy."))?
-            .is_connected())
+    fn is_connected(&self, py: Python<'_>) -> PyResult<bool> {
+        Ok(self.client.lock_sync(py)?.is_connected())
     }
 
     fn connect<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {

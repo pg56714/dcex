@@ -14,7 +14,8 @@ use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
 pub(crate) struct TestPeer {
     pub url: String,
     received: mpsc::UnboundedReceiver<String>,
-    outgoing: mpsc::UnboundedSender<Message>,
+    /// Frames to send; `None` drops the connection without a Close frame.
+    outgoing: mpsc::UnboundedSender<Option<Message>>,
     /// One entry per accepted connection: the request path and lower-cased headers.
     connections: mpsc::UnboundedReceiver<Handshake>,
     pongs: mpsc::UnboundedReceiver<Vec<u8>>,
@@ -41,7 +42,7 @@ impl TestPeer {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
         let url = format!("ws://{}", listener.local_addr().expect("address"));
         let (received_tx, received) = mpsc::unbounded_channel();
-        let (outgoing, mut outgoing_rx) = mpsc::unbounded_channel::<Message>();
+        let (outgoing, mut outgoing_rx) = mpsc::unbounded_channel::<Option<Message>>();
         let (connected_tx, connections) = mpsc::unbounded_channel();
         let (pong_tx, pongs) = mpsc::unbounded_channel();
         tokio::spawn(async move {
@@ -90,11 +91,13 @@ impl TestPeer {
                             Some(Ok(_)) => {}
                         },
                         message = outgoing_rx.recv() => match message {
-                            Some(Message::Close(frame)) => {
+                            Some(Some(Message::Close(frame))) => {
                                 let _ = sink.send(Message::Close(frame)).await;
                                 break;
                             }
-                            Some(message) => {
+                            // Dropping both halves ends the TCP connection mid-stream.
+                            Some(None) => break,
+                            Some(Some(message)) => {
                                 if sink.send(message).await.is_err() {
                                     break;
                                 }
@@ -150,12 +153,12 @@ impl TestPeer {
     }
 
     pub(crate) fn push(&self, text: impl Into<String>) {
-        let _ = self.outgoing.send(Message::Text(text.into().into()));
+        let _ = self.outgoing.send(Some(Message::Text(text.into().into())));
     }
 
     /// Send any frame, such as binary data or a server ping.
     pub(crate) fn push_message(&self, message: Message) {
-        let _ = self.outgoing.send(message);
+        let _ = self.outgoing.send(Some(message));
     }
 
     /// The payload of the next pong the client sent.
@@ -172,7 +175,13 @@ impl TestPeer {
 
     /// Close the current connection from the server side (to exercise reconnects).
     pub(crate) fn close_connection(&self) {
-        let _ = self.outgoing.send(Message::Close(None));
+        let _ = self.outgoing.send(Some(Message::Close(None)));
+    }
+
+    /// End the current connection without a Close frame, as a network failure or a
+    /// crashed server does.
+    pub(crate) fn drop_connection(&self) {
+        let _ = self.outgoing.send(None);
     }
 }
 

@@ -193,3 +193,17 @@ async fn rejected_login_and_blank_credentials_fail() {
         );
     }
 }
+
+#[tokio::test]
+async fn a_dropped_connection_logs_in_again_on_connect() {
+    let (mut ws, mut peer) = logged_in().await;
+    // The connection ends without a Close frame, as a network failure does.
+    peer.drop_connection();
+    assert!(ws.recv().await.is_err());
+    assert!(!ws.is_connected() && !ws.is_logged_in());
+
+    peer.push_json(&json!({"event": "login", "code": "0", "msg": ""}));
+    ws.connect().await.unwrap();
+    assert!(ws.is_connected() && ws.is_logged_in());
+    assert_eq!(peer.next_json().await["op"], "login");
+}

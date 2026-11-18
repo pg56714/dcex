@@ -2001,3 +2001,37 @@ async fn every_typed_sign_wrapper_reaches_sign_dispatch() {
         );
     }
 }
+
+#[test]
+fn transactions_on_one_api_key_take_turns_with_the_next_nonce() {
+    // Either body answers both endpoints: a nonce for nextNonce, code 200 for sendTx.
+    let body = "{\"code\":200,\"nonce\":\"77\"}";
+    let (base_url, server) = serve(vec![body; 4]);
+    let client = signing_client(base_url);
+    block_on(async move {
+        let cancel = || {
+            client.private_request(
+                "cancel_order",
+                pairs(&[("market_index", "1"), ("order_index", "5")]),
+            )
+        };
+        tokio::try_join!(cancel(), cancel())
+    })
+    .expect("cancels");
+    let paths: Vec<String> = server
+        .join()
+        .expect("server")
+        .into_iter()
+        .map(|recorded| recorded.path)
+        .collect();
+    // The second transaction fetches its nonce only after the first one was sent.
+    assert_eq!(
+        paths,
+        [
+            "/api/v1/nextNonce",
+            "/api/v1/sendTx",
+            "/api/v1/nextNonce",
+            "/api/v1/sendTx"
+        ]
+    );
+}

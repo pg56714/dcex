@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde_json::{Map, Number, Value};
@@ -106,14 +107,15 @@ impl HyperliquidClient {
         action_msgpack: Option<Vec<u8>>,
         signed: bool,
     ) -> Result<HttpResponse> {
-        let timestamp = unix_timestamp_ms()?;
+        // Only a signed action uses its nonce; reading data takes none.
+        let nonce = if signed { next_nonce()? } else { 0 };
         let request = self.build_request(
             method,
             path,
             query_json,
             action_msgpack.as_deref(),
             signed,
-            timestamp,
+            nonce,
         )?;
         self.transport.execute(request).await
     }
@@ -310,6 +312,22 @@ impl HyperliquidClient {
     pub(super) fn asset_id(&self, product_symbol: &str) -> Result<u64> {
         Ok(self.symbol_parts(product_symbol)?.1)
     }
+}
+
+/// The last nonce handed out, shared by every client in the process.
+static LAST_NONCE: AtomicU64 = AtomicU64::new(0);
+
+/// A nonce for a signed action: the current time in milliseconds, moved past the last
+/// one handed out. Hyperliquid rejects a nonce it has already seen, so two actions signed
+/// in the same millisecond must not share one.
+pub(super) fn next_nonce() -> Result<u64> {
+    let now = unix_timestamp_ms()?;
+    let after = |last: u64| now.max(last.saturating_add(1));
+    Ok(LAST_NONCE
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |last| {
+            Some(after(last))
+        })
+        .map_or(now, after))
 }
 
 fn json_bytes(value: &Value) -> Result<Vec<u8>> {

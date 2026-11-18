@@ -317,6 +317,23 @@ fn public_info_routes_match_official_paths() {
             "/api/v1/info/candles/BTC-USD/index-prices?interval=P1D&limit=1",
         ),
         public(
+            "get_candles",
+            &[
+                ("market", "BTC-USD"),
+                ("candleType", "mark-prices"),
+                ("interval", "PT8H"),
+                ("limit", "2"),
+            ],
+            "GET",
+            "/api/v1/info/candles/BTC-USD/mark-prices?interval=PT8H&limit=2",
+        ),
+        public(
+            "get_candles",
+            &[("market", "BTC-USD"), ("interval", "P30D"), ("limit", "3")],
+            "GET",
+            "/api/v1/info/candles/BTC-USD/trades?interval=P30D&limit=3",
+        ),
+        public(
             "get_funding",
             &[
                 ("market", "BTC-USD"),
@@ -771,6 +788,11 @@ fn unsafe_requests_are_rejected_before_any_request() {
         Kind::Public,
         "get_candles",
         pairs(&[("market", "BTC-USD"), ("interval", "1m"), ("limit", "1")]),
+    );
+    assert_rejected_offline(
+        Kind::Public,
+        "get_candles",
+        pairs(&[("market", "BTC-USD"), ("interval", "PT3H"), ("limit", "1")]),
     );
     assert_rejected_offline(Kind::Private, "create_withdrawal", Vec::new());
     assert_rejected_offline(Kind::Public, "get_unknown", Vec::new());

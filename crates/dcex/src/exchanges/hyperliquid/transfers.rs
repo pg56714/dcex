@@ -1,8 +1,8 @@
 //! Transfers between owned accounts.
 
 mod trade_operations {
-    use crate::exchange::{ValidatedResponse, unix_timestamp_ms};
-    use crate::exchanges::hyperliquid::client::HyperliquidClient;
+    use crate::exchange::ValidatedResponse;
+    use crate::exchanges::hyperliquid::client::{HyperliquidClient, next_nonce};
     use crate::exchanges::hyperliquid::endpoints::EXCHANGE;
     use crate::exchanges::hyperliquid::msgpack::encode_msgpack;
     use crate::exchanges::hyperliquid::params::HyperliquidParams;
@@ -30,7 +30,7 @@ mod trade_operations {
             })?;
             let token = params.required("token")?;
             let amount = params.positive_decimal("amount")?;
-            let nonce = unix_timestamp_ms()?;
+            let nonce = next_nonce()?;
             let action = object(vec![
                 ("type", string("agentSendAsset")),
                 ("destination", string(destination)),

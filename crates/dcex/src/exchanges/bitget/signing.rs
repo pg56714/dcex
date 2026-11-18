@@ -6,7 +6,7 @@ use crate::crypto::hmac_sha256_base64;
 use crate::http::{HttpMethod, HttpResponse};
 
 pub(super) fn validate_response(response: &HttpResponse) -> Result<Value> {
-    let data = response.json()?;
+    let data = response.json_or_status("Bitget")?;
     let code = data
         .as_object()
         .and_then(|object| object.get("code"))

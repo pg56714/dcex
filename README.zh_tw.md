@@ -156,7 +156,7 @@ table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 
 ## Lighter nonce
 
-所有 Lighter 交易方法都接受 `nonce`。不帶時，dcex 會向交易所查詢下一個 nonce，每筆交易多一次請求。交易系統通常自行管理 nonce：
+所有 Lighter 交易方法都接受 `nonce`。不帶時，dcex 會向交易所查詢下一個 nonce，每筆交易多一次請求；同一程序內，同一把 API key 的這類交易會逐筆送出，兩個併發呼叫不會簽到同一個 nonce。交易系統通常自行管理 nonce：
 
 - 每個 API key 用 `get_next_nonce(api_key_index=...)` 讀取一次起始值。
 - 在本地遞增，每筆交易傳入 `nonce=`；多個 task 共用同一把 key 時要加鎖。

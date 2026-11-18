@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value};
 use tokio::sync::Mutex;
@@ -13,6 +13,34 @@ use crate::http::{AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, Reques
 use crate::product_table::ProductTable;
 use crate::{DcexError, Result};
 
+/// How long the local clock stands in after the server time could not be fetched.
+const SERVER_TIME_RETRY: Duration = Duration::from_secs(30);
+
+/// The server clock offset for signed requests, fetched on the first one.
+#[derive(Debug, Default)]
+pub(super) struct ServerTime {
+    offset_ms: Option<i64>,
+    /// After a failed fetch, the local clock is used until this moment, then the fetch
+    /// is tried again; one network error must not turn the sync off for good.
+    retry_at: Option<Instant>,
+}
+
+impl ServerTime {
+    pub(super) fn needs_fetch(&self, now: Instant) -> bool {
+        self.offset_ms.is_none() && self.retry_at.is_none_or(|retry_at| now >= retry_at)
+    }
+
+    pub(super) fn record(&mut self, offset_ms: Option<i64>, now: Instant) {
+        match offset_ms {
+            Some(offset_ms) => {
+                self.offset_ms = Some(offset_ms);
+                self.retry_at = None;
+            }
+            None => self.retry_at = Some(now + SERVER_TIME_RETRY),
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct BybitClient {
     transport: AsyncHttpClient,
@@ -21,7 +49,7 @@ pub struct BybitClient {
     api_secret: Option<String>,
     recv_window: u64,
     sync_server_time: bool,
-    timestamp_offset_ms: Arc<Mutex<Option<i64>>>,
+    server_time: Arc<Mutex<ServerTime>>,
     product_table: Option<Arc<ProductTable>>,
 }
 
@@ -64,7 +92,7 @@ impl BybitClient {
             api_secret,
             recv_window,
             sync_server_time,
-            timestamp_offset_ms: Arc::new(Mutex::new(None)),
+            server_time: Arc::default(),
             product_table: None,
         })
     }
@@ -330,8 +358,8 @@ impl BybitClient {
         if !signed || !self.sync_server_time {
             return unix_timestamp_ms();
         }
-        let mut offset = self.timestamp_offset_ms.lock().await;
-        if offset.is_none() {
+        let mut server_time = self.server_time.lock().await;
+        if server_time.needs_fetch(Instant::now()) {
             let local_start = unix_timestamp_ms()?;
             let response = self
                 .transport
@@ -346,12 +374,11 @@ impl BybitClient {
                 .ok()
                 .and_then(|response| response.json().ok())
                 .and_then(|data| extract_server_time_ms(&data))
-                .map(|server_time| server_time as i64 - ((local_start + local_end) / 2) as i64)
-                .unwrap_or(0);
-            *offset = Some(calculated);
+                .map(|server_ms| server_ms as i64 - ((local_start + local_end) / 2) as i64);
+            server_time.record(calculated, Instant::now());
         }
         let local = unix_timestamp_ms()? as i64;
-        let adjusted = local + offset.unwrap_or(0);
+        let adjusted = local + server_time.offset_ms.unwrap_or(0);
         u64::try_from(adjusted).map_err(|error| DcexError::Runtime(error.to_string()))
     }
 

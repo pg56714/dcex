@@ -87,9 +87,22 @@ impl ExtendedClient {
                     )));
                 }
                 let interval = params.required("interval")?;
+                // The documented intervals; the API also serves P1D, the same as PT24H.
                 if !matches!(
                     interval,
-                    "PT1M" | "PT5M" | "PT15M" | "PT30M" | "PT1H" | "PT2H" | "PT4H" | "P1D"
+                    "PT1M"
+                        | "PT5M"
+                        | "PT15M"
+                        | "PT30M"
+                        | "PT1H"
+                        | "PT2H"
+                        | "PT4H"
+                        | "PT8H"
+                        | "PT12H"
+                        | "PT24H"
+                        | "P7D"
+                        | "P30D"
+                        | "P1D"
                 ) {
                     return Err(DcexError::InvalidInput(format!(
                         "unsupported Extended candle interval: {interval}"

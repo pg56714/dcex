@@ -217,8 +217,9 @@ impl BitgetPrivateWebSocket {
         self.connection.is_connected()
     }
 
+    /// Whether this connection logged in; false once it has closed.
     pub fn is_logged_in(&self) -> bool {
-        self.logged_in
+        self.logged_in && self.connection.is_connected()
     }
 
     /// Whether this client targets the UTA V3 private endpoint (`instType=UTA` topics).

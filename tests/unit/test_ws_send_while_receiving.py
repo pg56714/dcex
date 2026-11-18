@@ -113,3 +113,66 @@ async def test_messages_survive_interrupted_receives() -> None:
             assert seen == list(range(total))
         finally:
             await client.close()
+
+
+@pytest.mark.asyncio
+async def test_status_getters_answer_while_a_receive_is_pending() -> None:
+    """A getter takes its turn from a waiting receive instead of reporting it busy."""
+    from dcex.ws.arcus import PublicClient
+
+    release = asyncio.Event()
+
+    async def peer(connection: Any) -> None:  # noqa: ANN401
+        await release.wait()
+        await connection.send('{"channel":"after"}')
+        async for _ in connection:
+            pass
+
+    async with websockets.serve(peer, "127.0.0.1", 0) as server:
+        port = server.sockets[0].getsockname()[1]
+        client = PublicClient(timeout=30, base_url=f"ws://127.0.0.1:{port}")
+        await client.connect()
+        try:
+            pending = asyncio.ensure_future(client.recv())
+            await asyncio.sleep(0.2)  # the receive is now waiting on a silent stream
+            try:
+                connected = client.is_connected()
+            finally:
+                release.set()  # the peer must not wait forever if the getter fails
+            assert connected is True
+            # The interrupted receive still gets the next message.
+            assert await asyncio.wait_for(pending, 3) == {"channel": "after"}
+        finally:
+            await client.close()
+
+
+@pytest.mark.asyncio
+async def test_connect_dials_again_after_the_peer_drops_the_connection() -> None:
+    """A connection lost without a Close frame reads as closed and can be reopened."""
+    from dcex.ws.arcus import PublicClient
+
+    connections: list[Any] = []
+
+    async def peer(connection: Any) -> None:  # noqa: ANN401
+        connections.append(connection)
+        if len(connections) == 1:
+            connection.transport.abort()  # no Close frame, as a network failure
+            return
+        await connection.send('{"channel":"again"}')
+        async for _ in connection:
+            pass
+
+    async with websockets.serve(peer, "127.0.0.1", 0) as server:
+        port = server.sockets[0].getsockname()[1]
+        client = PublicClient(timeout=5, base_url=f"ws://127.0.0.1:{port}")
+        await client.connect()
+        try:
+            with pytest.raises(RuntimeError, match="WebSocket"):
+                await asyncio.wait_for(client.recv(), 5)
+            assert client.is_connected() is False
+            await client.connect()
+            assert client.is_connected() is True
+            assert await asyncio.wait_for(client.recv(), 5) == {"channel": "again"}
+            assert len(connections) == 2
+        finally:
+            await client.close()

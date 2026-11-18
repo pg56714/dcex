@@ -121,11 +121,14 @@ class HTTPManager(BaseHTTPManager):
                 params,
             )
         except RuntimeError as exc:
+            status_code, resp_headers = self._exception_response_details(exc)
             raise FailedRequestError(
                 request=f"Extended {method_name} | Params: {params}",
                 message=str(exc),
-                status_code=getattr(exc, "status_code", None),
+                status_code=status_code,
                 time=str(generate_timestamp(iso_format=True)),
+                resp_headers=resp_headers,
+                response_data=getattr(exc, "response_data", None),
             ) from exc
         self._store_response_headers(response)
         return data
@@ -142,11 +145,14 @@ class HTTPManager(BaseHTTPManager):
                 params,
             )
         except RuntimeError as exc:
+            status_code, resp_headers = self._exception_response_details(exc)
             raise FailedRequestError(
                 request=f"Extended {method_name} | Params: {params}",
                 message=str(exc),
-                status_code=getattr(exc, "status_code", None),
+                status_code=status_code,
                 time=str(generate_timestamp(iso_format=True)),
+                resp_headers=resp_headers,
+                response_data=getattr(exc, "response_data", None),
             ) from exc
         self._store_response_headers(response)
         return data

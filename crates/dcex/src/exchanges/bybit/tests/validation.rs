@@ -474,3 +474,63 @@ async fn signed_requests_use_the_server_clock_once_when_syncing() {
         "{timestamp}"
     );
 }
+
+#[tokio::test]
+async fn a_failed_server_time_fetch_falls_back_to_the_local_clock_for_a_while() {
+    // A time response without a time: the fetch fails, the request still goes out.
+    let (url, seen) = recording_server(r#"{"retCode":10016,"retMsg":"busy","result":{}}"#);
+    let client = BybitClient::with_base_url(
+        Some("api-key".to_string()),
+        Some("api-secret".to_string()),
+        5_000,
+        true,
+        Duration::from_secs(10),
+        url,
+    )
+    .expect("client");
+    for _ in 0..2 {
+        client
+            .private_request(
+                "get_wallet_balance",
+                vec![("accountType".into(), "UNIFIED".into())],
+            )
+            .await
+            .expect("wallet balance");
+    }
+    let requests = seen.lock().unwrap().clone();
+    // One attempt only: the retry waits rather than delaying every request.
+    assert_eq!(
+        requests
+            .iter()
+            .filter(|request| request.starts_with("GET /v5/market/time"))
+            .count(),
+        1,
+        "{requests:?}"
+    );
+    assert_eq!(requests.len(), 3, "{requests:?}");
+}
+
+#[test]
+fn server_time_is_fetched_again_after_a_failure_and_kept_after_a_success() {
+    use super::super::client::ServerTime;
+    use std::time::Instant;
+
+    let start = Instant::now();
+    let mut time = ServerTime::default();
+    assert!(time.needs_fetch(start));
+    time.record(None, start);
+    assert!(!time.needs_fetch(start + Duration::from_secs(1)));
+    assert!(time.needs_fetch(start + Duration::from_secs(30)));
+    time.record(Some(250), start + Duration::from_secs(30));
+    assert!(!time.needs_fetch(start + Duration::from_secs(3_600)));
+}
+
+#[test]
+fn an_html_error_page_reports_its_http_status() {
+    let error =
+        super::super::signing::validate_response(&crate::http::html_error_page(502)).unwrap_err();
+    assert!(
+        matches!(error, crate::DcexError::HttpStatus { status: 502, .. }),
+        "{error}"
+    );
+}
