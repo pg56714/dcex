@@ -71,25 +71,10 @@ impl AsterClient {
                 return Err(DcexError::InvalidInput(format!("{key} must be positive")));
             }
         }
-        if name.ends_with("_split") || name.ends_with("_merge") {
-            let v = p.required("quantity")?;
-            if !v.bytes().all(|b| b.is_ascii_digit()) || v.bytes().all(|b| b == b'0') {
-                return Err(DcexError::InvalidInput(
-                    "quantity must be a positive whole integer".into(),
-                ));
-            }
-        }
         if let (Some(a), Some(b)) = (p.get("startTime"), p.get("endTime"))
             && a.parse::<u64>().unwrap() > b.parse::<u64>().unwrap()
         {
             return Err(DcexError::InvalidInput("startTime exceeds endTime".into()));
-        }
-        if matches!(
-            name,
-            "get_prediction_position_histories" | "get_prediction_settlement_histories"
-        ) && p.get("limit").is_some()
-        {
-            p.required_u64_range("limit", 1, 1000)?;
         }
         if matches!(
             name,

@@ -1466,30 +1466,6 @@ fn simple_earn_and_loan_routes_match_official_paths() {
             "GET",
             "/sapi/v2/loan/flexible/repay/history",
         ),
-        private(
-            "get_crypto_loan_income_history",
-            &[],
-            "GET",
-            "/sapi/v1/loan/income",
-        ),
-        private(
-            "get_stable_loan_borrow_history",
-            &[],
-            "GET",
-            "/sapi/v1/loan/borrow/history",
-        ),
-        private(
-            "get_stable_loan_ltv_adjustment_history",
-            &[],
-            "GET",
-            "/sapi/v1/loan/ltv/adjustment/history",
-        ),
-        private(
-            "get_stable_loan_repayment_history",
-            &[],
-            "GET",
-            "/sapi/v1/loan/repay/history",
-        ),
     ]);
 }
 
@@ -3973,12 +3949,6 @@ fn completion_account_endpoints_use_official_routes() {
             &[],
             "POST",
             "/eapi/v1/stock/contract",
-        ),
-        private(
-            "get_cloud_mining_payment_and_refund_history",
-            &[("startTime", "1700000000000"), ("endTime", "1700000010000")],
-            "GET",
-            "/sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage",
         ),
         private(
             "query_user_delegation_history",

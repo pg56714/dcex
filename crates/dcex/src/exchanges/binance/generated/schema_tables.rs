@@ -13,7 +13,6 @@ pub(super) static ENDPOINTS: std::sync::LazyLock<Vec<Endpoint>> = std::sync::Laz
         include_str!("../schemas/table_loan.json"),
         include_str!("../schemas/table_margin.json"),
         include_str!("../schemas/table_market.json"),
-        include_str!("../schemas/table_mining.json"),
         include_str!("../schemas/table_options.json"),
         include_str!("../schemas/table_order_lists.json"),
         include_str!("../schemas/table_portfolio_margin.json"),

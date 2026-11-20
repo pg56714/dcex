@@ -858,21 +858,6 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
             recvWindow=recvWindow,
         )
 
-    def get_crypto_loan_income_history(
-        self,
-        *,
-        asset: str | None = None,
-        type_: str | None = None,
-        startTime: int | None = None,
-        endTime: int | None = None,
-        limit: int | None = None,
-        recvWindow: int | None = None,
-    ) -> dict[str, Any]:
-        """Return legacy Crypto Loan income history."""
-        params = self._params(**{key: value for key, value in locals().items() if key != "self"})
-        params = [("type" if key == "type_" else key, value) for key, value in params]
-        return self._native_private("get_crypto_loan_income_history", params)
-
     def _get_stable_loan_history(
         self,
         method_name: str,
@@ -898,81 +883,6 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
                 limit=limit,
                 recvWindow=recvWindow,
             ),
-        )
-
-    def get_stable_loan_borrow_history(
-        self,
-        *,
-        orderId: int | None = None,
-        loanCoin: str | None = None,
-        collateralCoin: str | None = None,
-        startTime: int | None = None,
-        endTime: int | None = None,
-        current: int | None = None,
-        limit: int | None = None,
-        recvWindow: int | None = None,
-    ) -> dict[str, Any]:
-        """Return legacy stable-rate loan borrowing history."""
-        return self._get_stable_loan_history(
-            "get_stable_loan_borrow_history",
-            orderId=orderId,
-            loanCoin=loanCoin,
-            collateralCoin=collateralCoin,
-            startTime=startTime,
-            endTime=endTime,
-            current=current,
-            limit=limit,
-            recvWindow=recvWindow,
-        )
-
-    def get_stable_loan_repayment_history(
-        self,
-        *,
-        orderId: int | None = None,
-        loanCoin: str | None = None,
-        collateralCoin: str | None = None,
-        startTime: int | None = None,
-        endTime: int | None = None,
-        current: int | None = None,
-        limit: int | None = None,
-        recvWindow: int | None = None,
-    ) -> dict[str, Any]:
-        """Return legacy stable-rate loan repayment history."""
-        return self._get_stable_loan_history(
-            "get_stable_loan_repayment_history",
-            orderId=orderId,
-            loanCoin=loanCoin,
-            collateralCoin=collateralCoin,
-            startTime=startTime,
-            endTime=endTime,
-            current=current,
-            limit=limit,
-            recvWindow=recvWindow,
-        )
-
-    def get_stable_loan_ltv_adjustment_history(
-        self,
-        *,
-        orderId: int | None = None,
-        loanCoin: str | None = None,
-        collateralCoin: str | None = None,
-        startTime: int | None = None,
-        endTime: int | None = None,
-        current: int | None = None,
-        limit: int | None = None,
-        recvWindow: int | None = None,
-    ) -> dict[str, Any]:
-        """Return legacy stable-rate loan LTV-adjustment history."""
-        return self._get_stable_loan_history(
-            "get_stable_loan_ltv_adjustment_history",
-            orderId=orderId,
-            loanCoin=loanCoin,
-            collateralCoin=collateralCoin,
-            startTime=startTime,
-            endTime=endTime,
-            current=current,
-            limit=limit,
-            recvWindow=recvWindow,
         )
 
     def _staking_query(self, method_name: str, **params: object) -> dict[str, Any]:

@@ -1332,30 +1332,6 @@ async fn every_typed_request_reaches_dispatch() {
     note(
         &mut called,
         &mut failures,
-        "get_crypto_loan_income_history",
-        client.get_crypto_loan_income_history().send().await,
-    );
-    note(
-        &mut called,
-        &mut failures,
-        "get_stable_loan_borrow_history",
-        client.get_stable_loan_borrow_history().send().await,
-    );
-    note(
-        &mut called,
-        &mut failures,
-        "get_stable_loan_ltv_adjustment_history",
-        client.get_stable_loan_ltv_adjustment_history().send().await,
-    );
-    note(
-        &mut called,
-        &mut failures,
-        "get_stable_loan_repayment_history",
-        client.get_stable_loan_repayment_history().send().await,
-    );
-    note(
-        &mut called,
-        &mut failures,
         "get_all_margin_assets",
         client.get_all_margin_assets().send().await,
     );

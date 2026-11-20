@@ -59,15 +59,6 @@ CASES = [
     ),
     ("tradfi_options_contract", {}, "POST", "/eapi/v1/stock/contract", {}, True, False),
     (
-        "get_cloud_mining_payment_and_refund_history",
-        {"start_time": 1700000000000, "end_time": 1700000010000},
-        "GET",
-        "/sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage",
-        {"startTime": "1700000000000", "endTime": "1700000010000"},
-        True,
-        False,
-    ),
-    (
         "query_user_delegation_history",
         {"email": "sub@example.com", "start_time": 1700000000000, "end_time": 1700000010000},
         "GET",

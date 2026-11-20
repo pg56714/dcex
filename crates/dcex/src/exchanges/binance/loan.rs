@@ -129,30 +129,6 @@ impl BinanceClient {
         self.loan_request("get_flexible_loan_repayment_history", Vec::new())
     }
 
-    pub fn get_crypto_loan_income_history(
-        &self,
-    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
-        self.loan_request("get_crypto_loan_income_history", Vec::new())
-    }
-
-    pub fn get_stable_loan_borrow_history(
-        &self,
-    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
-        self.loan_request("get_stable_loan_borrow_history", Vec::new())
-    }
-
-    pub fn get_stable_loan_ltv_adjustment_history(
-        &self,
-    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
-        self.loan_request("get_stable_loan_ltv_adjustment_history", Vec::new())
-    }
-
-    pub fn get_stable_loan_repayment_history(
-        &self,
-    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
-        self.loan_request("get_stable_loan_repayment_history", Vec::new())
-    }
-
     pub(super) async fn loan_private_request(
         &self,
         method_name: &str,
@@ -213,12 +189,6 @@ impl BinanceClient {
             "get_flexible_loan_repayment_history" => {
                 (HttpMethod::Get, FLEXIBLE_LOAN_REPAYMENT_HISTORY)
             }
-            "get_crypto_loan_income_history" => (HttpMethod::Get, CRYPTO_LOAN_INCOME_HISTORY),
-            "get_stable_loan_borrow_history" => (HttpMethod::Get, STABLE_LOAN_BORROW_HISTORY),
-            "get_stable_loan_ltv_adjustment_history" => {
-                (HttpMethod::Get, STABLE_LOAN_LTV_ADJUSTMENT_HISTORY)
-            }
-            "get_stable_loan_repayment_history" => (HttpMethod::Get, STABLE_LOAN_REPAYMENT_HISTORY),
             _ => return Ok(None),
         };
 

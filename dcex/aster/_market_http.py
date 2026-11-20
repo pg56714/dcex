@@ -420,13 +420,6 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, HTTPManager):
         """GET /api/v3/time on the prediction host. Use native prediction symbols."""
         return self._native_public("get_prediction_time", self._native_params())
 
-    def get_prediction_exchange_info(self) -> dict[str, Any] | list[Any]:
-        """
-        GET /api/v3/prediction/exchangeInfo on the prediction host. Use native prediction
-        symbols.
-        """
-        return self._native_public("get_prediction_exchange_info", self._native_params())
-
     def get_prediction_depth(
         self, *, symbol: str, limit: int | None = None
     ) -> dict[str, Any] | list[Any]:

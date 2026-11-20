@@ -179,10 +179,6 @@ pub(super) const FLEXIBLE_LOAN_LTV_ADJUSTMENT_HISTORY: &str =
     "/sapi/v2/loan/flexible/ltv/adjustment/history";
 pub(super) const FLEXIBLE_LOAN_ONGOING_ORDERS: &str = "/sapi/v2/loan/flexible/ongoing/orders";
 pub(super) const FLEXIBLE_LOAN_REPAYMENT_HISTORY: &str = "/sapi/v2/loan/flexible/repay/history";
-pub(super) const CRYPTO_LOAN_INCOME_HISTORY: &str = "/sapi/v1/loan/income";
-pub(super) const STABLE_LOAN_BORROW_HISTORY: &str = "/sapi/v1/loan/borrow/history";
-pub(super) const STABLE_LOAN_LTV_ADJUSTMENT_HISTORY: &str = "/sapi/v1/loan/ltv/adjustment/history";
-pub(super) const STABLE_LOAN_REPAYMENT_HISTORY: &str = "/sapi/v1/loan/repay/history";
 pub(super) const ETH_STAKING_ACCOUNT: &str = "/sapi/v2/eth-staking/account";
 pub(super) const ETH_STAKING_QUOTA: &str = "/sapi/v1/eth-staking/eth/quota";
 pub(super) const ETH_REDEMPTION_HISTORY: &str =

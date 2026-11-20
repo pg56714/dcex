@@ -16,10 +16,10 @@ Historical, grouped and overlapping rows prevent converting these counts into an
 
 | Status | Rows | Definition |
 | --- | ---: | --- |
-| `implemented` | 3,078 | Exact offline HTTP route and public Rust/Python wrappers |
+| `implemented` | 3,064 | Exact offline HTTP route and public Rust/Python wrappers |
 | `protocol` | 318 | Asynchronous WebSocket protocol support with cited offline evidence; no live certification |
-| `superseded` | 863 | Historical or grouped row replaced by explicit current rows |
-| `unavailable` | 47 | Retired/unavailable operation, or documentation-only section with no endpoint |
+| `superseded` | 843 | Historical or grouped row replaced by explicit current rows |
+| `unavailable` | 81 | Retired/unavailable operation, or documentation-only section with no endpoint |
 | `unverified` | 9 | Wrapper exists, but part of the official specification is incomplete |
 | `blocked` | 30 | Required signing or authorization specification is missing |
 | `partial` | 1 | Grouped capability still has a documented gap |
@@ -31,7 +31,7 @@ Method counts include aliases and signing helpers, not endpoints.
 
 | Exchange | Public methods | Implemented rows | Pending rows |
 | --- | ---: | ---: | ---: |
-| [binance](official-endpoint-inventory/binance.json) | 750 | 748 | 0 |
+| [binance](official-endpoint-inventory/binance.json) | 745 | 743 | 0 |
 | [bybit](official-endpoint-inventory/bybit.json) | 448 | 434 | 0 |
 | [okx](official-endpoint-inventory/okx.json) | 403 | 389 | 0 |
 | [bitget](official-endpoint-inventory/bitget.json) | 328 | 328 | 0 |
@@ -41,7 +41,7 @@ Method counts include aliases and signing helpers, not endpoints.
 | [hyperliquid](official-endpoint-inventory/hyperliquid.json) | 146 | 119 | 0 |
 | [lighter](official-endpoint-inventory/lighter.json) | 133 | 110 | 0 |
 | [backpack](official-endpoint-inventory/backpack.json) | 80 | 77 | 0 |
-| [aster](official-endpoint-inventory/aster.json) | 157 | 153 | 0 |
+| [aster](official-endpoint-inventory/aster.json) | 148 | 144 | 0 |
 | [extended](official-endpoint-inventory/extended.json) | 71 | 72 | 0 |
 | [ondo](official-endpoint-inventory/ondo.json) | 92 | 90 | 0 |
 | [arcus](official-endpoint-inventory/arcus.json) | 78 | 65 | 0 |

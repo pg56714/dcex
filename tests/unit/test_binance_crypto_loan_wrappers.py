@@ -28,10 +28,6 @@ def _exercise_sync(client: Any) -> None:  # noqa: ANN401
     client.get_flexible_loan_repayment_history(loanCoin="USDT", limit=10)
     client.get_flexible_loan_ltv_adjustment_history(loanCoin="USDT", limit=10)
     client.get_flexible_loan_liquidation_history(loanCoin="USDT", limit=10)
-    client.get_crypto_loan_income_history(asset="USDT", type_="borrowIn", limit=10)
-    client.get_stable_loan_borrow_history(loanCoin="USDT", limit=10)
-    client.get_stable_loan_repayment_history(loanCoin="USDT", limit=10)
-    client.get_stable_loan_ltv_adjustment_history(loanCoin="USDT", limit=10)
 
 
 async def _exercise_async(client: Any) -> None:  # noqa: ANN401
@@ -47,19 +43,14 @@ async def _exercise_async(client: Any) -> None:  # noqa: ANN401
     await client.get_flexible_loan_repayment_history(loanCoin="USDT", limit=10)
     await client.get_flexible_loan_ltv_adjustment_history(loanCoin="USDT", limit=10)
     await client.get_flexible_loan_liquidation_history(loanCoin="USDT", limit=10)
-    await client.get_crypto_loan_income_history(asset="USDT", type_="borrowIn", limit=10)
-    await client.get_stable_loan_borrow_history(loanCoin="USDT", limit=10)
-    await client.get_stable_loan_repayment_history(loanCoin="USDT", limit=10)
-    await client.get_stable_loan_ltv_adjustment_history(loanCoin="USDT", limit=10)
 
 
 def _assert_calls(calls: list[dict[str, Any]]) -> None:
-    assert len(calls) == 16
+    assert len(calls) == 12
     assert calls[0]["path"] == "check_flexible_loan_collateral_repay_rate"
     assert calls[2]["path"] == "borrow_flexible_loan"
     assert dict(calls[2]["query"])["loanAmount"] == "10"
     assert dict(calls[3]["query"])["fullRepayment"] == "true"
-    assert dict(calls[12]["query"])["type"] == "borrowIn"
     assert all("self" not in dict(call["query"]) for call in calls)
 
 

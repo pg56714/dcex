@@ -6045,36 +6045,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             "tradfi_options_contract", self._params(recvWindow=recv_window)
         )
 
-    async def get_cloud_mining_payment_and_refund_history(
-        self,
-        *,
-        start_time: int,
-        end_time: int,
-        tran_id: int | None = None,
-        client_tran_id: str | None = None,
-        asset: str | None = None,
-        current: int | None = None,
-        size: int | None = None,
-    ) -> Any:  # noqa: ANN401
-        """
-        GET /sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage.
-
-        Native symbols; decimal amounts are strings. Exchange eligibility applies.
-        Source: https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#get-cloud-mining-payment-and-refund-history
-        """
-        return await self._native_private(
-            "get_cloud_mining_payment_and_refund_history",
-            self._params(
-                startTime=start_time,
-                endTime=end_time,
-                tranId=tran_id,
-                clientTranId=client_tran_id,
-                asset=asset,
-                current=current,
-                size=size,
-            ),
-        )
-
     async def query_user_delegation_history(
         self,
         *,

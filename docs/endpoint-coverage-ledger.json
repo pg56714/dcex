@@ -7,9 +7,9 @@
   "counts": {
     "protocol": 318,
     "partial": 1,
-    "implemented": 3078,
-    "superseded": 863,
-    "unavailable": 47,
+    "implemented": 3064,
+    "superseded": 843,
+    "unavailable": 81,
     "unverified": 9,
     "blocked": 30
   },
@@ -11414,18 +11414,13 @@
       "category": "Wallet",
       "endpoint": "GET /sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_cloud_mining_payment_and_refund_history"
-      ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
-      "evidence": [
-        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
-        "tests/unit/test_binance_risk_endpoints.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Binance shut down cloud mining (announced 2026-10-13); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#get-cloud-mining-payment-and-refund-history",
       "path": "/sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage",
       "http_method": "GET"
@@ -15089,17 +15084,13 @@
       "category": "Crypto Loan",
       "endpoint": "GET /sapi/v1/loan/borrow/history",
       "source_status": "supported",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_stable_loan_borrow_history"
-      ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
-      "evidence": [
-        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Binance retired the stable-rate crypto loan history routes on 2026-10-16 (Crypto Loan change log, https://developers.binance.com/docs/crypto_loan/change-log); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://developers.binance.com/en/docs/catalog/investment-and-services-crypto-loan/api/rest-api/stable-rate#get-loan-borrow-history",
       "path": "/sapi/v1/loan/borrow/history",
       "http_method": "GET"
@@ -15112,17 +15103,13 @@
       "category": "Crypto Loan",
       "endpoint": "GET /sapi/v1/loan/income",
       "source_status": "supported",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_crypto_loan_income_history"
-      ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
-      "evidence": [
-        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Binance retired the stable-rate crypto loan history routes on 2026-10-16 (Crypto Loan change log, https://developers.binance.com/docs/crypto_loan/change-log); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://developers.binance.com/en/docs/catalog/investment-and-services-crypto-loan/api/rest-api/stable-rate#get-crypto-loans-income-history",
       "path": "/sapi/v1/loan/income",
       "http_method": "GET"
@@ -15135,17 +15122,13 @@
       "category": "Crypto Loan",
       "endpoint": "GET /sapi/v1/loan/ltv/adjustment/history",
       "source_status": "supported",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_stable_loan_ltv_adjustment_history"
-      ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
-      "evidence": [
-        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Binance retired the stable-rate crypto loan history routes on 2026-10-16 (Crypto Loan change log, https://developers.binance.com/docs/crypto_loan/change-log); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://developers.binance.com/en/docs/catalog/investment-and-services-crypto-loan/api/rest-api/stable-rate#get-loan-ltv-adjustment-history",
       "path": "/sapi/v1/loan/ltv/adjustment/history",
       "http_method": "GET"
@@ -15158,17 +15141,13 @@
       "category": "Crypto Loan",
       "endpoint": "GET /sapi/v1/loan/repay/history",
       "source_status": "supported",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_stable_loan_repayment_history"
-      ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
-      "evidence": [
-        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Binance retired the stable-rate crypto loan history routes on 2026-10-16 (Crypto Loan change log, https://developers.binance.com/docs/crypto_loan/change-log); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://developers.binance.com/en/docs/catalog/investment-and-services-crypto-loan/api/rest-api/stable-rate#get-loan-repayment-history",
       "path": "/sapi/v1/loan/repay/history",
       "http_method": "GET"
@@ -63647,7 +63626,6 @@
         "crates/dcex/src/exchanges/aster/prediction.rs",
         "dcex/aster/_market_http.py::MarketHTTP.get_prediction_ping",
         "dcex/aster/_market_http.py::MarketHTTP.get_prediction_time",
-        "dcex/aster/_market_http.py::MarketHTTP.get_prediction_exchange_info",
         "dcex/aster/_market_http.py::MarketHTTP.get_prediction_depth",
         "dcex/aster/_market_http.py::MarketHTTP.get_prediction_trades",
         "dcex/aster/_market_http.py::MarketHTTP.get_prediction_historical_trades",
@@ -63664,16 +63642,9 @@
         "dcex/aster/_trade_http.py::TradeHTTP.get_prediction_all_orders",
         "dcex/aster/_trade_http.py::TradeHTTP",
         "dcex/aster/_transfers_http.py::TradeHTTPTransfersHTTP.create_prediction_asset_wallet_transfer",
-        "dcex/aster/_trade_http.py::TradeHTTP.create_prediction_mint",
-        "dcex/aster/_trade_http.py::TradeHTTP.create_prediction_burn",
-        "dcex/aster/_trade_http.py::TradeHTTP.create_prediction_split",
-        "dcex/aster/_trade_http.py::TradeHTTP.create_prediction_merge",
-        "dcex/aster/_trade_http.py::TradeHTTP.get_prediction_position_histories",
-        "dcex/aster/_trade_http.py::TradeHTTP.get_prediction_settlement_histories",
         "dcex/aster/_trade_http.py::TradeHTTP.get_prediction_user_trades",
         "dcex/async_support/aster/_market_http.py::MarketHTTP.get_prediction_ping",
         "dcex/async_support/aster/_market_http.py::MarketHTTP.get_prediction_time",
-        "dcex/async_support/aster/_market_http.py::MarketHTTP.get_prediction_exchange_info",
         "dcex/async_support/aster/_market_http.py::MarketHTTP.get_prediction_depth",
         "dcex/async_support/aster/_market_http.py::MarketHTTP.get_prediction_trades",
         "dcex/async_support/aster/_market_http.py::MarketHTTP.get_prediction_historical_trades",
@@ -63690,12 +63661,6 @@
         "dcex/async_support/aster/_trade_http.py::TradeHTTP.get_prediction_all_orders",
         "dcex/async_support/aster/_trade_http.py::TradeHTTP",
         "dcex/async_support/aster/_transfers_http.py::TradeHTTPTransfersHTTP.create_prediction_asset_wallet_transfer",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.create_prediction_mint",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.create_prediction_burn",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.create_prediction_split",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.create_prediction_merge",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.get_prediction_position_histories",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.get_prediction_settlement_histories",
         "dcex/async_support/aster/_trade_http.py::TradeHTTP.get_prediction_user_trades",
         "tests/unit/test_aster_endpoint_coverage.py"
       ],
@@ -63744,24 +63709,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/{mint,burn,split,merge}",
       "source_status": "missing",
-      "status": "superseded",
+      "status": "unavailable",
       "rust": false,
       "python_sync": false,
       "python_async": false,
       "methods": [],
-      "note": "Grouped prediction operations are replaced by their exact individual routes: 3623, 3625, 3626, 3628.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py",
-        "dcex/aster/_trade_http.py::TradeHTTP.create_prediction_mint",
-        "dcex/aster/_trade_http.py::TradeHTTP.create_prediction_burn",
-        "dcex/aster/_trade_http.py::TradeHTTP.create_prediction_split",
-        "dcex/aster/_trade_http.py::TradeHTTP.create_prediction_merge",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.create_prediction_mint",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.create_prediction_burn",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.create_prediction_split",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.create_prediction_merge"
-      ],
+      "note": "Grouped prediction operations, split into rows 3623, 3625, 3626 and 3628. Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); these routes returned HTTP 404 on 2026-11-18, so dcex no longer wraps them.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-burn-trade",
       "host": "papi",
       "official_sources": [
@@ -63773,12 +63727,6 @@
         "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-position-history-user_data",
         "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-settlement-histories-user_data",
         "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#trading-specification-information"
-      ],
-      "superseded_by": [
-        3623,
-        3625,
-        3626,
-        3628
       ]
     },
     {
@@ -63789,22 +63737,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/{positions,positionHistories,settlementHistories}",
       "source_status": "missing",
-      "status": "superseded",
+      "status": "unavailable",
       "rust": false,
       "python_sync": false,
       "python_async": false,
       "methods": [],
-      "note": "Grouped prediction operations are replaced by their exact individual routes: 3641, 3642, 3643.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py",
-        "dcex/aster/_trade_http.py::TradeHTTP.get_prediction_positions",
-        "dcex/aster/_trade_http.py::TradeHTTP.get_prediction_position_histories",
-        "dcex/aster/_trade_http.py::TradeHTTP.get_prediction_settlement_histories",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.get_prediction_positions",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.get_prediction_position_histories",
-        "dcex/async_support/aster/_trade_http.py::TradeHTTP.get_prediction_settlement_histories"
-      ],
+      "note": "Grouped prediction operations, split into rows 3641, 3642 and 3643. Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); these routes returned HTTP 404 on 2026-11-17, so dcex no longer wraps them.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-burn-trade",
       "host": "papi",
       "official_sources": [
@@ -63816,11 +63755,6 @@
         "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-position-history-user_data",
         "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-settlement-histories-user_data",
         "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#trading-specification-information"
-      ],
-      "superseded_by": [
-        3641,
-        3642,
-        3643
       ]
     },
     {
@@ -71921,7 +71855,7 @@
       "evidence": [
         "tests/unit/test_aster_endpoint_coverage.py"
       ],
-      "note": "Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, payload and authentication checked. No live account request was sent.",
+      "note": "Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, payload and authentication checked. No live account request was sent. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "path": "/api/v3/noop",
       "http_method": "POST"
     },
@@ -75292,7 +75226,7 @@
       "methods": [
         "cancel_prediction_listen_key"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75317,7 +75251,7 @@
       "methods": [
         "cancel_prediction_order"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75342,7 +75276,7 @@
       "methods": [
         "create_prediction_asset_wallet_transfer"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75360,18 +75294,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/burn",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_burn"
-      ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-burn-trade",
       "host": "papi",
       "http_method": "POST",
@@ -75392,7 +75321,7 @@
       "methods": [
         "create_prediction_listen_key"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75410,18 +75339,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/merge",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_merge"
-      ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-merge-trade",
       "host": "papi",
       "http_method": "POST",
@@ -75435,18 +75359,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/mint",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_mint"
-      ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-mint-trade",
       "host": "papi",
       "http_method": "POST",
@@ -75467,7 +75386,7 @@
       "methods": [
         "create_prediction_order"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75485,18 +75404,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/split",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_split"
-      ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-split-trade",
       "host": "papi",
       "http_method": "POST",
@@ -75517,7 +75431,7 @@
       "methods": [
         "get_prediction_account"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75542,7 +75456,7 @@
       "methods": [
         "get_prediction_agg_trades"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75567,7 +75481,7 @@
       "methods": [
         "get_prediction_all_orders"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75592,7 +75506,7 @@
       "methods": [
         "get_prediction_commission_rate"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75617,7 +75531,7 @@
       "methods": [
         "get_prediction_depth"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75635,18 +75549,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/exchangeInfo",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_exchange_info"
-      ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#trading-specification-information",
       "host": "papi",
       "http_method": "GET",
@@ -75667,7 +75576,7 @@
       "methods": [
         "get_prediction_historical_trades"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75692,7 +75601,7 @@
       "methods": [
         "get_prediction_klines"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75717,7 +75626,7 @@
       "methods": [
         "get_prediction_open_order"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75742,7 +75651,7 @@
       "methods": [
         "get_prediction_open_orders"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75767,7 +75676,7 @@
       "methods": [
         "get_prediction_order"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75792,7 +75701,7 @@
       "methods": [
         "get_prediction_ping"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75810,18 +75719,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/positionHistories",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_position_histories"
-      ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-position-history-user_data",
       "host": "papi",
       "http_method": "GET",
@@ -75835,18 +75739,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/positions",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_positions"
-      ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-current-positions-user_data",
       "host": "papi",
       "http_method": "GET",
@@ -75860,18 +75759,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/settlementHistories",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_settlement_histories"
-      ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-settlement-histories-user_data",
       "host": "papi",
       "http_method": "GET",
@@ -75892,7 +75786,7 @@
       "methods": [
         "get_prediction_ticker_24hr"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75917,7 +75811,7 @@
       "methods": [
         "get_prediction_ticker_book_ticker"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75942,7 +75836,7 @@
       "methods": [
         "get_prediction_ticker_price"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75967,7 +75861,7 @@
       "methods": [
         "get_prediction_time"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -75992,7 +75886,7 @@
       "methods": [
         "get_prediction_trades"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -76017,7 +75911,7 @@
       "methods": [
         "get_prediction_user_trades"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -76042,7 +75936,7 @@
       "methods": [
         "update_prediction_listen_key"
       ],
-      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites.",
+      "note": "Split from grouped row 2986; exact verb/path and typed operation verified by the cited offline suites. Aster lists the prediction API as removed on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md). On 2026-11-17 and 2026-11-18 every /api/v3/prediction/* route returned HTTP 404, while this generic /api/v3 route on papi.asterdex.com still answered, so dcex keeps it until it stops answering.",
       "evidence": [
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
@@ -76060,18 +75954,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/burn",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_burn"
-      ],
-      "note": "Same route as row 3623; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-burn-trade",
       "host": "papi",
       "http_method": "POST",
@@ -76086,18 +75975,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/merge",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_merge"
-      ],
-      "note": "Same route as row 3625; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-merge-trade",
       "host": "papi",
       "http_method": "POST",
@@ -76112,18 +75996,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/mint",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_mint"
-      ],
-      "note": "Same route as row 3626; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-mint-trade",
       "host": "papi",
       "http_method": "POST",
@@ -76138,18 +76017,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/split",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_split"
-      ],
-      "note": "Same route as row 3628; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-split-trade",
       "host": "papi",
       "http_method": "POST",
@@ -76164,18 +76038,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/exchangeInfo",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_exchange_info"
-      ],
-      "note": "Same route as row 3634; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#trading-specification-information",
       "host": "papi",
       "http_method": "GET",
@@ -76190,18 +76059,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/positionHistories",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_position_histories"
-      ],
-      "note": "Same route as row 3641; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-position-history-user_data",
       "host": "papi",
       "http_method": "GET",
@@ -76216,18 +76080,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/positions",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_positions"
-      ],
-      "note": "Same route as row 3642; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-current-positions-user_data",
       "host": "papi",
       "http_method": "GET",
@@ -76242,18 +76101,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/settlementHistories",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_settlement_histories"
-      ],
-      "note": "Same route as row 3643; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-settlement-histories-user_data",
       "host": "papi",
       "http_method": "GET",
@@ -76268,18 +76122,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/burn",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_burn"
-      ],
-      "note": "Same route as row 3623; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-burn-trade",
       "host": "papi",
       "http_method": "POST",
@@ -76294,18 +76143,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/merge",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_merge"
-      ],
-      "note": "Same route as row 3625; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-merge-trade",
       "host": "papi",
       "http_method": "POST",
@@ -76320,18 +76164,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/mint",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_mint"
-      ],
-      "note": "Same route as row 3626; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-mint-trade",
       "host": "papi",
       "http_method": "POST",
@@ -76346,18 +76185,13 @@
       "category": "Prediction",
       "endpoint": "POST /api/v3/prediction/split",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "create_prediction_split"
-      ],
-      "note": "Same route as row 3628; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#prediction-market-split-trade",
       "host": "papi",
       "http_method": "POST",
@@ -76372,18 +76206,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/exchangeInfo",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_exchange_info"
-      ],
-      "note": "Same route as row 3634; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-18, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#trading-specification-information",
       "host": "papi",
       "http_method": "GET",
@@ -76398,18 +76227,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/positionHistories",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_position_histories"
-      ],
-      "note": "Same route as row 3641; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-position-history-user_data",
       "host": "papi",
       "http_method": "GET",
@@ -76424,18 +76248,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/positions",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_positions"
-      ],
-      "note": "Same route as row 3642; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-current-positions-user_data",
       "host": "papi",
       "http_method": "GET",
@@ -76450,18 +76269,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/settlementHistories",
       "source_status": "missing",
-      "status": "superseded",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_settlement_histories"
-      ],
-      "note": "Same route as row 3643; method and wire evidence merged there.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-prediction-market-settlement-histories-user_data",
       "host": "papi",
       "http_method": "GET",
@@ -89499,22 +89313,18 @@
       "category": "Official documentation inventory",
       "endpoint": "WS predictionEvents \\- Prediction Events (channel=predictionEvents \\- Prediction Events)",
       "source_status": "official inventory",
-      "status": "superseded",
+      "status": "unavailable",
       "rust": false,
       "python_sync": false,
       "python_async": false,
       "methods": [],
-      "note": "Inventory heading is the predictionEvents field inside exchangeInfo, not a WebSocket channel. Covered by REST get_prediction_exchange_info (row 3634).",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "note": "Inventory heading is the predictionEvents field inside exchangeInfo, not a WebSocket channel. Its REST route, GET /api/v3/prediction/exchangeInfo (row 3634), returned HTTP 404 on 2026-11-18. Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md), so dcex no longer covers it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/eeddec8d97cd1250351f62b976973ae2a0d583c5/V3%28Recommended%29/EN/aster-finance-prediction-api-tesetnet.md#L455",
       "http_method": "WS",
       "path": "predictionEvents \\- Prediction Events",
       "host": "aster-finance-prediction-api-tesetnet",
-      "channel": "predictionEvents \\- Prediction Events",
-      "superseded_by": 3634
+      "channel": "predictionEvents \\- Prediction Events"
     },
     {
       "row": 4220,
@@ -89832,22 +89642,18 @@
       "category": "Official documentation inventory",
       "endpoint": "WS predictionEvents \\- Prediction Events (channel=predictionEvents \\- Prediction Events)",
       "source_status": "official inventory",
-      "status": "superseded",
+      "status": "unavailable",
       "rust": false,
       "python_sync": false,
       "python_async": false,
       "methods": [],
-      "note": "Inventory heading is the predictionEvents field inside exchangeInfo, not a WebSocket channel. Covered by REST get_prediction_exchange_info (row 3634).",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "note": "Inventory heading is the predictionEvents field inside exchangeInfo, not a WebSocket channel. Its REST route, GET /api/v3/prediction/exchangeInfo (row 3634), returned HTTP 404 on 2026-11-18. Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md), so dcex no longer covers it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/eeddec8d97cd1250351f62b976973ae2a0d583c5/V3%28Recommended%29/EN/aster-finance-prediction-api.md#L455",
       "http_method": "WS",
       "path": "predictionEvents \\- Prediction Events",
       "host": "aster-finance-prediction-api",
-      "channel": "predictionEvents \\- Prediction Events",
-      "superseded_by": 3634
+      "channel": "predictionEvents \\- Prediction Events"
     },
     {
       "row": 4234,
@@ -103445,18 +103251,13 @@
       "category": "Prediction",
       "endpoint": "GET /api/v3/prediction/transactionHistory",
       "source_status": "supported",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "get_prediction_transaction_history"
-      ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
-      "evidence": [
-        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
-        "tests/unit/test_aster_endpoint_coverage.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Aster removed the prediction API on 2026-11-02 (api-docs CHANGELOG, https://github.com/asterdex/api-docs/blob/master/CHANGELOG.md); this route returned HTTP 404 on 2026-11-17, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-prediction-api.md#query-transaction-records",
       "http_method": "GET",
       "path": "/api/v3/prediction/transactionHistory",

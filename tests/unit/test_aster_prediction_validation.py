@@ -15,7 +15,14 @@ def test_aster_prediction_requires_plain_decimals(quantity):
         client = Client(**_client_kwargs(base))
         try:
             with pytest.raises(ValueError):
-                client.create_prediction_mint(symbol="BTCUP", quantity=quantity)
+                client.create_prediction_order(
+                    symbol="BTCUP",
+                    side="BUY",
+                    type_="LIMIT",
+                    time_in_force="GTC",
+                    quantity=quantity,
+                    price="1",
+                )
         finally:
             client.close()
         assert received.empty()

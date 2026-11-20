@@ -244,33 +244,6 @@
           }
         }
       },
-      "create_prediction_burn": {
-        "type": "object",
-        "properties": {
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "create_prediction_merge": {
-        "type": "object",
-        "properties": {
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "create_prediction_mint": {
-        "type": "object",
-        "properties": {
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
       "create_prediction_order": {
         "type": "object",
         "properties": {
@@ -295,15 +268,6 @@
             "format": "decimal"
           },
           "stop_price": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "create_prediction_split": {
-        "type": "object",
-        "properties": {
-          "quantity": {
             "type": "string",
             "format": "decimal"
           }
@@ -2352,15 +2316,6 @@
         }
       },
       "get_bfusd_subscription_history": {
-        "type": "object",
-        "properties": {
-          "size": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "get_cloud_mining_payment_and_refund_history": {
         "type": "object",
         "properties": {
           "size": {
@@ -7160,33 +7115,6 @@
           "collateralCoin": {
             "type": "string",
             "description": "get_flexible_loan_liquidation_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_stable_loan_borrow_history": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "get_stable_loan_borrow_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_stable_loan_repayment_history": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "get_stable_loan_repayment_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_stable_loan_ltv_adjustment_history": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "get_stable_loan_ltv_adjustment_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
           }
         }
       },
