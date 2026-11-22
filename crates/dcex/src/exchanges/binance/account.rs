@@ -80,7 +80,6 @@ impl BinanceClient {
         push_optional(&mut params, "incomeType", request.income_type);
         push_optional_display(&mut params, "startTime", request.start_time);
         push_optional_display(&mut params, "endTime", request.end_time);
-        push_optional_display(&mut params, "page", request.page);
         push_optional_display(&mut params, "limit", request.limit);
         self.request(
             HttpMethod::Get,

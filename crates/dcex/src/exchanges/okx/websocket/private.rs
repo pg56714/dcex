@@ -313,8 +313,14 @@ impl OkxPrivateWebSocket {
         .await
     }
 
+    /// OKX closes a connection that sees no traffic for 30 seconds; send this on a timer
+    /// shorter than that. OKX answers with a text `pong`, which `recv` skips.
+    pub async fn ping(&mut self) -> Result<()> {
+        self.connection.send_text("ping").await
+    }
+
     pub async fn recv(&mut self) -> Result<Value> {
-        self.connection.recv_json().await
+        self.connection.recv_json_skipping(&["pong"]).await
     }
 
     /// Send a complete documented subscription, preserving extraParams and algoId.

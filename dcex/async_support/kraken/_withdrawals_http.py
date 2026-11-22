@@ -15,7 +15,12 @@ class AccountHTTPWithdrawalsHTTP(HTTPManager):
         currency: str,
         sourceWallet: str | None = None,
     ) -> dict[str, Any]:
-        """Withdraw funds from Kraken Futures to the Spot wallet."""
+        """
+        Withdraw funds from Kraken Futures to the Spot wallet.
+
+        Kraken deprecated POST /derivatives/api/v3/withdrawal and removes it on 30 November
+        2026; move funds to Spot with futures_wallet_transfer(toAccount="spot") instead.
+        """
         return await self._native_private(
             "withdraw_futures_to_spot_wallet",
             self._native_params(

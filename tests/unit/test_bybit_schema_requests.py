@@ -92,6 +92,28 @@ async def test_full_official_request_and_signature(case, asynchronous):
         ),
         ("submit_event_quote", {"symbol": "ETH", "amount": "1"}, "orderLinkId.*required"),
         (
+            "submit_event_quote",
+            {
+                "symbol": "ETH",
+                "orderLinkId": "q1",
+                "grossPayoutRatio": "0.5",
+                "amount": "1",
+                "cancelAfterMs": "-1",
+            },
+            "cancelAfterMs must be 0 or a positive",
+        ),
+        (
+            "submit_event_quote",
+            {
+                "symbol": "ETH",
+                "orderLinkId": "q1",
+                "grossPayoutRatio": "0.5",
+                "amount": "1",
+                "cancelAfterMs": "1.5",
+            },
+            "integer",
+        ),
+        (
             "set_mmp_config",
             {
                 "baseCoin": "BTC",
@@ -117,3 +139,37 @@ def test_invalid_request_rejected_without_transport(name, params, error):
         getattr(client, "public_request_json" if public else "private_request_json")(
             name, list(params.items())
         )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+async def test_event_quote_sends_cancel_after_ms_as_a_json_integer(asynchronous):
+    from dcex.async_support.bybit.client import Client as AsyncClient
+    from dcex.bybit.client import Client
+
+    with _http_server({"retCode": 0, "retMsg": "OK", "result": {}}) as (base, received):
+        client = (AsyncClient if asynchronous else Client)(
+            api_key="api-key",
+            api_secret="api-secret",
+            sync_server_time=False,
+            preload_product_table=False,
+        )
+        if asynchronous:
+            await client.async_init()
+        client._native_client = _native_client(base)
+        try:
+            result = client.submit_event_quote(
+                symbol="ETHUSDT-28AUG26-2450-2570-OUT",
+                order_link_id="q1",
+                gross_payout_ratio="0.5",
+                amount="100",
+                cancel_after_ms=0,
+            )
+            if inspect.isawaitable(result):
+                await result
+        finally:
+            result = client.close()
+            if inspect.isawaitable(result):
+                await result
+        request = received.get(timeout=10)
+    assert json.loads(request["body"])["cancelAfterMs"] == 0

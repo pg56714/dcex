@@ -27,6 +27,16 @@ async fn logged_in(path: &str) -> (BitgetPrivateWebSocket, TestPeer) {
 }
 
 #[tokio::test]
+async fn recv_skips_the_text_pong_reply_to_ping() {
+    let (mut ws, mut peer) = logged_in("/v3/ws/private").await;
+    ws.ping().await.unwrap();
+    assert_eq!(peer.next_text().await, "ping");
+    peer.push("pong");
+    peer.push_json(&json!({"event": "subscribe", "arg": {"instType": "UTA", "topic": "order"}}));
+    assert_eq!(ws.recv().await.unwrap()["event"], "subscribe");
+}
+
+#[tokio::test]
 async fn uta_topics_and_reality_order_books() {
     let (mut ws, mut peer) = logged_in("/v3/ws/private").await;
     assert!(ws.is_uta_v3());

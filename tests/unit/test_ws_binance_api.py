@@ -6,12 +6,22 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import hmac
+import json
 from typing import Any
 
 import pytest
 from aiohttp import WSMsgType, web
 
 from dcex.ws.binance import FuturesApiClient, SpotApiClient
+
+
+def _signed_value(value: object) -> str:
+    if isinstance(value, bool):
+        return str(value).lower()
+    if isinstance(value, dict):
+        # Binance signs the user data filter as compact JSON with sorted keys.
+        return json.dumps(value, separators=(",", ":"), sort_keys=True)
+    return str(value)
 
 
 @pytest.mark.asyncio
@@ -31,8 +41,7 @@ async def test_signed_api_and_concurrent_receive(futures: bool) -> None:
             signature = params.pop("signature", None)
             if data["method"] not in {"depth", "userDataStream.start"}:
                 payload = "&".join(
-                    f"{key}={str(value).lower() if isinstance(value, bool) else value}"
-                    for key, value in sorted(params.items())
+                    f"{key}={_signed_value(value)}" for key, value in sorted(params.items())
                 )
                 assert (
                     signature == hmac.new(b"secret", payload.encode(), hashlib.sha256).hexdigest()
@@ -119,6 +128,9 @@ async def test_signed_api_and_concurrent_receive(futures: bool) -> None:
             await client.subscribe_user_data()
             await client.recv()
             assert received[-1]["method"] == "userDataStream.subscribe.signature"
+            await client.subscribe_user_data({"filter": {"x": ["TRADE"], "e": ["executionReport"]}})
+            await client.recv()
+            assert list(received[-1]["params"]["filter"]) == ["e", "x"]
     finally:
         if pending is not None and not pending.done():
             pending.cancel()

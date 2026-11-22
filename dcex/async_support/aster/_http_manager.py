@@ -38,6 +38,9 @@ class HTTPManager(BaseHTTPManager):
     logger: logging.Logger | None = field(default=None)
     ptm: ProductTableManager = field(init=False)
     preload_product_table: bool = field(default=True)
+    # Aster nonceWindow in milliseconds (1-60000): signed writes not processed within this
+    # deadline are rejected (-4227) instead of executing late. None leaves requests unchanged.
+    nonce_window: int | None = field(default=None)
     _native_client: Any | None = field(default=None, init=False, repr=False)
 
     async def async_init(self) -> Self:
@@ -67,6 +70,7 @@ class HTTPManager(BaseHTTPManager):
                 spot_base_url=self.spot_base_url,
                 futures_base_url=self.futures_base_url,
                 prediction_base_url=self.prediction_base_url,
+                nonce_window=self.nonce_window,
             )
         if self.preload_product_table:
             self.ptm = await ProductTableManager.get_instance(Common.ASTER)

@@ -3,6 +3,15 @@ use super::api_schema::{Field, Kind};
 use crate::Result;
 use serde_json::{Map, Value};
 
+fn non_empty_strings(value: &Value) -> bool {
+    value.as_array().is_some_and(|items| {
+        !items.is_empty()
+            && items
+                .iter()
+                .all(|item| item.as_str().is_some_and(|text| !text.is_empty()))
+    })
+}
+
 pub(super) fn validate(
     market: BinanceWebSocketApiMarket,
     method: &str,
@@ -49,10 +58,19 @@ pub(super) fn validate(
                     .is_ok()
             }
             Kind::Bool => value.is_boolean(),
-            Kind::Strings => value.as_array().is_some_and(|v| {
-                !v.is_empty() && v.iter().all(|v| v.as_str().is_some_and(|v| !v.is_empty()))
+            Kind::Strings => non_empty_strings(value),
+            Kind::Filter => value.as_object().is_some_and(|filter| {
+                !filter.is_empty()
+                    && filter.iter().all(|(key, values)| {
+                        matches!(key.as_str(), "a" | "e" | "s" | "x") && non_empty_strings(values)
+                    })
             }),
         };
+        if !valid && matches!(field.kind, Kind::Filter) {
+            return Err(invalid(
+                "filter must be a non-empty object keyed by a, e, s or x, each a non-empty array of non-empty strings",
+            ));
+        }
         if !valid {
             return Err(invalid(&format!(
                 "invalid JSON type or value for {key}; decimal amounts must be positive strings and integers must be JSON numbers"
@@ -211,9 +229,9 @@ pub(super) fn validate(
             if !params["callbackRate"]
                 .as_str()
                 .and_then(|s| s.parse::<f64>().ok())
-                .is_some_and(|v| (0.1..=10.0).contains(&v))
+                .is_some_and(|v| (0.1..=20.0).contains(&v))
             {
-                return Err(invalid("callbackRate must be 0.1..=10"));
+                return Err(invalid("callbackRate must be 0.1..=20"));
             }
         } else {
             any(params, &["triggerPrice"])?;

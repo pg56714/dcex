@@ -135,6 +135,17 @@ fn validate_conditions(path: &str, body: &Map<String, Value>) -> Result<()> {
             return Err(invalid("exportFileType must be orc or csv"));
         }
     }
+    // 0 means the instrument's quoteMaxValidMs, which also caps any other value.
+    if path == "/v5/event/quotes"
+        && body
+            .get("cancelAfterMs")
+            .and_then(Value::as_i64)
+            .is_some_and(|ms| ms < 0)
+    {
+        return Err(invalid(
+            "cancelAfterMs must be 0 or a positive number of milliseconds",
+        ));
+    }
     if path == "/v5/asset/withdraw/create" {
         if body.get("forceChain").and_then(Value::as_i64) != Some(2) {
             require("chain")?;

@@ -158,12 +158,6 @@ impl HyperliquidClient {
                 payload["tokenId"] = id.to_ascii_lowercase().into();
                 payload
             }
-            "get_user_dex_abstraction" => {
-                params.ensure_allowed(&["user"])?;
-                let mut payload = json!({"type":"userDexAbstraction"});
-                payload["user"] = params.address("user")?.into();
-                payload
-            }
             "get_user_abstraction" => {
                 params.ensure_allowed(&["user"])?;
                 let mut payload = json!({"type":"userAbstraction"});

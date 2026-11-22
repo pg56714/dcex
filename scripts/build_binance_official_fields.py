@@ -19,6 +19,23 @@ OUTPUT = ROOT / "crates/dcex/src/exchanges/binance/official_fields.rs"
 DOCUMENTED_EXTRAS = {
     # https://developers.binance.com/docs/margin_trading/trade/Query-Special-Key
     ("GET", "/sapi/v1/margin/apiKey"): ["apiKey"],
+    # Derivatives change log 2026-10-15: route a collection to one wallet.
+    ("POST", "/papi/v1/asset-collection"): ["amount", "futureType"],
+    ("POST", "/sapi/v1/portfolio/asset-collection"): ["amount", "futureType"],
+    # Sub-account change log 2026-10-27: FIX API permissions.
+    ("POST", "/sapi/v1/sub-account/subAccountApi"): ["canFixApiTrading", "canFixApiReading"],
+    ("POST", "/sapi/v1/sub-account/subAccountApiPermission"): [
+        "canFixApiTrading",
+        "canFixApiReading",
+    ],
+}
+# Fields the SDK inventory still lists but Binance no longer supports.
+RETIRED_FIELDS = {
+    # Derivatives change log: `page` is gone (2026-10-16 USD-M/COIN-M, 2026-10-28 PM).
+    ("GET", "/fapi/v1/income"): ["page"],
+    ("GET", "/dapi/v1/income"): ["page"],
+    ("GET", "/papi/v1/um/income"): ["page"],
+    ("GET", "/papi/v1/cm/income"): ["page"],
 }
 
 
@@ -43,6 +60,10 @@ def main() -> None:
         fields[(op["method"], op["path"])].update(comparable(p["name"]) for p in op["parameters"])
     for endpoint, extras in DOCUMENTED_EXTRAS.items():
         fields[endpoint].update(comparable(name) for name in extras)
+    for endpoint, retired in RETIRED_FIELDS.items():
+        if endpoint not in fields:
+            raise SystemExit(f"retired fields listed for an unknown endpoint: {endpoint}")
+        fields[endpoint].difference_update(comparable(name) for name in retired)
     arms = []
     for (method, path), names in sorted(fields.items()):
         listed = ", ".join(json.dumps(name) for name in sorted(names))

@@ -12,7 +12,6 @@
       "incomeType",
       "startTime",
       "endTime",
-      "page",
       "limit",
       "recvWindow"
     ],
@@ -45,12 +44,6 @@
       },
       {
         "key": "endTime",
-        "kind": "i",
-        "required": false,
-        "choices": []
-      },
-      {
-        "key": "page",
         "kind": "i",
         "required": false,
         "choices": []

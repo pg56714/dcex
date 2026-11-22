@@ -148,6 +148,8 @@
       "ipAddress",
       "thirdPartyName",
       "publicKey",
+      "canFixApiTrading",
+      "canFixApiReading",
       "recvWindow"
     ],
     "fields": [
@@ -214,6 +216,18 @@
       {
         "key": "publicKey",
         "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canFixApiTrading",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canFixApiReading",
+        "kind": "b",
         "required": false,
         "choices": []
       },
@@ -363,6 +377,8 @@
       "canFuturesTrade",
       "canUniversalTransfer",
       "canVanillaOptions",
+      "canFixApiTrading",
+      "canFixApiReading",
       "recvWindow"
     ],
     "fields": [
@@ -404,6 +420,18 @@
       },
       {
         "key": "canVanillaOptions",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canFixApiTrading",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canFixApiReading",
         "kind": "b",
         "required": false,
         "choices": []

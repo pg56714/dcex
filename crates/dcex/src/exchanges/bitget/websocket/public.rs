@@ -245,8 +245,9 @@ impl BitgetPublicWebSocket {
         Ok(arg)
     }
 
+    /// The next JSON event; the text `pong` Bitget sends in reply to `ping` is skipped.
     pub async fn recv(&mut self) -> Result<Value> {
-        self.connection.recv_json().await
+        self.connection.recv_json_skipping(&["pong"]).await
     }
 
     pub async fn recv_bytes(&mut self) -> Result<Vec<u8>> {

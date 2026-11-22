@@ -1121,6 +1121,49 @@ def test_single_orders_accept_lowercase_side(
     assert pairs["side"] == "BUY"
 
 
+def test_transaction_and_income_types_follow_the_official_lists(
+    server: tuple[str, queue.Queue[dict[str, Any]]],
+) -> None:
+    base_url, received = server
+    _drain(received)
+    client = Client(**_client_kwargs(base_url))
+    try:
+        # Aster documents its transaction-type list as not exhaustive.
+        client.get_spot_transaction_history(type_="USD1_AIRDROP")
+        client.get_futures_income(incomeType="AUTO_EXCHANGE")
+        sent = [parse_qsl(request["path"].partition("?")[2]) for request in _drain(received)]
+        assert ("type", "USD1_AIRDROP") in sent[0]
+        assert ("incomeType", "AUTO_EXCHANGE") in sent[1]
+        with pytest.raises(ValueError, match="transaction type"):
+            client.get_spot_transaction_history(type_="transfer")
+        with pytest.raises(ValueError, match="incomeType"):
+            client.get_futures_income(incomeType="USER_REBATE")
+        for income in ("TRANSFER", "WELCOME_BONUS"):
+            with pytest.raises(ValueError, match="cannot be filtered by symbol"):
+                client.get_futures_income(product_symbol=SWAP, incomeType=income)
+    finally:
+        client.close()
+    assert _drain(received) == []
+
+
+def test_nonce_window_reaches_signed_writes_only(
+    server: tuple[str, queue.Queue[dict[str, Any]]],
+) -> None:
+    base_url, received = server
+    _drain(received)
+    with pytest.raises(ValueError):
+        Client(**_client_kwargs(base_url), nonce_window=60_001)
+    client = Client(**_client_kwargs(base_url), nonce_window=5000)
+    try:
+        client.noop_futures(nonce=client.reserve_nonce())
+        client.get_futures_balance()
+    finally:
+        client.close()
+    write, read = _drain(received)
+    assert "nonceWindow=5000" in (write["path"] + write["body"])
+    assert "nonceWindow" not in (read["path"] + read["body"])
+
+
 def test_cancel_without_order_identifier_raises_locally(
     server: tuple[str, queue.Queue[dict[str, Any]]],
 ) -> None:

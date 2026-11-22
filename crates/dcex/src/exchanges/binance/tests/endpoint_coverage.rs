@@ -3665,12 +3665,6 @@ fn remaining_account_and_market_endpoints_use_documented_routes() {
             "/sapi/v1/asset/assetDividend",
         ),
         private(
-            "wallet_dust_convert",
-            &[("asset", "USDT")],
-            "POST",
-            "/sapi/v1/asset/dust-convert/convert",
-        ),
-        private(
             "wallet_dust_convertible_assets",
             &[("targetAsset", "BNB")],
             "POST",

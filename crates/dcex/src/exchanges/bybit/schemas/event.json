@@ -440,6 +440,13 @@
         "type": "string",
         "required": true,
         "description": "Amount for this quote (settle coin)"
+      },
+      {
+        "name": "cancelAfterMs",
+        "python_name": "cancel_after_ms",
+        "type": "integer",
+        "required": false,
+        "description": "Cancel the quote after this many milliseconds. `0` uses the instrument's `quoteMaxValidMs`; a non-zero value must not exceed it"
       }
     ],
     "example": {

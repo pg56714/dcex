@@ -236,6 +236,18 @@ impl PythonOkxPublicWebSocketClient {
         })
     }
 
+    fn ping<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .ping()
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
         future_into_py(py, async move {
@@ -489,6 +501,18 @@ impl PythonOkxPrivateWebSocketClient {
     fn is_logged_in(&self, py: Python<'_>) -> PyResult<bool> {
         let client = self.client.lock_sync(py)?;
         Ok(client.is_logged_in())
+    }
+
+    fn ping<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .ping()
+                .await
+                .map_err(to_py_runtime_error)
+        })
     }
 
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {

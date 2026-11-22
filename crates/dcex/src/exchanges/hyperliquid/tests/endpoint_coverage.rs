@@ -138,6 +138,60 @@ fn private_payload(method: &'static str, params: &[(&str, &str)]) -> Recorded {
 }
 
 #[test]
+fn rejected_actions_and_orders_inside_http_200_are_errors() {
+    let order = [
+        ("product_symbol", ETH),
+        ("isBuy", "false"),
+        ("price", "1800"),
+        ("size", "0.1"),
+        ("reduceOnly", "true"),
+        ("triggerPx", "1850"),
+        ("tpsl", "sl"),
+        ("isMarket", "true"),
+        ("grouping", "positionTpsl"),
+    ];
+    let place = |response: &'static str| {
+        let (base_url, server) = serve_once(response);
+        let client = signing_client(base_url);
+        let params = pairs(&order);
+        let result =
+            crate::http::block_on(
+                async move { client.private_request("place_order", params).await },
+            );
+        server.join().expect("server");
+        result
+    };
+    // The whole action rejected.
+    let error = place(r#"{"status":"err","response":"User or API Wallet 0xabab does not exist."}"#)
+        .expect_err("rejected action");
+    assert!(error.to_string().contains("does not exist"), "{error}");
+    // One order rejected inside an accepted action.
+    let error = place(
+        r#"{"status":"ok","response":{"type":"order","data":{"statuses":[{"error":"Order must have minimum value of $10."}]}}}"#,
+    )
+    .expect_err("rejected order");
+    assert!(
+        error
+            .to_string()
+            .contains("minimum value of $10. (1 of 1 items failed)"),
+        "{error}"
+    );
+    // A partly rejected batch keeps every item's result.
+    let mixed = r#"{"status":"ok","response":{"type":"order","data":{"statuses":[{"resting":{"oid":7}},{"error":"Insufficient margin to place order."}]}}}"#;
+    match place(mixed).expect_err("partly rejected") {
+        crate::DcexError::ExchangeResponse { message, data, .. } => {
+            assert!(message.contains("(1 of 2 items failed)"), "{message}");
+            assert_eq!(data["response"]["data"]["statuses"][0]["resting"]["oid"], 7);
+        }
+        other => panic!("unexpected error: {other:?}"),
+    }
+    // Accepted items pass through unchanged.
+    let ok = r#"{"status":"ok","response":{"type":"order","data":{"statuses":[{"resting":{"oid":7}}]}}}"#;
+    let data = place(ok).expect("accepted").data;
+    assert_eq!(data["response"]["data"]["statuses"][0]["resting"]["oid"], 7);
+}
+
+#[test]
 fn info_requests_match_official_request_types() {
     #[allow(clippy::type_complexity)]
     let cases: Vec<(&'static str, Vec<(&str, &str)>, Value)> = vec![
@@ -234,11 +288,6 @@ fn info_requests_match_official_request_types() {
             "get_token_details",
             vec![("tokenId", "0x00000000000000000000000000000000")],
             json!({"type": "tokenDetails", "tokenId": "0x00000000000000000000000000000000"}),
-        ),
-        (
-            "get_user_dex_abstraction",
-            vec![("user", "0xabababababababababababababababababababab")],
-            json!({"type": "userDexAbstraction", "user": "0xabababababababababababababababababababab"}),
         ),
         (
             "get_user_abstraction",
@@ -1449,15 +1498,13 @@ fn spot_market_orders_price_from_spot_mids() {
 
 #[test]
 fn abstraction_queries_preserve_scalar_results() {
-    for (method, response, expected) in [
-        ("get_user_dex_abstraction", "true", json!(true)),
-        (
-            "get_user_abstraction",
-            "\"portfolioMargin\"",
-            json!("portfolioMargin"),
-        ),
+    // userAbstraction answers with a bare JSON string such as "dexAbstraction".
+    for (response, expected) in [
+        ("\"portfolioMargin\"", json!("portfolioMargin")),
+        ("\"dexAbstraction\"", json!("dexAbstraction")),
     ] {
-        let (_, data) = public_payload_with_response(method, &[("user", USER)], response);
+        let (_, data) =
+            public_payload_with_response("get_user_abstraction", &[("user", USER)], response);
         assert_eq!(data, expected);
     }
 }

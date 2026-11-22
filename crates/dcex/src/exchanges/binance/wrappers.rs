@@ -211,7 +211,6 @@ mod schema_methods {
     wallet_daily_account_snapshot(kind_type => "type"),
     wallet_asset_detail(),
     wallet_asset_dividend_record(),
-    wallet_dust_convert(asset => "asset"),
     wallet_dust_convertible_assets(target_asset => "targetAsset"),
     wallet_dust_transfer(asset => "asset"),
     wallet_dustlog(),

@@ -262,6 +262,15 @@ impl BingxClient {
             for key in ["entryPrice", "tpPrice", "slPrice"] {
                 validate_positive_number(params, key)?;
             }
+            // BingX change log 2026-10-20: orderType sets how the TP/SL orders execute.
+            if let Some(order_type) = params.get("orderType") {
+                if !matches!(order_type, "LIMIT" | "MARKET") {
+                    return Err(invalid("signal orderType must be LIMIT or MARKET"));
+                }
+                if params.get("tpPrice").is_none() && params.get("slPrice").is_none() {
+                    return Err(invalid("signal orderType requires tpPrice or slPrice"));
+                }
+            }
             validate_u64_range(params, "sizePct", 1, 100)?;
             validate_u64_range(params, "leverage", 1, u64::MAX)?;
         }

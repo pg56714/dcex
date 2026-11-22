@@ -77,8 +77,22 @@ async fn market_methods_use_documented_paths() {
             ],
         )
         .await,
-        "GET /api/v1/info/BTC-USD/open-interests?interval=P1H&startTime=100&endTime=200&limit=10 HTTP/1.1",
+        // Extended documents P1H but answers it with HTTP 500; the API serves PT1H.
+        "GET /api/v1/info/BTC-USD/open-interests?interval=PT1H&startTime=100&endTime=200&limit=10 HTTP/1.1",
     );
+    for interval in ["PT1H", "P1D"] {
+        let line = public_request(
+            "get_open_interest",
+            vec![
+                ("market".to_string(), "BTC-USD".to_string()),
+                ("interval".to_string(), interval.to_string()),
+                ("startTime".to_string(), "100".to_string()),
+                ("endTime".to_string(), "200".to_string()),
+            ],
+        )
+        .await;
+        assert!(line.contains(&format!("interval={interval}&")), "{line}");
+    }
 }
 
 #[tokio::test]

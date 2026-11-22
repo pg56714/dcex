@@ -4711,19 +4711,6 @@
           }
         }
       },
-      "wallet_dust_convert": {
-        "type": "object",
-        "properties": {
-          "dustQuotaAssetToTargetAssetPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "dust_quota_asset_to_target_asset_price": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
       "wallet_dust_convertible_assets": {
         "type": "object",
         "properties": {
@@ -7402,6 +7389,24 @@
           "collateral_account_id": {
             "type": "integer",
             "description": "For check vip loan collateral account, selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
+      "pm_fund_collection_by_asset": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "pm_pro_fund_collection_by_asset": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       }
@@ -10119,6 +10124,14 @@
           "pxAmendType": {
             "type": "string",
             "description": "place_uta_order/pxAmendType: selects whether Bitget may amend an out-of-band limit price, using documented yes or no."
+          },
+          "slippageTolerance": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "slippage_tolerance": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },

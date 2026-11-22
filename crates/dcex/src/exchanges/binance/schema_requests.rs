@@ -369,6 +369,15 @@ fn validate(endpoint: &Endpoint, p: &PublicParams) -> Result<()> {
     if path.starts_with("/sapi/v1/asset/dust") {
         p.optional_one_of("accountType", &["SPOT", "MARGIN"])?;
     }
+    // Derivatives change log 2026-10-15: amount and futureType route a collection to one
+    // wallet, and Binance takes them only together.
+    if matches!(
+        path,
+        "/papi/v1/asset-collection" | "/sapi/v1/portfolio/asset-collection"
+    ) && p.get("amount").is_some() != p.get("futureType").is_some()
+    {
+        return Err(invalid("amount and futureType must be sent together"));
+    }
     if path.starts_with("/api/v3/sor/order") {
         if p.get("type") == Some("LIMIT") {
             p.required("price")?;

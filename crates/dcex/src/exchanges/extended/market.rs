@@ -143,17 +143,22 @@ impl ExtendedClient {
                     &params,
                     &["interval", "startTime", "endTime", "limit"],
                 )?;
-                params.required_one_of("interval", &["P1H", "P1D"])?;
+                // Extended documents P1H and P1D, but answers P1H with HTTP 500 and serves the
+                // ISO 8601 hour PT1H, so both hourly spellings are sent as PT1H.
+                params.required_one_of("interval", &["P1H", "PT1H", "P1D"])?;
                 params.required_u64_range("startTime", 0, u64::MAX)?;
                 params.required_u64_range("endTime", 0, u64::MAX)?;
                 params.ensure_time_order("startTime", "endTime")?;
                 params.optional_u64_range("limit", 1, 300)?;
                 let market = self.required_market(&params)?;
-                self.public_get(
-                    &format!("/api/v1/info/{market}/open-interests"),
-                    params.only(&["interval", "startTime", "endTime", "limit"]),
-                )
-                .await
+                let mut query = params.only(&["interval", "startTime", "endTime", "limit"]);
+                for (key, value) in &mut query {
+                    if key == "interval" && value == "P1H" {
+                        *value = "PT1H".to_string();
+                    }
+                }
+                self.public_get(&format!("/api/v1/info/{market}/open-interests"), query)
+                    .await
             }
             "get_asset_index_price" => {
                 params.ensure_allowed(&["asset"], &[])?;

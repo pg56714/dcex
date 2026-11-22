@@ -154,6 +154,10 @@ client = Client(perp_dexs=["xyz"])
 table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 ```
 
+## 批次結果
+
+交易所的回應表示請求失敗時，dcex 會拋出 `FailedRequestError`：包括頂層錯誤碼或狀態、OKX 批次代碼 `1`（全部失敗）與 `2`（部分失敗），以及 statuses 含 `error` 的 Hyperliquid 下單、撤單或改單操作。OKX 或 Hyperliquid 批次部分失敗時，`response_data` 保留每一筆的結果，可據此確認哪些項目已成功。交易所接受整個批次並逐筆回報結果時（Bybit `retExtInfo`、Bitget、BingX、MEXC、Kraken、Aster、Backpack、Lighter、Ondo、Arcus），回應會原樣傳回，需逐筆檢查。Binance 期貨與期權批次回傳 `{"ok": [...], "errors": [...]}`，每一筆含該項目的 `index` 與 `response`。
+
 ## Lighter nonce
 
 所有 Lighter 交易方法都接受 `nonce`。不帶時，dcex 會向交易所查詢下一個 nonce，每筆交易多一次請求；同一程序內，同一把 API key 的這類交易會逐筆送出，兩個併發呼叫不會簽到同一個 nonce。交易系統通常自行管理 nonce：
@@ -162,6 +166,16 @@ table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 - 在本地遞增，每筆交易傳入 `nonce=`；多個 task 共用同一把 key 時要加鎖。
 - 交易失敗或出現 nonce 錯誤後，重新讀取 `get_next_nonce`；被拒絕的交易可能不會用掉 nonce。
 - 每個程序使用自己的 `api_key_index`，nonce 才不會互相衝突。
+
+## WebSocket 保活與重新連線
+
+WebSocket 客戶端不會自動重新連線，也不會定時送出心跳；這兩件事由呼叫端負責。
+
+- 持續呼叫 `recv()`：交易所送來的 ping 封包，以及 BingX 的文字 `Ping`，都在 `recv()` 讀取時回應。
+- 交易所要求客戶端送心跳時，以計時器呼叫 `ping()`：OKX 在連線滿 30 秒沒有訊息之前、Bitget 每 30 秒、Bybit 每 20 秒；Hyperliquid 的訂閱可能 60 秒沒有訊息時也要送。在 Python 中，`recv()` 等待時可以從另一個 task 呼叫 `ping()`。OKX 與 Bitget 回覆的文字 `pong` 會被 `recv()` 略過，其他回覆則以事件形式收到。
+- 在客戶端的 `timeout`（預設 10 秒）內沒有收到任何訊息時，`recv()` 會拋出 `RuntimeError`；連線仍然開著，再呼叫一次 `recv()` 即可。
+- 連線中斷時 `recv()` 會拋出例外；交易所關閉連線時，對客戶端的 `async for` 迴圈會結束。呼叫 `connect()` 開啟新連線：它會重新登入，或建立新的 listen key 或 token，但新連線沒有任何訂閱，需要重新訂閱。交易所也會主動關閉長時間的連線，例如 Binance 在 24 小時後。
+- listen key（Binance、Aster、MEXC 與 BingX 的私人資料流）在最後一次延長後 60 分鐘失效；約每 30 分鐘呼叫一次 `keep_alive()`。
 
 ## 更多範例與開發
 

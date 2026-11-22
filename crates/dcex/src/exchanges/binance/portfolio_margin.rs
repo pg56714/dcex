@@ -841,9 +841,9 @@ impl BinanceClient {
                         .map_err(|_| {
                             DcexError::InvalidInput("invalid Binance PM callbackRate".into())
                         })?;
-                    if !(0.1..=10.0).contains(&rate) {
+                    if !(0.1..=20.0).contains(&rate) {
                         return Err(DcexError::InvalidInput(
-                            "Binance PM callbackRate must be between 0.1 and 10".into(),
+                            "Binance PM callbackRate must be between 0.1 and 20".into(),
                         ));
                     }
                     if let Some(price) = params.get("activatePrice") {
@@ -1366,7 +1366,14 @@ impl BinanceClient {
             }
             "set_pm_um_leverage" | "set_pm_cm_leverage" => {
                 params.ensure_allowed(&["product_symbol", "leverage", "recvWindow"])?;
-                params.optional_u64_range("leverage", 1, 125)?;
+                // UM leverage caps are per symbol (bracket 1 initialLeverage, e.g. 150 for
+                // BTCUSDT; derivatives change log 2026-10-09); COIN-M keeps 125.
+                let max = if method_name == "set_pm_um_leverage" {
+                    u64::MAX
+                } else {
+                    125
+                };
+                params.optional_u64_range("leverage", 1, max)?;
                 params.required("leverage")?;
                 let path = if method_name == "set_pm_um_leverage" {
                     PM_UM_LEVERAGE

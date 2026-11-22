@@ -104,10 +104,17 @@ class PublicClient(AsyncWebSocketMixin):
         """Subscribe to kline events for a product."""
         await self._native_client.subscribe_klines(product_symbol, interval)
 
+    async def ping(self) -> None:
+        """Send OKX's text ping; OKX closes connections idle for 30 seconds."""
+        await self._native_client.ping()
+
     async def recv(self) -> dict[str, Any] | list[Any]:
-        """Receive and decode one WebSocket event."""
-        body = await self._native_client.recv()
-        event = json.loads(bytes(body))
+        """Receive and decode one WebSocket event, skipping the text ``pong`` reply."""
+        while True:
+            body = bytes(await self._native_client.recv())
+            if body.strip() != b"pong":
+                break
+        event = json.loads(body)
         if isinstance(event, dict | list):
             return event
         raise RuntimeError(f"Unexpected OKX WebSocket event payload: {event!r}")
@@ -252,10 +259,17 @@ class PrivateClient(AsyncWebSocketMixin):
         """Return whether login has been acknowledged."""
         return bool(self._native_client.is_logged_in())
 
+    async def ping(self) -> None:
+        """Send OKX's text ping; OKX closes connections idle for 30 seconds."""
+        await self._native_client.ping()
+
     async def recv(self) -> dict[str, Any] | list[Any]:
-        """Receive and decode one WebSocket event."""
-        body = await self._native_client.recv()
-        event = json.loads(bytes(body))
+        """Receive and decode one WebSocket event, skipping the text ``pong`` reply."""
+        while True:
+            body = bytes(await self._native_client.recv())
+            if body.strip() != b"pong":
+                break
+        event = json.loads(body)
         if isinstance(event, dict | list):
             return event
         raise RuntimeError(f"Unexpected OKX WebSocket event payload: {event!r}")

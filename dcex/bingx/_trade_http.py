@@ -1317,7 +1317,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         *,
         currency: str | None = None,
         order_id: int | None = None,
-        last_fill_id: int | None = None,
         page_index: int | None = None,
         page_size: int | None = None,
         recv_window: int | None = None,
@@ -1332,7 +1331,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                         "startTs": "start_ts",
                         "endTs": "end_ts",
                         "orderId": "order_id",
-                        "lastFillId": "last_fill_id",
                         "pageIndex": "page_index",
                         "pageSize": "page_size",
                         "recvWindow": "recv_window",
@@ -1829,9 +1827,13 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         sl_price: str | None = None,
         leverage: int | None = None,
         size_pct: int | None = None,
+        order_type: str | None = None,
         recv_window: int | None = None,
     ) -> dict[str, Any]:
         """Publish a perpetual futures signal; ``side`` is ``long`` or ``short``.
+
+        ``order_type`` (``LIMIT``, the default, or ``MARKET``) sets how the take-profit and
+        stop-loss orders execute, so it needs ``tp_price`` or ``sl_price``.
 
         POST /openApi/social/v1/swap/signal.
 
@@ -1849,6 +1851,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 slPrice=sl_price,
                 leverage=leverage,
                 sizePct=size_pct,
+                orderType=order_type,
                 recvWindow=recv_window,
             ),
         )

@@ -273,7 +273,9 @@ impl BackpackClient {
                     ],
                     &[],
                 )?;
-                params.optional_one_of("source", &["UnrealizedPnl", "BorrowLend"])?;
+                // Backpack removed the UnrealizedPnl source on 2026-10-19; those payments are
+                // now Lend/Borrow and returned under BorrowLend.
+                params.optional_one_of("source", &["BorrowLend"])?;
                 validate_history_pagination(params)
             }
             "get_borrow_position_history" => {

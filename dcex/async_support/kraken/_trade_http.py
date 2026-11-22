@@ -1328,7 +1328,11 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
     async def get_futures_transfers(
         self, *, last_transfer_time: str | None = None
     ) -> dict[str, Any]:
-        """GET /derivatives/api/v3/transfers (deposits and withdrawals)."""
+        """
+        GET /derivatives/api/v3/transfers (deposits and withdrawals).
+
+        Kraken deprecated this route and removes it on 30 November 2026.
+        """
         return await self._native_private(
             "get_futures_transfers",
             self._native_params(lastTransferTime=last_transfer_time),

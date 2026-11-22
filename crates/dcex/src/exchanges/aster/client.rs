@@ -49,6 +49,8 @@ pub struct AsterClient {
     pub(super) signer_address: Option<String>,
     pub(super) private_key: Option<[u8; 32]>,
     last_nonce: Arc<AtomicU64>,
+    /// Aster's `nonceWindow` request deadline in milliseconds, sent on signed writes.
+    nonce_window: Option<u64>,
     product_table: Option<Arc<ProductTable>>,
     pub(super) symbol_product_type: Option<&'static str>,
 }
@@ -130,6 +132,7 @@ impl AsterClient {
             signer_address,
             private_key: private_key.map(|key| parse_private_key(&key)).transpose()?,
             last_nonce: Arc::new(AtomicU64::new(0)),
+            nonce_window: None,
             product_table: None,
             symbol_product_type: None,
         })
@@ -272,6 +275,22 @@ impl AsterClient {
             )
             .await
     }
+    /// Sends Aster's `nonceWindow` on every signed write request: the sequencer rejects a
+    /// request (`-4227`) that it has not processed within this many milliseconds of the
+    /// request's nonce, and never executes it later. Reads ignore the parameter, and a guarded
+    /// cancel would measure it from the original order's nonce, so neither gets it. `None`, the
+    /// default, leaves requests unchanged. (Unrelated to the local check that a supplied nonce
+    /// is recent.)
+    pub fn with_nonce_window(mut self, milliseconds: Option<u64>) -> Result<Self> {
+        if milliseconds.is_some_and(|value| !(1..=60_000).contains(&value)) {
+            return Err(DcexError::InvalidInput(
+                "Aster nonceWindow must be 1 to 60000 milliseconds".into(),
+            ));
+        }
+        self.nonce_window = milliseconds;
+        Ok(self)
+    }
+
     pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
         self.product_table = Some(product_table.into());
         self
@@ -383,17 +402,17 @@ impl AsterClient {
                     "Signed Aster requests require signer_address and private_key.".to_string(),
                 )
             })?;
+            // Guarded cancellation authenticates with the original order's nonce, even
+            // when that order has rested for more than a minute.
+            let guarded_cancel = method == HttpMethod::Delete
+                && market == AsterMarket::Futures
+                && matches!(
+                    path.as_str(),
+                    "/fapi/v3/guardedCancelOrder" | "/fapi/v3/guardedBatchOrders"
+                );
             let nonce = match nonce {
                 Some(nonce) => {
-                    // Guarded cancellation authenticates with the original order's
-                    // nonce, even when that order has rested for more than a minute.
-                    let original_order_nonce = method == HttpMethod::Delete
-                        && market == AsterMarket::Futures
-                        && matches!(
-                            path.as_str(),
-                            "/fapi/v3/guardedCancelOrder" | "/fapi/v3/guardedBatchOrders"
-                        );
-                    if !original_order_nonce {
+                    if !guarded_cancel {
                         validate_nonce_window(nonce)?;
                         self.last_nonce.fetch_max(nonce, Ordering::Relaxed);
                     }
@@ -402,6 +421,12 @@ impl AsterClient {
                 None => self.next_nonce()?,
             };
             params.push(("nonce".to_string(), nonce.to_string()));
+            if let Some(window) = self.nonce_window
+                && method != HttpMethod::Get
+                && !guarded_cancel
+            {
+                params.push(("nonceWindow".to_string(), window.to_string()));
+            }
             if market == AsterMarket::Futures {
                 let user_address = self.user_address.as_deref().ok_or_else(|| {
                     DcexError::InvalidInput(

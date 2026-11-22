@@ -353,7 +353,11 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
     def enable_agent_dex_abstraction(
         self, *, nonce: int | None = None, expires_after: int | None = None
     ) -> Any:  # noqa: ANN401
-        """Enable DEX abstraction for this agent."""
+        """
+        Enable DEX abstraction for this agent.
+
+        Hyperliquid marks agentEnableDexAbstraction deprecated; prefer set_agent_abstraction.
+        """
         return self._native_private(
             "enable_agent_dex_abstraction",
             self._native_params(nonce=nonce, expiresAfter=expires_after),
@@ -413,7 +417,8 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
     ) -> Any:  # noqa: ANN401
         """
         userDexAbstraction. Supply the documented wallet EIP-712 signature; nonce and chain ID
-        are forwarded unchanged.
+        are forwarded unchanged. Hyperliquid marks this action deprecated; prefer
+        set_user_abstraction.
         """
         return self._native_private(
             "set_user_dex_abstraction_signed",

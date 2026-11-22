@@ -379,9 +379,16 @@ fn conditional_algo_orders() {
     rejects(
         Futures,
         "algoOrder.place",
-        algo(json!({"type": "TRAILING_STOP_MARKET", "quantity": "1", "callbackRate": "11"})),
-        "callbackRate must be 0.1..=10",
+        algo(json!({"type": "TRAILING_STOP_MARKET", "quantity": "1", "callbackRate": "20.5"})),
+        "callbackRate must be 0.1..=20",
     );
+    // Binance raised the trailing-stop maximum from 10 to 20 on 2026-10-23.
+    check(
+        Futures,
+        "algoOrder.place",
+        algo(json!({"type": "TRAILING_STOP_MARKET", "quantity": "1", "callbackRate": "20"})),
+    )
+    .unwrap();
     rejects(
         Futures,
         "algoOrder.place",
@@ -412,4 +419,36 @@ fn order_lists_reuse_the_rest_rules() {
         broken,
         "belowStopPrice or belowTrailingDelta is required",
     );
+}
+
+#[test]
+fn user_data_filter_takes_the_documented_keys_and_string_arrays() {
+    for method in [
+        "userDataStream.subscribe",
+        "userDataStream.subscribe.signature",
+    ] {
+        check(
+            Spot,
+            method,
+            json!({"filter": {"e": ["executionReport", "balanceUpdate"], "x": ["TRADE"]}}),
+        )
+        .unwrap();
+        check(
+            Spot,
+            method,
+            json!({"filter": {"a": ["BTC"], "s": ["BTCUSDT"]}}),
+        )
+        .unwrap();
+        for filter in [
+            json!({}),
+            json!({"e": []}),
+            json!({"e": [""]}),
+            json!({"e": [1]}),
+            json!({"e": "executionReport"}),
+            json!({"q": ["executionReport"]}),
+            json!(["e"]),
+        ] {
+            rejects(Spot, method, json!({"filter": filter}), "filter must be");
+        }
+    }
 }

@@ -120,6 +120,13 @@ BITGET_SPOT = [
     ("qty", "1"),
     ("price", "100"),
 ]
+BITGET_SPOT_MARKET = [
+    ("product_symbol", "BTC-USDT-SPOT"),
+    ("category", "SPOT"),
+    ("side", "buy"),
+    ("orderType", "market"),
+    ("qty", "1"),
+]
 BYBIT = [
     ("product_symbol", "BTC-USDT-SWAP"),
     ("side", "Buy"),
@@ -202,6 +209,25 @@ VALID = [
         "place_uta_order",
         [*BITGET_SPOT, ("autoBorrow", "no"), ("pxAmendType", "yes")],
         {"autoBorrow": "no", "pxAmendType": "yes"},
+    ),
+    (
+        "bitget-uta-bbo-receive-window",
+        _bitget,
+        "place_uta_order",
+        [
+            *BITGET_SWAP,
+            ("bboLevel", "queue1"),
+            ("requestTime", "1700000000000"),
+            ("receiveWindow", "5000"),
+        ],
+        {"bboLevel": "queue1", "requestTime": "1700000000000", "receiveWindow": "5000"},
+    ),
+    (
+        "bitget-uta-market-slippage",
+        _bitget,
+        "place_uta_order",
+        [*BITGET_SPOT_MARKET, ("slippageTolerance", "0.005")],
+        {"slippageTolerance": "0.005"},
     ),
     (
         "okx-amend",
@@ -361,6 +387,30 @@ INVALID = [
     ("bitget-unknown", _bitget, "place_uta_order", [*BITGET_SWAP, ("presetStopLossPrice", "1")]),
     ("bitget-tif", _bitget, "place_uta_order", [*BITGET_SWAP, ("timeInForce", "GTC")]),
     ("bitget-spot-reduce", _bitget, "place_uta_order", [*BITGET_SPOT, ("reduceOnly", "yes")]),
+    (
+        "bitget-bbo-market",
+        _bitget,
+        "place_uta_order",
+        [*BITGET_SPOT_MARKET, ("bboLevel", "queue1")],
+    ),
+    (
+        "bitget-slippage-limit",
+        _bitget,
+        "place_uta_order",
+        [*BITGET_SPOT, ("slippageTolerance", "0.01")],
+    ),
+    (
+        "bitget-slippage-range",
+        _bitget,
+        "place_uta_order",
+        [*BITGET_SPOT_MARKET, ("slippageTolerance", "0.06")],
+    ),
+    (
+        "bitget-window-without-time",
+        _bitget,
+        "place_uta_order",
+        [*BITGET_SPOT, ("receiveWindow", "5000")],
+    ),
     ("bybit-unknown", _bybit, "place_order", [*BYBIT, ("clientOrderId", "c1")]),
     ("bybit-tif", _bybit, "place_order", [*BYBIT, ("timeInForce", "GTX")]),
     (
@@ -438,3 +488,50 @@ def test_bitget_python_wrapper_sends_auto_borrow_and_px_amend_type() -> None:
         fields = _fields(_order_requests(received)[0])
     assert fields["autoBorrow"] == "no"
     assert fields["pxAmendType"] == "yes"
+
+
+def test_bitget_python_wrappers_send_single_order_fields() -> None:
+    import asyncio
+
+    from dcex.async_support.bitget.client import Client as AsyncClient
+    from dcex.bitget.client import Client
+
+    order = {
+        "category": "SPOT",
+        "product_symbol": "BTC-USDT-SPOT",
+        "side": "buy",
+        "order_type": "limit",
+        "qty": "1",
+        "price": "100",
+        "bbo_level": "counterparty1",
+        "request_time": "1700000000000",
+        "receive_window": "5000",
+        "venue": "internal_market",
+    }
+    expected = {
+        "bboLevel": "counterparty1",
+        "requestTime": "1700000000000",
+        "receiveWindow": "5000",
+        "venue": "internal_market",
+    }
+    with _http_server({"code": "00000", "data": {}}) as (base, received):
+        client = Client(
+            api_key="key", api_secret="secret", passphrase="pass", preload_product_table=False
+        )
+        client._native_client = _bitget(base)
+        client.place_uta_order(**order)
+        async_client = AsyncClient(
+            api_key="key", api_secret="secret", passphrase="pass", preload_product_table=False
+        )
+        async_client._native_client = _bitget(base)
+        asyncio.run(
+            async_client.place_uta_order(
+                **{**order, "order_type": "market", "price": None, "bbo_level": None},
+                slippage_tolerance="0.02",
+            )
+        )
+        sync_fields, async_fields = (_fields(r) for r in _order_requests(received))
+    assert {key: sync_fields.get(key) for key in expected} == expected
+    assert async_fields["slippageTolerance"] == "0.02"
+    assert async_fields["requestTime"] == "1700000000000"
+    assert "bboLevel" not in async_fields

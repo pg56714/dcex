@@ -51,6 +51,8 @@ mod wrappers {
 
      ];
      private [
+            /// Moves funds between Futures wallets, or to and from Spot when `fromAccount` or
+            /// `toAccount` is `spot` (needs withdrawal permission).
     futures_wallet_transfer(amount => "amount", from_account => "fromAccount", to_account => "toAccount", unit => "unit"),
     wallet_transfer_to_futures(asset => "asset", amount => "amount")
      ];

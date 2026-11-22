@@ -92,6 +92,11 @@ class MarketHTTP(HTTPManager):
         endTime: int,  # noqa: N803
         limit: int | None = None,
     ) -> Any:  # noqa: ANN401
+        """
+        Open interest history.
+
+        ``interval`` is ``PT1H`` (or the documented ``P1H``) or ``P1D``.
+        """
         return self._native_public(
             "get_open_interest",
             self._native_params(

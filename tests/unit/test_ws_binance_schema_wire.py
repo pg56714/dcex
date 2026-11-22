@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import hmac
+import json
 import re
 from pathlib import Path
 
@@ -31,6 +32,8 @@ def parameters(method, fields):
         "Integer": 7,
         "Bool": True,
         "Strings": ["BTCUSDT"],
+        # Unsorted on purpose: the client must sort the keys before sending and signing.
+        "Filter": {"x": ["TRADE"], "e": ["executionReport"]},
     }
     specific = {
         "symbol": "BTCUSDT",
@@ -73,6 +76,7 @@ def parameters(method, fields):
         "pendingBelowStopPrice",
         "subscriptionId",
         "limit",
+        "filter",
     ]:
         if name in fields:
             result[name] = specific.get(name, values[fields[name][0]])
@@ -81,6 +85,15 @@ def parameters(method, fields):
     if "timestamp" in fields:
         result["timestamp"] = 1645423376532
     return result
+
+
+def signed_value(value):
+    if isinstance(value, bool):
+        return str(value).lower()
+    if isinstance(value, dict):
+        # Binance signs the user data filter as compact JSON with sorted keys.
+        return json.dumps(value, separators=(",", ":"), sort_keys=True)
+    return value
 
 
 @pytest.mark.asyncio
@@ -112,8 +125,7 @@ async def test_every_schema_method_reaches_wire(market, method, auth, fields):
             if auth == "Signed":
                 signed = {**wire, "apiKey": "key"}
                 text = "&".join(
-                    f"{key}={str(value).lower() if isinstance(value, bool) else value}"
-                    for key, value in sorted(signed.items())
+                    f"{key}={signed_value(value)}" for key, value in sorted(signed.items())
                 )
                 assert signature == hmac.new(b"secret", text.encode(), hashlib.sha256).hexdigest()
                 if "timestamp" not in params:
@@ -121,6 +133,8 @@ async def test_every_schema_method_reaches_wire(market, method, auth, fields):
             else:
                 assert signature is None
             assert wire == params
+            if "filter" in wire:
+                assert list(wire["filter"]) == sorted(params["filter"])
         finally:
             await client.close()
 

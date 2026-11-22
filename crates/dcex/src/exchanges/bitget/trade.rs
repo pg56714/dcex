@@ -31,12 +31,100 @@ pub(in crate::exchanges::bitget) const UTA_ORDER_KEYS: &[&str] = &[
     "pxAmendType",
 ];
 
+/// Fields only the single place-order endpoint documents; batch elements do not take them.
+/// (`rTokenTimeInForce` is a field Bitget returns on order queries, not a request field.)
+pub(in crate::exchanges::bitget) const UTA_PLACE_ORDER_ONLY_KEYS: &[&str] = &[
+    "venue",
+    "bboLevel",
+    "slippageTolerance",
+    "requestTime",
+    "receiveWindow",
+];
+
 /// Validates a UTA place-order request against the official contract before any request:
 /// <https://www.bitget.com/api-doc/uta/trade/Place-Order>. Unknown keys are rejected rather
 /// than dropped, and futures-only `reduceOnly` is rejected on SPOT/MARGIN.
 pub(in crate::exchanges::bitget) fn validate_uta_order(params: &BitgetParams) -> Result<()> {
+    validate_uta_order_fields(params, &[])
+}
+
+/// A single UTA place-order: the shared order rules plus the fields only that endpoint
+/// documents. `bboLevel` is for limit orders and `slippageTolerance` for market orders;
+/// `receiveWindow` has no effect without `requestTime`, so it is rejected alone.
+pub(in crate::exchanges::bitget) fn validate_uta_place_order(params: &BitgetParams) -> Result<()> {
+    validate_uta_order_fields(params, UTA_PLACE_ORDER_ONLY_KEYS)?;
+    let invalid = |message: String| Err(crate::DcexError::InvalidInput(message));
+    let order_type = params.get("orderType").unwrap_or_default();
+    // Bitget's 2026-11-05 notice: rToken orders route with `internal_market` or
+    // `lit_market`; omitting `venue` keeps the default routing.
+    if let Some(venue) = params.get("venue")
+        && !["internal_market", "lit_market"].contains(&venue)
+    {
+        return invalid(format!(
+            "invalid Bitget venue: {venue}; expected internal_market or lit_market"
+        ));
+    }
+    if let Some(level) = params.get("bboLevel") {
+        if !["queue1", "queue5", "counterparty1", "counterparty5"].contains(&level) {
+            return invalid(format!(
+                "invalid Bitget bboLevel: {level}; expected one of queue1, queue5, counterparty1, counterparty5"
+            ));
+        }
+        if !order_type.eq_ignore_ascii_case("limit") {
+            return invalid("Bitget bboLevel applies to limit orders only".into());
+        }
+    }
+    if let Some(tolerance) = params.get("slippageTolerance") {
+        if !order_type.eq_ignore_ascii_case("market") {
+            return invalid("Bitget slippageTolerance applies to market orders only".into());
+        }
+        if !thousandths(tolerance).is_some_and(|value| (1..=50).contains(&value)) {
+            return invalid(format!(
+                "invalid Bitget slippageTolerance: {tolerance}; expected 0.001 to 0.05 with at most 3 decimals"
+            ));
+        }
+    }
+    if let Some(time) = params.get("requestTime")
+        && !time.parse::<u64>().is_ok_and(|value| value > 0)
+    {
+        return invalid(format!(
+            "invalid Bitget requestTime: {time}; expected a Unix time in milliseconds"
+        ));
+    }
+    if let Some(window) = params.get("receiveWindow") {
+        if params.get("requestTime").is_none() {
+            return invalid("Bitget receiveWindow has no effect without requestTime".into());
+        }
+        if !window
+            .parse::<u64>()
+            .is_ok_and(|value| (10..=60_000).contains(&value))
+        {
+            return invalid(format!(
+                "invalid Bitget receiveWindow: {window}; expected 10 to 60000 milliseconds"
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// A plain decimal with at most three decimals, as a whole number of thousandths.
+pub(in crate::exchanges::bitget) fn thousandths(value: &str) -> Option<u64> {
+    if !crate::decimal::is_positive_plain_decimal(value) {
+        return None;
+    }
+    let (whole, fraction) = value.split_once('.').unwrap_or((value, ""));
+    if fraction.len() > 3 {
+        return None;
+    }
+    let whole: u64 = whole.parse().ok()?;
+    let fraction: u64 = format!("{fraction:0<3}").parse().ok()?;
+    whole.checked_mul(1_000)?.checked_add(fraction)
+}
+
+fn validate_uta_order_fields(params: &BitgetParams, extra_keys: &[&str]) -> Result<()> {
     let mut allowed = UTA_ORDER_KEYS.to_vec();
     allowed.push("symbol");
+    allowed.extend_from_slice(extra_keys);
     params.ensure_allowed(&allowed, true)?;
     let one_of = |key: &str, allowed: &[&str]| -> Result<()> {
         match params.get(key) {
@@ -75,8 +163,26 @@ pub(in crate::exchanges::bitget) fn validate_uta_order(params: &BitgetParams) ->
     Ok(())
 }
 
-/// Validates every UTA place-batch element exactly like a single `place_uta_order`, so one
-/// unsupported field rejects the whole batch before any request.
+/// Fields a single UTA order takes but a batch element does not: Bitget's batch-order
+/// documentation lists neither, says reduce-only batch orders are not supported yet, and lists
+/// take-profit/stop-loss as upcoming. Rejected so a batch never silently drops a protection.
+const UTA_BATCH_UNSUPPORTED_KEYS: &[&str] = &[
+    "reduceOnly",
+    "marginMode",
+    "autoBorrow",
+    "takeProfit",
+    "stopLoss",
+    "tpTriggerBy",
+    "slTriggerBy",
+    "tpOrderType",
+    "slOrderType",
+    "tpLimitPrice",
+    "slLimitPrice",
+];
+
+/// Validates every UTA place-batch element like a single `place_uta_order`, minus the fields
+/// the batch endpoint does not support, so one unsupported field rejects the whole batch
+/// before any request.
 pub(in crate::exchanges::bitget) fn validate_uta_batch_orders(orders: &Value) -> Result<()> {
     let items = orders.as_array().ok_or_else(|| {
         crate::DcexError::InvalidInput("Bitget orderList must be a JSON array".to_string())
@@ -99,6 +205,14 @@ pub(in crate::exchanges::bitget) fn validate_uta_batch_orders(orders: &Value) ->
         );
         for key in ["category", "side", "orderType", "qty"] {
             params.required(key)?;
+        }
+        if let Some(key) = UTA_BATCH_UNSUPPORTED_KEYS
+            .iter()
+            .find(|key| params.get(key).is_some())
+        {
+            return Err(crate::DcexError::InvalidInput(format!(
+                "Bitget batch orders do not support {key}; place the order on its own"
+            )));
         }
         require_uta_symbol(&params)?;
         validate_uta_order(&params)?;
@@ -370,8 +484,8 @@ impl BitgetClient {
         for key in ["category", "side", "orderType", "qty"] {
             params.required(key)?;
         }
-        validate_uta_order(params)?;
-        let mut body = params.body(UTA_ORDER_KEYS);
+        validate_uta_place_order(params)?;
+        let mut body = params.body(&[UTA_ORDER_KEYS, UTA_PLACE_ORDER_ONLY_KEYS].concat());
         require_uta_symbol(params)?;
         self.insert_uta_symbol(&mut body, params)?;
         self.post_private(UTA_PLACE_ORDER, Value::Object(body))
@@ -534,13 +648,18 @@ fn insert_strategy_params(
 mod tests {
     use super::*;
 
+    /// A limit order with the given fields; a given field replaces the default of that name.
     fn uta(items: &[(&str, &str)]) -> BitgetParams {
-        let mut pairs = vec![
-            ("product_symbol".to_string(), "BTC-USDT-SWAP".to_string()),
-            ("side".to_string(), "buy".to_string()),
-            ("orderType".to_string(), "limit".to_string()),
-            ("qty".to_string(), "1".to_string()),
-        ];
+        let mut pairs: Vec<(String, String)> = [
+            ("product_symbol", "BTC-USDT-SWAP"),
+            ("side", "buy"),
+            ("orderType", "limit"),
+            ("qty", "1"),
+        ]
+        .into_iter()
+        .filter(|(key, _)| !items.iter().any(|(item, _)| item == key))
+        .map(|(key, value)| (key.to_string(), value.to_string()))
+        .collect();
         pairs.extend(
             items
                 .iter()
@@ -617,11 +736,109 @@ mod tests {
     }
 
     #[test]
+    fn uta_place_order_accepts_and_sends_its_own_fields() {
+        let limit = uta(&[
+            ("category", "USDT-FUTURES"),
+            ("orderType", "limit"),
+            ("bboLevel", "counterparty5"),
+            ("requestTime", "1700000000000"),
+            ("receiveWindow", "5000"),
+            ("venue", "internal_market"),
+        ]);
+        validate_uta_place_order(&limit).expect("documented limit fields");
+        let body = limit.body(&[UTA_ORDER_KEYS, UTA_PLACE_ORDER_ONLY_KEYS].concat());
+        for key in ["bboLevel", "requestTime", "receiveWindow", "venue"] {
+            assert!(body.contains_key(key), "{key}");
+        }
+        validate_uta_place_order(&uta(&[("category", "SPOT"), ("venue", "lit_market")]))
+            .expect("documented venue");
+        for tolerance in ["0.001", "0.02", "0.05", "0.050", "00.01"] {
+            validate_uta_place_order(&uta(&[
+                ("category", "SPOT"),
+                ("orderType", "market"),
+                ("slippageTolerance", tolerance),
+            ]))
+            .unwrap_or_else(|error| panic!("{tolerance}: {error}"));
+        }
+    }
+
+    #[test]
+    fn uta_place_order_rejects_misplaced_or_out_of_range_fields() {
+        for items in [
+            &[
+                ("category", "SPOT"),
+                ("orderType", "market"),
+                ("bboLevel", "queue1"),
+            ][..],
+            &[
+                ("category", "SPOT"),
+                ("orderType", "limit"),
+                ("bboLevel", "queue2"),
+            ],
+            &[
+                ("category", "SPOT"),
+                ("orderType", "limit"),
+                ("slippageTolerance", "0.01"),
+            ],
+            &[
+                ("category", "SPOT"),
+                ("orderType", "market"),
+                ("slippageTolerance", "0"),
+            ],
+            &[
+                ("category", "SPOT"),
+                ("orderType", "market"),
+                ("slippageTolerance", "0.0005"),
+            ],
+            &[
+                ("category", "SPOT"),
+                ("orderType", "market"),
+                ("slippageTolerance", "0.051"),
+            ],
+            &[
+                ("category", "SPOT"),
+                ("orderType", "market"),
+                ("slippageTolerance", "1e-2"),
+            ],
+            &[
+                ("category", "SPOT"),
+                ("orderType", "market"),
+                ("receiveWindow", "5000"),
+            ],
+            &[
+                ("category", "SPOT"),
+                ("requestTime", "1"),
+                ("receiveWindow", "9"),
+            ],
+            &[
+                ("category", "SPOT"),
+                ("requestTime", "1"),
+                ("receiveWindow", "60001"),
+            ],
+            &[("category", "SPOT"), ("requestTime", "soon")],
+            &[("category", "SPOT"), ("venue", " ")],
+            &[("category", "SPOT"), ("venue", "internalization")],
+            &[("category", "SPOT"), ("rTokenTimeInForce", "gtc")],
+        ] {
+            assert!(validate_uta_place_order(&uta(items)).is_err(), "{items:?}");
+        }
+        // Batch elements keep the shared contract: the single-order fields are not batch keys.
+        assert!(
+            validate_uta_order(&uta(&[
+                ("category", "SPOT"),
+                ("orderType", "limit"),
+                ("bboLevel", "queue1"),
+            ]))
+            .is_err()
+        );
+    }
+
+    #[test]
     fn uta_batch_elements_are_validated_like_single_orders() {
         let valid = serde_json::json!([
             {"category": "USDT-FUTURES", "symbol": "BTCUSDT", "side": "buy",
              "orderType": "limit", "qty": "1", "price": "100", "timeInForce": "post_only",
-             "reduceOnly": "yes", "clientOid": "c1"}
+             "posSide": "long", "stpMode": "cancel_both", "clientOid": "c1"}
         ]);
         validate_uta_batch_orders(&valid).expect("documented batch element");
         let base = r#""symbol":"BTCUSDT","side":"buy","orderType":"limit","qty":"1""#;
@@ -634,6 +851,12 @@ mod tests {
             r#""category":"USDT-FUTURES","autoBorrow":"yes""#,
             r#""category":"MARGIN","autoBorrow":"yes""#,
             r#""category":"SPOT","pxAmendType":"1""#,
+            // Documented as unsupported on the batch endpoint.
+            r#""category":"USDT-FUTURES","reduceOnly":"yes""#,
+            r#""category":"USDT-FUTURES","marginMode":"crossed""#,
+            r#""category":"SPOT","autoBorrow":"no""#,
+            r#""category":"USDT-FUTURES","takeProfit":"110""#,
+            r#""category":"USDT-FUTURES","slLimitPrice":"89""#,
         ] {
             let bad: Value = serde_json::from_str(&format!("[{{{base},{extra}}}]")).unwrap();
             assert!(validate_uta_batch_orders(&bad).is_err(), "{bad}");

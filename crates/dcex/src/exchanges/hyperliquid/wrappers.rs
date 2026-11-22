@@ -22,7 +22,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_perp_categories(),
         get_perp_concise_annotations(),
         get_token_details(token_id => "tokenId"),
-        get_user_dex_abstraction(user => "user"),
         get_user_abstraction(user => "user"),
         get_borrow_lend_user_state(user => "user"),
         get_borrow_lend_reserve_state(token => "token"),

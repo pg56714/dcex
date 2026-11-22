@@ -268,7 +268,6 @@ pub(in crate::exchanges::binance) fn official_fields(
             "endtime",
             "incometype",
             "limit",
-            "page",
             "recvwindow",
             "starttime",
             "symbol",
@@ -454,7 +453,6 @@ pub(in crate::exchanges::binance) fn official_fields(
             "endtime",
             "incometype",
             "limit",
-            "page",
             "recvwindow",
             "starttime",
             "symbol",
@@ -634,7 +632,6 @@ pub(in crate::exchanges::binance) fn official_fields(
             "endtime",
             "incometype",
             "limit",
-            "page",
             "recvwindow",
             "starttime",
             "symbol",
@@ -776,7 +773,6 @@ pub(in crate::exchanges::binance) fn official_fields(
             "endtime",
             "incometype",
             "limit",
-            "page",
             "recvwindow",
             "starttime",
             "symbol",
@@ -2372,7 +2368,9 @@ pub(in crate::exchanges::binance) fn official_fields(
         }
         ("POST", "/fapi/v1/positionSide/dual") => Some(&["dualsideposition", "recvwindow"]),
         ("POST", "/fapi/v1/stock/contract") => Some(&["recvwindow"]),
-        ("POST", "/papi/v1/asset-collection") => Some(&["asset", "recvwindow"]),
+        ("POST", "/papi/v1/asset-collection") => {
+            Some(&["amount", "asset", "futuretype", "recvwindow"])
+        }
         ("POST", "/papi/v1/auto-collection") => Some(&["recvwindow"]),
         ("POST", "/papi/v1/bnb-transfer") => Some(&["amount", "recvwindow", "transferside"]),
         ("POST", "/papi/v1/cm/conditional/order") => Some(&[
@@ -2852,7 +2850,9 @@ pub(in crate::exchanges::binance) fn official_fields(
             "redeemto",
             "sourceaccount",
         ]),
-        ("POST", "/sapi/v1/portfolio/asset-collection") => Some(&["asset", "recvwindow"]),
+        ("POST", "/sapi/v1/portfolio/asset-collection") => {
+            Some(&["amount", "asset", "futuretype", "recvwindow"])
+        }
         ("POST", "/sapi/v1/portfolio/auto-collection") => Some(&["recvwindow"]),
         ("POST", "/sapi/v1/portfolio/bnb-transfer") => {
             Some(&["amount", "recvwindow", "transferside"])
@@ -2931,6 +2931,8 @@ pub(in crate::exchanges::binance) fn official_fields(
         }
         ("POST", "/sapi/v1/sub-account/subAccountApi") => Some(&[
             "apiname",
+            "canfixapireading",
+            "canfixapitrading",
             "canfuturestrade",
             "canmarginloanrepay",
             "cantrade",
@@ -2944,6 +2946,8 @@ pub(in crate::exchanges::binance) fn official_fields(
             "thirdpartyname",
         ]),
         ("POST", "/sapi/v1/sub-account/subAccountApiPermission") => Some(&[
+            "canfixapireading",
+            "canfixapitrading",
             "canfuturestrade",
             "canmarginloanrepay",
             "cantrade",

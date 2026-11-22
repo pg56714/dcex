@@ -180,7 +180,6 @@ impl BingxClient {
                     "product_symbol",
                     "currency",
                     "orderId",
-                    "lastFillId",
                     "startTs",
                     "endTs",
                     "pageIndex",
@@ -256,7 +255,6 @@ impl BingxClient {
         // Position history pages are numbered from 0; the other paged routes from 1.
         let first_page = u64::from(name != "get_swap_position_history");
         validate_u64_range(params, "pageIndex", first_page, u64::MAX)?;
-        validate_u64_range(params, "lastFillId", 0, u64::MAX)?;
         validate_u64_range(
             params,
             "limit",

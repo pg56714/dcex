@@ -301,6 +301,14 @@ impl HyperliquidPrivateWebSocket {
         self.subscribe(Value::Object(subscription)).await
     }
 
+    /// Hyperliquid closes a connection after 60 seconds without messages; on quiet channels
+    /// send this heartbeat on a shorter timer. The reply is the event `{"channel":"pong"}`.
+    pub async fn ping(&mut self) -> Result<()> {
+        self.connection
+            .send_json(&serde_json::json!({"method": "ping"}))
+            .await
+    }
+
     pub async fn recv(&mut self) -> Result<Value> {
         self.connection.recv_json().await
     }

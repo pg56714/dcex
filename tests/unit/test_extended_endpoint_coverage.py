@@ -351,7 +351,8 @@ CASES = [
     ),
     pub(
         "get_open_interest",
-        "/api/v1/info/BTC-USD/open-interests?interval=P1H&startTime=1&endTime=2",
+        # The documented P1H is sent as PT1H, the hour the API serves.
+        "/api/v1/info/BTC-USD/open-interests?interval=PT1H&startTime=1&endTime=2",
         market="BTC-USD",
         interval="P1H",
         startTime=1,
@@ -559,10 +560,13 @@ def _order_kwargs() -> dict[str, Any]:
 
 def _assert_signed_order_flow(requests: list[dict[str, Any]], *, posted: bool) -> None:
     paths = [request["path"] for request in requests]
-    expected = ["/api/v1/info/markets?market=BTC-USD", "/api/v1/user/fees?market=BTC-USD"]
-    if posted:
-        expected.append("/api/v1/user/order")
-    assert paths == expected
+    # The market and fee lookups run concurrently, so they may arrive in either order;
+    # the order is posted only after both.
+    assert sorted(paths[:2]) == [
+        "/api/v1/info/markets?market=BTC-USD",
+        "/api/v1/user/fees?market=BTC-USD",
+    ]
+    assert paths[2:] == (["/api/v1/user/order"] if posted else [])
     assert [request["method"] for request in requests] == (
         ["GET", "GET", "POST"] if posted else ["GET", "GET"]
     )

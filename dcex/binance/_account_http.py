@@ -97,19 +97,20 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
         incomeType: str | None = None,
         startTime: int | None = None,
         endTime: int | None = None,
-        page: int | None = None,
+        *,
         limit: int | None = None,
     ) -> dict:
         """
         Get futures income history.
+
+        Binance no longer pages this endpoint; narrow startTime and endTime instead.
 
         Args:
             product_symbol: Trading pair symbol (e.g., 'BTCUSDT')
             incomeType: Income type (TRANSFER, WELCOME_BONUS, REALIZED_PNL, FUNDING_FEE, etc.)
             startTime: Start time in milliseconds
             endTime: End time in milliseconds
-            page: Page number for pagination
-            limit: Number of records per page
+            limit: Number of records
 
         Returns:
             dict: Income history data
@@ -121,7 +122,6 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
                 incomeType=incomeType,
                 startTime=startTime,
                 endTime=endTime,
-                page=page,
                 limit=limit,
             ),
         )

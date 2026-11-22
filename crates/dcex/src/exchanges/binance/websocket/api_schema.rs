@@ -1,4 +1,5 @@
-// Parameters checked against official Binance WebSocket API documents, 2026-09-26.
+// Parameters checked against official Binance WebSocket API documents, 2026-09-26; the
+// userDataStream `filter` follows the Spot API change log of 2026-11-11.
 use super::api::BinanceWebSocketApiMarket;
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Auth {
@@ -13,6 +14,9 @@ pub(super) enum Kind {
     Decimal,
     Bool,
     Strings,
+    /// A user data event filter: an object keyed by `a`, `e`, `s` or `x`, each holding a
+    /// non-empty array of non-empty strings.
+    Filter,
 }
 pub(super) struct Field {
     pub name: &'static str,
@@ -2648,7 +2652,14 @@ pub(super) fn schema(
                 },
             ],
         )),
-        (BinanceWebSocketApiMarket::Spot, "userDataStream.subscribe") => Some((Auth::Public, &[])),
+        (BinanceWebSocketApiMarket::Spot, "userDataStream.subscribe") => Some((
+            Auth::Public,
+            &[Field {
+                name: "filter",
+                kind: Kind::Filter,
+                required: false,
+            }],
+        )),
         (BinanceWebSocketApiMarket::Spot, "userDataStream.unsubscribe") => Some((
             Auth::Public,
             &[Field {
@@ -2669,6 +2680,11 @@ pub(super) fn schema(
                 Field {
                     name: "recvWindow",
                     kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "filter",
+                    kind: Kind::Filter,
                     required: false,
                 },
             ],

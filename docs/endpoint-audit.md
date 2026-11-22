@@ -16,10 +16,10 @@ Historical, grouped and overlapping rows prevent converting these counts into an
 
 | Status | Rows | Definition |
 | --- | ---: | --- |
-| `implemented` | 3,064 | Exact offline HTTP route and public Rust/Python wrappers |
+| `implemented` | 3,063 | Exact offline HTTP route and public Rust/Python wrappers |
 | `protocol` | 318 | Asynchronous WebSocket protocol support with cited offline evidence; no live certification |
 | `superseded` | 843 | Historical or grouped row replaced by explicit current rows |
-| `unavailable` | 81 | Retired/unavailable operation, or documentation-only section with no endpoint |
+| `unavailable` | 82 | Retired/unavailable operation, or documentation-only section with no endpoint |
 | `unverified` | 9 | Wrapper exists, but part of the official specification is incomplete |
 | `blocked` | 30 | Required signing or authorization specification is missing |
 | `partial` | 1 | Grouped capability still has a documented gap |
@@ -31,14 +31,14 @@ Method counts include aliases and signing helpers, not endpoints.
 
 | Exchange | Public methods | Implemented rows | Pending rows |
 | --- | ---: | ---: | ---: |
-| [binance](official-endpoint-inventory/binance.json) | 745 | 743 | 0 |
+| [binance](official-endpoint-inventory/binance.json) | 744 | 742 | 0 |
 | [bybit](official-endpoint-inventory/bybit.json) | 448 | 434 | 0 |
 | [okx](official-endpoint-inventory/okx.json) | 403 | 389 | 0 |
 | [bitget](official-endpoint-inventory/bitget.json) | 328 | 328 | 0 |
 | [bingx](official-endpoint-inventory/bingx.json) | 199 | 182 | 0 |
 | [kraken](official-endpoint-inventory/kraken.json) | 170 | 154 | 0 |
 | [mexc](official-endpoint-inventory/mexc.json) | 177 | 157 | 0 |
-| [hyperliquid](official-endpoint-inventory/hyperliquid.json) | 146 | 119 | 0 |
+| [hyperliquid](official-endpoint-inventory/hyperliquid.json) | 145 | 119 | 0 |
 | [lighter](official-endpoint-inventory/lighter.json) | 133 | 110 | 0 |
 | [backpack](official-endpoint-inventory/backpack.json) | 80 | 77 | 0 |
 | [aster](official-endpoint-inventory/aster.json) | 148 | 144 | 0 |

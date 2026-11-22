@@ -401,13 +401,6 @@ WRAPPER_CASES = [
         token_id="0x00000000000000000000000000000000",
     ),
     _info(
-        "get_user_dex_abstraction",
-        (),
-        [("user", "0xabababababababababababababababababababab")],
-        "userDexAbstraction",
-        user="0xabababababababababababababababababababab",
-    ),
-    _info(
         "get_user_abstraction",
         (),
         [("user", "0xabababababababababababababababababababab")],

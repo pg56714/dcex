@@ -164,7 +164,6 @@ impl BinanceClient {
                     "incomeType",
                     "startTime",
                     "endTime",
-                    "page",
                     "limit",
                 ])?;
                 self.send_get_income_history(BinanceIncomeHistoryParams {
@@ -172,7 +171,6 @@ impl BinanceClient {
                     income_type: params.get("incomeType"),
                     start_time: params.u64("startTime")?,
                     end_time: params.u64("endTime")?,
-                    page: params.u64("page")?,
                     limit: params.u64("limit")?,
                 })
                 .await

@@ -38,6 +38,7 @@ set_futures_pnl_preference(symbol => "symbol",pnl_preference => "pnlPreference")
 get_futures_options_mm_greek_limits(),
 set_futures_options_mm_greek_limits(currency => "currency"),
 delete_futures_options_mm_greek_limits(),
+/// Kraken deprecated GET /derivatives/api/v3/transfers and removes it on 2026-11-30.
 get_futures_transfers(),
 create_spot_subaccount(username => "username",email => "email"),
 get_futures_subaccounts(),

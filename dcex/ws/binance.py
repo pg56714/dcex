@@ -539,6 +539,10 @@ class SpotApiClient(ApiClient):
         """
         Send ``userDataStream.subscribe``; return the request ID and read the result with
         ``recv``.
+
+        An optional ``filter`` limits the events, e.g. ``{"filter": {"e": ["executionReport"]}}``;
+        its keys are ``a`` (asset), ``e`` (event type), ``s`` (symbol) and ``x`` (execution
+        type), each a non-empty list of strings.
         """
         return await self.request("userDataStream.subscribe", params)
 
@@ -565,6 +569,9 @@ class SpotApiClient(ApiClient):
         """
         Send ``userDataStream.subscribe.signature``; return the request ID and read the result
         with ``recv``.
+
+        Takes the same optional ``filter`` as ``subscribe_session_user_data``; it is signed
+        with its keys sorted.
         """
         return await self.request("userDataStream.subscribe.signature", params)
 

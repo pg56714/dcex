@@ -5,7 +5,10 @@ use std::time::Duration;
 use serde_json::{Map, Number, Value};
 
 use crate::exchange::{ValidatedResponse, unix_timestamp_ms};
-use crate::http::{AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, block_on};
+use crate::http::{
+    AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, api_error_message,
+    block_on,
+};
 use crate::product_table::ProductTable;
 use crate::{DcexError, Result};
 
@@ -91,7 +94,10 @@ impl HyperliquidClient {
             .request_raw(method, path, query_json, action_msgpack, signed)
             .await?;
         response.ensure_success("Hyperliquid")?;
-        let data = response.json()?;
+        let mut data = response.json()?;
+        if signed {
+            data = exchange_result(&response, data)?;
+        }
         Ok(ValidatedResponse {
             status: response.status,
             headers: response.headers,
@@ -177,7 +183,7 @@ impl HyperliquidClient {
         )?;
         let response = self.transport.execute(request).await?;
         response.ensure_success("Hyperliquid")?;
-        let data = response.json()?;
+        let data = exchange_result(&response, response.json()?)?;
         Ok(ValidatedResponse {
             status: response.status,
             headers: response.headers,
@@ -353,6 +359,51 @@ fn parse_exchange_symbol(exchange_symbol: &str) -> Result<(String, u64)> {
         DcexError::InvalidInput("Hyperliquid asset id must be an integer.".to_string())
     })?;
     Ok((coin.to_string(), asset_id))
+}
+
+/// Hyperliquid answers every `/exchange` action with HTTP 200. A rejected action is
+/// `{"status":"err","response":"<reason>"}`; an accepted order, cancel or modify action can
+/// still reject single items, which then carry `{"error":"<reason>"}` in
+/// `response.data.statuses`. Both become errors; a partly rejected action keeps every item's
+/// result in the error's data, so a caller can see which orders went through.
+fn exchange_result(response: &HttpResponse, data: Value) -> Result<Value> {
+    if data.get("status").and_then(Value::as_str) == Some("err") {
+        let reason = match data.get("response") {
+            Some(Value::String(reason)) => reason.clone(),
+            Some(other) => other.to_string(),
+            None => String::new(),
+        };
+        return Err(DcexError::ExchangeResponse {
+            status: response.status,
+            message: api_error_message("Hyperliquid", response.status, None, &reason),
+            headers: response.header_pairs(),
+            data: Box::new(data),
+        });
+    }
+    let Some(statuses) = data
+        .pointer("/response/data/statuses")
+        .and_then(Value::as_array)
+    else {
+        return Ok(data);
+    };
+    let errors: Vec<&str> = statuses
+        .iter()
+        .filter_map(|status| status.get("error").and_then(Value::as_str))
+        .collect();
+    let Some(first) = errors.first() else {
+        return Ok(data);
+    };
+    let message = format!(
+        "{first} ({} of {} items failed)",
+        errors.len(),
+        statuses.len()
+    );
+    Err(DcexError::ExchangeResponse {
+        status: response.status,
+        message: api_error_message("Hyperliquid", response.status, None, &message),
+        headers: response.header_pairs(),
+        data: Box::new(data),
+    })
 }
 
 #[cfg(test)]

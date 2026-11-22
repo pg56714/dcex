@@ -254,7 +254,13 @@ class GeneratedEventHTTP(MarketHTTP):
         )
 
     async def submit_event_quote(
-        self, *, symbol: str, order_link_id: str, gross_payout_ratio: str, amount: str
+        self,
+        *,
+        symbol: str,
+        order_link_id: str,
+        gross_payout_ratio: str,
+        amount: str,
+        cancel_after_ms: int | None = None,
     ) -> dict[str, Any]:
         """
         Submit Quote. POST /v5/event/quotes.
@@ -266,6 +272,8 @@ class GeneratedEventHTTP(MarketHTTP):
             order_link_id: User-defined order ID
             gross_payout_ratio: Gross payout ratio reported by the institution
             amount: Amount for this quote (settle coin)
+            cancel_after_ms: Cancel the quote after this many milliseconds. `0` uses the
+                instrument's `quoteMaxValidMs`; a non-zero value must not exceed it
         """
         return await self._native_private(
             "submit_event_quote",
@@ -275,6 +283,7 @@ class GeneratedEventHTTP(MarketHTTP):
                     "orderLinkId": order_link_id,
                     "grossPayoutRatio": gross_payout_ratio,
                     "amount": amount,
+                    "cancelAfterMs": cancel_after_ms,
                 }
             ),
         )

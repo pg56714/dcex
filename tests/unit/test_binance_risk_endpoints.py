@@ -1745,15 +1745,6 @@ CASES = [
     ("wallet_asset_detail", {}, "GET", "/sapi/v1/asset/assetDetail", {}, True, False),
     ("wallet_asset_dividend_record", {}, "GET", "/sapi/v1/asset/assetDividend", {}, True, False),
     (
-        "wallet_dust_convert",
-        {"asset": "USDT"},
-        "POST",
-        "/sapi/v1/asset/dust-convert/convert",
-        {"asset": "USDT"},
-        True,
-        False,
-    ),
-    (
         "wallet_dust_convertible_assets",
         {"target_asset": "BNB"},
         "POST",

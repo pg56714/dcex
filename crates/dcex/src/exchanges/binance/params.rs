@@ -72,7 +72,6 @@ pub struct BinanceIncomeHistoryParams<'a> {
     pub income_type: Option<&'a str>,
     pub start_time: Option<u64>,
     pub end_time: Option<u64>,
-    pub page: Option<u64>,
     pub limit: Option<u64>,
 }
 

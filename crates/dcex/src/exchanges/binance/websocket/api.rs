@@ -202,7 +202,7 @@ impl BinanceWebSocketApi {
     fn validated(&self, method: &str, params: Value) -> Result<(Auth, Map<String, Value>)> {
         let (auth, fields) = schema(self.market, method)
             .ok_or_else(|| invalid("unsupported method for this market"))?;
-        let params = params
+        let mut params = params
             .as_object()
             .cloned()
             .ok_or_else(|| invalid("params must be a JSON object"))?;
@@ -210,6 +210,10 @@ impl BinanceWebSocketApi {
             return Err(invalid("apiKey and signature are managed by the client"));
         }
         super::api_validation::validate(self.market, method, &params, fields)?;
+        // Binance signs the user data filter with its keys sorted; send it in that order too.
+        if let Some(Value::Object(filter)) = params.get_mut("filter") {
+            filter.sort_keys();
+        }
         if method == "session.logon" && !matches!(self.signer, Some(ApiSigner::Ed25519(_))) {
             return Err(invalid("session.logon requires Ed25519 credentials"));
         }
@@ -275,6 +279,8 @@ fn signature_payload(params: &Map<String, Value>) -> Result<String> {
             let value = match &params[key] {
                 Value::String(value) => value.clone(),
                 Value::Number(_) | Value::Bool(_) => params[key].to_string(),
+                // The user data filter is signed as compact JSON (keys sorted by `validated`).
+                Value::Object(_) if key.as_str() == "filter" => params[key].to_string(),
                 _ => return Err(invalid("signed parameters must be scalar JSON values")),
             };
             Ok(format!("{key}={value}"))
@@ -392,6 +398,45 @@ mod tests {
             "aa1b5712c094bc4e57c05a1a5c1fd8d88dcd628338ea863fec7b88e59fe2db24"
         );
     }
+    #[test]
+    fn user_data_filter_is_sent_and_signed_as_sorted_compact_json() {
+        let client = BinanceWebSocketApi::new(
+            BinanceWebSocketApiMarket::Spot,
+            Some("key".into()),
+            Some("secret".into()),
+            None,
+            Duration::from_secs(5),
+        )
+        .unwrap();
+        let request = prepare(
+            &client,
+            "userDataStream.subscribe.signature",
+            json!({"timestamp": 1, "filter": {"x": ["TRADE"], "s": ["BAZUSD"], "e": ["executionReport"]}}),
+        )
+        .unwrap();
+        let filter = r#"{"e":["executionReport"],"s":["BAZUSD"],"x":["TRADE"]}"#;
+        assert_eq!(request["params"]["filter"].to_string(), filter);
+        let payload = format!("apiKey=key&filter={filter}&timestamp=1");
+        assert_eq!(
+            request["params"]["signature"],
+            hmac_sha256_hex(b"secret", payload.as_bytes()).unwrap()
+        );
+        let unsigned = prepare(
+            &client,
+            "userDataStream.subscribe",
+            json!({"filter": {"s": ["BTCUSDT"], "a": ["BTC"]}}),
+        )
+        .unwrap();
+        assert_eq!(
+            unsigned["params"],
+            json!({"filter": {"a": ["BTC"], "s": ["BTCUSDT"]}})
+        );
+        assert_eq!(
+            unsigned["params"]["filter"].to_string(),
+            r#"{"a":["BTC"],"s":["BTCUSDT"]}"#
+        );
+    }
+
     #[test]
     fn utf8_payload_is_not_url_encoded() {
         assert_eq!(

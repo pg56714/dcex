@@ -340,6 +340,8 @@
     "api_key": false,
     "allowed": [
       "asset",
+      "amount",
+      "futureType",
       "recvWindow"
     ],
     "fields": [
@@ -350,12 +352,37 @@
         "choices": []
       },
       {
+        "key": "amount",
+        "kind": "d",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "futureType",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "UM",
+          "CM",
+          "OPTION"
+        ]
+      },
+      {
         "key": "recvWindow",
         "kind": "i",
         "required": false,
         "choices": []
       }
-    ]
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
   },
   {
     "name": "get_pm_pro_delta_mode_status",

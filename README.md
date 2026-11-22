@@ -156,6 +156,10 @@ client = Client(perp_dexs=["xyz"])
 table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 ```
 
+## Batch results
+
+dcex raises `FailedRequestError` when the exchange's response says the request failed: a top-level error code or status, OKX's batch codes `1` (every item failed) and `2` (some items failed), or a Hyperliquid order, cancel or modify action whose statuses contain an `error`. For a partly failed OKX or Hyperliquid batch, `response_data` keeps every item's result, so you can see which items went through. When the exchange accepts a batch and reports each item separately (Bybit `retExtInfo`, Bitget, BingX, MEXC, Kraken, Aster, Backpack, Lighter, Ondo, Arcus), the response comes back unchanged and each item has to be checked. Binance futures and options batches return `{"ok": [...], "errors": [...]}`, each entry holding the item's `index` and `response`.
+
 ## Lighter nonces
 
 Every Lighter transaction method accepts `nonce`. Without it, dcex asks the exchange for the next nonce, which costs one request per transaction; within a process, such transactions on one API key go out one at a time, so two concurrent calls never sign the same nonce. Trading systems usually keep the nonce themselves:
@@ -164,6 +168,16 @@ Every Lighter transaction method accepts `nonce`. Without it, dcex asks the exch
 - Increment it locally and pass `nonce=` with each transaction, holding a lock if several tasks share the key.
 - After a failed transaction or a nonce error, read `get_next_nonce` again; a rejected transaction may not consume its nonce.
 - Give each process its own `api_key_index` so their nonces never collide.
+
+## WebSocket keepalive and reconnects
+
+WebSocket clients do not reconnect on their own or send heartbeats on a timer; the caller runs both.
+
+- Keep `recv()` running: ping frames from the exchange, and BingX's text `Ping`, are answered while `recv()` reads.
+- Where the exchange expects the client to send heartbeats, call `ping()` on a timer: OKX before 30 seconds pass without a message, Bitget every 30 seconds, Bybit every 20 seconds, and Hyperliquid when a subscription can stay quiet for 60 seconds. In Python, `ping()` can run in another task while `recv()` waits. `recv()` skips the text `pong` that OKX and Bitget send back; other replies arrive as events.
+- `recv()` raises `RuntimeError` when nothing arrives within the client's `timeout` (10 seconds by default). The connection stays open, so call `recv()` again.
+- A dropped connection makes `recv()` raise; an `async for` loop over the client ends when the exchange closes it. Call `connect()` to open a new connection: it logs in again, or creates a new listen key or token, but starts without subscriptions, so subscribe again. Exchanges also close long-lived connections on purpose; Binance does after 24 hours.
+- Listen keys (Binance, Aster, MEXC and BingX private streams) expire 60 minutes after the last renewal; call `keep_alive()` about every 30 minutes.
 
 ## More examples and development
 

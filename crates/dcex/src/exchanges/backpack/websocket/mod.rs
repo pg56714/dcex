@@ -62,6 +62,8 @@ pub(crate) fn normalize_stream(stream: &str) -> Result<String> {
         "account.positionUpdate",
         "account.rfqUpdate",
         "account.rfq",
+        // Added 2026-10-09.
+        "account.fundingPayment",
     ] {
         if stream == prefix {
             return Ok(stream.to_string());
@@ -101,6 +103,10 @@ pub(crate) fn normalize_stream(stream: &str) -> Result<String> {
     }
     if let Some(ticker) = stream.strip_prefix("stockPrice.") {
         return Ok(format!("stockPrice.{}", stock_ticker(ticker)?));
+    }
+    // Added 2026-10-02 with GET /api/v1/stockIndicativeQuote.
+    if let Some(ticker) = stream.strip_prefix("stockIndicativeQuote.") {
+        return Ok(format!("stockIndicativeQuote.{}", stock_ticker(ticker)?));
     }
     for prefix in [
         "bookTicker",
@@ -264,6 +270,12 @@ mod tests {
         assert!(normalize_stream("depth.500ms.SOL_USDC").is_err());
         assert!(normalize_stream("kline.7m.SOL_USDC").is_err());
         assert!(normalize_stream("account.unknown").is_err());
+        assert_eq!(
+            normalize_stream("account.fundingPayment").unwrap(),
+            "account.fundingPayment"
+        );
+        assert!(normalize_stream("account.fundingPayment.SOL_USDC_PERP").is_ok());
+        assert!(normalize_stream("stockIndicativeQuote.AAPL").is_ok());
         assert!(normalize_stream("bad stream").is_err());
         assert!(validate_depth_speed("200ms").is_ok());
         assert!(validate_depth_speed("500ms").is_err());

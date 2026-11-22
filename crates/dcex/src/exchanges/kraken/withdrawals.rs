@@ -36,6 +36,8 @@ mod wrappers {
      private [
 
             /// API withdrawals and external transfers have no second confirmation; they execute on submit.
+            /// Kraken deprecated this route and removes it on 2026-11-30; use
+            /// `futures_wallet_transfer` with `toAccount` `spot` instead.
     withdraw_futures_to_spot_wallet(amount => "amount", currency => "currency")
      ];
     }

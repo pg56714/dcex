@@ -114,7 +114,7 @@ def test_extended_current_public_queries_match_wire_format() -> None:
     assert candles.path == "/api/v1/info/candles/BTC-USD/trades"
     assert dict(parse_qsl(candles.query)) == {"interval": "PT1M", "limit": "100"}
     assert open_interest.path == "/api/v1/info/BTC-USD/open-interests"
-    assert dict(parse_qsl(open_interest.query))["interval"] == "P1H"
+    assert dict(parse_qsl(open_interest.query))["interval"] == "PT1H"
     assert spot_stats["path"] == "/api/v1/info/markets/BTCSPOT-USD/stats"
 
 

@@ -109,10 +109,6 @@ class AccountHTTP(HTTPManager):
             "frontend_open_orders", self._native_params(user=user, dex=dex)
         )
 
-    async def get_user_dex_abstraction(self, *, user: str) -> Any:
-        """Query userDexAbstraction using POST /info."""
-        return await self._native_public("get_user_dex_abstraction", self._native_params(user=user))
-
     async def get_user_abstraction(self, *, user: str) -> Any:
         """Query userAbstraction using POST /info."""
         return await self._native_public("get_user_abstraction", self._native_params(user=user))

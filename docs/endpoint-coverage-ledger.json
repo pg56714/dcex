@@ -7,9 +7,9 @@
   "counts": {
     "protocol": 318,
     "partial": 1,
-    "implemented": 3064,
+    "implemented": 3063,
     "superseded": 843,
-    "unavailable": 81,
+    "unavailable": 82,
     "unverified": 9,
     "blocked": 30
   },
@@ -11366,18 +11366,13 @@
       "category": "Wallet",
       "endpoint": "POST /sapi/v1/asset/dust-convert/convert",
       "source_status": "missing",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "wallet_dust_convert"
-      ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
-      "evidence": [
-        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
-        "tests/unit/test_binance_risk_endpoints.py"
-      ],
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Binance removed POST /sapi/v1/asset/dust-convert/convert on 2026-10-30 (Margin Trading change log, https://developers.binance.com/docs/margin_trading/change-log); wallet_dust_transfer (POST /sapi/v1/asset/dust) replaces it, so dcex no longer wraps it.",
+      "evidence": [],
       "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#dust-convert",
       "path": "/sapi/v1/asset/dust-convert/convert",
       "http_method": "POST"
@@ -49005,7 +49000,7 @@
       "methods": [
         "futures_wallet_transfer"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Kraken accepts spot as fromAccount or toAccount (Kraken API change log, https://docs.kraken.com/api/docs/change-log); dcex passes the account names through unchanged.",
       "evidence": [
         "tests/unit/test_kraken_endpoint_coverage.py"
       ],
@@ -49051,7 +49046,7 @@
       "methods": [
         "withdraw_futures_to_spot_wallet"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Kraken deprecated this route and removes it on 2026-11-30 (Kraken API change log, https://docs.kraken.com/api/docs/change-log); futures_wallet_transfer with toAccount spot replaces it.",
       "evidence": [
         "tests/unit/test_kraken_endpoint_coverage.py"
       ],
@@ -54882,10 +54877,9 @@
       "python_sync": true,
       "python_async": true,
       "methods": [
-        "get_user_abstraction",
-        "get_user_dex_abstraction"
+        "get_user_abstraction"
       ],
-      "note": "Hyperliquid /info type or /exchange action; see wire-type/signature fixtures. Signed wallet actions require caller-provided signatures.",
+      "note": "Hyperliquid /info type or /exchange action; see wire-type/signature fixtures. Signed wallet actions require caller-provided signatures. Hyperliquid's /info answers the userDexAbstraction request type with HTTP 422 (checked 2026-11-20) although its docs still list it, so dcex dropped get_user_dex_abstraction; get_user_abstraction returns the same state, including dexAbstraction.",
       "evidence": [
         "tests/unit/test_hyperliquid_endpoint_coverage.py"
       ],
@@ -55613,7 +55607,7 @@
       "methods": [
         "set_user_dex_abstraction_signed"
       ],
-      "note": "Hyperliquid /info type or /exchange action; see wire-type/signature fixtures. Signed wallet actions require caller-provided signatures.",
+      "note": "Hyperliquid /info type or /exchange action; see wire-type/signature fixtures. Signed wallet actions require caller-provided signatures. Hyperliquid marks userDexAbstraction and agentEnableDexAbstraction deprecated in favour of userSetAbstraction and agentSetAbstraction (set_user_abstraction, set_agent_abstraction).",
       "evidence": [
         "tests/unit/test_hyperliquid_endpoint_coverage.py"
       ],
@@ -64106,7 +64100,7 @@
       "methods": [
         "get_open_interest"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Extended documents interval P1H and P1D, but on 2026-11-20 its API answered P1H with HTTP 500 and served PT1H; dcex accepts P1H, PT1H and P1D and sends PT1H for an hour.",
       "evidence": [
         "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
         "tests/unit/test_extended_endpoint_coverage.py"
@@ -103488,7 +103482,7 @@
       "methods": [
         "get_futures_transfers"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Kraken deprecated this route and removes it on 2026-11-30 (Kraken API change log, https://docs.kraken.com/api/docs/change-log).",
       "evidence": [
         "tests/unit/test_kraken_endpoint_coverage.py",
         "crates/dcex/src/exchanges/kraken/tests/endpoint_coverage.rs"

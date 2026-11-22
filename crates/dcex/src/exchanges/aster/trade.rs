@@ -596,27 +596,19 @@ pub(in crate::exchanges::aster) fn validate_private_params(
         | "close_futures_listen_key" => params.ensure_allowed(&[], &[]),
         "get_spot_transaction_history" => {
             params.ensure_allowed(&["asset", "type", "startTime", "endTime", "limit"], &[])?;
-            params.optional_one_of(
-                "type",
-                &[
-                    "TRADE_TARGET",
-                    "TRADE_SOURCE",
-                    "TRANSFER_SPOT_TO_FUTURE",
-                    "TRANSFER_FUTURE_TO_SPOT",
-                    "TRANSFER_SPOT_TO_SPOT",
-                    "AIRDROP",
-                    "DIVIDEND",
-                    "TRANSFER_REFUND",
-                    "INTERNAL_TRANSFER",
-                    "TRANSFER",
-                    "SWAP",
-                    "COMMISSION_REBATE",
-                    "CASH_BACK",
-                    "STAKING_WITHDRAW",
-                    "STAKING_CLAIM",
-                    "STAKING_DELEGATE",
-                ],
-            )?;
+            // Aster documents its transaction-type list as not exhaustive (it names
+            // USD1_AIRDROP, DRIBBLET_EXCHANGE and PREDICTION_* types as also accepted), so
+            // only the shape of the value is checked; the exchange decides which types exist.
+            if let Some(kind) = params.get("type")
+                && (kind.is_empty()
+                    || !kind
+                        .bytes()
+                        .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_'))
+            {
+                return Err(DcexError::InvalidInput(format!(
+                    "invalid Aster transaction type: {kind}; expected an upper-case type such as TRANSFER"
+                )));
+            }
             params.optional_u64_range("limit", 1, 1000)?;
             params.ensure_time_order("startTime", "endTime")
         }
@@ -727,14 +719,32 @@ pub(in crate::exchanges::aster) fn validate_private_params(
                 "incomeType",
                 &[
                     "TRANSFER",
+                    "WITHDRAW",
+                    "DEPOSIT",
                     "WELCOME_BONUS",
                     "REALIZED_PNL",
                     "FUNDING_FEE",
                     "COMMISSION",
                     "INSURANCE_CLEAR",
                     "MARKET_MERCHANT_RETURN_REWARD",
+                    "REFERRAL_KICKBACK",
+                    "COMMISSION_REBATE",
+                    "MARKET_MAKER_REBATE",
+                    "API_REBATE",
+                    "CONTEST_REWARD",
+                    "CROSS_COLLATERAL_TRANSFER",
+                    "INTERNAL_TRANSFER",
+                    "AUTO_EXCHANGE",
                 ],
             )?;
+            // Account-wide income has no symbol; Aster answers -1106 when one is sent.
+            if matches!(params.get("incomeType"), Some("TRANSFER" | "WELCOME_BONUS"))
+                && (params.get("symbol").is_some() || params.get("product_symbol").is_some())
+            {
+                return Err(DcexError::InvalidInput(
+                    "Aster TRANSFER and WELCOME_BONUS income cannot be filtered by symbol".into(),
+                ));
+            }
             params.optional_u64_range("limit", 1, 1000)?;
             params.ensure_time_order("startTime", "endTime")
         }

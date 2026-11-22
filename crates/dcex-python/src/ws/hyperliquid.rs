@@ -251,6 +251,18 @@ impl PythonHyperliquidPublicWebSocketClient {
         })
     }
 
+    fn ping<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .ping()
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
         future_into_py(py, async move {
@@ -665,6 +677,18 @@ impl PythonHyperliquidPrivateWebSocketClient {
                 .lock()
                 .await
                 .subscribe_active_asset_data(&product_symbol)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn ping<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .ping()
                 .await
                 .map_err(to_py_runtime_error)
         })

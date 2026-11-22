@@ -16,6 +16,15 @@ async fn connected() -> (HyperliquidPublicWebSocket, TestPeer) {
 }
 
 #[tokio::test]
+async fn ping_sends_the_documented_heartbeat() {
+    let (mut client, mut peer) = connected().await;
+    client.ping().await.unwrap();
+    assert_eq!(peer.next_json().await, json!({"method": "ping"}));
+    peer.push_json(&json!({"channel": "pong"}));
+    assert_eq!(client.recv().await.unwrap(), json!({"channel": "pong"}));
+}
+
+#[tokio::test]
 async fn market_channels_name_the_coin() {
     let (mut client, mut peer) = connected().await;
     client.subscribe_all_mids().await.unwrap();

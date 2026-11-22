@@ -37,6 +37,19 @@ async fn logged_in() -> (OkxPrivateWebSocket, TestPeer) {
 }
 
 #[tokio::test]
+async fn ping_sends_text_and_recv_skips_the_pong_reply() {
+    let (mut ws, mut peer) = logged_in().await;
+    ws.ping().await.unwrap();
+    assert_eq!(peer.next_text().await, "ping");
+    peer.push("pong");
+    peer.push_json(&json!({"arg": {"channel": "orders"}, "data": []}));
+    assert_eq!(
+        ws.recv().await.unwrap(),
+        json!({"arg": {"channel": "orders"}, "data": []})
+    );
+}
+
+#[tokio::test]
 async fn convenience_channels_send_documented_args() {
     let (mut ws, mut peer) = logged_in().await;
     ws.subscribe_orders().await.unwrap();

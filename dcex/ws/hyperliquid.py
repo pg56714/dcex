@@ -96,6 +96,10 @@ class PublicClient(AsyncWebSocketMixin):
         """Subscribe to active asset context events for a product."""
         await self._native_client.subscribe_active_asset_ctx(product_symbol)
 
+    async def ping(self) -> None:
+        """Send a heartbeat; Hyperliquid closes connections after 60 s without messages."""
+        await self._native_client.ping()
+
     async def recv(self) -> dict[str, Any] | list[Any]:
         """Receive and decode one WebSocket event."""
         body = await self._native_client.recv()
@@ -281,6 +285,10 @@ class PrivateClient(AsyncWebSocketMixin):
     async def subscribe_active_asset_data(self, product_symbol: str) -> None:
         """Subscribe to active asset data for this user."""
         await self._native_client.subscribe_active_asset_data(product_symbol)
+
+    async def ping(self) -> None:
+        """Send a heartbeat; Hyperliquid closes connections after 60 s without messages."""
+        await self._native_client.ping()
 
     async def recv(self) -> dict[str, Any] | list[Any]:
         """Receive and decode one WebSocket event."""

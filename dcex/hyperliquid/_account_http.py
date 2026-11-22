@@ -105,10 +105,6 @@ class AccountHTTP(HTTPManager):
         """Get open orders including trigger and other frontend information."""
         return self._native_public("frontend_open_orders", self._native_params(user=user, dex=dex))
 
-    def get_user_dex_abstraction(self, *, user: str) -> Any:
-        """Query userDexAbstraction using POST /info."""
-        return self._native_public("get_user_dex_abstraction", self._native_params(user=user))
-
     def get_user_abstraction(self, *, user: str) -> Any:
         """Query userAbstraction using POST /info."""
         return self._native_public("get_user_abstraction", self._native_params(user=user))

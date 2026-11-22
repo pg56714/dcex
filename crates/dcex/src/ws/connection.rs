@@ -127,6 +127,20 @@ impl WebSocketConnection {
             .map_err(|error| DcexError::Decode(format!("failed to decode WebSocket JSON: {error}")))
     }
 
+    /// The next JSON message, skipping bare text heartbeats such as the `pong` some exchanges
+    /// send in reply to an application-level `ping`.
+    pub async fn recv_json_skipping(&mut self, heartbeats: &[&str]) -> Result<Value> {
+        loop {
+            let payload = self.recv_text().await?;
+            if heartbeats.contains(&payload.trim()) {
+                continue;
+            }
+            return serde_json::from_str(&payload).map_err(|error| {
+                DcexError::Decode(format!("failed to decode WebSocket JSON: {error}"))
+            });
+        }
+    }
+
     pub async fn recv_bytes(&mut self) -> Result<Vec<u8>> {
         Ok(self.recv_data().await?.into_data().to_vec())
     }

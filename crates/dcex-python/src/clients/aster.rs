@@ -8,6 +8,7 @@ struct PythonAsterHttpClient {
 #[pymethods]
 impl PythonAsterHttpClient {
     #[new]
+    #[allow(clippy::too_many_arguments)]
     #[pyo3(signature = (
         user_address=None,
         signer_address=None,
@@ -15,7 +16,8 @@ impl PythonAsterHttpClient {
         timeout=10.0,
         spot_base_url=None,
         futures_base_url=None,
-        prediction_base_url=None
+        prediction_base_url=None,
+        nonce_window=None
     ))]
     fn new(
         user_address: Option<String>,
@@ -25,6 +27,7 @@ impl PythonAsterHttpClient {
         spot_base_url: Option<String>,
         futures_base_url: Option<String>,
         prediction_base_url: Option<String>,
+        nonce_window: Option<u64>,
     ) -> PyResult<Self> {
         let timeout = http_timeout(timeout)?;
         Ok(Self {
@@ -40,6 +43,7 @@ impl PythonAsterHttpClient {
                 Some(url) => client.with_prediction_base_url(url),
                 None => Ok(client),
             })
+            .and_then(|client| client.with_nonce_window(nonce_window))
             .map_err(to_py_runtime_error)?,
         })
     }

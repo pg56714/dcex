@@ -78,9 +78,12 @@ class PublicClient(AsyncWebSocketMixin):
         return bytes(await self._native_client.recv())
 
     async def recv(self) -> dict[str, Any] | list[Any]:
-        """Receive and decode one WebSocket event."""
-        body = await self._native_client.recv()
-        event = json.loads(bytes(body))
+        """Receive and decode one WebSocket event, skipping the text ``pong`` reply."""
+        while True:
+            body = bytes(await self._native_client.recv())
+            if body.strip() != b"pong":
+                break
+        event = json.loads(body)
         if isinstance(event, dict | list):
             return event
         raise RuntimeError(f"Unexpected Bitget WebSocket event payload: {event!r}")
@@ -243,9 +246,12 @@ class PrivateClient(AsyncWebSocketMixin):
         return bool(self._native_client.is_logged_in())
 
     async def recv(self) -> dict[str, Any] | list[Any]:
-        """Receive and decode one WebSocket event."""
-        body = await self._native_client.recv()
-        event = json.loads(bytes(body))
+        """Receive and decode one WebSocket event, skipping the text ``pong`` reply."""
+        while True:
+            body = bytes(await self._native_client.recv())
+            if body.strip() != b"pong":
+                break
+        event = json.loads(body)
         if isinstance(event, dict | list):
             return event
         raise RuntimeError(f"Unexpected Bitget WebSocket event payload: {event!r}")

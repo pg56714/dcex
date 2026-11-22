@@ -91,7 +91,7 @@ def test_sync_extended_market_methods_use_documented_paths() -> None:
     )
     assert (
         received.get_nowait()["path"]
-        == "/api/v1/info/BTC-USD/open-interests?interval=P1H&startTime=100&endTime=200&limit=10"
+        == "/api/v1/info/BTC-USD/open-interests?interval=PT1H&startTime=100&endTime=200&limit=10"
     )
 
 

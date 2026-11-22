@@ -28,7 +28,13 @@ class AccountHTTPTransfersHTTP(HTTPManager):
         toAccount: str,
         unit: str,
     ) -> dict[str, Any]:
-        """Transfer funds between Kraken Futures cash and margin accounts."""
+        """
+        Transfer funds between Kraken Futures wallets, or between Futures and Spot.
+
+        Pass "spot" as fromAccount or toAccount to move funds to or from the Spot wallet; that
+        needs an API key with withdrawal permission and costs 100 rate-limit units (10 between
+        Futures wallets).
+        """
         return self._native_private(
             "futures_wallet_transfer",
             self._native_params(

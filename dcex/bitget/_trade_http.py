@@ -37,12 +37,23 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         *,
         auto_borrow: str | None = None,
         px_amend_type: str | None = None,
+        bbo_level: str | None = None,
+        slippage_tolerance: str | None = None,
+        request_time: str | None = None,
+        receive_window: str | None = None,
+        venue: str | None = None,
     ) -> dict[str, Any]:
         """
         Place a Bitget UTA order.
 
         auto_borrow (SPOT only) and px_amend_type (limit orders) take the documented
         "yes"/"no" values; unsupported fields or values are rejected before sending.
+        bbo_level (limit orders only) takes queue1, queue5, counterparty1 or counterparty5;
+        slippage_tolerance (market orders only) is "0.001" to "0.05" with at most three
+        decimals. With request_time (Unix time in milliseconds), Bitget cancels the order if it
+        arrives after request_time + receive_window (10 to 60000 ms); receive_window is
+        rejected without request_time. venue ("internal_market" or "lit_market") routes an
+        rToken order; omit it for the default routing.
         """
         return self._native_private(
             "place_uta_order",
@@ -69,6 +80,11 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 slLimitPrice=sl_limit_price,
                 autoBorrow=auto_borrow,
                 pxAmendType=px_amend_type,
+                bboLevel=bbo_level,
+                slippageTolerance=slippage_tolerance,
+                requestTime=request_time,
+                receiveWindow=receive_window,
+                venue=venue,
             ),
         )
 

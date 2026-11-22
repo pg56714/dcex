@@ -161,7 +161,7 @@ class MarketHTTP(HTTPManager):
                 params.append((key, str(value)))
         return params
 
-    async def get_server_time(self, market_type: str = BinanceProductType.SPOT) -> dict:
+    async def get_server_time(self, market_type: str = BinanceProductType.SPOT) -> dict[str, Any]:
         """Get server time for spot, swap, coin_futures, equity, or options."""
         return await self._native_public(
             "get_server_time",
@@ -175,7 +175,7 @@ class MarketHTTP(HTTPManager):
         permissions: list[str] | None = None,
         showPermissionSets: bool | None = None,
         symbolStatus: str | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get spot exchange information."""
         return await self._native_public(
             "get_spot_exchange_info",
@@ -193,7 +193,7 @@ class MarketHTTP(HTTPManager):
         product_symbol: str,
         limit: int | None = None,
         symbolStatus: str | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get spot order book data."""
         return await self._native_public(
             "get_spot_orderbook",
@@ -208,7 +208,7 @@ class MarketHTTP(HTTPManager):
         self,
         product_symbol: str,
         limit: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get recent spot trades."""
         return await self._native_public(
             "get_spot_trades",
@@ -223,7 +223,7 @@ class MarketHTTP(HTTPManager):
         product_symbol: str | None = None,
         product_symbols: list[str] | None = None,
         symbolStatus: str | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get spot price information."""
         return await self._native_public(
             "get_spot_price",
@@ -242,7 +242,7 @@ class MarketHTTP(HTTPManager):
         end_time: int | None = None,
         time_zone: str | None = None,
         limit: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         Get kline/candlestick data.
 
@@ -261,7 +261,7 @@ class MarketHTTP(HTTPManager):
             ),
         )
 
-    async def get_futures_exchange_info(self) -> dict:
+    async def get_futures_exchange_info(self) -> dict[str, Any]:
         """Get futures exchange information."""
         return await self._native_public("get_futures_exchange_info", [])
 
@@ -269,7 +269,7 @@ class MarketHTTP(HTTPManager):
         self,
         product_symbol: str,
         limit: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get USDⓈ-M futures order book data."""
         return await self._native_public(
             "get_futures_orderbook",
@@ -279,7 +279,7 @@ class MarketHTTP(HTTPManager):
     async def get_futures_ticker(
         self,
         product_symbol: str | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get futures ticker information."""
         return await self._native_public(
             "get_futures_ticker",
@@ -289,7 +289,7 @@ class MarketHTTP(HTTPManager):
     async def get_futures_premium_index(
         self,
         product_symbol: str | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get futures premium index."""
         return await self._native_public(
             "get_futures_premium_index",
@@ -302,7 +302,7 @@ class MarketHTTP(HTTPManager):
         startTime: int | None = None,
         endTime: int | None = None,
         limit: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get futures funding rate history."""
         return await self._native_public(
             "get_futures_funding_rate",
@@ -314,7 +314,7 @@ class MarketHTTP(HTTPManager):
             ),
         )
 
-    async def get_futures_open_interest(self, product_symbol: str) -> dict:
+    async def get_futures_open_interest(self, product_symbol: str) -> dict[str, Any]:
         """Get current futures open interest."""
         return await self._native_public(
             "get_futures_open_interest",
@@ -328,7 +328,7 @@ class MarketHTTP(HTTPManager):
         limit: int | None = None,
         startTime: int | None = None,
         endTime: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get futures open interest statistics history."""
         return await self._native_public(
             "get_futures_open_interest_history",
@@ -348,7 +348,7 @@ class MarketHTTP(HTTPManager):
         limit: int | None = None,
         startTime: int | None = None,
         endTime: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get global futures long/short account ratio history."""
         return await self._native_public(
             "get_futures_global_long_short_account_ratio",
@@ -368,7 +368,7 @@ class MarketHTTP(HTTPManager):
         limit: int | None = None,
         startTime: int | None = None,
         endTime: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get top trader futures long/short account ratio history."""
         return await self._native_public(
             "get_futures_top_long_short_account_ratio",
@@ -388,7 +388,7 @@ class MarketHTTP(HTTPManager):
         limit: int | None = None,
         startTime: int | None = None,
         endTime: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get top trader futures long/short position ratio history."""
         return await self._native_public(
             "get_futures_top_long_short_position_ratio",
@@ -408,7 +408,7 @@ class MarketHTTP(HTTPManager):
         limit: int | None = None,
         startTime: int | None = None,
         endTime: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get futures taker buy/sell volume history."""
         return await self._native_public(
             "get_futures_taker_buy_sell_volume",
@@ -429,7 +429,7 @@ class MarketHTTP(HTTPManager):
         limit: int | None = None,
         startTime: int | None = None,
         endTime: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Get futures basis history."""
         return await self._native_public(
             "get_futures_basis",

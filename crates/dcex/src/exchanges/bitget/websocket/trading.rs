@@ -136,6 +136,8 @@ const PLACE: &[&str] = &[
     "autoBorrow",
     "pxAmendType",
     "receiveWindow",
+    "bboLevel",
+    "slippageTolerance",
 ];
 const MODIFY: &[&str] = &[
     "orderId",
@@ -208,11 +210,50 @@ pub(super) fn uta(
                 required(arg, "price")?;
             }
             if topic == "batch-place"
-                && let Some(key) = ["reduceOnly", "marginMode", "autoBorrow", "receiveWindow"]
-                    .iter()
-                    .find(|k| arg.contains_key(**k))
+                && let Some(key) = [
+                    "reduceOnly",
+                    "marginMode",
+                    "autoBorrow",
+                    "receiveWindow",
+                    "bboLevel",
+                    "slippageTolerance",
+                ]
+                .iter()
+                .find(|k| arg.contains_key(**k))
             {
                 return Err(invalid(&format!("unsupported batch-place field: {key}")));
+            }
+            // Bitget change log 2026-11-03: WebSocket place-order takes `bboLevel` for limit
+            // orders and `slippageTolerance` (0.01 to 0.05) for market orders.
+            let order_type = arg
+                .get("orderType")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            if let Some(level) = arg.get("bboLevel") {
+                if !level.as_str().is_some_and(|level| {
+                    ["queue1", "queue5", "counterparty1", "counterparty5"].contains(&level)
+                }) {
+                    return Err(invalid(
+                        "bboLevel must be queue1, queue5, counterparty1 or counterparty5",
+                    ));
+                }
+                if order_type != "limit" {
+                    return Err(invalid("bboLevel applies to limit orders only"));
+                }
+            }
+            if let Some(tolerance) = arg.get("slippageTolerance") {
+                if order_type != "market" {
+                    return Err(invalid("slippageTolerance applies to market orders only"));
+                }
+                if !tolerance
+                    .as_str()
+                    .and_then(crate::exchanges::bitget::trade::thousandths)
+                    .is_some_and(|value| (10..=50).contains(&value))
+                {
+                    return Err(invalid(
+                        "slippageTolerance must be 0.01 to 0.05 with at most 3 decimals",
+                    ));
+                }
             }
             if let Some(window) = arg.get("receiveWindow")
                 && (request_time.is_none()
@@ -259,6 +300,37 @@ pub(super) fn uta(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn place_order_takes_bbo_level_and_slippage_but_batch_place_does_not() {
+        let base = json!({"symbol": "BTCUSDT", "qty": "0.001", "side": "buy"});
+        let with = |extra: Value| {
+            let mut arg = base.clone();
+            for (key, value) in extra.as_object().unwrap() {
+                arg[key] = value.clone();
+            }
+            arg
+        };
+        let limit_bbo = with(json!({"orderType": "limit", "price": "100", "bboLevel": "queue1"}));
+        let market_slip = with(json!({"orderType": "market", "slippageTolerance": "0.02"}));
+        for arg in [&limit_bbo, &market_slip] {
+            uta("1", "place-order", Some("spot"), json!([arg]), None)
+                .expect("documented place-order field");
+            assert!(uta("1", "batch-place", Some("spot"), json!([arg]), None).is_err());
+        }
+        for arg in [
+            with(json!({"orderType": "market", "bboLevel": "queue1"})),
+            with(json!({"orderType": "limit", "price": "100", "bboLevel": "queue2"})),
+            with(json!({"orderType": "limit", "price": "100", "slippageTolerance": "0.02"})),
+            with(json!({"orderType": "market", "slippageTolerance": "0.005"})),
+            with(json!({"orderType": "market", "slippageTolerance": "0.06"})),
+        ] {
+            assert!(
+                uta("1", "place-order", Some("spot"), json!([arg]), None).is_err(),
+                "{arg}"
+            );
+        }
+    }
+
     #[test]
     fn identifiers_reject_whitespace_and_accept_rest_characters() {
         for id in ["a b", "a\tb", "a\rb", "a\nb", "a#b", "a+b"] {

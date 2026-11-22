@@ -1032,6 +1032,59 @@ fn single_orders_accept_lowercase_side_like_batch_orders() {
 }
 
 #[test]
+fn transaction_and_income_types_follow_the_official_lists() {
+    assert_cases(&[
+        // The transaction-type list is documented as not exhaustive: any upper-case type passes.
+        private(
+            "get_spot_transaction_history",
+            &[("type", "USD1_AIRDROP")],
+            "GET",
+            "/api/v3/transactionHistory",
+            &["type=USD1_AIRDROP"],
+        ),
+        private(
+            "get_futures_income",
+            &[("incomeType", "AUTO_EXCHANGE")],
+            "GET",
+            "/fapi/v3/income",
+            &["incomeType=AUTO_EXCHANGE"],
+        ),
+        private(
+            "get_futures_income",
+            &[("product_symbol", SWAP), ("incomeType", "FUNDING_FEE")],
+            "GET",
+            "/fapi/v3/income",
+            &["symbol=BTCUSDT", "incomeType=FUNDING_FEE"],
+        ),
+    ]);
+    for kind in ["", "transfer", "TRADE-TARGET", "TRADE TARGET"] {
+        assert_rejected_offline(
+            Kind::Private,
+            "get_spot_transaction_history",
+            &[("type", kind)],
+        );
+    }
+    assert_rejected_offline(
+        Kind::Private,
+        "get_futures_income",
+        &[("incomeType", "USER_REBATE")],
+    );
+    // Account-wide income cannot be filtered by symbol; Aster answers -1106.
+    for income in ["TRANSFER", "WELCOME_BONUS"] {
+        assert_rejected_offline(
+            Kind::Private,
+            "get_futures_income",
+            &[("incomeType", income), ("product_symbol", SWAP)],
+        );
+        assert_rejected_offline(
+            Kind::Private,
+            "get_futures_income",
+            &[("incomeType", income), ("symbol", "BTCUSDT")],
+        );
+    }
+}
+
+#[test]
 fn unsafe_orders_are_rejected_before_any_request() {
     // closePosition=true cannot be combined with quantity.
     assert_rejected_offline(
@@ -1184,6 +1237,61 @@ fn signed_spot_request_omits_user() {
     assert!(line.starts_with("GET /api/v3/account?nonce="), "{line}");
     assert!(!line.contains("user="), "{line}");
     assert!(line.contains(&format!("signer={SIGNER}")), "{line}");
+}
+
+#[test]
+fn nonce_window_is_signed_into_writes_but_not_reads_or_guarded_cancels() {
+    assert!(
+        client("http://127.0.0.1:1")
+            .with_nonce_window(Some(0))
+            .is_err()
+    );
+    assert!(
+        client("http://127.0.0.1:1")
+            .with_nonce_window(Some(60_001))
+            .is_err()
+    );
+    let (base_url, stop, handle) = multi_request_server();
+    let client = client(&base_url)
+        .with_nonce_window(Some(5_000))
+        .expect("window");
+    let nonce = client.reserve_nonce().unwrap().to_string();
+    let old_nonce = (nonce.parse::<u64>().unwrap() - 300_000_000).to_string();
+    let calls: Vec<(&str, Vec<(String, String)>)> = vec![
+        ("noop_futures", vec![("nonce".into(), nonce.clone())]),
+        ("get_futures_balance", vec![]),
+        (
+            "guarded_cancel_futures_order",
+            vec![
+                ("product_symbol".into(), SWAP.into()),
+                ("nonce".into(), old_nonce),
+                ("orderId".into(), "123".into()),
+            ],
+        ),
+    ];
+    block_on(async move {
+        for (name, params) in calls {
+            // Outcomes do not matter here; the wire is what is checked.
+            let _ = client.private_request(name, params).await;
+        }
+        Ok(())
+    })
+    .expect("runtime");
+    stop.store(true, Ordering::SeqCst);
+    let requests = handle.join().expect("server thread");
+    let wire = |prefix: &str| {
+        requests
+            .iter()
+            .find(|request| request.starts_with(prefix))
+            .unwrap_or_else(|| panic!("{prefix} not sent: {requests:?}"))
+            .clone()
+    };
+    let noop = wire("POST /fapi/v3/noop");
+    assert!(noop.contains("nonceWindow=5000"), "{noop}");
+    // The deadline is part of the signed string, so it precedes the signature.
+    assert!(noop.find("nonceWindow=").unwrap() < noop.find("signature=").unwrap());
+    assert!(!wire("GET /fapi/v3/balance").contains("nonceWindow"));
+    assert!(!wire("DELETE /fapi/v3/guardedCancelOrder").contains("nonceWindow"));
 }
 
 #[test]

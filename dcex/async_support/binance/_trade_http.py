@@ -2574,7 +2574,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         income_type: str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
-        page: int | None = None,
         limit: int | None = None,
         recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
@@ -2593,7 +2592,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 incomeType=income_type,
                 startTime=start_time,
                 endTime=end_time,
-                page=page,
                 limit=limit,
                 recvWindow=recv_window,
             ),
@@ -2694,7 +2692,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         income_type: str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
-        page: int | None = None,
         limit: int | None = None,
         recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
@@ -2713,7 +2710,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 incomeType=income_type,
                 startTime=start_time,
                 endTime=end_time,
-                page=page,
                 limit=limit,
                 recvWindow=recv_window,
             ),
@@ -2758,7 +2754,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         income_type: str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
-        page: int | None = None,
         limit: int | None = None,
         recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
@@ -2777,7 +2772,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 incomeType=income_type,
                 startTime=start_time,
                 endTime=end_time,
-                page=page,
                 limit=limit,
                 recvWindow=recv_window,
             ),
@@ -4041,7 +4035,12 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     async def pm_fund_collection_by_asset(
-        self, *, asset: str, recv_window: int | None = None
+        self,
+        *,
+        asset: str,
+        amount: str | None = None,
+        future_type: str | None = None,
+        recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """
         Fund Collection by Asset (TRADE).
@@ -4052,7 +4051,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
         """
         return await self._native_private(
-            "pm_fund_collection_by_asset", self._params(asset=asset, recvWindow=recv_window)
+            "pm_fund_collection_by_asset",
+            self._params(
+                asset=asset, amount=amount, futureType=future_type, recvWindow=recv_window
+            ),
         )
 
     async def get_pm_auto_repay_futures_status(self, *, recv_window: int | None = None) -> Any:  # noqa: ANN401
@@ -5266,37 +5268,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             ),
         )
 
-    async def wallet_dust_convert(
-        self,
-        *,
-        asset: str,
-        account_type: str | None = None,
-        client_id: str | None = None,
-        target_asset: str | None = None,
-        third_party_client_id: str | None = None,
-        dust_quota_asset_to_target_asset_price: str | None = None,
-    ) -> Any:  # noqa: ANN401
-        """
-        Dust Convert (USER_DATA).
-
-        POST /sapi/v1/asset/dust-convert/convert. Native exchange symbols; decimal amounts are
-        strings.
-        Timestamps are milliseconds. Source:
-        https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#dust-convert
-
-        """
-        return await self._native_private(
-            "wallet_dust_convert",
-            self._params(
-                asset=asset,
-                accountType=account_type,
-                clientId=client_id,
-                targetAsset=target_asset,
-                thirdPartyClientId=third_party_client_id,
-                dustQuotaAssetToTargetAssetPrice=dust_quota_asset_to_target_asset_price,
-            ),
-        )
-
     async def wallet_dust_convertible_assets(
         self,
         *,
@@ -5759,7 +5730,12 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     async def pm_pro_fund_collection_by_asset(
-        self, *, asset: str, recv_window: int | None = None
+        self,
+        *,
+        asset: str,
+        amount: str | None = None,
+        future_type: str | None = None,
+        recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """
         Fund Collection by Asset (USER_DATA).
@@ -5771,7 +5747,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
         """
         return await self._native_private(
-            "pm_pro_fund_collection_by_asset", self._params(asset=asset, recvWindow=recv_window)
+            "pm_pro_fund_collection_by_asset",
+            self._params(
+                asset=asset, amount=amount, futureType=future_type, recvWindow=recv_window
+            ),
         )
 
     async def get_pm_pro_auto_repay_futures_status(self, *, recv_window: int | None = None) -> Any:  # noqa: ANN401
@@ -6884,6 +6863,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         can_futures_trade: bool | None = None,
         can_universal_transfer: bool | None = None,
         can_vanilla_options: bool | None = None,
+        can_fix_api_trading: bool | None = None,
+        can_fix_api_reading: bool | None = None,
         ip_address: str | None = None,
         third_party_name: str | None = None,
         public_key: str | None = None,
@@ -6906,6 +6887,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 canFuturesTrade=can_futures_trade,
                 canUniversalTransfer=can_universal_transfer,
                 canVanillaOptions=can_vanilla_options,
+                canFixApiTrading=can_fix_api_trading,
+                canFixApiReading=can_fix_api_reading,
                 ipAddress=ip_address,
                 thirdPartyName=third_party_name,
                 publicKey=public_key,
@@ -6975,6 +6958,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         can_futures_trade: bool | None = None,
         can_universal_transfer: bool | None = None,
         can_vanilla_options: bool | None = None,
+        can_fix_api_trading: bool | None = None,
+        can_fix_api_reading: bool | None = None,
         recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """
@@ -6993,6 +6978,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 canFuturesTrade=can_futures_trade,
                 canUniversalTransfer=can_universal_transfer,
                 canVanillaOptions=can_vanilla_options,
+                canFixApiTrading=can_fix_api_trading,
+                canFixApiReading=can_fix_api_reading,
                 recvWindow=recv_window,
             ),
         )

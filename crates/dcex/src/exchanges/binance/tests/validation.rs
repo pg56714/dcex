@@ -276,11 +276,12 @@ fn portfolio_margin_algo_rejects_conflicting_close_all_fields() {
         client
             .place_pm_um_algo_order("BTCUSDT", "SELL", "TRAILING_STOP_MARKET")
             .quantity("0.01")
-            .callback_rate("11")
+            .callback_rate("20.5")
             .await
     })
     .expect_err("callback rate out of range");
-    assert!(error.to_string().contains("callbackRate"));
+    // Binance raised the trailing-stop maximum from 10 to 20 on 2026-10-23.
+    assert!(error.to_string().contains("between 0.1 and 20"), "{error}");
 }
 
 #[test]
@@ -305,9 +306,15 @@ fn portfolio_margin_cm_risk_uses_pair_not_symbol() {
 
 #[test]
 fn portfolio_margin_leverage_validates_range_and_uses_signed_route() {
+    // UM caps are per symbol (e.g. 150 for BTCUSDT), so only zero is rejected locally;
+    // COIN-M keeps the documented 125.
     let client = BinanceClient::public(Duration::from_secs(10)).expect("client");
-    let error = block_on(async move { client.set_pm_um_leverage("BTCUSDT", 126).await })
-        .expect_err("leverage limit");
+    let error = block_on(async move { client.set_pm_um_leverage("BTCUSDT", 0).await })
+        .expect_err("leverage minimum");
+    assert!(error.to_string().contains("leverage"));
+    let client = BinanceClient::public(Duration::from_secs(10)).expect("client");
+    let error = block_on(async move { client.set_pm_cm_leverage("BTCUSD_PERP", 126).await })
+        .expect_err("COIN-M leverage limit");
     assert!(error.to_string().contains("leverage"));
 
     let (spot_base_url, handle) = recording_server_after_time_sync();
@@ -324,6 +331,99 @@ fn portfolio_margin_leverage_validates_range_and_uses_signed_route() {
         .expect("CM leverage");
     let request_line = handle.join().expect("server").expect("request line");
     assert_eq!(request_line, "POST /papi/v1/cm/leverage HTTP/1.1");
+
+    let (spot_base_url, handle) = recording_server_after_time_sync();
+    let client = BinanceClient::with_base_urls(
+        Some("api-key".to_string()),
+        Some("secret".to_string()),
+        Duration::from_secs(10),
+        spot_base_url.clone(),
+        "http://127.0.0.1:9".to_string(),
+    )
+    .expect("client")
+    .with_portfolio_margin_base_url(spot_base_url);
+    block_on(async move { client.set_pm_um_leverage("BTCUSDT", 150).await })
+        .expect("UM leverage above 125");
+    let request_line = handle.join().expect("server").expect("request line");
+    assert_eq!(request_line, "POST /papi/v1/um/leverage HTTP/1.1");
+}
+
+#[test]
+fn retired_and_newly_documented_fields_are_checked_before_any_request() {
+    let private = |name: &str, params: &[(&str, &str)]| {
+        let client = BinanceClient::with_base_urls(
+            Some("api-key".to_string()),
+            Some("secret".to_string()),
+            Duration::from_secs(1),
+            "http://127.0.0.1:9".to_string(),
+            "http://127.0.0.1:9".to_string(),
+        )
+        .expect("client")
+        .with_portfolio_margin_base_url("http://127.0.0.1:9".to_string());
+        let params: Vec<(String, String)> = params
+            .iter()
+            .map(|(key, value)| ((*key).to_string(), (*value).to_string()))
+            .collect();
+        let name = name.to_string();
+        block_on(async move { client.private_request(&name, params).await })
+            .map(|_| ())
+            .map_err(|error| error.to_string())
+    };
+    // Binance no longer supports `page` on income history; startTime/endTime narrow it.
+    for name in [
+        "get_income_history",
+        "get_coin_futures_income_history",
+        "get_pm_coin_income_history",
+        "get_pm_futures_income_history",
+    ] {
+        let error = private(name, &[("page", "2")]).expect_err(name);
+        assert!(error.contains("page"), "{name}: {error}");
+    }
+    // amount and futureType route an asset collection to one wallet, and only together.
+    for name in [
+        "pm_fund_collection_by_asset",
+        "pm_pro_fund_collection_by_asset",
+    ] {
+        let error = private(name, &[("asset", "USDT"), ("amount", "1")]).expect_err(name);
+        assert!(error.contains("together"), "{name}: {error}");
+        let error = private(
+            name,
+            &[("asset", "USDT"), ("amount", "1"), ("futureType", "SPOT")],
+        )
+        .expect_err(name);
+        assert!(error.contains("futureType"), "{name}: {error}");
+        // Valid fields pass every local check and fail only at the unreachable host.
+        let error = private(
+            name,
+            &[("asset", "USDT"), ("amount", "1"), ("futureType", "UM")],
+        )
+        .expect_err("no server");
+        assert!(
+            !error.contains("together") && !error.contains("unsupported"),
+            "{error}"
+        );
+    }
+    for (name, required) in [
+        (
+            "create_sub_account_api_key",
+            &[
+                ("email", "sub@example.com"),
+                ("apiName", "bot"),
+                ("status", "1"),
+            ][..],
+        ),
+        (
+            "modify_sub_account_api_key_permission",
+            &[("email", "sub@example.com"), ("subAccountApiKey", "key")][..],
+        ),
+    ] {
+        // The FIX permissions are typed booleans now, not unknown fields.
+        let mut params = required.to_vec();
+        params.extend([("canFixApiTrading", "true"), ("canFixApiReading", "yes")]);
+        let error = private(name, &params).expect_err(name);
+        assert!(error.contains("canFixApiReading"), "{name}: {error}");
+        assert!(!error.contains("unsupported"), "{name}: {error}");
+    }
 }
 
 #[test]
