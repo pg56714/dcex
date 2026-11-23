@@ -70,6 +70,10 @@ async def test_trading_token_and_raw_outcomes() -> None:
                 },
             ),
             ("amend_order", {"order_id": "ORDERX-IDXXX-XXXXX3", "order_qty": 0.25}),
+            (
+                "edit_order",
+                {"order_id": "ORDERX-IDXXX-XXXXX1", "order_qty": 0.2123456789, "symbol": "BTC/USD"},
+            ),
             ("cancel_order", {"order_userref": [123, 456]}),
             (
                 "batch_add",
@@ -93,7 +97,7 @@ async def test_trading_token_and_raw_outcomes() -> None:
             ),
             ("batch_cancel", {"orders": ["123", "ORDERX-IDXXX-XXXXX3"]}),
             ("cancel_all", {}),
-            ("cancel_after", {"timeout": 60}),
+            ("cancel_all_orders_after", {"timeout": 60}),
         ]
         previous = 0
         for method, params in cases:
@@ -108,6 +112,27 @@ async def test_trading_token_and_raw_outcomes() -> None:
                 "error": "EOrder:fixture",
             }
             assert received[-1]["params"] == {**params, "token": "ws-token"}
+        request_id = await client.cancel_after(30)
+        assert (await client.recv())["channel"] == "executions"
+        assert (await client.recv())["method"] == "cancel_all_orders_after"
+        assert received[-1] == {
+            "method": "cancel_all_orders_after",
+            "params": {"timeout": 30, "token": "ws-token"},
+            "req_id": request_id,
+        }
+        edit = {"order_id": "ORDERX-IDXXX-XXXXX1", "symbol": "BTC/USD", "limit_price": 99.5}
+        request_id = await client.edit_order(edit)
+        assert (await client.recv())["channel"] == "executions"
+        assert (await client.recv())["method"] == "edit_order"
+        assert received[-1] == {
+            "method": "edit_order",
+            "params": {**edit, "token": "ws-token"},
+            "req_id": request_id,
+        }
+        with pytest.raises(ValueError, match="cl_ord_id"):
+            await client.edit_order({**edit, "cl_ord_id": "mine"})
+        with pytest.raises(ValueError, match="cancel_all_orders_after"):
+            await client.trade_request("cancel_after", {"timeout": 60})
     finally:
         await client.close()
         await runner.cleanup()

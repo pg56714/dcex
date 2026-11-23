@@ -294,5 +294,51 @@
     "has_example": false,
     "source_file": "v5/bybit-card/point/tier.mdx",
     "spec_commit": "d193e92e52bc48a60512ca95a79ab79f4bb16f75"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/card/list",
+    "title": "Query Card List",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-list",
+    "name": "get_card_list",
+    "public": false,
+    "fields": [
+      {
+        "name": "includeFinalCards",
+        "python_name": "include_final_cards",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether to include cancelled and invalid cards. `true`: include final cards. Omitted, `false`, or `null`: use the default filtering"
+      }
+    ],
+    "example": {
+      "includeFinalCards": true
+    },
+    "has_example": true,
+    "source_file": "v5/bybit-card/card-list.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/card/limit/get",
+    "title": "Query Card Limits",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-limit",
+    "name": "get_card_limit",
+    "public": false,
+    "fields": [
+      {
+        "name": "cardId",
+        "python_name": "card_id",
+        "type": "string",
+        "required": true,
+        "description": "Card ID belonging to the authenticated user. Cannot be missing, `null`, empty, or whitespace-only"
+      }
+    ],
+    "example": {
+      "cardId": "180585395564494848"
+    },
+    "has_example": true,
+    "source_file": "v5/bybit-card/card-limit.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
   }
 ]

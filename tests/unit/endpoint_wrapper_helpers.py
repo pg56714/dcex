@@ -648,6 +648,9 @@ def _sample_value(case: EndpointCase, parameter: inspect.Parameter) -> Any:
         return "0x0000000000000000000000000000000000000001"
     if name in {"request", "orders", "batchOrders"}:
         return [_sample_order(case.exchange)]
+    if name == "items" and method_name == "create_chain_batch_transfer_signed":
+        # The exact JSON array string the main wallet signed.
+        return '[{"toAddress":"0x0000000000000000000000000000000000000002","asset":"USDT","amount":"1"}]'
     if name in {"subOrderList"}:
         if case.exchange == "aster":
             return [

@@ -4,7 +4,9 @@ crate::exchanges::impl_exchange_method_wrappers! {
     @extend; BingxClient;
     public [
         get_content_v1_announcement(),
+        get_activity_v1_get_public_activity_list(),
     ];
     private [
+        get_activity_v1_get_activity_list(),
     ];
 }

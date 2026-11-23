@@ -461,5 +461,21 @@
     "required": [],
     "bools": [],
     "schema": "{\"type\":\"object\",\"properties\":{\"instType\":{\"type\":\"string\"},\"instId\":{\"type\":\"string\"}},\"required\":[]}"
+  },
+  {
+    "name": "get_corporate_actions",
+    "path": "/api/v5/public/corporate-actions",
+    "post": false,
+    "public": true,
+    "keys": [
+      "ticker",
+      "instId",
+      "limit",
+      "after",
+      "before"
+    ],
+    "required": [],
+    "bools": [],
+    "schema": "{\"type\":\"object\",\"properties\":{\"ticker\":{\"type\":\"string\"},\"instId\":{\"type\":\"string\"},\"limit\":{\"type\":\"string\"},\"after\":{\"type\":\"string\"},\"before\":{\"type\":\"string\"}},\"required\":[]}"
   }
 ]

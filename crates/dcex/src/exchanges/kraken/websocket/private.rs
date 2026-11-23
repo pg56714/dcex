@@ -8,8 +8,8 @@ use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
 const PRIVATE_WS_URL: &str = "wss://ws-auth.kraken.com/v2";
-const SPOT_HTTP_BASE_URL: &str = "https://api.kraken.com";
-const TOKEN_PATH: &str = "/0/private/GetWebSocketsToken";
+pub(super) const SPOT_HTTP_BASE_URL: &str = "https://api.kraken.com";
+pub(super) const TOKEN_PATH: &str = "/0/private/GetWebSocketsToken";
 
 pub struct KrakenPrivateWebSocket {
     connection: WebSocketConnection,
@@ -220,6 +220,11 @@ impl KrakenPrivateWebSocket {
     pub async fn amend_order(&mut self, params: Value) -> Result<u64> {
         self.trade_request("amend_order", params).await
     }
+    /// Edit a live order by `order_id` and `symbol`: Kraken cancels it and places a new order
+    /// under a new `order_id`. `amend_order` keeps the order and its queue position.
+    pub async fn edit_order(&mut self, params: Value) -> Result<u64> {
+        self.trade_request("edit_order", params).await
+    }
     pub async fn cancel_order(&mut self, params: Value) -> Result<u64> {
         self.trade_request("cancel_order", params).await
     }
@@ -232,8 +237,10 @@ impl KrakenPrivateWebSocket {
     pub async fn cancel_all(&mut self) -> Result<u64> {
         self.trade_request("cancel_all", json!({})).await
     }
+    /// Dead man's switch (`cancel_all_orders_after`): Kraken cancels every Spot order once
+    /// `timeout` seconds (0..86400) pass without a refresh; 0 disables it.
     pub async fn cancel_after(&mut self, timeout: u64) -> Result<u64> {
-        self.trade_request("cancel_after", json!({"timeout":timeout}))
+        self.trade_request("cancel_all_orders_after", json!({"timeout":timeout}))
             .await
     }
     pub async fn recv(&mut self) -> Result<Value> {
@@ -282,7 +289,7 @@ impl KrakenPrivateWebSocket {
     }
 }
 
-fn extract_token(data: &Value) -> Result<String> {
+pub(super) fn extract_token(data: &Value) -> Result<String> {
     data.get("result")
         .and_then(|result| result.get("token"))
         .and_then(Value::as_str)
@@ -322,7 +329,7 @@ fn insert_users(params: &mut serde_json::Map<String, Value>, users: Option<Strin
     Ok(())
 }
 
-fn validate_credential(label: &str, value: &str) -> Result<()> {
+pub(super) fn validate_credential(label: &str, value: &str) -> Result<()> {
     if value.trim().is_empty() {
         return Err(DcexError::InvalidInput(format!(
             "{label} must not be empty."

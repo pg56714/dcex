@@ -14,6 +14,9 @@
     "trade.rs": [
       "trade_private_request"
     ],
+    "transfers.rs": [
+      "chain_private_request"
+    ],
     "withdrawals.rs": [
       "withdrawals_private_request"
     ]

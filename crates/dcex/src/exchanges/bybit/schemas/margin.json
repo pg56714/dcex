@@ -1,0 +1,110 @@
+[
+  {
+    "method": "GET",
+    "path": "/v5/spot-margin-trade/get-trade-auto-repay",
+    "title": "Get Trade Auto Repay",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/get-trade-auto-repay",
+    "name": "get_margin_trade_auto_repay",
+    "public": false,
+    "fields": [],
+    "example": {},
+    "has_example": true,
+    "source_file": "v5/spot-margin-uta/get-trade-auto-repay.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/spot-margin-trade/set-trade-auto-repay",
+    "title": "Set Trade Auto Repay",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/set-trade-auto-repay",
+    "name": "set_margin_trade_auto_repay",
+    "public": false,
+    "fields": [
+      {
+        "name": "autoRepay",
+        "python_name": "auto_repay",
+        "type": "string",
+        "required": true,
+        "description": "`1`: enable trade auto repayment; `0`: disable trade auto repayment."
+      }
+    ],
+    "example": {
+      "autoRepay": "1"
+    },
+    "has_example": true,
+    "source_file": "v5/spot-margin-uta/set-trade-auto-repay.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
+  },
+  {
+    "method": "GET",
+    "path": "/v5/spot-margin-trade/fixedborrow-interest-accrued",
+    "title": "Query Fixed-Rate Borrow Penalty Interest",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-interest-accrued",
+    "name": "get_fixed_borrow_interest_accrued",
+    "public": false,
+    "fields": [
+      {
+        "name": "orderId",
+        "python_name": "order_id",
+        "type": "string",
+        "required": false,
+        "description": "Fixed-rate borrow order ID"
+      },
+      {
+        "name": "orderCurrency",
+        "python_name": "order_currency",
+        "type": "string",
+        "required": false,
+        "description": "Borrow coin name, e.g. `USDT`"
+      },
+      {
+        "name": "limit",
+        "python_name": "limit",
+        "type": "string",
+        "required": false,
+        "description": "Limit for data size per page. [1, 100]. Default: `10`"
+      },
+      {
+        "name": "cursor",
+        "python_name": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      }
+    ],
+    "example": {
+      "orderCurrency": "USDT",
+      "limit": "10"
+    },
+    "has_example": true,
+    "source_file": "v5/spot-margin-uta/fixedborrow-interest-accrued.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/spot-margin-trade/fixedborrow-order-cancel",
+    "title": "Cancel Fixed-Rate Borrow Order",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-order-cancel",
+    "name": "cancel_fixed_borrow_order",
+    "public": false,
+    "fields": [
+      {
+        "name": "orderId",
+        "python_name": "order_id",
+        "type": "string",
+        "required": true,
+        "description": "Fixed-rate borrow order ID"
+      }
+    ],
+    "example": {
+      "orderId": "FIXED_BORROW_example"
+    },
+    "has_example": true,
+    "source_file": "v5/spot-margin-uta/fixedborrow-order-cancel.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  }
+]

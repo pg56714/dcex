@@ -172,6 +172,47 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
             ),
         )
 
+    def get_futures_income_page(
+        self,
+        product_symbol: str | None = None,
+        incomeType: str | None = None,
+        startTime: int | None = None,
+        endTime: int | None = None,
+        page: int | None = None,
+        limit: int | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Retrieve Aster futures income history page by page.
+
+        GET /fapi/v3/incomePage returns total, page, limit, hasMore and rows shaped like
+        get_futures_income. page starts at 1; limit defaults to 100 (max 1000) and
+        page x limit is at most 100,000. Pass a fixed endTime while paging.
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#get-income-history-with-pagination-user_data
+        """
+        return self._native_private(
+            "get_futures_income_page",
+            self._native_params(
+                product_symbol=product_symbol,
+                incomeType=incomeType,
+                startTime=startTime,
+                endTime=endTime,
+                page=page,
+                limit=limit,
+            ),
+        )
+
+    def get_referral_invitee_info(self, *, address: str) -> dict[str, Any] | list[Any]:
+        """
+        Check whether a wallet address joined through this account's referral.
+
+        GET /fapi/v3/referral/inviteeInfo takes an EVM (0x + 40 hex) or Solana address and,
+        for an invitee, returns the cumulative fee it paid and the rewards earned from it.
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#get-invitee-info-user_data
+        """
+        return self._native_private(
+            "get_referral_invitee_info", self._native_params(address=address)
+        )
+
     def get_futures_leverage_bracket(
         self,
         product_symbol: str | None = None,

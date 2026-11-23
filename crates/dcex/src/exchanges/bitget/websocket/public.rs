@@ -48,29 +48,57 @@ impl BitgetWebSocketArg {
     }
 
     /// Builds a UTA V3 public topic (`ticker`, `publicTrade`, `books1`/`books5`/`books50`,
-    /// or `kline` with an `interval`). Use an empty symbol for the futures-only `liquidation` topic.
+    /// or `kline` with an `interval`). Use an empty symbol for the futures-only `liquidation`
+    /// topic and for `instruments`. `open-interest-limit`, `position-tier` and `funding-rate`
+    /// take a futures symbol; `margin-loan` and `margin-coins` take a coin and are always sent
+    /// with `instType` `uta`.
     pub fn uta(
         inst_type: impl Into<String>,
         topic: impl Into<String>,
         symbol: impl Into<String>,
         interval: Option<String>,
     ) -> Result<Self> {
-        let inst_type = normalize_inst_type(&inst_type.into())?;
         let topic = normalize_uta_topic(&topic.into())?;
         let symbol = symbol.into();
+        let margin = matches!(topic.as_str(), "margin-loan" | "margin-coins");
+        let inst_type = if margin {
+            // The margin parameter topics only exist for the Unified Trading Account.
+            "UTA".to_string()
+        } else {
+            normalize_inst_type(&inst_type.into())?
+        };
+        let futures = matches!(
+            inst_type.as_str(),
+            "USDT-FUTURES" | "COIN-FUTURES" | "USDC-FUTURES"
+        );
         let inst_id = if topic == "liquidation" {
-            if !matches!(
-                inst_type.as_str(),
-                "USDT-FUTURES" | "COIN-FUTURES" | "USDC-FUTURES"
-            ) || !symbol.trim().is_empty()
-            {
+            if !futures || !symbol.trim().is_empty() {
                 return Err(DcexError::InvalidInput(
                     "Bitget UTA liquidation requires a futures instrument type and no symbol."
                         .into(),
                 ));
             }
             String::new()
+        } else if topic == "instruments" {
+            if inst_type == "MARGIN" || !symbol.trim().is_empty() {
+                return Err(DcexError::InvalidInput(
+                    "Bitget UTA instruments takes a spot or futures instrument type and no symbol."
+                        .into(),
+                ));
+            }
+            String::new()
+        } else if margin {
+            normalize_coin(&symbol)?
         } else {
+            if matches!(
+                topic.as_str(),
+                "open-interest-limit" | "position-tier" | "funding-rate"
+            ) && !futures
+            {
+                return Err(DcexError::InvalidInput(format!(
+                    "Bitget UTA {topic} requires a futures instrument type."
+                )));
+            }
             normalize_inst_id(&symbol)?
         };
         let interval = match (topic.as_str(), interval) {
@@ -102,8 +130,14 @@ impl BitgetWebSocketArg {
                 "instType": self.inst_type.to_ascii_lowercase(),
                 "topic": self.channel,
             });
-            if self.channel != "liquidation" {
-                arg["symbol"] = Value::String(self.inst_id.clone());
+            match self.channel.as_str() {
+                "liquidation" | "instruments" => {}
+                "margin-loan" | "margin-coins" => {
+                    arg["coin"] = Value::String(self.inst_id.clone());
+                }
+                _ => {
+                    arg["symbol"] = Value::String(self.inst_id.clone());
+                }
             }
             if let Some(interval) = &self.interval {
                 arg["interval"] = Value::String(interval.clone());
@@ -225,7 +259,13 @@ impl BitgetPublicWebSocket {
         product_symbol: &str,
         interval: Option<String>,
     ) -> Result<BitgetWebSocketArg> {
-        if self.uta_v3 && channel.trim() == "liquidation" {
+        // These topics take no product symbol (or take a coin), so skip symbol resolution.
+        if self.uta_v3
+            && matches!(
+                channel.trim(),
+                "liquidation" | "instruments" | "margin-loan" | "margin-coins"
+            )
+        {
             return BitgetWebSocketArg::uta(
                 &self.default_inst_type,
                 channel,
@@ -330,10 +370,24 @@ fn subscription_payload(op: &str, uta_v3: bool, args: &[BitgetWebSocketArg]) -> 
 fn normalize_uta_topic(topic: &str) -> Result<String> {
     let topic = topic.trim();
     match topic {
-        "ticker" | "publicTrade" | "kline" | "books" | "books1" | "books5" | "books50"
-        | "liquidation" | "rpi-books" | "rpi-books1" | "rpi-books5" | "rpi-books50" => {
-            Ok(topic.to_string())
-        }
+        "ticker"
+        | "publicTrade"
+        | "kline"
+        | "books"
+        | "books1"
+        | "books5"
+        | "books50"
+        | "liquidation"
+        | "rpi-books"
+        | "rpi-books1"
+        | "rpi-books5"
+        | "rpi-books50"
+        | "instruments"
+        | "open-interest-limit"
+        | "position-tier"
+        | "funding-rate"
+        | "margin-loan"
+        | "margin-coins" => Ok(topic.to_string()),
         _ => Err(DcexError::InvalidInput(format!(
             "unsupported Bitget UTA WebSocket topic: {topic}"
         ))),
@@ -383,6 +437,20 @@ fn normalize_channel(channel: &str) -> Result<String> {
             "unsupported Bitget WebSocket channel: {channel}"
         ))),
     }
+}
+
+fn normalize_coin(coin: &str) -> Result<String> {
+    let coin = coin.trim();
+    if coin.is_empty()
+        || !coin
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric())
+    {
+        return Err(DcexError::InvalidInput(format!(
+            "Bitget UTA margin topics require a coin such as BTC, got {coin:?}."
+        )));
+    }
+    Ok(coin.to_ascii_uppercase())
 }
 
 fn normalize_inst_id(inst_id: &str) -> Result<String> {
@@ -481,6 +549,56 @@ mod tests {
         );
         assert!(BitgetWebSocketArg::uta("spot", "trade", "BTCUSDT", None).is_err());
         assert!(BitgetWebSocketArg::uta("spot", "books15", "BTCUSDT", None).is_err());
+    }
+
+    #[test]
+    fn builds_the_parameter_change_topics_like_the_official_examples() {
+        // Official subscribe args of the UTA public Instruments, Open Interest Limit, Position
+        // Tier, Funding Rate, Margin Loan and Margin Coins channel pages (2026-10-28).
+        let instruments =
+            BitgetWebSocketArg::uta("USDT-FUTURES", "instruments", "", None).expect("instruments");
+        assert_eq!(
+            instruments.to_json(),
+            json!({"instType": "usdt-futures", "topic": "instruments"})
+        );
+        let spot = BitgetWebSocketArg::uta("SPOT", "instruments", "", None).expect("spot");
+        assert_eq!(spot.to_json()["instType"], "spot");
+        for topic in ["open-interest-limit", "position-tier", "funding-rate"] {
+            let arg = BitgetWebSocketArg::uta("USDT-FUTURES", topic, "BTCUSDT", None).expect(topic);
+            assert_eq!(
+                arg.to_json(),
+                json!({"instType": "usdt-futures", "topic": topic, "symbol": "BTCUSDT"})
+            );
+            assert!(BitgetWebSocketArg::uta("SPOT", topic, "BTCUSDT", None).is_err());
+        }
+        for topic in ["margin-loan", "margin-coins"] {
+            // instType is fixed to uta whatever the client's default type is.
+            let arg = BitgetWebSocketArg::uta("SPOT", topic, "btc", None).expect(topic);
+            assert_eq!(
+                arg.to_json(),
+                json!({"instType": "uta", "topic": topic, "coin": "BTC"})
+            );
+            assert!(BitgetWebSocketArg::uta("SPOT", topic, "", None).is_err());
+            assert!(BitgetWebSocketArg::uta("SPOT", topic, "BTC-USDT", None).is_err());
+        }
+        assert!(BitgetWebSocketArg::uta("USDT-FUTURES", "instruments", "BTCUSDT", None).is_err());
+        assert!(BitgetWebSocketArg::uta("MARGIN", "instruments", "", None).is_err());
+        let client =
+            BitgetPublicWebSocket::new("USDT-FUTURES", Duration::from_secs(1)).expect("uta");
+        assert_eq!(
+            client
+                .arg("margin-coins", "ETH", None)
+                .expect("coin arg")
+                .to_json(),
+            json!({"instType": "uta", "topic": "margin-coins", "coin": "ETH"})
+        );
+        assert_eq!(
+            client
+                .arg("instruments", "", None)
+                .expect("instruments arg")
+                .to_json(),
+            json!({"instType": "usdt-futures", "topic": "instruments"})
+        );
     }
 
     #[test]

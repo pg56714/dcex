@@ -12,6 +12,8 @@ mod event;
 mod fiat;
 mod file_upload;
 mod loan;
+mod margin;
+mod market;
 mod pwm;
 mod referral;
 mod stocks;

@@ -433,5 +433,31 @@
       }
     ],
     "official_source": "https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/batch-place-order"
+  },
+  {
+    "name": "get_contract_sub_account_leverage",
+    "method": "GET",
+    "path": "/api/v1/private/position/leverage/subaccount",
+    "kwargs": {
+      "sub_account": "desk-02",
+      "product_symbol": "BTC_USDT"
+    },
+    "wire": {
+      "subAccount": "desk-02",
+      "symbol": "BTC_USDT"
+    },
+    "official_source": "https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-leverage"
+  },
+  {
+    "name": "get_contract_sub_account_position_mode",
+    "method": "GET",
+    "path": "/api/v1/private/position/position_mode/subaccount",
+    "kwargs": {
+      "sub_account": "desk-02"
+    },
+    "wire": {
+      "subAccount": "desk-02"
+    },
+    "official_source": "https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-mode"
   }
 ]

@@ -110,3 +110,45 @@ class GeneratedMarketHTTP(MarketHTTP):
         return self._native_public(
             "classic_common_apidata_whale_net_flow", self._native_params(**{"symbol": symbol})
         )
+
+    def derivatives_get_open_interest_history(self, *, symbol: str, period: str) -> dict[str, Any]:
+        """
+        Get Open Interest History.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/market/derivatives#get-open-interest-history
+        """
+        return self._native_public(
+            "derivatives_get_open_interest_history",
+            self._native_params(**{"symbol": symbol, "period": period}),
+        )
+
+    def market_get_coins(self, *, coin: str | None = None) -> dict[str, Any]:
+        """
+        Get Coins.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/market/market-data#get-coins
+        """
+        return self._native_public("market_get_coins", self._native_params(**{"coin": coin}))
+
+    def market_get_server_time(self) -> dict[str, Any]:
+        """
+        Get Server Time.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/market/market-data#get-server-time
+        """
+        return self._native_public("market_get_server_time", self._native_params(**{}))
+
+    def reality_market_data_get_order_book_segmented(self, *, symbol: str) -> dict[str, Any]:
+        """
+        Get Reality OrderBook Segmented.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/reality/market-data#get-reality-orderbook-segmented
+        """
+        return self._native_private(
+            "reality_market_data_get_order_book_segmented",
+            self._native_params(**{"symbol": symbol}),
+        )

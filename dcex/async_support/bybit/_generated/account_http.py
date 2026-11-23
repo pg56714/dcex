@@ -95,3 +95,11 @@ class GeneratedAccountHTTP(MarketHTTP):
         Source: https://bybit-exchange.github.io/docs/v5/user/referral-code
         """
         return await self._native_private("get_user_invitation_code", [])
+
+    async def get_ins_connection_limit(self) -> dict[str, Any]:
+        """
+        Get Institution Connection Limit. GET /v5/ins/connection-limit.
+
+        Source: https://bybit-exchange.github.io/docs/v5/institution/connection-limit
+        """
+        return await self._native_private("get_ins_connection_limit", [])

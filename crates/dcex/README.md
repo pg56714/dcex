@@ -55,7 +55,7 @@ Available endpoints differ by exchange. Documented withdrawal, market-maker and 
 
 Bitget began migrating accounts to UTA on 2026-09-15. Classic-account private endpoints that Bitget rejects for UTA accounts (error 40085) have been removed; public market-data, tax and institutional-loan endpoints that still work remain. Use a UTA account for trading. See the [official UTA upgrade guide](https://www.bitget.com/docs/classic/uta-api-upgrade-guide) and [account settings](https://www.bitget.com/docs/catalog/account/account-settings).
 
-Private WebSocket support includes authenticated or address-scoped user-data streams. Binance, Bybit, Bitget, OKX and Kraken Spot also expose authenticated trading WebSockets.
+Private WebSocket support includes authenticated or address-scoped user-data streams. Binance, Bybit, Bitget, OKX, Kraken Spot and Kraken Derivatives also expose authenticated trading WebSockets. Kraken Derivatives uses the Unified WebSocket (`KrakenUnifiedPublicWebSocket` and `KrakenUnifiedPrivateWebSocket`) with a Kraken API key and a `GetWebSocketsToken` token; Kraken stops the Derivatives WebSocket v1 behind `KrakenFuturesWebSocket` on 2027-03-01.
 
 Lighter supports Mainnet and Robinhood with separate credentials; select the network for each client (Mainnet is the default). Ondo spot currently supports only public market data (depth, trades, symbol_info, history and WS spot channels); Ondo has not published its spot trading API, so private operations such as placing or cancelling orders with a `-SPOT` symbol fail locally without sending a request. Arcus Spot uses a separate RFQ router and an externally wallet-signed quote; Arcus Perps is a separate client whose private execution has not yet been live-verified.
 

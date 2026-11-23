@@ -139,3 +139,60 @@ async def test_mass_cancel_requires_scope_before_transport():
             assert len(received) == 1
         finally:
             await client.close()
+
+
+# Source: https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-order-book-channel
+# (channel added 2026-10-27; push data example of the bbo-rpi-tbt channel).
+BBO_RPI_TBT_PUSH = {
+    "arg": {"channel": "bbo-rpi-tbt", "instId": "BTC-USDT-SWAP"},
+    "data": [
+        {
+            "asks": [["67855.2", "0.5", "0", "1"]],
+            "bids": [["67858.1", "1.2", "0", "2"]],
+            "ts": "1792022400010",
+            "seqId": 363996337,
+        }
+    ],
+}
+
+
+@pytest.mark.asyncio
+async def test_bbo_rpi_tbt_subscribes_on_public_socket_and_keeps_push_data():
+    received = []
+
+    async def socket(request):
+        ws = web.WebSocketResponse()
+        await ws.prepare(request)
+        async for message in ws:
+            if message.type == WSMsgType.TEXT:
+                payload = json.loads(message.data)
+                received.append(payload)
+                arg = payload["args"][0]
+                await ws.send_json({"event": payload["op"], "arg": arg, "connId": "a4d3ae55"})
+                if payload["op"] == "subscribe":
+                    await ws.send_json(BBO_RPI_TBT_PUSH)
+        return ws
+
+    app = web.Application()
+    app.router.add_get("/ws/v5/public", socket)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    args = [{"channel": "bbo-rpi-tbt", "instId": "BTC-USDT-SWAP"}]
+    try:
+        url = f"ws://127.0.0.1:{runner.addresses[0][1]}/ws/v5/public"
+        client = PublicClient(base_url=url, timeout=10)
+        try:
+            await asyncio.wait_for(client.connect(), 10)
+            await client.subscribe_args(args)
+            ack = await asyncio.wait_for(client.recv(), 10)
+            assert ack == {"event": "subscribe", "arg": args[0], "connId": "a4d3ae55"}
+            assert await asyncio.wait_for(client.recv(), 10) == BBO_RPI_TBT_PUSH
+            await client.unsubscribe_args(args)
+            assert (await asyncio.wait_for(client.recv(), 10))["event"] == "unsubscribe"
+        finally:
+            await client.close()
+    finally:
+        await runner.cleanup()
+    assert received == [{"op": "subscribe", "args": args}, {"op": "unsubscribe", "args": args}]

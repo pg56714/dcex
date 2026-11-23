@@ -209,3 +209,36 @@ class GeneratedAffiliateHTTP(MarketHTTP):
         return await self._native_private(
             "get_agent_v1_account_superior_check", self._native_params(**{"uid": uid})
         )
+
+    async def get_agent_v1_reward_channel_commission_list(
+        self,
+        *,
+        start_time: int,
+        end_time: int,
+        page_index: int,
+        page_size: int,
+        uid: int | None = None,
+        business_type: str | None = None,
+        asset_type: int | None = None,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """Channel Commission Details.
+
+        Use native BingX symbols. Decimal fields are strings to preserve precision.
+        Source: https://bingx-api.github.io/docs-v3/#/en/Agent/Channel%20Commission%20Details
+        """
+        return await self._native_private(
+            "get_agent_v1_reward_channel_commission_list",
+            self._native_params(
+                **{
+                    "startTime": start_time,
+                    "endTime": end_time,
+                    "pageIndex": page_index,
+                    "pageSize": page_size,
+                    "uid": uid,
+                    "businessType": business_type,
+                    "assetType": asset_type,
+                    "recvWindow": recv_window,
+                }
+            ),
+        )

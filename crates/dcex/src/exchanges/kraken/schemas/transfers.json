@@ -1,0 +1,14 @@
+[
+  {
+    "name": "get_futures_transfer_assets",
+    "method": "GET",
+    "path": "/derivatives/api/v3/transfer/assets",
+    "auth": "futures",
+    "fields": [],
+    "official_source": "https://docs.kraken.com/openapi/futures-rest.yaml",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  }
+]

@@ -4,6 +4,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
     @extend; BitgetClient;
     public [
         classic_common_notice_get_all_notices(language => "language"),
+        public_get_announcements(language => "language"),
     ];
     private [
     ];

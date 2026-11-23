@@ -34,5 +34,71 @@
     },
     "official_source": "https://www.okx.com/docs-v5/en/#public-data-rest-api-get-mm-instrument-types",
     "row": 1282
+  },
+  {
+    "name": "get_corporate_actions",
+    "method": "GET",
+    "path": "/api/v5/public/corporate-actions",
+    "public": true,
+    "fields": [
+      {
+        "name": "ticker",
+        "python_name": "ticker",
+        "type": "string",
+        "required": false,
+        "description": "Underlying stock ticker, e.g. AAPL. Mutually exclusive with instId."
+      },
+      {
+        "name": "instId",
+        "python_name": "inst_id",
+        "type": "string",
+        "required": false,
+        "description": "Instrument ID, e.g. AAPL-USDT-SWAP; resolves the underlying stock. Mutually exclusive with ticker."
+      },
+      {
+        "name": "limit",
+        "python_name": "limit",
+        "type": "string",
+        "required": false,
+        "description": "Number of results per request. Maximum 100, default 20."
+      },
+      {
+        "name": "after",
+        "python_name": "after",
+        "type": "string",
+        "required": false,
+        "description": "Return records with caEventId earlier than this value."
+      },
+      {
+        "name": "before",
+        "python_name": "before",
+        "type": "string",
+        "required": false,
+        "description": "Return records with caEventId newer than this value."
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "ticker": {
+          "type": "string"
+        },
+        "instId": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        },
+        "before": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "official_source": "https://www.okx.com/docs-v5/en/#public-data-rest-api-get-corporate-actions",
+    "row": 5004
   }
 ]

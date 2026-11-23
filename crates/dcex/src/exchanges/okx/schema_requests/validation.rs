@@ -261,6 +261,9 @@ pub(super) fn validate(name: &str, p: &OkxParams) -> Result<()> {
         }
     }
     match name {
+        "get_corporate_actions" if p.get("ticker").is_some() && p.get("instId").is_some() => {
+            return Err(invalid("ticker and instId are mutually exclusive"));
+        }
         "set_fee_type" => enumeration(p, "feeType", &["0", "1"])?,
         "set_risk_offset_amount" => {
             if !p

@@ -1,0 +1,305 @@
+[
+  {
+    "name": "add_spot_strategy",
+    "method": "POST",
+    "path": "/0/private/AddStrategy",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "strategy_type",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "twap"
+          ]
+        }
+      },
+      {
+        "name": "symbol",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "asset_class",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "forex"
+          ]
+        }
+      },
+      {
+        "name": "side",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "buy",
+            "sell"
+          ]
+        }
+      },
+      {
+        "name": "volume",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "ordertype",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "market",
+            "limit"
+          ]
+        }
+      },
+      {
+        "name": "expiretm",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "price",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "starttm",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "validate",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/algo-trading/add-strategy",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "volume": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        },
+        "price": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        },
+        "strategy_type": {
+          "type": "string",
+          "description": "add_spot_strategy/strategy_type: selects the strategy category used by the endpoint."
+        }
+      }
+    }
+  },
+  {
+    "name": "cancel_spot_strategy",
+    "method": "POST",
+    "path": "/0/private/CancelStrategy",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "strategy_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/algo-trading/cancel-strategy",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "strategy_id": {
+          "type": "string",
+          "description": "cancel_spot_strategy/strategy_id: identifies a strategy rather than specifying its investment."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_spot_open_strategies",
+    "method": "POST",
+    "path": "/0/private/GetOpenStrategies",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "strategy_type",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "twap"
+          ]
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/algo-trading/get-open-strategies",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "strategy_type": {
+          "type": "string",
+          "description": "get_spot_open_strategies/strategy_type: selects the strategy category used by the endpoint."
+        }
+      }
+    }
+  },
+  {
+    "name": "query_spot_strategies",
+    "method": "POST",
+    "path": "/0/private/QueryStrategies",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "strategy_ids",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/algo-trading/query-strategies",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "strategy_ids": {
+          "type": "string",
+          "description": "query_spot_strategies/strategy_ids: lists strategy identifiers rather than specifying an investment."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_spot_closed_strategies",
+    "method": "POST",
+    "path": "/0/private/GetClosedStrategies",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "asset_class",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "forex",
+            "tokenized_asset",
+            "synthetic_pair"
+          ]
+        }
+      },
+      {
+        "name": "strategy_type",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "twap"
+          ]
+        }
+      },
+      {
+        "name": "status",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "closed",
+            "expired",
+            "cancelled"
+          ]
+        }
+      },
+      {
+        "name": "start",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "end",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "query_time_mode",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "open",
+            "close",
+            "both"
+          ]
+        }
+      },
+      {
+        "name": "limit",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "cursor",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/algo-trading/get-closed-strategies",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "strategy_type": {
+          "type": "string",
+          "description": "get_spot_closed_strategies/strategy_type: selects the strategy category used by the endpoint."
+        }
+      }
+    }
+  }
+]

@@ -26,3 +26,59 @@ class GeneratedAnnouncementsHTTP(MarketHTTP):
                 **{"contentType": content_type, "language": language, "page": page}
             ),
         )
+
+    def get_activity_v1_get_public_activity_list(
+        self,
+        *,
+        activity_name: str | None = None,
+        status: int | None = None,
+        tag_url_key: str | None = None,
+        page_index: int | None = None,
+        page_size: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """Query Public Activity List.
+
+        Use native BingX symbols. Decimal fields are strings to preserve precision.
+        Source: https://bingx-api.github.io/docs-v3/#/en/Activity/Query%20Public%20Activity%20List
+        """
+        return self._native_public(
+            "get_activity_v1_get_public_activity_list",
+            self._native_params(
+                **{
+                    "activityName": activity_name,
+                    "status": status,
+                    "tagUrlKey": tag_url_key,
+                    "pageIndex": page_index,
+                    "pageSize": page_size,
+                }
+            ),
+        )
+
+    def get_activity_v1_get_activity_list(
+        self,
+        *,
+        activity_name: str | None = None,
+        status: int | None = None,
+        tag_url_key: str | None = None,
+        page_index: int | None = None,
+        page_size: int | None = None,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """Query Activity List.
+
+        Use native BingX symbols. Decimal fields are strings to preserve precision.
+        Source: https://bingx-api.github.io/docs-v3/#/en/Activity/Query%20Activity%20List
+        """
+        return self._native_private(
+            "get_activity_v1_get_activity_list",
+            self._native_params(
+                **{
+                    "activityName": activity_name,
+                    "status": status,
+                    "tagUrlKey": tag_url_key,
+                    "pageIndex": page_index,
+                    "pageSize": page_size,
+                    "recvWindow": recv_window,
+                }
+            ),
+        )

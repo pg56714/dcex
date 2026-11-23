@@ -253,6 +253,130 @@
     }
   },
   {
+    "name": "create_sub_account_api_key_v2",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v2/sub-account/subAccountApi",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "email",
+      "apiName",
+      "status",
+      "canTrade",
+      "canMarginLoanRepay",
+      "canFuturesTrade",
+      "canUniversalTransfer",
+      "canVanillaOptions",
+      "ipAddress",
+      "thirdPartyName",
+      "publicKey",
+      "canFixApiTrading",
+      "canFixApiReading",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "email",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "apiName",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "status",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "canTrade",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canMarginLoanRepay",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canFuturesTrade",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canUniversalTransfer",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canVanillaOptions",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "ipAddress",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "thirdPartyName",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "publicKey",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canFixApiTrading",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canFixApiReading",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "can_margin_loan_repay": {
+          "type": "boolean",
+          "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
+        },
+        "canMarginLoanRepay": {
+          "type": "boolean",
+          "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
+        }
+      }
+    }
+  },
+  {
     "name": "delete_ip_list_for_a_sub_account_api_key",
     "market": "BinanceMarket::Spot",
     "symbol_market": "BinanceMarket::Spot",

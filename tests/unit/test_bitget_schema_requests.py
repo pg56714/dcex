@@ -6,6 +6,7 @@ import hmac
 import importlib
 import inspect
 import json
+import re
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
@@ -49,6 +50,15 @@ def sample(schema):
     return "1" * max(1, schema.get("minLength", 1))
 
 
+def _is_public(op):
+    # IP-rate-limited market data is unsigned: "(IP)" on classic pages, "/sec/IP" on UTA pages.
+    return (
+        op["method"] == "get"
+        and ("/market/" in op["path"] or "/public/" in op["path"])
+        and re.search(r"\(IP\)|/IP\b", op.get("description") or "") is not None
+    )
+
+
 def case(op):
     query = {p["name"]: sample(p["schema"]) for p in op["parameters"] if p["in"] == "query"}
     content = (op.get("requestBody") or {}).get("content", [])
@@ -73,12 +83,7 @@ async def test_inventory_wire(asynchronous, op):
     prefix = "dcex.async_support" if asynchronous else "dcex"
     cls = importlib.import_module(f"{prefix}.bitget.client").Client
     name, kwargs, query, body = case(op)
-    description = op.get("description") or ""
-    public = (
-        op["method"] == "get"
-        and ("/market/" in op["path"] or "/public/" in op["path"])
-        and "(IP)" in description
-    )
+    public = _is_public(op)
     with _http_server({"code": "00000", "data": {}}) as (base, received):
         client = cls(**_client_kwargs(base))
         if asynchronous:
@@ -124,3 +129,35 @@ def test_inventory_surface_is_fully_exercised():
             for name, value in generated_method_members(cls).items()
             if callable(value) and not name.startswith("_")
         } == NAMES
+
+
+def _required_field_cases():
+    for op in OPERATIONS:
+        names = [p["name"] for p in op["parameters"] if p["in"] == "query" and p["required"]]
+        content = (op.get("requestBody") or {}).get("content", [])
+        if content:
+            names += content[0]["schema"].get("required", [])
+        for missing in names:
+            yield pytest.param(op, missing, id=f"{op['operationId']}-{missing}")
+
+
+@pytest.mark.parametrize(("op", "missing"), list(_required_field_cases()))
+def test_inventory_rejects_a_missing_required_field_before_the_request(op, missing):
+    """The native dispatcher enforces each documented required field, not only Python."""
+    from tests.unit.test_bitget_endpoint_coverage import _client_kwargs
+
+    cls = importlib.import_module("dcex.bitget.client").Client
+    name, _, query, body = case(op)
+    wire = {**query, **(body or {})}
+    del wire[missing]
+    if "confirm" in inspect.signature(getattr(cls, name)).parameters:
+        wire["confirm"] = True
+    with _http_server({"code": "00000", "data": {}}) as (base, received):
+        client = cls(**_client_kwargs(base))
+        try:
+            dispatch = client._native_public if _is_public(op) else client._native_private
+            with pytest.raises((ValueError, RuntimeError), match=missing):
+                dispatch(name, client._native_params(**wire))
+        finally:
+            client.close()
+        assert received.empty()

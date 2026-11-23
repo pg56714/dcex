@@ -50,11 +50,13 @@ def main() -> None:
                 optional = "" if field["required"] else " | None = None"
                 text += [f"        {field['python_name']}: {kind}{optional},"]
             text += ["    ) -> dict[str, Any]:", '        """']
-            text += [
-                f"        {endpoint['title'].rstrip('.')}. "
-                f"{endpoint['method']} {endpoint['path']}.",
-                "",
-            ]
+            title = f"{endpoint['title'].rstrip('.')}."
+            route = f"{endpoint['method']} {endpoint['path']}."
+            if len(f"        {title} {route}") <= 100:
+                text += [f"        {title} {route}", ""]
+            else:
+                # A long title and path do not share a line, so the docstring keeps the limit.
+                text += [f"        {title}", "", f"        {route}"]
             if endpoint["path"] == "/v5/asset/withdraw/create":
                 text += [
                     "        API withdrawals have no second confirmation; they execute on submit.",

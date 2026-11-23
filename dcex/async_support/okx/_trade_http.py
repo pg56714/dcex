@@ -3722,6 +3722,56 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             self._native_params(**{"program": program, "begin": begin, "end": end, "limit": limit}),
         )
 
+    async def get_glp_v2_overview(
+        self,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/users/glp/v2/overview.
+
+        Active GLP enrollments, current and estimated tiers, tier requirements and
+        week-to-date performance. A sub-account key returns the master account's data.
+        Source: https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-overview
+        """
+        return await self._native_private(
+            "get_glp_v2_overview",
+            self._native_params(**{}),
+        )
+
+    async def get_glp_v2_assessment_details(
+        self,
+        *,
+        biz_id: str,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/users/glp/v2/details.
+
+        Daily and week-to-date performance in the current assessment period. ``biz_id``
+        selects the product and side: 14 SPOT MAKER, 15 FUT_NTO MAKER, 16 PERP MAKER,
+        17 SPOT TAKER, 18 FUT_NTO TAKER, 19 PERP TAKER.
+        Source: https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-assessment-details
+        """
+        return await self._native_private(
+            "get_glp_v2_assessment_details",
+            self._native_params(**{"bizId": biz_id}),
+        )
+
+    async def get_glp_v2_performance_history(
+        self,
+        *,
+        biz_id: str,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/users/glp/v2/history/performance.
+
+        Weekly assessment results, tier outcomes and performance metrics. ``biz_id``
+        takes the same product and side identifiers as get_glp_v2_assessment_details.
+        Source: https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-performance-history
+        """
+        return await self._native_private(
+            "get_glp_v2_performance_history",
+            self._native_params(**{"bizId": biz_id}),
+        )
+
     async def mass_cancel_options_orders(
         self,
         *,

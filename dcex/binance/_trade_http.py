@@ -3255,6 +3255,24 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             ),
         )
 
+    def get_margin_open_oto_order_lists(
+        self,
+        *,
+        product_symbol: str | None = None,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /sapi/v1/margin/oto/openOrderList: open OTO and OTOCO order lists.
+
+        Only migrated margin accounts can call it; others get -3118. Source:
+        https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/trade
+
+        """
+        return self._native_private(
+            "get_margin_open_oto_order_lists",
+            self._params(product_symbol=product_symbol, recvWindow=recv_window),
+        )
+
     def close_margin_listen_key(self) -> Any:  # noqa: ANN401
         """
         DELETE /sapi/v1/margin/listen-key.
@@ -6842,6 +6860,51 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """
         return self._native_private(
             "create_sub_account_api_key",
+            self._params(
+                email=email,
+                apiName=api_name,
+                status=status,
+                canTrade=can_trade,
+                canMarginLoanRepay=can_margin_loan_repay,
+                canFuturesTrade=can_futures_trade,
+                canUniversalTransfer=can_universal_transfer,
+                canVanillaOptions=can_vanilla_options,
+                canFixApiTrading=can_fix_api_trading,
+                canFixApiReading=can_fix_api_reading,
+                ipAddress=ip_address,
+                thirdPartyName=third_party_name,
+                publicKey=public_key,
+                recvWindow=recv_window,
+            ),
+        )
+
+    def create_sub_account_api_key_v2(
+        self,
+        *,
+        email: str,
+        api_name: str,
+        status: int,
+        can_trade: bool | None = None,
+        can_margin_loan_repay: bool | None = None,
+        can_futures_trade: bool | None = None,
+        can_universal_transfer: bool | None = None,
+        can_vanilla_options: bool | None = None,
+        can_fix_api_trading: bool | None = None,
+        can_fix_api_reading: bool | None = None,
+        ip_address: str | None = None,
+        third_party_name: str | None = None,
+        public_key: str | None = None,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        POST /sapi/v2/sub-account/subAccountApi: create a sub-account API key (V2).
+
+        Takes an RSA or Ed25519 `public_key`, sent in the request body. status 2 needs
+        `ip_address`, status 3 `third_party_name`; the FIX permissions need an Ed25519 key.
+        Source: https://developers.binance.com/docs/sub_account/change-log
+        """
+        return self._native_private(
+            "create_sub_account_api_key_v2",
             self._params(
                 email=email,
                 apiName=api_name,

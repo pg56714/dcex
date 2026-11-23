@@ -69,10 +69,11 @@ def main() -> None:
                     }
                 )
         description = op.get("description") or ""
+        # Classic pages write "(IP)"; UTA pages write "Rate limit: 20/sec/IP".
         public = (
             op["method"] == "get"
             and ("/market/" in op["path"] or "/public/" in op["path"])
-            and ("(IP)" in description)
+            and re.search(r"\(IP\)|/IP\b", description) is not None
         )
         confirm = (
             op["path"].endswith(
@@ -135,6 +136,7 @@ def main() -> None:
         for spec in specs:
             fields = sorted(spec["fields"], key=lambda f: not f["required"])
             args = []
+            declared = spec.get("input_schema", {}).get("properties", {})
             for field in fields:
                 kind = field["schema"].get("type", "string")
                 annotation = {
@@ -145,6 +147,9 @@ def main() -> None:
                     "array": "list[Any]",
                     "object": "dict[str, Any]",
                 }[kind]
+                if kind == "number" and declared.get(field["wire"], {}).get("format") == "decimal":
+                    # Declared decimals reject floats; pass a decimal string or an int.
+                    annotation = "str | int"
                 args.append(
                     snake(field["wire"])
                     + ": "

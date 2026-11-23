@@ -287,3 +287,16 @@ class GeneratedEventHTTP(MarketHTTP):
                 }
             ),
         )
+
+    async def cancel_all_event_quotes(self, *, symbol: str) -> dict[str, Any]:
+        """
+        Cancel All Quotes. POST /v5/event/cancel-all.
+
+        Source: https://bybit-exchange.github.io/docs/v5/event/trade/cancel-all
+
+        Args:
+            symbol: Symbol name
+        """
+        return await self._native_private(
+            "cancel_all_event_quotes", self._native_params(**{"symbol": symbol})
+        )

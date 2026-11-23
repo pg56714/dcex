@@ -47,11 +47,31 @@ pub(super) fn validate(method: &str, params: &Value) -> Result<()> {
             "deadline",
             "symbol",
         ],
+        // edit_order replaces the order under a new order_id and takes no cl_ord_id.
+        "edit_order" => &[
+            "order_id",
+            "symbol",
+            "order_qty",
+            "display_qty",
+            "limit_price",
+            "triggers",
+            "post_only",
+            "reduce_only",
+            "fee_preference",
+            "order_userref",
+            "deadline",
+            "validate",
+        ],
         "cancel_order" => &["order_id", "cl_ord_id", "order_userref"],
         "cancel_all" => &[],
-        "cancel_after" => &["timeout"],
+        "cancel_all_orders_after" => &["timeout"],
         "batch_add" => &["symbol", "orders", "deadline", "validate"],
         "batch_cancel" => &["orders", "cl_ord_id"],
+        "cancel_after" => {
+            return Err(invalid(
+                "the dead man's switch method is cancel_all_orders_after",
+            ));
+        }
         _ => return Err(invalid("unsupported trading method")),
     };
     allowed(object, fields)?;
@@ -72,7 +92,18 @@ pub(super) fn validate(method: &str, params: &Value) -> Result<()> {
                 return Err(invalid("amend requires a quantity or price change"));
             }
         }
-        "cancel_after" => {
+        "edit_order" => {
+            text(params, "order_id")?;
+            text(params, "symbol")?;
+            if let Some(triggers) = object.get("triggers") {
+                validate_triggers(
+                    triggers
+                        .as_object()
+                        .ok_or_else(|| invalid("triggers must be a JSON object"))?,
+                )?;
+            }
+        }
+        "cancel_all_orders_after" => {
             if params["timeout"].as_u64().is_none_or(|v| v >= 86_400) {
                 return Err(invalid("timeout must be an integer from 0 to 86399"));
             }
@@ -216,25 +247,7 @@ fn validate_order(params: &Value, has_symbol: bool) -> Result<()> {
         let triggers = params["triggers"]
             .as_object()
             .ok_or_else(|| invalid("triggered orders require triggers"))?;
-        allowed(triggers, &["reference", "price", "price_type"])?;
-        if !triggers
-            .get("price")
-            .and_then(Value::as_f64)
-            .is_some_and(f64::is_finite)
-        {
-            return Err(invalid("trigger price must be a JSON number"));
-        }
-        enum_field(triggers, "reference", &["last", "index"])?;
-        enum_field(triggers, "price_type", &["static", "pct", "quote"])?;
-        if triggers
-            .get("price_type")
-            .and_then(Value::as_str)
-            .unwrap_or("static")
-            == "static"
-            && triggers["price"].as_f64().is_some_and(|v| v <= 0.0)
-        {
-            return Err(invalid("static trigger price must be positive"));
-        }
+        validate_triggers(triggers)?;
     } else if params.get("triggers").is_some() {
         return Err(invalid("triggers require a triggered order type"));
     }
@@ -281,6 +294,28 @@ fn validate_order(params: &Value, has_symbol: bool) -> Result<()> {
                 "trailing-stop-limit",
             ],
         )?;
+    }
+    Ok(())
+}
+fn validate_triggers(triggers: &Map<String, Value>) -> Result<()> {
+    allowed(triggers, &["reference", "price", "price_type"])?;
+    if !triggers
+        .get("price")
+        .and_then(Value::as_f64)
+        .is_some_and(f64::is_finite)
+    {
+        return Err(invalid("trigger price must be a JSON number"));
+    }
+    enum_field(triggers, "reference", &["last", "index"])?;
+    enum_field(triggers, "price_type", &["static", "pct", "quote"])?;
+    if triggers
+        .get("price_type")
+        .and_then(Value::as_str)
+        .unwrap_or("static")
+        == "static"
+        && triggers["price"].as_f64().is_some_and(|v| v <= 0.0)
+    {
+        return Err(invalid("static trigger price must be positive"));
     }
     Ok(())
 }
@@ -374,7 +409,8 @@ mod tests {
                 json!({"order_id":["id"],"cl_ord_id":["client"]}),
             ),
             ("cancel_order", json!({"order_userref":["12"]})),
-            ("cancel_after", json!({"timeout":86400})),
+            ("cancel_all_orders_after", json!({"timeout":86400})),
+            ("cancel_after", json!({"timeout":60})),
             (
                 "add_order",
                 json!({"symbol":"BTC/USD","side":"buy","order_type":"limit","order_qty":"1","limit_price":100}),

@@ -33,5 +33,91 @@
     ],
     "source": "https://www.bitget.com/docs/catalog/classic-common-apidata/classic-common-apidata#get-leveraged-long-short-ratio-data",
     "summary": "Get Leveraged long-short ratio Data"
+  },
+  {
+    "name": "trading_risk_rules_get_margin_loans_all",
+    "method": "GET",
+    "path": "/api/v3/market/margin-loans-all",
+    "public": true,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "coin",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "level",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/market/trading-risk-rules#get-all-margin-loans",
+    "summary": "Get All Margin Loans"
+  },
+  {
+    "name": "trading_risk_rules_get_interest_rate_history",
+    "method": "GET",
+    "path": "/api/v3/market/interest-rate-history",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "coin",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "startTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "endTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "level",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "limit",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "cursor",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/market/trading-risk-rules#get-interest-rate-history",
+    "summary": "Get Interest Rate History"
   }
 ]

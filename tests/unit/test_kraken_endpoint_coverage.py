@@ -1068,6 +1068,17 @@ def test_kraken_amend_wrappers_work_without_product_table(
     assert "self" not in dict(sent)
 
 
+_TWAP = {
+    "strategy_type": "twap",
+    "symbol": "XBTUSD",
+    "asset_class": "forex",
+    "side": "buy",
+    "volume": "1",
+    "ordertype": "market",
+    "expiretm": "+3600",
+}
+
+
 @pytest.mark.parametrize(
     ("method", "kwargs"),
     [
@@ -1083,6 +1094,13 @@ def test_kraken_amend_wrappers_work_without_product_table(
         ("get_futures_account_log", {"info": ["not-a-ledger-type"]}),
         ("get_futures_execution_events", {"count": 0}),
         ("get_futures_instrument_statuses", {"contract_types": []}),
+        # TWAP: price only with limit child orders, documented enums and the 20-ID cap.
+        ("add_spot_strategy", {**_TWAP, "ordertype": "limit"}),
+        ("add_spot_strategy", {**_TWAP, "price": "65000"}),
+        ("add_spot_strategy", {**_TWAP, "strategy_type": "vwap"}),
+        ("add_spot_strategy", {**_TWAP, "volume": "0"}),
+        ("query_spot_strategies", {"strategy_ids": ",".join(["AS1"] * 21)}),
+        ("get_spot_closed_strategies", {"status": "open"}),
     ],
 )
 @pytest.mark.parametrize("mode", ["sync", "async"])

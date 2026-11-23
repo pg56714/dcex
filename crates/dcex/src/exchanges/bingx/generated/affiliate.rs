@@ -13,5 +13,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_agent_v1_account_invite_relation_check(uid => "uid"),
         get_agent_v1_asset_deposit_detail_list(uid => "uid", biz_type => "bizType", start_time => "startTime", end_time => "endTime", page_index => "pageIndex", page_size => "pageSize"),
         get_agent_v1_account_superior_check(uid => "uid"),
+        get_agent_v1_reward_channel_commission_list(start_time => "startTime", end_time => "endTime", page_index => "pageIndex", page_size => "pageSize"),
     ];
 }

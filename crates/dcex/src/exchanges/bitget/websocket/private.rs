@@ -71,15 +71,20 @@ impl BitgetPrivateWebSocketArg {
                     | "fast-fill"
                     | "adl-notification"
                     | "reality-orderbook"
+                    | "reality-orderbook-segmented"
+                    | "reality-fills"
             ) {
                 return Err(DcexError::InvalidInput(
                     "unsupported Bitget UTA private topic".into(),
                 ));
             }
-            let supports_symbol = matches!(
+            // Reality topics need an authenticated (and whitelisted) connection and one symbol.
+            let reality = matches!(
                 channel.as_str(),
-                "strategy-order" | "reality-orderbook" | "fast-fill"
+                "reality-orderbook" | "reality-orderbook-segmented" | "reality-fills"
             );
+            let supports_symbol =
+                reality || matches!(channel.as_str(), "strategy-order" | "fast-fill");
             if (inst_id.is_some() && !supports_symbol) || coin.is_some() {
                 return Err(DcexError::InvalidInput(
                     "Bitget UTA private topics cover all products and do not support instId or coin filters."
@@ -94,10 +99,10 @@ impl BitgetPrivateWebSocketArg {
                     "Bitget UTA strategy-order only supports symbol default.".into(),
                 ));
             }
-            if channel == "reality-orderbook" && inst_id.is_none() {
-                return Err(DcexError::InvalidInput(
-                    "reality-orderbook requires a symbol".into(),
-                ));
+            if reality && inst_id.is_none() {
+                return Err(DcexError::InvalidInput(format!(
+                    "{channel} requires a symbol"
+                )));
             }
             return Ok(Self {
                 inst_type,

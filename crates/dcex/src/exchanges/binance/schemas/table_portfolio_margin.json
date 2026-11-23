@@ -1025,6 +1025,17 @@
     "fields": []
   },
   {
+    "name": "pm_pro_get_portfolio_margin_tiered_collateral_rates",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v2/portfolio/retail/collateralRate",
+    "public": true,
+    "api_key": true,
+    "allowed": [],
+    "fields": []
+  },
+  {
     "name": "pm_pro_portfolio_margin_pro_tiered_collateral_rate",
     "market": "BinanceMarket::Spot",
     "symbol_market": "BinanceMarket::Spot",

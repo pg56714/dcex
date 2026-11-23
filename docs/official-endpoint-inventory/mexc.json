@@ -1308,6 +1308,18 @@
       "channel": "user-notifications-liquidation-warningnotice",
       "title": "user-notifications-liquidation-warningnotice",
       "official_source": "https://www.mexc.com/api-docs/futures/websocket-api/user-notifications-liquidation-warningnotice"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/private/position/leverage/subaccount",
+      "official_source": "https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-leverage",
+      "source_sha256": "f0f22fad137346cf94785af171093a9c3a7428f68c9468fcf605b354be663b01"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/private/position/position_mode/subaccount",
+      "official_source": "https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-mode",
+      "source_sha256": "77573b71329a43ab60e42f171e2676678d797f54c4e45a6017965676e879ac7a"
     }
   ],
   "websocket": [

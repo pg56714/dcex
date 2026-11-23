@@ -280,6 +280,35 @@ class AccountHTTP(AccountHTTPWithdrawalsHTTP, AccountHTTPTransfersHTTP, HTTPMana
         """Retrieve MEXC Contract position mode."""
         return await self._native_private("get_contract_position_mode", [])
 
+    async def get_contract_sub_account_leverage(
+        self, *, sub_account: str, product_symbol: str
+    ) -> dict[str, Any] | list[Any]:
+        """
+        GET /api/v1/private/position/leverage/subaccount.
+
+        Position leverage of a sub-account on one contract, as get_contract_leverage returns it.
+        Master-account API key only; sub_account is a name from the sub-account list.
+        Source: https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-leverage
+        """
+        return await self._native_private(
+            "get_contract_sub_account_leverage",
+            self._native_params(subAccount=sub_account, product_symbol=product_symbol),
+        )
+
+    async def get_contract_sub_account_position_mode(
+        self, *, sub_account: str
+    ) -> dict[str, Any] | list[Any]:
+        """
+        GET /api/v1/private/position/position_mode/subaccount.
+
+        Position mode of a sub-account: 1 hedge, 2 one-way. Master-account API key only.
+        Source: https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-mode
+        """
+        return await self._native_private(
+            "get_contract_sub_account_position_mode",
+            self._native_params(subAccount=sub_account),
+        )
+
     async def change_contract_position_mode(self, positionMode: int) -> dict[str, Any] | list[Any]:
         """Change MEXC Contract position mode."""
         return await self._native_private(

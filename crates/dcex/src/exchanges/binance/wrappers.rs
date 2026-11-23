@@ -91,6 +91,7 @@ mod schema_methods {
     get_margin_all_order_lists(),
     get_margin_order_list(),
     get_margin_open_order_lists(),
+    get_margin_open_oto_order_lists(),
     close_margin_listen_key(),
     keep_alive_margin_listen_key(listen_key => "listenKey"),
     create_margin_listen_key(),
@@ -222,6 +223,7 @@ mod schema_methods {
 
     crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
     pm_pro_portfolio_margin_collateral_rate(),
+    pm_pro_get_portfolio_margin_tiered_collateral_rates(),
     query_pm_pro_portfolio_margin_asset_index_price(),
     ]; private [
     algo_cancel_algo_order_future_algo(),
@@ -313,6 +315,7 @@ mod schema_methods {
     enable_options_for_sub_account(email => "email"),
     add_ip_restriction_for_sub_account_api_key(email => "email",sub_account_api_key => "subAccountApiKey",status => "status"),
     create_sub_account_api_key(email => "email",api_name => "apiName",status => "status"),
+    create_sub_account_api_key_v2(email => "email",api_name => "apiName",status => "status"),
     delete_ip_list_for_a_sub_account_api_key(email => "email",sub_account_api_key => "subAccountApiKey",ip_address => "ipAddress"),
     delete_sub_account_api_key(email => "email",sub_account_api_key => "subAccountApiKey"),
     get_ip_restriction_for_a_sub_account_api_key(email => "email",sub_account_api_key => "subAccountApiKey"),

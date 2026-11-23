@@ -2,12 +2,12 @@
   "reviewed": "2026-09-30",
   "source_file": "dcex 端點覆蓋表.html",
   "source_sha256": "6479d7c578f35b2bd9b6a243c37b239dbea399f17054dbecd1edfe98ffd92e07",
-  "row_count": 4346,
+  "row_count": 4475,
   "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; no pending rows remain. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
   "counts": {
-    "protocol": 318,
+    "protocol": 351,
     "partial": 1,
-    "implemented": 3063,
+    "implemented": 3159,
     "superseded": 843,
     "unavailable": 82,
     "unverified": 9,
@@ -49514,8 +49514,9 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. PrivateClient.edit_order sends edit_order with order_id and symbol; cl_ord_id and the deprecated price, trigger, stop_price and no_mpp are rejected. Kraken replaces the order under a new order_id; amend_order keeps it.",
       "evidence": [
+        "tests/unit/test_ws_kraken_trading.py::test_trading_token_and_raw_outcomes",
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
       ],
@@ -49592,8 +49593,9 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. PrivateClient.cancel_after sends the documented wire method cancel_all_orders_after (timeout 0 to 86399); trade_request rejects the page name cancel_after.",
       "evidence": [
+        "tests/unit/test_ws_kraken_trading.py::test_trading_token_and_raw_outcomes",
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
       ],
@@ -49670,7 +49672,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. Unified WebSocket replacement: book.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49696,7 +49698,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. Unified WebSocket replacement: ticker.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49722,7 +49724,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. No Unified WebSocket equivalent; the nearest channel is ticker.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49748,7 +49750,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. Unified WebSocket replacement: trade.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49774,7 +49776,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. Unified WebSocket replacement: executions (fills in the snap_trades snapshot).",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49800,7 +49802,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. Unified WebSocket replacement: executions.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49826,7 +49828,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. No Unified WebSocket equivalent; executions carries order state.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49852,7 +49854,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. Unified WebSocket replacement: positions.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49878,7 +49880,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. Unified WebSocket replacement: balances, with margin for the margin figures.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49904,7 +49906,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. No Unified WebSocket equivalent; the nearest channel is ledgers.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49930,7 +49932,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. No Unified WebSocket equivalent.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -49956,7 +49958,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic.",
+      "note": "Async protocol client exposes generic subscribe/unsubscribe and raw event delivery. Channel-specific convenience helpers vary; not a claim of a typed helper or channel-specific test for every topic. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. No Unified WebSocket equivalent: private channels carry a GetWebSocketsToken token instead of the signed challenge, and heartbeats need no subscription.",
       "evidence": [
         "crates/dcex/src/exchanges/kraken/websocket",
         "dcex/ws/kraken.py"
@@ -98004,7 +98006,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Documented Kraken V1/V2/Futures request or unsolicited event tested through native sockets. V1 supports caller-provided private token and preserves array events. Account-wide cancellation requires explicit all_symbols=True.",
+      "note": "Documented Kraken V1/V2/Futures request or unsolicited event tested through native sockets. V1 supports caller-provided private token and preserves array events. Account-wide cancellation requires explicit all_symbols=True. Kraken deprecated the Derivatives WebSocket v1 on 2026-11-12 and stops it on 2027-03-01. On the Unified WebSocket heartbeats need no subscription.",
       "evidence": [
         "tests/unit/test_ws_kraken_protocol_coverage.py::test_futures_heartbeat_and_spot_v2_ping",
         "docs/official-endpoint-inventory/sources/kraken-ws.json"
@@ -101570,10 +101572,11 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Official subscribe/unsubscribe or trading message replayed through native sockets; route, fields and authentication verified offline. Raw server events are preserved; this is not live topic certification.",
+      "note": "Official subscribe/unsubscribe or trading message replayed through native sockets; route, fields and authentication verified offline. Raw server events are preserved; this is not live topic certification. bbo-rpi-tbt (added 2026-10-27; RPI-only best bid and ask) is routed to the public socket; its subscribe and unsubscribe frames and the official push example are replayed offline.",
       "evidence": [
         "tests/unit/test_ws_okx_protocol_coverage.py::test_official_message_shape",
-        "docs/official-endpoint-inventory/sources/okx-ws.json"
+        "docs/official-endpoint-inventory/sources/okx-ws.json",
+        "tests/unit/test_ws_okx_protocol_coverage.py::test_bbo_rpi_tbt_subscribes_on_public_socket_and_keeps_push_data"
       ],
       "official_source": "https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-order-book-channel",
       "http_method": "WS",
@@ -103916,6 +103919,3173 @@
       "actions": [
         "trailingStop"
       ]
+    },
+    {
+      "row": 5001,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Trading Account",
+      "endpoint": "GET /api/v5/users/glp/v2/overview",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_glp_v2_overview"
+      ],
+      "note": "Added 2026-09-29 (GLP API v2). Rust and Python sync/async; verb, path, HMAC signature and the empty query verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-overview",
+      "http_method": "GET",
+      "path": "/api/v5/users/glp/v2/overview"
+    },
+    {
+      "row": 5002,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Trading Account",
+      "endpoint": "GET /api/v5/users/glp/v2/details",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_glp_v2_assessment_details"
+      ],
+      "note": "Added 2026-09-29 (GLP API v2). Rust and Python sync/async; verb, path, HMAC signature and the required bizId query verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-assessment-details",
+      "http_method": "GET",
+      "path": "/api/v5/users/glp/v2/details"
+    },
+    {
+      "row": 5003,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Trading Account",
+      "endpoint": "GET /api/v5/users/glp/v2/history/performance",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_glp_v2_performance_history"
+      ],
+      "note": "Added 2026-09-29 (GLP API v2). Rust and Python sync/async; verb, path, HMAC signature and the required bizId query verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-performance-history",
+      "http_method": "GET",
+      "path": "/api/v5/users/glp/v2/history/performance"
+    },
+    {
+      "row": 5004,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Public Data",
+      "endpoint": "GET /api/v5/public/corporate-actions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_corporate_actions"
+      ],
+      "note": "Added 2026-11-12. Public, unsigned. Rust and Python sync/async; verb, path and every documented query field (ticker, instId, limit, after, before) verified offline; ticker and instId are rejected together before the request.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#public-data-rest-api-get-corporate-actions",
+      "http_method": "GET",
+      "path": "/api/v5/public/corporate-actions"
+    },
+    {
+      "row": 5005,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/account/add-groups-members",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "uta_account_add_stp_group_members"
+      ],
+      "note": "Added 2026-10-13. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#add-stp-group-members",
+      "http_method": "POST",
+      "path": "/api/v3/account/add-groups-members"
+    },
+    {
+      "row": 5006,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/account/create-stp-groups",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "uta_account_create_stp_group"
+      ],
+      "note": "Added 2026-10-13. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#create-stp-group",
+      "http_method": "POST",
+      "path": "/api/v3/account/create-stp-groups"
+    },
+    {
+      "row": 5007,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/account/reality-orderbook-segmented",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "reality_market_data_get_order_book_segmented"
+      ],
+      "note": "Added 2026-10-13. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline. Bitget serves it only to whitelisted accounts (request access through the account manager) and only for rToken pairs on the upgraded matching engine.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/reality/market-data#get-reality-orderbook-segmented",
+      "http_method": "GET",
+      "path": "/api/v3/account/reality-orderbook-segmented"
+    },
+    {
+      "row": 5008,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/account/remove-groups-members",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "uta_account_remove_stp_group_members"
+      ],
+      "note": "Added 2026-10-13. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#remove-stp-group-members",
+      "http_method": "POST",
+      "path": "/api/v3/account/remove-groups-members"
+    },
+    {
+      "row": 5009,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/account/stp-groups",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "uta_account_get_stp_group_list"
+      ],
+      "note": "Added 2026-10-13. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#get-stp-group-list",
+      "http_method": "GET",
+      "path": "/api/v3/account/stp-groups"
+    },
+    {
+      "row": 5010,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/market/coins",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "market_get_coins"
+      ],
+      "note": "Added 2026-10-15. Public and unsigned (IP rate limit). Typed wrappers follow the published operation schema, including query placement. Sync and async native HTTP and every documented field verified offline; no signature headers are sent. Bitget lists it as the v3 successor of GET /api/v2/spot/public/coins.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/market/market-data#get-coins",
+      "http_method": "GET",
+      "path": "/api/v3/market/coins"
+    },
+    {
+      "row": 5011,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/market/interest-rate-history",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "trading_risk_rules_get_interest_rate_history"
+      ],
+      "note": "Added 2026-10-15. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/market/trading-risk-rules#get-interest-rate-history",
+      "http_method": "GET",
+      "path": "/api/v3/market/interest-rate-history"
+    },
+    {
+      "row": 5012,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/market/open-interest-history",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "derivatives_get_open_interest_history"
+      ],
+      "note": "Added 2026-10-15. Public and unsigned (IP rate limit). Typed wrappers follow the published operation schema, including query placement. Sync and async native HTTP and every documented field verified offline; no signature headers are sent.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/market/derivatives#get-open-interest-history",
+      "http_method": "GET",
+      "path": "/api/v3/market/open-interest-history"
+    },
+    {
+      "row": 5013,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/market/time",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "market_get_server_time"
+      ],
+      "note": "Added 2026-10-15. Public and unsigned (IP rate limit). Typed wrappers follow the published operation schema, including query placement. Sync and async native HTTP and every documented field verified offline; no signature headers are sent. Bitget lists it as the v3 successor of GET /api/v2/public/time; the response adds serverTimeMicros.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/market/market-data#get-server-time",
+      "http_method": "GET",
+      "path": "/api/v3/market/time"
+    },
+    {
+      "row": 5014,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/public/annoucements",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "public_get_announcements"
+      ],
+      "note": "Added 2026-10-15. Public and unsigned (IP rate limit). Typed wrappers follow the published operation schema, including query placement. Sync and async native HTTP and every documented field verified offline; no signature headers are sent. The path keeps Bitget's published spelling (annoucements); Bitget lists it as the v3 successor of GET /api/v2/public/annoucements.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/market/market-data#get-announcements",
+      "http_method": "GET",
+      "path": "/api/v3/public/annoucements"
+    },
+    {
+      "row": 5015,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/cashplus/history-orders",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_cash_plus_history_orders"
+      ],
+      "note": "Added 2026-10-20. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-history-orders",
+      "http_method": "GET",
+      "path": "/api/v3/earn/cashplus/history-orders"
+    },
+    {
+      "row": 5016,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/cashplus/positions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_cash_plus_positions"
+      ],
+      "note": "Added 2026-10-20. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-positions",
+      "http_method": "GET",
+      "path": "/api/v3/earn/cashplus/positions"
+    },
+    {
+      "row": 5017,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/earn/cashplus/redeem",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cash_plus_redeem"
+      ],
+      "note": "Added 2026-10-20. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#cash-redeem",
+      "http_method": "POST",
+      "path": "/api/v3/earn/cashplus/redeem"
+    },
+    {
+      "row": 5018,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/cashplus/redeem-info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_cash_plus_redeem_info"
+      ],
+      "note": "Added 2026-10-20. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-info",
+      "http_method": "GET",
+      "path": "/api/v3/earn/cashplus/redeem-info"
+    },
+    {
+      "row": 5019,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/cashplus/redeem-result",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_cash_plus_redeem_result"
+      ],
+      "note": "Added 2026-10-20. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-result",
+      "http_method": "GET",
+      "path": "/api/v3/earn/cashplus/redeem-result"
+    },
+    {
+      "row": 5020,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/earn/cashplus/subscribe",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cash_plus_subscribe"
+      ],
+      "note": "Added 2026-10-20. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#cash-subscribe",
+      "http_method": "POST",
+      "path": "/api/v3/earn/cashplus/subscribe"
+    },
+    {
+      "row": 5021,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/cashplus/subscribe-info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_cash_plus_subscribe_info"
+      ],
+      "note": "Added 2026-10-20. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-info",
+      "http_method": "GET",
+      "path": "/api/v3/earn/cashplus/subscribe-info"
+    },
+    {
+      "row": 5022,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/cashplus/subscribe-result",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_cash_plus_subscribe_result"
+      ],
+      "note": "Added 2026-10-20. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-result",
+      "http_method": "GET",
+      "path": "/api/v3/earn/cashplus/subscribe-result"
+    },
+    {
+      "row": 5023,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/copy/futures/copy-max-transferable",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "copy_trading_follower_get_copy_max_transferable"
+      ],
+      "note": "Added 2026-10-22. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/copy-trading/follower#get-copy-max-transferable",
+      "http_method": "GET",
+      "path": "/api/v3/copy/futures/copy-max-transferable"
+    },
+    {
+      "row": 5024,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/market/margin-loans-all",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "trading_risk_rules_get_margin_loans_all"
+      ],
+      "note": "Added 2026-10-22. Public and unsigned (IP rate limit). Typed wrappers follow the published operation schema, including query placement. Sync and async native HTTP and every documented field verified offline; no signature headers are sent.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/market/trading-risk-rules#get-all-margin-loans",
+      "http_method": "GET",
+      "path": "/api/v3/market/margin-loans-all"
+    },
+    {
+      "row": 5025,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/stockplus/trade/max-purchase",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "stock_plus_orders_estimate_max_purchase"
+      ],
+      "note": "Added 2026-10-30. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/stock-plus/orders#estimate-max-purchase-quantity",
+      "http_method": "GET",
+      "path": "/api/v3/stockplus/trade/max-purchase"
+    },
+    {
+      "row": 5026,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/affiliate/customer-asset",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "affiliate_get_customer_asset"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-asset",
+      "http_method": "GET",
+      "path": "/api/v3/affiliate/customer-asset"
+    },
+    {
+      "row": 5027,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/affiliate/customer-commission",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "affiliate_get_customer_commission"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-commission",
+      "http_method": "GET",
+      "path": "/api/v3/affiliate/customer-commission"
+    },
+    {
+      "row": 5028,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/affiliate/customer-deposit",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "affiliate_get_customer_deposit"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-deposit",
+      "http_method": "GET",
+      "path": "/api/v3/affiliate/customer-deposit"
+    },
+    {
+      "row": 5029,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/affiliate/customer-kyc-result",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "affiliate_get_customer_kyc_result"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-kyc-result",
+      "http_method": "GET",
+      "path": "/api/v3/affiliate/customer-kyc-result"
+    },
+    {
+      "row": 5030,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/affiliate/customer-list",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "affiliate_get_customer_list"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-list",
+      "http_method": "GET",
+      "path": "/api/v3/affiliate/customer-list"
+    },
+    {
+      "row": 5031,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/affiliate/customer-trade-volume",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "affiliate_get_customer_trade_volume"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-trade-volume",
+      "http_method": "GET",
+      "path": "/api/v3/affiliate/customer-trade-volume"
+    },
+    {
+      "row": 5032,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/affiliate/sub-affiliate-commission",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "affiliate_get_sub_affiliate_commission"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-sub-affiliate-commission",
+      "http_method": "GET",
+      "path": "/api/v3/affiliate/sub-affiliate-commission"
+    },
+    {
+      "row": 5033,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/affiliate/sub-affiliate-info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "affiliate_get_sub_affiliate_info"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-sub-affiliate-info",
+      "http_method": "GET",
+      "path": "/api/v3/affiliate/sub-affiliate-info"
+    },
+    {
+      "row": 5034,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/affiliate/sub-customer-list",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "affiliate_get_sub_customer_list"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-sub-customer-list",
+      "http_method": "GET",
+      "path": "/api/v3/affiliate/sub-customer-list"
+    },
+    {
+      "row": 5035,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/broker/modify-subaccount-email",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "broker_modify_subaccount_email"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#modify-subaccount-email",
+      "http_method": "POST",
+      "path": "/api/v3/broker/modify-subaccount-email"
+    },
+    {
+      "row": 5036,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/broker/order-commission",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "broker_get_order_commission"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-order-commission",
+      "http_method": "GET",
+      "path": "/api/v3/broker/order-commission"
+    },
+    {
+      "row": 5037,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/broker/rebate-info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "broker_get_rebate_info"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-rebate-info",
+      "http_method": "GET",
+      "path": "/api/v3/broker/rebate-info"
+    },
+    {
+      "row": 5038,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/broker/subaccount-email",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "broker_get_subaccount_email"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-subaccount-email",
+      "http_method": "GET",
+      "path": "/api/v3/broker/subaccount-email"
+    },
+    {
+      "row": 5039,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/broker/total-commission",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "broker_get_total_commission"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-total-commission",
+      "http_method": "GET",
+      "path": "/api/v3/broker/total-commission"
+    },
+    {
+      "row": 5040,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/broker/trade-volume",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "broker_get_trade_volume"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-broker-trade-volume",
+      "http_method": "GET",
+      "path": "/api/v3/broker/trade-volume"
+    },
+    {
+      "row": 5041,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/savings/account",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_savings_account"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-account",
+      "http_method": "GET",
+      "path": "/api/v3/earn/savings/account"
+    },
+    {
+      "row": 5042,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/savings/assets",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_savings_assets"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-assets",
+      "http_method": "GET",
+      "path": "/api/v3/earn/savings/assets"
+    },
+    {
+      "row": 5043,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/savings/product",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_savings_product"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#get-savings-product-list",
+      "http_method": "GET",
+      "path": "/api/v3/earn/savings/product"
+    },
+    {
+      "row": 5044,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/savings/records",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_savings_records"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-records",
+      "http_method": "GET",
+      "path": "/api/v3/earn/savings/records"
+    },
+    {
+      "row": 5045,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/earn/savings/redeem",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "savings_redeem"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#redeem-savings",
+      "http_method": "POST",
+      "path": "/api/v3/earn/savings/redeem"
+    },
+    {
+      "row": 5046,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/savings/redeem-result",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_savings_redeem_result"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-redemption-results",
+      "http_method": "GET",
+      "path": "/api/v3/earn/savings/redeem-result"
+    },
+    {
+      "row": 5047,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/earn/savings/subscribe",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "savings_subscribe"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#subscribe-savings",
+      "http_method": "POST",
+      "path": "/api/v3/earn/savings/subscribe"
+    },
+    {
+      "row": 5048,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/savings/subscribe-info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_savings_subscribe_info"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-detail",
+      "http_method": "GET",
+      "path": "/api/v3/earn/savings/subscribe-info"
+    },
+    {
+      "row": 5049,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/savings/subscribe-result",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_savings_subscribe_result"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-result",
+      "http_method": "GET",
+      "path": "/api/v3/earn/savings/subscribe-result"
+    },
+    {
+      "row": 5050,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/sharkfin/account",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_sharkfin_account"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-account",
+      "http_method": "GET",
+      "path": "/api/v3/earn/sharkfin/account"
+    },
+    {
+      "row": 5051,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/sharkfin/assets",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_sharkfin_assets"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-assets",
+      "http_method": "GET",
+      "path": "/api/v3/earn/sharkfin/assets"
+    },
+    {
+      "row": 5052,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/sharkfin/product",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_sharkfin_product"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#get-sharkfin-products",
+      "http_method": "GET",
+      "path": "/api/v3/earn/sharkfin/product"
+    },
+    {
+      "row": 5053,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/sharkfin/records",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_sharkfin_records"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-records",
+      "http_method": "GET",
+      "path": "/api/v3/earn/sharkfin/records"
+    },
+    {
+      "row": 5054,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/earn/sharkfin/subscribe",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "sharkfin_subscribe"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#subscribe-sharkfin",
+      "http_method": "POST",
+      "path": "/api/v3/earn/sharkfin/subscribe"
+    },
+    {
+      "row": 5055,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/sharkfin/subscribe-info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_sharkfin_subscribe_info"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-subscription-detail",
+      "http_method": "GET",
+      "path": "/api/v3/earn/sharkfin/subscribe-info"
+    },
+    {
+      "row": 5056,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/earn/sharkfin/subscribe-result",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_sharkfin_subscribe_result"
+      ],
+      "note": "Added 2026-11-04. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-subscription-result",
+      "http_method": "GET",
+      "path": "/api/v3/earn/sharkfin/subscribe-result"
+    },
+    {
+      "row": 5057,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Institution Connection Limit",
+      "endpoint": "GET /v5/ins/connection-limit",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_ins_connection_limit"
+      ],
+      "note": "Added 2026-11-17. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/institution/connection-limit",
+      "path": "/v5/ins/connection-limit",
+      "http_method": "GET"
+    },
+    {
+      "row": 5058,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Trade Auto Repay",
+      "endpoint": "GET /v5/spot-margin-trade/get-trade-auto-repay",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_margin_trade_auto_repay"
+      ],
+      "note": "Added 2026-11-09. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/get-trade-auto-repay",
+      "path": "/v5/spot-margin-trade/get-trade-auto-repay",
+      "http_method": "GET"
+    },
+    {
+      "row": 5059,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Set Trade Auto Repay",
+      "endpoint": "POST /v5/spot-margin-trade/set-trade-auto-repay",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "set_margin_trade_auto_repay"
+      ],
+      "note": "Added 2026-11-09. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/set-trade-auto-repay",
+      "path": "/v5/spot-margin-trade/set-trade-auto-repay",
+      "http_method": "POST"
+    },
+    {
+      "row": 5060,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Cancel All Quotes",
+      "endpoint": "POST /v5/event/cancel-all",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cancel_all_event_quotes"
+      ],
+      "note": "Added 2026-11-03. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/event/trade/cancel-all",
+      "path": "/v5/event/cancel-all",
+      "http_method": "POST"
+    },
+    {
+      "row": 5061,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Query Fixed-Rate Borrow Penalty Interest",
+      "endpoint": "GET /v5/spot-margin-trade/fixedborrow-interest-accrued",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_fixed_borrow_interest_accrued"
+      ],
+      "note": "Added 2026-10-29. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-interest-accrued",
+      "path": "/v5/spot-margin-trade/fixedborrow-interest-accrued",
+      "http_method": "GET"
+    },
+    {
+      "row": 5062,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Cancel Fixed-Rate Borrow Order",
+      "endpoint": "POST /v5/spot-margin-trade/fixedborrow-order-cancel",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cancel_fixed_borrow_order"
+      ],
+      "note": "Added 2026-10-29. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-order-cancel",
+      "path": "/v5/spot-margin-trade/fixedborrow-order-cancel",
+      "http_method": "POST"
+    },
+    {
+      "row": 5063,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Query Corporate Action",
+      "endpoint": "GET /v5/market/corporate-action",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_corporate_actions"
+      ],
+      "note": "Added 2026-10-29. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and public route, sent unsigned checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/market/corporate-action",
+      "path": "/v5/market/corporate-action",
+      "http_method": "GET"
+    },
+    {
+      "row": 5064,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Referral Commission Records",
+      "endpoint": "POST /v5/referral/commission/records",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_referral_commission_records"
+      ],
+      "note": "Added 2026-10-20. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-commission-records",
+      "path": "/v5/referral/commission/records",
+      "http_method": "POST"
+    },
+    {
+      "row": 5065,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Referral Campaign Rewards",
+      "endpoint": "POST /v5/referral/campaign/rewards",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_referral_campaign_rewards"
+      ],
+      "note": "Added 2026-10-20. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-campaign-rewards",
+      "path": "/v5/referral/campaign/rewards",
+      "http_method": "POST"
+    },
+    {
+      "row": 5066,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Referral User Identity Profile",
+      "endpoint": "POST /v5/referral/user/identity-profile",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_referral_user_identity_profile"
+      ],
+      "note": "Added 2026-10-20. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-identity-profile",
+      "path": "/v5/referral/user/identity-profile",
+      "http_method": "POST"
+    },
+    {
+      "row": 5067,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Referral User Invitations",
+      "endpoint": "POST /v5/referral/user/invitations",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_referral_user_invitations"
+      ],
+      "note": "Added 2026-10-20. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-invitations",
+      "path": "/v5/referral/user/invitations",
+      "http_method": "POST"
+    },
+    {
+      "row": 5068,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Instrument Summary",
+      "endpoint": "GET /v5/market/instrument-summary",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_instrument_summary"
+      ],
+      "note": "Added 2026-10-14. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and public route, sent unsigned checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/market/instrument-summary",
+      "path": "/v5/market/instrument-summary",
+      "http_method": "GET"
+    },
+    {
+      "row": 5069,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Query Card List",
+      "endpoint": "POST /v5/card/list",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_card_list"
+      ],
+      "note": "Added 2026-11-20. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-list",
+      "path": "/v5/card/list",
+      "http_method": "POST"
+    },
+    {
+      "row": 5070,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Query Card Limits",
+      "endpoint": "POST /v5/card/limit/get",
+      "source_status": "official-inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_card_limit"
+      ],
+      "note": "Added 2026-11-20. Verified with native Rust transport against localhost in Python sync and async tests; HTTP method, path, every documented field and HMAC signature checked. No live account request was sent.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-limit",
+      "path": "/v5/card/limit/get",
+      "http_method": "POST"
+    },
+    {
+      "row": 5071,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Spot algo trading",
+      "endpoint": "POST /0/private/AddStrategy",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "add_spot_strategy"
+      ],
+      "note": "Added 2026-10-27 (Spot Algo Trading). Signed JSON body with the nonce; verb, path, every documented field and API-Sign verified offline in Rust and Python sync/async. No live request was sent. price is required for ordertype=limit and rejected for market before the request.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/kraken/schema_requests/field_schemas.rs"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/add-strategy",
+      "http_method": "POST",
+      "path": "/0/private/AddStrategy"
+    },
+    {
+      "row": 5072,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Spot algo trading",
+      "endpoint": "POST /0/private/CancelStrategy",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cancel_spot_strategy"
+      ],
+      "note": "Added 2026-10-27 (Spot Algo Trading). Signed JSON body with the nonce; verb, path, every documented field and API-Sign verified offline in Rust and Python sync/async. No live request was sent.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/kraken/schema_requests/field_schemas.rs"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/cancel-strategy",
+      "http_method": "POST",
+      "path": "/0/private/CancelStrategy"
+    },
+    {
+      "row": 5073,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Spot algo trading",
+      "endpoint": "POST /0/private/GetOpenStrategies",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_spot_open_strategies"
+      ],
+      "note": "Added 2026-10-27 (Spot Algo Trading). Signed JSON body with the nonce; verb, path, every documented field and API-Sign verified offline in Rust and Python sync/async. No live request was sent.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/kraken/schema_requests/field_schemas.rs"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/get-open-strategies",
+      "http_method": "POST",
+      "path": "/0/private/GetOpenStrategies"
+    },
+    {
+      "row": 5074,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Spot algo trading",
+      "endpoint": "POST /0/private/QueryStrategies",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "query_spot_strategies"
+      ],
+      "note": "Added 2026-10-27 (Spot Algo Trading). Signed JSON body with the nonce; verb, path, every documented field and API-Sign verified offline in Rust and Python sync/async. No live request was sent. At most 20 comma-separated IDs are accepted.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/kraken/schema_requests/field_schemas.rs"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/query-strategies",
+      "http_method": "POST",
+      "path": "/0/private/QueryStrategies"
+    },
+    {
+      "row": 5075,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Spot algo trading",
+      "endpoint": "POST /0/private/GetClosedStrategies",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_spot_closed_strategies"
+      ],
+      "note": "Added 2026-10-27 (Spot Algo Trading). Signed JSON body with the nonce; verb, path, every documented field and API-Sign verified offline in Rust and Python sync/async. No live request was sent.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/kraken/schema_requests/field_schemas.rs"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/get-closed-strategies",
+      "http_method": "POST",
+      "path": "/0/private/GetClosedStrategies"
+    },
+    {
+      "row": 5076,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Futures transfers",
+      "endpoint": "GET /derivatives/api/v3/transfer/assets",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_futures_transfer_assets"
+      ],
+      "note": "Added 2026-11-19 with Spot transfers on POST /transfer. Signed GET without parameters; verb, path and Authent verified offline in Rust and Python sync/async. The rendered reference page is not published yet; the operation is getTransferableAssets in the official futures OpenAPI spec.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/kraken/schema_requests/field_schemas.rs"
+      ],
+      "official_source": "https://docs.kraken.com/openapi/futures-rest.yaml",
+      "http_method": "GET",
+      "path": "/derivatives/api/v3/transfer/assets"
+    },
+    {
+      "row": 5077,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Futures account",
+      "endpoint": "GET /api/v1/private/position/leverage/subaccount",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_contract_sub_account_leverage"
+      ],
+      "note": "Added 2026-10-19. Master-account API key only. Contract HMAC signature, verb, path and every documented query field verified offline in Rust and Python sync/async; no live request was sent.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-leverage",
+      "http_method": "GET",
+      "path": "/api/v1/private/position/leverage/subaccount"
+    },
+    {
+      "row": 5078,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Futures account",
+      "endpoint": "GET /api/v1/private/position/position_mode/subaccount",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_contract_sub_account_position_mode"
+      ],
+      "note": "Added 2026-10-19. Master-account API key only. Contract HMAC signature, verb, path and every documented query field verified offline in Rust and Python sync/async; no live request was sent.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-mode",
+      "http_method": "GET",
+      "path": "/api/v1/private/position/position_mode/subaccount"
+    },
+    {
+      "row": 5079,
+      "source_index": null,
+      "exchange": "aster",
+      "kind": "REST",
+      "category": "Futures/Account",
+      "endpoint": "GET /fapi/v3/incomePage",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_futures_income_page"
+      ],
+      "note": "Added 2026-10-22. V3 EIP-712 signed GET; verb, path, every documented query field and the agent signature verified offline in Rust and Python sync/async. incomeType follows the get_futures_income list, page x limit is capped at 100,000 and TRANSFER/WELCOME_BONUS cannot be combined with a symbol before the request.",
+      "evidence": [
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#get-income-history-with-pagination-user_data",
+      "http_method": "GET",
+      "path": "/fapi/v3/incomePage",
+      "host": "fapi"
+    },
+    {
+      "row": 5080,
+      "source_index": null,
+      "exchange": "aster",
+      "kind": "REST",
+      "category": "Futures/Referral",
+      "endpoint": "GET /fapi/v3/referral/inviteeInfo",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_referral_invitee_info"
+      ],
+      "note": "Added 2026-10-19. V3 EIP-712 signed GET; verb, path, address and the agent signature verified offline in Rust and Python sync/async. address must be an EVM or Solana wallet address.",
+      "evidence": [
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#get-invitee-info-user_data",
+      "http_method": "GET",
+      "path": "/fapi/v3/referral/inviteeInfo",
+      "host": "fapi"
+    },
+    {
+      "row": 5081,
+      "source_index": null,
+      "exchange": "aster",
+      "kind": "REST",
+      "category": "Futures/Builder",
+      "endpoint": "GET /fapi/v3/builder/userCommissions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_builder_user_commissions"
+      ],
+      "note": "Added 2026-10-27. V3 EIP-712 signed GET with the userTrades parameters (userAddresses up to 50, startTime, endTime, page, limit up to 1000); verified offline in Rust and Python sync/async.",
+      "evidence": [
+        "tests/unit/test_aster_endpoint_coverage.py"
+      ],
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#get-builder-user-commissions-user_data",
+      "http_method": "GET",
+      "path": "/fapi/v3/builder/userCommissions",
+      "host": "fapi"
+    },
+    {
+      "row": 5082,
+      "source_index": null,
+      "exchange": "aster",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /aster-chain/v3/batch-transfer/history",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_chain_batch_transfer_history"
+      ],
+      "note": "Added 2026-10-26. Chain host, signed by the API signer with the futures V3 contract (params, nonce, user, signer), as Aster's official 102_batchTransferHistory.js demo does; the signed message, Chain host and query verified offline in Rust and Python sync/async. Other signed Chain routes stay blocked: no official example establishes their signing.",
+      "evidence": [
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/tests/signing.rs::chain_batch_transfer_history_is_signed_on_the_chain_host_like_futures_v3"
+      ],
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#batch-transfer-history-user_data",
+      "http_method": "GET",
+      "path": "/aster-chain/v3/batch-transfer/history",
+      "host": "fapi"
+    },
+    {
+      "row": 5083,
+      "source_index": null,
+      "exchange": "aster",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /aster-chain/v3/batch-transfer",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_chain_batch_transfer_signed"
+      ],
+      "note": "Added 2026-10-26. API transfers have no second confirmation; they execute on submit. The caller signs clientTranId, items, nonce and user with the main wallet key (EIP-712), as Aster's official 101_batchTransfer.js demo does; dcex validates the batch (1-10 items, EVM addresses, positive amounts with at most 8 decimals, unique address and asset pairs) and forwards the form unchanged to the Chain host. Verified offline in Rust and Python sync/async.",
+      "evidence": [
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/tests/signing.rs::chain_batch_transfer_forwards_the_wallet_signed_form_unchanged"
+      ],
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#batch-transfer-to-addresses-withdraw",
+      "http_method": "POST",
+      "path": "/aster-chain/v3/batch-transfer",
+      "host": "fapi"
+    },
+    {
+      "row": 5101,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS Instruments-Channel (channel=Instruments-Channel)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Added 2026-10-28 (trading-parameter change channels). Public UTA V3 topic instruments with instType (spot or a futures type) only, no symbol: the official subscribe and unsubscribe frames are replayed through the native public socket (/v3/ws/public); raw events are delivered unchanged. This is not live topic certification.",
+      "evidence": [
+        "tests/unit/test_ws_stream_coverage.py::test_bitget_margin_and_sbe",
+        "crates/dcex/src/exchanges/bitget/websocket/public.rs",
+        "docs/official-endpoint-inventory/sources/bitget-ws.json"
+      ],
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Instruments-Channel",
+      "http_method": "WS",
+      "path": "Instruments-Channel",
+      "host": "uta",
+      "channel": "Instruments-Channel"
+    },
+    {
+      "row": 5102,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS Open-Interest-Limit-Channel (channel=Open-Interest-Limit-Channel)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Added 2026-10-28 (trading-parameter change channels). Public UTA V3 topic open-interest-limit with a futures instType and a symbol: the official subscribe and unsubscribe frames are replayed through the native public socket (/v3/ws/public); raw events are delivered unchanged. This is not live topic certification.",
+      "evidence": [
+        "tests/unit/test_ws_stream_coverage.py::test_bitget_margin_and_sbe",
+        "crates/dcex/src/exchanges/bitget/websocket/public.rs",
+        "docs/official-endpoint-inventory/sources/bitget-ws.json"
+      ],
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Open-Interest-Limit-Channel",
+      "http_method": "WS",
+      "path": "Open-Interest-Limit-Channel",
+      "host": "uta",
+      "channel": "Open-Interest-Limit-Channel"
+    },
+    {
+      "row": 5103,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS Position-Tier-Channel (channel=Position-Tier-Channel)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Added 2026-10-28 (trading-parameter change channels). Public UTA V3 topic position-tier with a futures instType and a symbol: the official subscribe and unsubscribe frames are replayed through the native public socket (/v3/ws/public); raw events are delivered unchanged. This is not live topic certification.",
+      "evidence": [
+        "tests/unit/test_ws_stream_coverage.py::test_bitget_margin_and_sbe",
+        "crates/dcex/src/exchanges/bitget/websocket/public.rs",
+        "docs/official-endpoint-inventory/sources/bitget-ws.json"
+      ],
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Position-Tier-Channel",
+      "http_method": "WS",
+      "path": "Position-Tier-Channel",
+      "host": "uta",
+      "channel": "Position-Tier-Channel"
+    },
+    {
+      "row": 5104,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS Funding-Rate-Channel (channel=Funding-Rate-Channel)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Added 2026-10-28 (trading-parameter change channels). Public UTA V3 topic funding-rate with a futures instType and a symbol: the official subscribe and unsubscribe frames are replayed through the native public socket (/v3/ws/public); raw events are delivered unchanged. This is not live topic certification.",
+      "evidence": [
+        "tests/unit/test_ws_stream_coverage.py::test_bitget_margin_and_sbe",
+        "crates/dcex/src/exchanges/bitget/websocket/public.rs",
+        "docs/official-endpoint-inventory/sources/bitget-ws.json"
+      ],
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Funding-Rate-Channel",
+      "http_method": "WS",
+      "path": "Funding-Rate-Channel",
+      "host": "uta",
+      "channel": "Funding-Rate-Channel"
+    },
+    {
+      "row": 5105,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS Margin-Loan-Channel (channel=Margin-Loan-Channel)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Added 2026-10-28 (trading-parameter change channels). Public UTA V3 topic margin-loan with instType uta and a coin: the official subscribe and unsubscribe frames are replayed through the native public socket (/v3/ws/public); raw events are delivered unchanged. This is not live topic certification.",
+      "evidence": [
+        "tests/unit/test_ws_stream_coverage.py::test_bitget_margin_and_sbe",
+        "crates/dcex/src/exchanges/bitget/websocket/public.rs",
+        "docs/official-endpoint-inventory/sources/bitget-ws.json"
+      ],
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Margin-Loan-Channel",
+      "http_method": "WS",
+      "path": "Margin-Loan-Channel",
+      "host": "uta",
+      "channel": "Margin-Loan-Channel"
+    },
+    {
+      "row": 5106,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS Margin-Coins-Channel (channel=Margin-Coins-Channel)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Added 2026-10-28 (trading-parameter change channels). Public UTA V3 topic margin-coins with instType uta and a coin: the official subscribe and unsubscribe frames are replayed through the native public socket (/v3/ws/public); raw events are delivered unchanged. This is not live topic certification.",
+      "evidence": [
+        "tests/unit/test_ws_stream_coverage.py::test_bitget_margin_and_sbe",
+        "crates/dcex/src/exchanges/bitget/websocket/public.rs",
+        "docs/official-endpoint-inventory/sources/bitget-ws.json"
+      ],
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Margin-Coins-Channel",
+      "http_method": "WS",
+      "path": "Margin-Coins-Channel",
+      "host": "uta",
+      "channel": "Margin-Coins-Channel"
+    },
+    {
+      "row": 5107,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS Reality-OrderBook-Segmented-Channel (channel=Reality-OrderBook-Segmented-Channel)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Added 2026-10-13. Authenticated UTA V3 topic reality-orderbook-segmented with instType UTA and a symbol; Bitget requires an API key login and whitelist access. The official subscribe and unsubscribe frames are replayed after an HMAC-verified login on /v3/ws/private; raw events are delivered unchanged. This is not live topic certification.",
+      "evidence": [
+        "tests/unit/test_ws_stream_coverage.py::test_bitget_margin_and_sbe",
+        "crates/dcex/src/exchanges/bitget/websocket/private.rs",
+        "docs/official-endpoint-inventory/sources/bitget-ws.json"
+      ],
+      "official_source": "https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Segmented-Channel",
+      "http_method": "WS",
+      "path": "Reality-OrderBook-Segmented-Channel",
+      "host": "uta",
+      "channel": "Reality-OrderBook-Segmented-Channel"
+    },
+    {
+      "row": 5108,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS Reality-Fills-Channel (channel=Reality-Fills-Channel)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Added 2026-11-17. Authenticated UTA V3 topic reality-fills with instType UTA and a symbol; Bitget requires an API key login and whitelist access. The official subscribe and unsubscribe frames are replayed after an HMAC-verified login on /v3/ws/private; raw events are delivered unchanged. This is not live topic certification.",
+      "evidence": [
+        "tests/unit/test_ws_stream_coverage.py::test_bitget_margin_and_sbe",
+        "crates/dcex/src/exchanges/bitget/websocket/private.rs",
+        "docs/official-endpoint-inventory/sources/bitget-ws.json"
+      ],
+      "official_source": "https://www.bitget.com/docs/uta/websocket/reality/public/Reality-Fills-Channel",
+      "http_method": "WS",
+      "path": "Reality-Fills-Channel",
+      "host": "uta",
+      "channel": "Reality-Fills-Channel"
+    },
+    {
+      "row": 5109,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=book)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPublicClient.subscribe_orderbook/unsubscribe_orderbook. Sends asset_class=derivatives and depth 10, 25, 100, 500 or 1000; replaces the Futures WS v1 book feed.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_market_channels_send_documented_derivatives_frames",
+        "tests/unit/test_ws_kraken_unified.py::test_invalid_requests_fail_locally_without_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::market_channels_send_documented_derivatives_parameters",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/book",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "book"
+    },
+    {
+      "row": 5110,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=heartbeat)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Heartbeats arrive without a subscription and recv() returns them unchanged; the Futures WS v1 heartbeat subscription has no equivalent.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_unsolicited_status_and_heartbeat_events",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::market_channels_send_documented_derivatives_parameters",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/heartbeat",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "heartbeat"
+    },
+    {
+      "row": 5111,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=instrument)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPublicClient.subscribe_instruments/unsubscribe_instruments. Sends asset_class=derivatives; Kraken's source of valid derivatives symbols.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_market_channels_send_documented_derivatives_frames",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::market_channels_send_documented_derivatives_parameters",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/instrument",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "instrument"
+    },
+    {
+      "row": 5112,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=level3)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedLevel3Client.subscribe_level3/unsubscribe_level3. Sends asset_class=derivatives. Carries the GetWebSocketsToken token; the page requires a token yet lists the public endpoint, so the client connects there by default. 1 to 200 distinct symbols, depth 10, 100 or 1000.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_level3_uses_the_token_on_its_own_connection",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::account_channels_carry_the_token_and_asset_class_only_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::invalid_account_and_order_requests_are_rejected_before_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/level3",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "level3"
+    },
+    {
+      "row": 5113,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=ohlc)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPublicClient.subscribe_klines/unsubscribe_klines. Sends asset_class=derivatives, a documented interval and tick_type trade, mark or spot.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_market_channels_send_documented_derivatives_frames",
+        "tests/unit/test_ws_kraken_unified.py::test_invalid_requests_fail_locally_without_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::market_channels_send_documented_derivatives_parameters",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/ohlc",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "ohlc"
+    },
+    {
+      "row": 5114,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=ping)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "ping() on every Unified client sends {method: ping, req_id}.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_market_channels_send_documented_derivatives_frames",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::market_channels_send_documented_derivatives_parameters",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/ping",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "ping"
+    },
+    {
+      "row": 5115,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=rfqs)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPublicClient.subscribe_rfqs/unsubscribe_rfqs (options RFQs). Sends asset_class=derivatives.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_market_channels_send_documented_derivatives_frames",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::market_channels_send_documented_derivatives_parameters",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/rfqs",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "rfqs"
+    },
+    {
+      "row": 5116,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=status)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Status updates arrive without a subscription and recv() returns them unchanged.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_unsolicited_status_and_heartbeat_events",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/status",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "status"
+    },
+    {
+      "row": 5117,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=ticker)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPublicClient.subscribe_ticker/unsubscribe_ticker. Sends asset_class=derivatives; replaces the Futures WS v1 ticker feed. Native ids such as PF_XBTUSD; BASE-QUOTE-SWAP maps to PF_ without a product table.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_market_channels_send_documented_derivatives_frames",
+        "tests/unit/test_ws_kraken_unified.py::test_invalid_requests_fail_locally_without_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::market_channels_send_documented_derivatives_parameters",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/ticker",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "ticker"
+    },
+    {
+      "row": 5118,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS public",
+      "endpoint": "WS /v2/public (channel=trade)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPublicClient.subscribe_trades/unsubscribe_trades. Sends asset_class=derivatives; replaces the Futures WS v1 trade feed.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_market_channels_send_documented_derivatives_frames",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::market_channels_send_documented_derivatives_parameters",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/trade",
+      "http_method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "trade"
+    },
+    {
+      "row": 5119,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS trading",
+      "endpoint": "WS /v2/private (channel=add_order)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.add_order. Sends asset_class=derivatives. Carries the GetWebSocketsToken token. Fields the page marks unavailable for derivatives are rejected locally; cl_ord_id must be a dashed UUID.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_official_order_entry_examples_are_sent_as_documented",
+        "tests/unit/test_ws_kraken_unified.py::test_order_helpers_map_symbols_and_name_the_dead_mans_switch",
+        "tests/unit/test_ws_kraken_unified.py::test_invalid_requests_fail_locally_without_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::order_entry_carries_the_token_and_derivatives_asset_class",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_trading.rs::rejects_requests_kraken_refuses_for_derivatives",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/add_order",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "add_order"
+    },
+    {
+      "row": 5120,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS trading",
+      "endpoint": "WS /v2/private (channel=amend_order)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.amend_order for one order_id (UUID) or cl_ord_id. Sends asset_class=derivatives. Carries the GetWebSocketsToken token.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_official_order_entry_examples_are_sent_as_documented",
+        "tests/unit/test_ws_kraken_unified.py::test_order_helpers_map_symbols_and_name_the_dead_mans_switch",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::order_entry_carries_the_token_and_derivatives_asset_class",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_trading.rs::rejects_requests_kraken_refuses_for_derivatives",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/amend_order",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "amend_order"
+    },
+    {
+      "row": 5121,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS private",
+      "endpoint": "WS /v2/private (channel=balances)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.subscribe_balances/unsubscribe_balances. Carries the GetWebSocketsToken token; no asset_class, which Kraken rejects on this account-wide channel. With margin, replaces the Futures WS v1 balances feed.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_account_channels_use_a_fresh_token_and_asset_class_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::account_channels_carry_the_token_and_asset_class_only_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/balances",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "balances"
+    },
+    {
+      "row": 5122,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS trading",
+      "endpoint": "WS /v2/private (channel=batch_add)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.batch_add: 2 to 15 orders for one symbol, no conditional orders. Sends asset_class=derivatives. Carries the GetWebSocketsToken token. The page's example names the Spot pair BTC/USD, which the client rejects as a derivatives symbol.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_order_helpers_map_symbols_and_name_the_dead_mans_switch",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::order_entry_carries_the_token_and_derivatives_asset_class",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_trading.rs::rejects_requests_kraken_refuses_for_derivatives",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/batch_add",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "batch_add"
+    },
+    {
+      "row": 5123,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS trading",
+      "endpoint": "WS /v2/private (channel=batch_cancel)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.batch_cancel: 2 to 50 order ids (UUIDs) and cl_ord_id values in total. Sends asset_class=derivatives. Carries the GetWebSocketsToken token.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_official_order_entry_examples_are_sent_as_documented",
+        "tests/unit/test_ws_kraken_unified.py::test_order_helpers_map_symbols_and_name_the_dead_mans_switch",
+        "tests/unit/test_ws_kraken_unified.py::test_invalid_requests_fail_locally_without_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::order_entry_carries_the_token_and_derivatives_asset_class",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_trading.rs::rejects_requests_kraken_refuses_for_derivatives",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/batch_cancel",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "batch_cancel"
+    },
+    {
+      "row": 5124,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS trading",
+      "endpoint": "WS /v2/private (channel=cancel_after)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.cancel_after sends the wire method cancel_all_orders_after with timeout 0 to 86400. Sends asset_class=derivatives. Carries the GetWebSocketsToken token.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_official_order_entry_examples_are_sent_as_documented",
+        "tests/unit/test_ws_kraken_unified.py::test_order_helpers_map_symbols_and_name_the_dead_mans_switch",
+        "tests/unit/test_ws_kraken_unified.py::test_invalid_requests_fail_locally_without_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::order_entry_carries_the_token_and_derivatives_asset_class",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/cancel_after",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "cancel_after"
+    },
+    {
+      "row": 5125,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS trading",
+      "endpoint": "WS /v2/private (channel=cancel_all)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.cancel_all. Sends asset_class=derivatives. Carries the GetWebSocketsToken token.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_official_order_entry_examples_are_sent_as_documented",
+        "tests/unit/test_ws_kraken_unified.py::test_order_helpers_map_symbols_and_name_the_dead_mans_switch",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::order_entry_carries_the_token_and_derivatives_asset_class",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/cancel_all",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "cancel_all"
+    },
+    {
+      "row": 5126,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS trading",
+      "endpoint": "WS /v2/private (channel=cancel_order)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.cancel_order by order_id (UUIDs) or cl_ord_id; order_userref is rejected. Sends asset_class=derivatives. Carries the GetWebSocketsToken token.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_official_order_entry_examples_are_sent_as_documented",
+        "tests/unit/test_ws_kraken_unified.py::test_order_helpers_map_symbols_and_name_the_dead_mans_switch",
+        "tests/unit/test_ws_kraken_unified.py::test_invalid_requests_fail_locally_without_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::order_entry_carries_the_token_and_derivatives_asset_class",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_trading.rs::rejects_requests_kraken_refuses_for_derivatives",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/cancel_order",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "cancel_order"
+    },
+    {
+      "row": 5127,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS private",
+      "endpoint": "WS /v2/private (channel=executions)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.subscribe_executions/unsubscribe_executions. Sends asset_class=derivatives. Carries the GetWebSocketsToken token; replaces the Futures WS v1 open_orders and fills feeds.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_account_channels_use_a_fresh_token_and_asset_class_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::account_channels_carry_the_token_and_asset_class_only_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/executions",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "executions"
+    },
+    {
+      "row": 5128,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS private",
+      "endpoint": "WS /v2/private (channel=ledgers)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.subscribe_ledgers/unsubscribe_ledgers. Carries the GetWebSocketsToken token; no asset_class. The nearest Unified channel to the Futures WS v1 account_log feed.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_account_channels_use_a_fresh_token_and_asset_class_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::account_channels_carry_the_token_and_asset_class_only_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/ledgers",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "ledgers"
+    },
+    {
+      "row": 5129,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS private",
+      "endpoint": "WS /v2/private (channel=margin)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.subscribe_margin/unsubscribe_margin. Sends asset_class=derivatives. Carries the GetWebSocketsToken token; carries the margin part of the Futures WS v1 balances feed.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_account_channels_use_a_fresh_token_and_asset_class_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::account_channels_carry_the_token_and_asset_class_only_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/margin",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "margin"
+    },
+    {
+      "row": 5130,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS private",
+      "endpoint": "WS /v2/private (channel=positions)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.subscribe_positions/unsubscribe_positions; with_margin cannot be combined with snapshot. Sends asset_class=derivatives. Carries the GetWebSocketsToken token; replaces the Futures WS v1 open_position feed.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_account_channels_use_a_fresh_token_and_asset_class_where_documented",
+        "tests/unit/test_ws_kraken_unified.py::test_invalid_requests_fail_locally_without_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::account_channels_carry_the_token_and_asset_class_only_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::invalid_account_and_order_requests_are_rejected_before_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/positions",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "positions"
+    },
+    {
+      "row": 5131,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS private",
+      "endpoint": "WS /v2/private (channel=preferences)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.subscribe_preferences/unsubscribe_preferences. Carries the GetWebSocketsToken token; no asset_class, as in the official request.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_account_channels_use_a_fresh_token_and_asset_class_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::account_channels_carry_the_token_and_asset_class_only_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/preferences",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "preferences"
+    },
+    {
+      "row": 5132,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS private",
+      "endpoint": "WS /v2/private (channel=quotes)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.subscribe_quotes/unsubscribe_quotes (options RFQs and offers). Sends asset_class=derivatives. Carries the GetWebSocketsToken token.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_account_channels_use_a_fresh_token_and_asset_class_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::account_channels_carry_the_token_and_asset_class_only_where_documented",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/quotes",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "quotes"
+    },
+    {
+      "row": 5133,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Unified WS trading",
+      "endpoint": "WS /v2/private (channel=set_preference)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "UnifiedPrivateClient.set_leverage_preference: numeric max_leverage, or null for cross margin. Sends asset_class=derivatives. Carries the GetWebSocketsToken token.",
+      "evidence": [
+        "tests/unit/test_ws_kraken_unified.py::test_official_order_entry_examples_are_sent_as_documented",
+        "tests/unit/test_ws_kraken_unified.py::test_order_helpers_map_symbols_and_name_the_dead_mans_switch",
+        "tests/unit/test_ws_kraken_unified.py::test_invalid_requests_fail_locally_without_sending",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_tests.rs::order_entry_carries_the_token_and_derivatives_asset_class",
+        "crates/dcex/src/exchanges/kraken/websocket/unified_trading.rs::rejects_requests_kraken_refuses_for_derivatives",
+        "crates/dcex/src/exchanges/kraken/websocket/unified.rs",
+        "dcex/ws/kraken.py"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/set_preference",
+      "http_method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "set_preference"
+    },
+    {
+      "row": 5134,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/swap/v1/quote/chartSymbols",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_v1_quote_chart_symbols"
+      ],
+      "note": "Added 2026-11-18 (Trading Statistics). Rate limit 2/s. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Chart%20Supported%20Symbols",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/quote/chartSymbols"
+    },
+    {
+      "row": 5135,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/swap/v1/openInterest/history",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_v1_open_interest_history"
+      ],
+      "note": "Added 2026-11-18 (Trading Statistics). Rate limit 2/s. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Open%20Interest%20History",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/openInterest/history"
+    },
+    {
+      "row": 5136,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/swap/v1/longShortRatio/history",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_v1_long_short_ratio_history"
+      ],
+      "note": "Added 2026-11-18 (Trading Statistics). Rate limit 2/s. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Long%20Short%20Ratio%20History",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/longShortRatio/history"
+    },
+    {
+      "row": 5137,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/swap/v1/liquidation/statistics",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_v1_liquidation_statistics"
+      ],
+      "note": "Added 2026-11-18 (Trading Statistics). Rate limit 2/s. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Liquidation%20Statistics",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/liquidation/statistics"
+    },
+    {
+      "row": 5138,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/swap/v1/liquidation/levels",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_v1_liquidation_levels"
+      ],
+      "note": "Added 2026-11-18 (Trading Statistics). Rate limit 2/s. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Liquidation%20Levels",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/liquidation/levels"
+    },
+    {
+      "row": 5139,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/swap/v1/liquidation/heatmap",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_v1_liquidation_heatmap"
+      ],
+      "note": "Added 2026-11-18 (Trading Statistics). Rate limit 1/s. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Liquidation%20Heatmap",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/liquidation/heatmap"
+    },
+    {
+      "row": 5140,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/swap/v1/quote/tradingSchedule",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_v1_quote_trading_schedule"
+      ],
+      "note": "Added 2026-11-02. Non-crypto (TradFi) perpetual trading sessions; no API key or signature. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Market%20Data/Trading%20Schedule",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/quote/tradingSchedule"
+    },
+    {
+      "row": 5141,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/activity/v1/getPublicActivityList",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_activity_v1_get_public_activity_list"
+      ],
+      "note": "Added 2026-10-21. No API key, signature or timestamp; IP limit 100 requests per 10 seconds. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Activity/Query%20Public%20Activity%20List",
+      "http_method": "GET",
+      "path": "/openApi/activity/v1/getPublicActivityList"
+    },
+    {
+      "row": 5142,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/activity/v1/getActivityList",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_activity_v1_get_activity_list"
+      ],
+      "note": "Added 2026-10-20. Signed with an API key; IP limit 100 requests per 10 seconds. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Activity/Query%20Activity%20List",
+      "http_method": "GET",
+      "path": "/openApi/activity/v1/getActivityList"
+    },
+    {
+      "row": 5143,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/agent/v1/reward/channelCommissionList",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_agent_v1_reward_channel_commission_list"
+      ],
+      "note": "Added 2026-10-20. UID limit 10 requests per second. Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Agent/Channel%20Commission%20Details",
+      "http_method": "GET",
+      "path": "/openApi/agent/v1/reward/channelCommissionList"
+    },
+    {
+      "row": 5144,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Cross/Isolated Margin",
+      "endpoint": "GET /sapi/v1/margin/oto/openOrderList",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_margin_open_oto_order_lists"
+      ],
+      "note": "Added 2026-09-30 (effective 2026-10-14): open OTO/OTOCO order lists; only migrated accounts, others get -3118. Fields from the official SDK (symbol, recvWindow). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/trade",
+      "path": "/sapi/v1/margin/oto/openOrderList",
+      "http_method": "GET"
+    },
+    {
+      "row": 5145,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Sub-account",
+      "endpoint": "POST /sapi/v2/sub-account/subAccountApi",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_sub_account_api_key_v2"
+      ],
+      "note": "Added 2026-10-27: Create Sub-account API Key V2 (RSA or Ed25519 publicKey in the body, FIX permissions). Fields from the official SDK. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/docs/sub_account/change-log",
+      "path": "/sapi/v2/sub-account/subAccountApi",
+      "http_method": "POST"
+    },
+    {
+      "row": 5146,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Portfolio Margin Pro (sapi)",
+      "endpoint": "GET /sapi/v2/portfolio/retail/collateralRate",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "pm_pro_get_portfolio_margin_tiered_collateral_rates"
+      ],
+      "note": "Added 2026-11-17 (effective 2026-11-23): MARKET_DATA, API key header only, no parameters; GET /sapi/v1/portfolio/collateralRate will be deprecated. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin-pro/api/rest-api/market-data",
+      "path": "/sapi/v2/portfolio/retail/collateralRate",
+      "http_method": "GET"
     }
   ],
   "verification": {

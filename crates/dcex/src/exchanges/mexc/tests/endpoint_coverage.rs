@@ -862,6 +862,20 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
     ),
     (
         false,
+        "get_contract_sub_account_leverage",
+        &[("subAccount", "desk-02"), ("product_symbol", "BTC_USDT")],
+        "GET",
+        "/api/v1/private/position/leverage/subaccount",
+    ),
+    (
+        false,
+        "get_contract_sub_account_position_mode",
+        &[("subAccount", "desk-02")],
+        "GET",
+        "/api/v1/private/position/position_mode/subaccount",
+    ),
+    (
+        false,
         "change_contract_position_mode",
         &[("positionMode", "1")],
         "POST",

@@ -715,5 +715,111 @@
       "maxLeverage": "2.5"
     },
     "body": null
+  },
+  {
+    "name": "add_spot_strategy",
+    "method": "POST",
+    "path": "/0/private/AddStrategy",
+    "auth": "spot",
+    "kwargs": {
+      "strategy_type": "twap",
+      "symbol": "XBTUSD",
+      "asset_class": "forex",
+      "side": "buy",
+      "volume": "1.250000000000000001",
+      "ordertype": "limit",
+      "expiretm": "+3600",
+      "price": "65000.5",
+      "starttm": "+60",
+      "validate": true
+    },
+    "query": {},
+    "body": {
+      "strategy_type": "twap",
+      "symbol": "XBTUSD",
+      "asset_class": "forex",
+      "side": "buy",
+      "volume": "1.250000000000000001",
+      "ordertype": "limit",
+      "expiretm": "+3600",
+      "price": "65000.5",
+      "starttm": "+60",
+      "validate": true
+    }
+  },
+  {
+    "name": "cancel_spot_strategy",
+    "method": "POST",
+    "path": "/0/private/CancelStrategy",
+    "auth": "spot",
+    "kwargs": {
+      "strategy_id": "ASMBA64-R23M2-J7JRJV"
+    },
+    "query": {},
+    "body": {
+      "strategy_id": "ASMBA64-R23M2-J7JRJV"
+    }
+  },
+  {
+    "name": "get_spot_open_strategies",
+    "method": "POST",
+    "path": "/0/private/GetOpenStrategies",
+    "auth": "spot",
+    "kwargs": {
+      "strategy_type": "twap"
+    },
+    "query": {},
+    "body": {
+      "strategy_type": "twap"
+    }
+  },
+  {
+    "name": "query_spot_strategies",
+    "method": "POST",
+    "path": "/0/private/QueryStrategies",
+    "auth": "spot",
+    "kwargs": {
+      "strategy_ids": "ASMBA64-R23M2-J7JRJV,ASN2CB5-Q7XKD-4TF6PL"
+    },
+    "query": {},
+    "body": {
+      "strategy_ids": "ASMBA64-R23M2-J7JRJV,ASN2CB5-Q7XKD-4TF6PL"
+    }
+  },
+  {
+    "name": "get_spot_closed_strategies",
+    "method": "POST",
+    "path": "/0/private/GetClosedStrategies",
+    "auth": "spot",
+    "kwargs": {
+      "asset_class": "forex",
+      "strategy_type": "twap",
+      "status": "closed",
+      "start": 1767225600,
+      "end": 1767312000,
+      "query_time_mode": "both",
+      "limit": 50,
+      "cursor": "next-page"
+    },
+    "query": {},
+    "body": {
+      "asset_class": "forex",
+      "strategy_type": "twap",
+      "status": "closed",
+      "start": 1767225600,
+      "end": 1767312000,
+      "query_time_mode": "both",
+      "limit": 50,
+      "cursor": "next-page"
+    }
+  },
+  {
+    "name": "get_futures_transfer_assets",
+    "method": "GET",
+    "path": "/derivatives/api/v3/transfer/assets",
+    "auth": "futures",
+    "kwargs": {},
+    "query": {},
+    "body": null
   }
 ]

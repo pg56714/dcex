@@ -11,5 +11,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_card_reward_mall_item_list(),
         get_card_reward_points_records(),
         get_card_reward_points_tier(),
+        get_card_list(),
+        get_card_limit(card_id => "cardId"),
     ];
 }

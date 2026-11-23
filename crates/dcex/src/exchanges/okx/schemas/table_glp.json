@@ -25,5 +25,43 @@
     ],
     "bools": [],
     "schema": "{\"type\":\"object\",\"properties\":{\"program\":{\"type\":\"string\"},\"begin\":{\"type\":\"string\"},\"end\":{\"type\":\"string\"},\"limit\":{\"type\":\"string\"}},\"required\":[\"program\"]}"
+  },
+  {
+    "name": "get_glp_v2_overview",
+    "path": "/api/v5/users/glp/v2/overview",
+    "post": false,
+    "public": false,
+    "keys": [],
+    "required": [],
+    "bools": [],
+    "schema": "{\"type\":\"object\",\"properties\":{},\"required\":[]}"
+  },
+  {
+    "name": "get_glp_v2_assessment_details",
+    "path": "/api/v5/users/glp/v2/details",
+    "post": false,
+    "public": false,
+    "keys": [
+      "bizId"
+    ],
+    "required": [
+      "bizId"
+    ],
+    "bools": [],
+    "schema": "{\"type\":\"object\",\"properties\":{\"bizId\":{\"type\":\"string\"}},\"required\":[\"bizId\"]}"
+  },
+  {
+    "name": "get_glp_v2_performance_history",
+    "path": "/api/v5/users/glp/v2/history/performance",
+    "post": false,
+    "public": false,
+    "keys": [
+      "bizId"
+    ],
+    "required": [
+      "bizId"
+    ],
+    "bools": [],
+    "schema": "{\"type\":\"object\",\"properties\":{\"bizId\":{\"type\":\"string\"}},\"required\":[\"bizId\"]}"
   }
 ]

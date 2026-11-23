@@ -1530,6 +1530,113 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """
         return await self._native_private("get_assignment_program_current", self._native_params())
 
+    async def add_spot_strategy(
+        self,
+        *,
+        strategy_type: str,
+        symbol: str,
+        asset_class: str,
+        side: str,
+        volume: str,
+        ordertype: str,
+        expiretm: str,
+        price: str | None = None,
+        starttm: str | None = None,
+        validate: bool | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        POST /0/private/AddStrategy.
+
+        Start a TWAP (strategy_type "twap", asset_class "forex") that executes volume evenly
+        between starttm (default now) and expiretm as market or limit child orders. Both times
+        take "+<seconds>" or a Unix time; expiretm is at least 60 seconds after starttm and at
+        most 30 days ahead. price is required for ordertype "limit" and omitted for "market".
+        validate=True checks the request without creating the strategy.
+        Source: https://docs.kraken.com/api-reference/algo-trading/add-strategy
+        """
+        return await self._native_private(
+            "add_spot_strategy",
+            self._native_params(
+                strategy_type=strategy_type,
+                symbol=symbol,
+                asset_class=asset_class,
+                side=side,
+                volume=volume,
+                ordertype=ordertype,
+                expiretm=expiretm,
+                price=price,
+                starttm=starttm,
+                validate=validate,
+            ),
+        )
+
+    async def cancel_spot_strategy(self, *, strategy_id: str) -> Any:  # noqa: ANN401
+        """
+        POST /0/private/CancelStrategy.
+
+        Stop a pending or open strategy (IDs start with "AS"); a child order already sent may
+        still fill. Poll query_spot_strategies for the final status.
+        Source: https://docs.kraken.com/api-reference/algo-trading/cancel-strategy
+        """
+        return await self._native_private(
+            "cancel_spot_strategy", self._native_params(strategy_id=strategy_id)
+        )
+
+    async def get_spot_open_strategies(self, *, strategy_type: str | None = None) -> Any:  # noqa: ANN401
+        """
+        POST /0/private/GetOpenStrategies.
+
+        Strategies with status pending or open.
+        Source: https://docs.kraken.com/api-reference/algo-trading/get-open-strategies
+        """
+        return await self._native_private(
+            "get_spot_open_strategies", self._native_params(strategy_type=strategy_type)
+        )
+
+    async def query_spot_strategies(self, *, strategy_ids: str) -> Any:  # noqa: ANN401
+        """
+        POST /0/private/QueryStrategies.
+
+        Look up strategies by a comma-separated list of up to 20 IDs; unknown IDs are left out.
+        Source: https://docs.kraken.com/api-reference/algo-trading/query-strategies
+        """
+        return await self._native_private(
+            "query_spot_strategies", self._native_params(strategy_ids=strategy_ids)
+        )
+
+    async def get_spot_closed_strategies(
+        self,
+        *,
+        asset_class: str | None = None,
+        strategy_type: str | None = None,
+        status: str | None = None,
+        start: int | None = None,
+        end: int | None = None,
+        query_time_mode: str | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        POST /0/private/GetClosedStrategies.
+
+        Closed, expired and cancelled strategies, up to limit (default and maximum 100) per page.
+        Pass next_cursor back as cursor and repeat the same filters on every page.
+        Source: https://docs.kraken.com/api-reference/algo-trading/get-closed-strategies
+        """
+        return await self._native_private(
+            "get_spot_closed_strategies",
+            self._native_params(
+                asset_class=asset_class,
+                strategy_type=strategy_type,
+                status=status,
+                start=start,
+                end=end,
+                query_time_mode=query_time_mode,
+                limit=limit,
+                cursor=cursor,
+            ),
+        )
+
     async def calculate_funding_fees(
         self,
         *,

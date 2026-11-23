@@ -2720,6 +2720,242 @@
       "wire": {},
       "source": "https://bybit-exchange.github.io/docs/v5/tax/register-time",
       "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_ins_connection_limit",
+      "method": "GET",
+      "path": "/v5/ins/connection-limit",
+      "signed": true,
+      "kwargs": {},
+      "wire": {},
+      "source": "https://bybit-exchange.github.io/docs/v5/institution/connection-limit",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "get_margin_trade_auto_repay",
+      "method": "GET",
+      "path": "/v5/spot-margin-trade/get-trade-auto-repay",
+      "signed": true,
+      "kwargs": {},
+      "wire": {},
+      "source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/get-trade-auto-repay",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "set_margin_trade_auto_repay",
+      "method": "POST",
+      "path": "/v5/spot-margin-trade/set-trade-auto-repay",
+      "signed": true,
+      "kwargs": {
+        "auto_repay": "1"
+      },
+      "wire": {
+        "autoRepay": "1"
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/set-trade-auto-repay",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "cancel_all_event_quotes",
+      "method": "POST",
+      "path": "/v5/event/cancel-all",
+      "signed": true,
+      "kwargs": {
+        "symbol": "ETHUSDT-28AUG26-2450-2570-OUT"
+      },
+      "wire": {
+        "symbol": "ETHUSDT-28AUG26-2450-2570-OUT"
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/event/trade/cancel-all",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "get_fixed_borrow_interest_accrued",
+      "method": "GET",
+      "path": "/v5/spot-margin-trade/fixedborrow-interest-accrued",
+      "signed": true,
+      "kwargs": {
+        "order_id": "FIXED_BORROW_1",
+        "order_currency": "USDT",
+        "limit": "10",
+        "cursor": "next-1"
+      },
+      "wire": {
+        "orderId": "FIXED_BORROW_1",
+        "orderCurrency": "USDT",
+        "limit": "10",
+        "cursor": "next-1"
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-interest-accrued",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "cancel_fixed_borrow_order",
+      "method": "POST",
+      "path": "/v5/spot-margin-trade/fixedborrow-order-cancel",
+      "signed": true,
+      "kwargs": {
+        "order_id": "FIXED_BORROW_example"
+      },
+      "wire": {
+        "orderId": "FIXED_BORROW_example"
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-order-cancel",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "get_corporate_actions",
+      "method": "GET",
+      "path": "/v5/market/corporate-action",
+      "signed": false,
+      "kwargs": {
+        "category": "option",
+        "base_coin": "AAPL",
+        "action_type": "Dividend",
+        "limit": 20,
+        "cursor": "next-1"
+      },
+      "wire": {
+        "category": "option",
+        "baseCoin": "AAPL",
+        "actionType": "Dividend",
+        "limit": 20,
+        "cursor": "next-1"
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/market/corporate-action",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f); public routes are checked unsigned."
+    },
+    {
+      "name": "get_referral_commission_records",
+      "method": "POST",
+      "path": "/v5/referral/commission/records",
+      "signed": true,
+      "kwargs": {
+        "user_id_list": [
+          201,
+          202
+        ],
+        "start_time": "2025-03-01 10:20:30",
+        "end_time": "2025-03-08 11:22:33",
+        "page": 3,
+        "page_size": 200,
+        "product_line": 1
+      },
+      "wire": {
+        "userIdList": [
+          201,
+          202
+        ],
+        "startTime": "2025-03-01 10:20:30",
+        "endTime": "2025-03-08 11:22:33",
+        "page": 3,
+        "pageSize": 200,
+        "productLine": 1
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/referral/referral-commission-records",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "get_referral_campaign_rewards",
+      "method": "POST",
+      "path": "/v5/referral/campaign/rewards",
+      "signed": true,
+      "kwargs": {},
+      "wire": {},
+      "source": "https://bybit-exchange.github.io/docs/v5/referral/referral-campaign-rewards",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "get_referral_user_identity_profile",
+      "method": "POST",
+      "path": "/v5/referral/user/identity-profile",
+      "signed": true,
+      "kwargs": {},
+      "wire": {},
+      "source": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-identity-profile",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "get_referral_user_invitations",
+      "method": "POST",
+      "path": "/v5/referral/user/invitations",
+      "signed": true,
+      "kwargs": {
+        "user_id_list": [
+          301
+        ],
+        "start_time": "2026-01-01 00:00:00",
+        "end_time": "2026-01-31 23:59:59",
+        "page": 1,
+        "page_size": 10,
+        "friend_status": 0
+      },
+      "wire": {
+        "userIdList": [
+          301
+        ],
+        "startTime": "2026-01-01 00:00:00",
+        "endTime": "2026-01-31 23:59:59",
+        "page": 1,
+        "pageSize": 10,
+        "friendStatus": 0
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-invitations",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "get_instrument_summary",
+      "method": "GET",
+      "path": "/v5/market/instrument-summary",
+      "signed": false,
+      "kwargs": {
+        "category": "linear",
+        "symbol": "NVDAUSDT",
+        "symbol_type": "stock",
+        "market_region": "US",
+        "base_coin": "NVDA",
+        "limit": 500,
+        "cursor": "next-1"
+      },
+      "wire": {
+        "category": "linear",
+        "symbol": "NVDAUSDT",
+        "symbolType": "stock",
+        "marketRegion": "US",
+        "baseCoin": "NVDA",
+        "limit": 500,
+        "cursor": "next-1"
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/market/instrument-summary",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f); public routes are checked unsigned."
+    },
+    {
+      "name": "get_card_list",
+      "method": "POST",
+      "path": "/v5/card/list",
+      "signed": true,
+      "kwargs": {
+        "include_final_cards": true
+      },
+      "wire": {
+        "includeFinalCards": true
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-list",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "get_card_limit",
+      "method": "POST",
+      "path": "/v5/card/limit/get",
+      "signed": true,
+      "kwargs": {
+        "card_id": "180585395564494848"
+      },
+      "wire": {
+        "cardId": "180585395564494848"
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-limit",
+      "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
     }
   ]
 }

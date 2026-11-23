@@ -45,6 +45,16 @@ class AccountHTTPTransfersHTTP(HTTPManager):
             ),
         )
 
+    async def get_futures_transfer_assets(self) -> Any:  # noqa: ANN401
+        """
+        GET /derivatives/api/v3/transfer/assets.
+
+        Assets the account can transfer, with the minimum and maximum amount for a transfer to
+        or from Spot (minSpotTransferAmount, maxSpotTransferAmount) and allowMtfSpotTransfers.
+        Source: https://docs.kraken.com/openapi/futures-rest.yaml (getTransferableAssets)
+        """
+        return await self._native_private("get_futures_transfer_assets", self._native_params())
+
 
 class TradeHTTPTransfersHTTP(HTTPManager):
     """Transfers methods moved from TradeHTTP."""

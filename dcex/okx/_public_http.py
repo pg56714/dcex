@@ -387,3 +387,33 @@ class PublicHTTP(HTTPManager):
             "get_mm_instrument_types",
             self._native_params(**{"instType": inst_type, "instId": inst_id}),
         )
+
+    def get_corporate_actions(
+        self,
+        *,
+        ticker: str | None = None,
+        inst_id: str | None = None,
+        limit: str | None = None,
+        after: str | None = None,
+        before: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/public/corporate-actions.
+
+        Corporate action events (dividends, splits, spinoffs) of the stocks underlying
+        stock-backed instruments. ``ticker`` and ``inst_id`` are mutually exclusive;
+        ``after``/``before`` page by ``caEventId``.
+        Source: https://www.okx.com/docs-v5/en/#public-data-rest-api-get-corporate-actions
+        """
+        return self._native_public(
+            "get_corporate_actions",
+            self._native_params(
+                **{
+                    "ticker": ticker,
+                    "instId": inst_id,
+                    "limit": limit,
+                    "after": after,
+                    "before": before,
+                }
+            ),
+        )

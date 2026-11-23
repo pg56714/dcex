@@ -471,5 +471,28 @@
         }
       }
     }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/event/cancel-all",
+    "title": "Cancel All Quotes",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/event/trade/cancel-all",
+    "name": "cancel_all_event_quotes",
+    "public": false,
+    "fields": [
+      {
+        "name": "symbol",
+        "python_name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Symbol name"
+      }
+    ],
+    "example": {
+      "symbol": "ETHUSDT-28AUG26-2450-2570-OUT"
+    },
+    "has_example": true,
+    "source_file": "v5/event/trade/cancel-all.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
   }
 ]

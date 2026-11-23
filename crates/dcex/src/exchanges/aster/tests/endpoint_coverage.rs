@@ -712,6 +712,24 @@ fn futures_account_routes_match_official_paths() {
             "/fapi/v3/income",
             &["incomeType=FUNDING_FEE"],
         ),
+        private(
+            "get_futures_income_page",
+            &[
+                ("incomeType", "FUNDING_FEE"),
+                ("page", "2"),
+                ("limit", "500"),
+            ],
+            "GET",
+            "/fapi/v3/incomePage",
+            &["incomeType=FUNDING_FEE", "page=2", "limit=500"],
+        ),
+        private(
+            "get_referral_invitee_info",
+            &[("address", "0x00000000000000000000000000000000000000aa")],
+            "GET",
+            "/fapi/v3/referral/inviteeInfo",
+            &["address=0x00000000000000000000000000000000000000aa"],
+        ),
         // The official docs recommend the plural `/fapi/v3/leverageBrackets`;
         // the singular `/fapi/v3/leverageBracket` is documented as deprecated.
         private(

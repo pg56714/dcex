@@ -174,6 +174,19 @@ fn nested_query(key: &str, value: &Value, out: &mut Vec<(String, String)>) -> Re
 fn validate_endpoint(name: &str, fields: &Map<String, Value>) -> Result<()> {
     let has = |key: &str| fields.contains_key(key);
     match name {
+        // A TWAP limit price is required for limit child orders and must be absent for market.
+        "add_spot_strategy" if has("price") != (fields["ordertype"] == "limit") => {
+            return Err(invalid(
+                "price is required for ordertype limit and must be omitted for market",
+            ));
+        }
+        "query_spot_strategies" => {
+            let ids = fields["strategy_ids"].as_str().unwrap_or_default();
+            let ids: Vec<_> = ids.split(',').collect();
+            if ids.len() > 20 || ids.iter().any(|id| id.trim().is_empty()) {
+                return Err(invalid("strategy_ids requires 1 to 20 comma-separated IDs"));
+            }
+        }
         "accept_rfq_offer" if has("bidAccepted") == has("askAccepted") => {
             return Err(invalid(
                 "exactly one of bidAccepted or askAccepted is required",
@@ -299,6 +312,8 @@ fn load_schemas() -> Vec<Endpoint> {
         include_str!("../schemas/deposits.json"),
         include_str!("../schemas/withdrawals.json"),
         include_str!("../schemas/rfq.json"),
+        include_str!("../schemas/algo_trading.json"),
+        include_str!("../schemas/transfers.json"),
     ]
     .into_iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Endpoint>>(raw).expect("checked endpoint schemas"))

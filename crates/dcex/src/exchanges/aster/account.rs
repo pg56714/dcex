@@ -149,6 +149,27 @@ impl AsterClient {
                 self.signed(HttpMethod::Get, AsterMarket::Futures, FUTURES_INCOME, query)
                     .await
             }
+            "get_futures_income_page" => {
+                let mut query =
+                    params.only(&["incomeType", "startTime", "endTime", "page", "limit"]);
+                self.push_optional_symbol(&mut query, params)?;
+                self.signed(
+                    HttpMethod::Get,
+                    AsterMarket::Futures,
+                    FUTURES_INCOME_PAGE,
+                    query,
+                )
+                .await
+            }
+            "get_referral_invitee_info" => {
+                self.signed(
+                    HttpMethod::Get,
+                    AsterMarket::Futures,
+                    FUTURES_REFERRAL_INVITEE_INFO,
+                    params.only(&["address"]),
+                )
+                .await
+            }
             "get_futures_leverage_bracket" => {
                 let mut query = Vec::new();
                 self.push_optional_symbol(&mut query, params)?;

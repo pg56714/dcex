@@ -1534,6 +1534,38 @@ const CASES: &[Case] = &[
         expect: &[],
     },
     Case {
+        name: "get_glp_v2_overview",
+        public: false,
+        params: &[],
+        method: "GET",
+        path: "/api/v5/users/glp/v2/overview",
+        expect: &[],
+    },
+    Case {
+        name: "get_glp_v2_assessment_details",
+        public: false,
+        params: &[("bizId", "16")],
+        method: "GET",
+        path: "/api/v5/users/glp/v2/details",
+        expect: &["bizId=16"],
+    },
+    Case {
+        name: "get_glp_v2_performance_history",
+        public: false,
+        params: &[("bizId", "19")],
+        method: "GET",
+        path: "/api/v5/users/glp/v2/history/performance",
+        expect: &["bizId=19"],
+    },
+    Case {
+        name: "get_corporate_actions",
+        public: true,
+        params: &[("instId", "AAPL-USDT-SWAP"), ("limit", "20")],
+        method: "GET",
+        path: "/api/v5/public/corporate-actions",
+        expect: &["instId=AAPL-USDT-SWAP", "limit=20"],
+    },
+    Case {
         name: "precheck_account_level_switch",
         public: false,
         params: &[("acctLv", "3")],
@@ -3126,6 +3158,19 @@ async fn trading_validations_fail_before_network() {
             "{name}: unexpected error {error}"
         );
     }
+}
+
+#[tokio::test]
+async fn corporate_actions_reject_ticker_with_inst_id_before_network() {
+    let client = OkxClient::public(Duration::from_secs(10)).expect("client");
+    let error = client
+        .public_request(
+            "get_corporate_actions",
+            owned(&[("ticker", "AAPL"), ("instId", "AAPL-USDT-SWAP")]),
+        )
+        .await
+        .expect_err("ticker and instId are mutually exclusive");
+    assert!(error.to_string().contains("mutually exclusive"), "{error}");
 }
 
 #[tokio::test]

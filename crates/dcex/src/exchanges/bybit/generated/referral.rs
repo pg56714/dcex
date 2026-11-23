@@ -6,5 +6,9 @@ crate::exchanges::impl_exchange_method_wrappers! {
     ];
     private [
         get_user_invitation_referrals(),
+        get_referral_commission_records(),
+        get_referral_campaign_rewards(),
+        get_referral_user_identity_profile(),
+        get_referral_user_invitations(),
     ];
 }

@@ -4,7 +4,9 @@ crate::exchanges::impl_exchange_method_wrappers! {
     @extend; BitgetClient;
     public [
         classic_common_apidata_margin_ls_ratio(symbol => "symbol"),
+        trading_risk_rules_get_margin_loans_all(),
     ];
     private [
+        trading_risk_rules_get_interest_rate_history(coin => "coin"),
     ];
 }

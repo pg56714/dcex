@@ -787,5 +787,45 @@
         "USDT"
       ]
     }
+  },
+  "kraken/add_spot_strategy": {
+    "strategy_type": {
+      "reason": "strategy kind selector",
+      "values": [
+        "twap"
+      ]
+    }
+  },
+  "kraken/cancel_spot_strategy": {
+    "strategy_id": {
+      "reason": "strategy identifier",
+      "values": [
+        "ASMBA64-R23M2-J7JRJV"
+      ]
+    }
+  },
+  "kraken/get_spot_open_strategies": {
+    "strategy_type": {
+      "reason": "strategy kind selector",
+      "values": [
+        "twap"
+      ]
+    }
+  },
+  "kraken/query_spot_strategies": {
+    "strategy_ids": {
+      "reason": "comma-separated strategy identifiers",
+      "values": [
+        "ASMBA64-R23M2-J7JRJV,ASN2CB5-Q7XKD-4TF6PL"
+      ]
+    }
+  },
+  "kraken/get_spot_closed_strategies": {
+    "strategy_type": {
+      "reason": "strategy kind selector",
+      "values": [
+        "twap"
+      ]
+    }
   }
 }

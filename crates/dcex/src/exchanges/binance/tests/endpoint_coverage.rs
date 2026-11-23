@@ -2856,6 +2856,12 @@ fn additional_risk_endpoints_use_documented_routes() {
             "/sapi/v1/margin/openOrderList",
         ),
         private(
+            "get_margin_open_oto_order_lists",
+            &[("product_symbol", "BTC-USDT-SPOT")],
+            "GET",
+            "/sapi/v1/margin/oto/openOrderList",
+        ),
+        private(
             "close_margin_listen_key",
             &[],
             "DELETE",
@@ -3920,6 +3926,12 @@ fn algorithm_and_pm_pro_endpoints_use_documented_routes() {
             "GET",
             "/sapi/v1/portfolio/collateralRate",
         ),
+        public(
+            "pm_pro_get_portfolio_margin_tiered_collateral_rates",
+            &[],
+            "GET",
+            "/sapi/v2/portfolio/retail/collateralRate",
+        ),
         private(
             "pm_pro_portfolio_margin_pro_tiered_collateral_rate",
             &[],
@@ -4267,6 +4279,16 @@ fn completion_account_endpoints_use_official_routes() {
             ],
             "POST",
             "/sapi/v1/sub-account/subAccountApi",
+        ),
+        private(
+            "create_sub_account_api_key_v2",
+            &[
+                ("email", "sub@example.com"),
+                ("apiName", "example"),
+                ("status", "1"),
+            ],
+            "POST",
+            "/sapi/v2/sub-account/subAccountApi",
         ),
         private(
             "delete_ip_list_for_a_sub_account_api_key",

@@ -1,4 +1,10 @@
-//! Kraken Derivatives public and signed-challenge account streams.
+//! Kraken Derivatives WebSocket v1 (`wss://futures.kraken.com/ws/v1`): public feeds and
+//! signed-challenge account feeds.
+//!
+//! Deprecated by Kraken on 2026-11-12; it stops working on 2027-03-01. Use
+//! [`super::KrakenUnifiedPublicWebSocket`] and [`super::KrakenUnifiedPrivateWebSocket`],
+//! which also place orders. They authenticate with a Kraken API key and a
+//! `GetWebSocketsToken` token instead of a Derivatives API key.
 use crate::crypto::{hmac_sha512_base64, sha256};
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
@@ -7,6 +13,8 @@ use serde_json::{Value, json};
 use std::collections::VecDeque;
 use std::time::Duration;
 
+/// Derivatives WebSocket v1 client, deprecated by Kraken and stopping on 2027-03-01; use
+/// [`super::KrakenUnifiedPublicWebSocket`] or [`super::KrakenUnifiedPrivateWebSocket`].
 pub struct KrakenFuturesWebSocket {
     product_table: Option<std::sync::Arc<crate::product_table::ProductTable>>,
     connection: WebSocketConnection,
@@ -203,29 +211,8 @@ impl KrakenFuturesWebSocket {
 }
 
 fn normalize_product(product: &str) -> Result<String> {
-    let parts = product.split('-').collect::<Vec<_>>();
-    let value = if parts.len() == 3 && parts[2] == "SWAP" {
-        format!(
-            "PF_{}{}",
-            if parts[0] == "BTC" { "XBT" } else { parts[0] },
-            parts[1]
-        )
-    } else {
-        product.to_string()
-    };
-    if !(value.starts_with("PF_")
-        || value.starts_with("PI_")
-        || value.starts_with("FI_")
-        || value.starts_with("FF_"))
-        || !value
-            .bytes()
-            .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == b'_')
-    {
-        return Err(invalid(
-            "use a native derivatives symbol or BASE-QUOTE-SWAP",
-        ));
-    }
-    Ok(value)
+    super::unified::native_symbol(product)
+        .ok_or_else(|| invalid("use a native derivatives symbol or BASE-QUOTE-SWAP"))
 }
 fn invalid(message: &str) -> DcexError {
     DcexError::InvalidInput(format!("Kraken futures WebSocket: {message}"))

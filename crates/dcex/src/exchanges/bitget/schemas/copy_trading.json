@@ -1135,5 +1135,36 @@
     ],
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private#get-portfolio-overview",
     "summary": "Get Portfolio Overview"
+  },
+  {
+    "name": "copy_trading_follower_get_copy_max_transferable",
+    "method": "GET",
+    "path": "/api/v3/copy/futures/copy-max-transferable",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "projectId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "coin",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower#get-copy-max-transferable",
+    "summary": "Get Copy Max Transferable",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
   }
 ]

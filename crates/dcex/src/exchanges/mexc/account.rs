@@ -345,6 +345,20 @@ impl MexcClient {
                 params.ensure_allowed(&[])?;
                 self.contract_get(CONTRACT_POSITION_MODE, Vec::new()).await
             }
+            // Master-account keys only: read a named sub-account's leverage or position mode.
+            "get_contract_sub_account_leverage" => {
+                params.ensure_allowed(&["subAccount", "product_symbol", "symbol"])?;
+                let mut query = vec![("subAccount".into(), params.required("subAccount")?.into())];
+                self.push_required_product_symbol(&mut query, params, "_")?;
+                self.contract_get(CONTRACT_SUB_ACCOUNT_LEVERAGE, query)
+                    .await
+            }
+            "get_contract_sub_account_position_mode" => {
+                params.ensure_allowed(&["subAccount"])?;
+                let query = vec![("subAccount".into(), params.required("subAccount")?.into())];
+                self.contract_get(CONTRACT_SUB_ACCOUNT_POSITION_MODE, query)
+                    .await
+            }
             "change_contract_position_mode" => {
                 params.ensure_allowed(&["positionMode"])?;
                 let mut body = serde_json::Map::new();

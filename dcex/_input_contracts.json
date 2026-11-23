@@ -1006,6 +1006,28 @@
             "description": "set_futures_margin_type/marginType: selects the account margin mode or its enabled state."
           }
         }
+      },
+      "get_chain_batch_transfer_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "create_chain_batch_transfer_signed": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "format": "decimal",
+                  "x-positive": true
+                }
+              }
+            }
+          }
+        }
       }
     },
     "backpack": {
@@ -6717,6 +6739,10 @@
         "type": "object",
         "properties": {}
       },
+      "get_margin_open_oto_order_lists": {
+        "type": "object",
+        "properties": {}
+      },
       "get_coin_futures_download_id_for_futures_order_history": {
         "type": "object",
         "properties": {}
@@ -7255,6 +7281,19 @@
         }
       },
       "create_sub_account_api_key": {
+        "type": "object",
+        "properties": {
+          "can_margin_loan_repay": {
+            "type": "boolean",
+            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
+          },
+          "canMarginLoanRepay": {
+            "type": "boolean",
+            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
+          }
+        }
+      },
+      "create_sub_account_api_key_v2": {
         "type": "object",
         "properties": {
           "can_margin_loan_repay": {
@@ -9444,6 +9483,42 @@
           },
           "size_pct": {
             "type": "integer"
+          }
+        }
+      },
+      "get_agent_v1_reward_channel_commission_list": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "get_agent_v1_reward_channel_commission_list/page_size: counts commission records per response page, from 1 to 100."
+          }
+        }
+      },
+      "get_activity_v1_get_public_activity_list": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "get_activity_v1_get_public_activity_list/page_size: counts activities per response page, from 1 to 100."
+          }
+        }
+      },
+      "get_activity_v1_get_activity_list": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "get_activity_v1_get_activity_list/page_size: counts activities per response page, from 1 to 100."
+          }
+        }
+      },
+      "get_swap_v1_long_short_ratio_history": {
+        "type": "object",
+        "properties": {
+          "ratio_type": {
+            "type": "string",
+            "description": "get_swap_v1_long_short_ratio_history/ratio_type: selects the ACCOUNT, USER or POSITION series rather than giving a ratio value."
           }
         }
       }
@@ -11683,6 +11758,126 @@
                 }
               }
             }
+          }
+        }
+      },
+      "cash_plus_subscribe": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "cash_plus_redeem": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "savings_subscribe": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "savings_redeem": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "sharkfin_subscribe": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "stock_plus_orders_estimate_max_purchase": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "broker_get_order_commission": {
+        "type": "object",
+        "properties": {}
+      },
+      "copy_trading_follower_get_copy_max_transferable": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_cash_plus_history_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "reality_market_data_get_order_book_segmented": {
+        "type": "object",
+        "properties": {}
+      },
+      "affiliate_get_customer_asset": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "string",
+            "description": "affiliate_get_customer_asset/page_size: caps how many direct-customer asset rows one page returns."
+          }
+        }
+      },
+      "affiliate_get_customer_deposit": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "string",
+            "description": "affiliate_get_customer_deposit/page_size: caps how many direct-customer deposit records one page returns."
+          }
+        }
+      },
+      "affiliate_get_customer_list": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "string",
+            "description": "affiliate_get_customer_list/page_size: caps how many direct customers one page of the list returns."
+          }
+        }
+      },
+      "affiliate_get_customer_trade_volume": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "string",
+            "description": "affiliate_get_customer_trade_volume/page_size: caps how many direct-customer trading-volume rows one page returns."
+          }
+        }
+      },
+      "broker_get_trade_volume": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "string",
+            "description": "broker_get_trade_volume/page_size: caps how many broker sub-account trading-volume rows one page returns."
           }
         }
       }
@@ -14661,6 +14856,28 @@
       "get_tax_report_batch": {
         "type": "object",
         "properties": {}
+      },
+      "cancel_fixed_borrow_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_referral_commission_records": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of referral commission records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_referral_user_invitations": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of referral invitation records per response page; this integer counts records."
+          }
+        }
       }
     },
     "extended": {
@@ -16932,6 +17149,65 @@
           "vega_limit": {
             "type": "string",
             "format": "decimal"
+          }
+        }
+      },
+      "add_spot_strategy": {
+        "type": "object",
+        "properties": {
+          "volume": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "strategy_type": {
+            "type": "string",
+            "description": "add_spot_strategy/strategy_type: selects the strategy category used by the endpoint."
+          }
+        }
+      },
+      "get_futures_transfer_assets": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_spot_open_strategies": {
+        "type": "object",
+        "properties": {
+          "strategy_type": {
+            "type": "string",
+            "description": "get_spot_open_strategies/strategy_type: selects the strategy category used by the endpoint."
+          }
+        }
+      },
+      "get_spot_closed_strategies": {
+        "type": "object",
+        "properties": {
+          "strategy_type": {
+            "type": "string",
+            "description": "get_spot_closed_strategies/strategy_type: selects the strategy category used by the endpoint."
+          }
+        }
+      },
+      "cancel_spot_strategy": {
+        "type": "object",
+        "properties": {
+          "strategy_id": {
+            "type": "string",
+            "description": "cancel_spot_strategy/strategy_id: identifies a strategy rather than specifying its investment."
+          }
+        }
+      },
+      "query_spot_strategies": {
+        "type": "object",
+        "properties": {
+          "strategy_ids": {
+            "type": "string",
+            "description": "query_spot_strategies/strategy_ids: lists strategy identifiers rather than specifying an investment."
           }
         }
       }

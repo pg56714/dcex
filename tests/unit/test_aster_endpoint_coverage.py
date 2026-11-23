@@ -35,6 +35,12 @@ SIGNER = "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a"
 PRIVATE_KEY = "0x" + "11" * 32
 SPOT = "BTC-USDT-SPOT"
 SWAP = "BTC-USDT-SWAP"
+# The batch-transfer form is signed by the main wallet and must travel byte for byte.
+BATCH_ITEMS = (
+    '[{"toAddress":"0x0000000000000000000000000000000000000002","asset":"USDT","amount":"1.5"},'
+    '{"toAddress":"0x0000000000000000000000000000000000000003","asset":"USDT","amount":"2"}]'
+)
+BATCH_SIGNATURE = "0x" + "ab" * 65
 RUST_DIR = Path(__file__).resolve().parents[2] / "crates" / "dcex" / "src" / "exchanges" / "aster"
 RUST_SOURCE = "\n".join(
     path.read_text(encoding="utf-8")
@@ -682,6 +688,83 @@ CASES = [
         {"symbol": "BTCUSDT"},
         product_symbol=SWAP,
     ),
+    priv(
+        "get_futures_income_page",
+        "/fapi/v3/incomePage",
+        {
+            "symbol": "BTCUSDT",
+            "incomeType": "FUNDING_FEE",
+            "startTime": "1761000000000",
+            "endTime": "1761086400000",
+            "page": "2",
+            "limit": "500",
+        },
+        product_symbol=SWAP,
+        incomeType="FUNDING_FEE",
+        startTime=1761000000000,
+        endTime=1761086400000,
+        page=2,
+        limit=500,
+    ),
+    priv(
+        "get_referral_invitee_info",
+        "/fapi/v3/referral/inviteeInfo",
+        {"address": "0x00000000000000000000000000000000000000aa"},
+        address="0x00000000000000000000000000000000000000aa",
+    ),
+    priv(
+        "get_builder_user_commissions",
+        "/fapi/v3/builder/userCommissions",
+        {
+            "userAddresses": f"{USER},0x0000000000000000000000000000000000000002",
+            "startTime": "1761000000000",
+            "endTime": "1761086400000",
+            "page": "1",
+            "limit": "50",
+        },
+        user_addresses=f"{USER},0x0000000000000000000000000000000000000002",
+        start_time=1761000000000,
+        end_time=1761086400000,
+        page=1,
+        limit=50,
+    ),
+    priv(
+        "get_chain_batch_transfer_history",
+        "/aster-chain/v3/batch-transfer/history",
+        {
+            "clientTranId": "batch-20261026-000000001",
+            "status": "S",
+            "startTime": "1761000000000",
+            "endTime": "1761086400000",
+            "page": "1",
+            "limit": "20",
+        },
+        client_tran_id="batch-20261026-000000001",
+        status="S",
+        start_time=1761000000000,
+        end_time=1761086400000,
+        page=1,
+        limit=20,
+    ),
+    WireCase(
+        "create_chain_batch_transfer_signed",
+        {
+            "client_tran_id": "batch-20261026-000000001",
+            "items": BATCH_ITEMS,
+            "nonce": 1761000000000000,
+            "user": USER,
+            "signature": BATCH_SIGNATURE,
+        },
+        "/aster-chain/v3/batch-transfer",
+        {
+            "clientTranId": "batch-20261026-000000001",
+            "items": BATCH_ITEMS,
+            "nonce": "1761000000000000",
+            "user": USER,
+            "signature": BATCH_SIGNATURE,
+        },
+        False,
+    ),
     priv("get_futures_adl_quantile", "/fapi/v3/adlQuantile"),
     priv(
         "get_futures_force_orders",
@@ -942,7 +1025,7 @@ def _assert_request(case: WireCase, requests: list[dict[str, Any]]) -> None:
         assert pairs["signature"].startswith("0x")
         assert "nonce" in pairs
         assert ("user" in pairs) is (
-            path.startswith("/fapi/") and case.method != "transfer_sub_account"
+            path.startswith(("/fapi/", "/aster-chain/")) and case.method != "transfer_sub_account"
         )
     else:
         assert "signature" not in pairs
@@ -1029,6 +1112,8 @@ def test_sync_wrapper_reaches_documented_route(
     base_url, received = server
     _drain(received)
     client = Client(**_client_kwargs(base_url))
+    # Aster Chain routes use their own host; keep them on the local recording server too.
+    client._native_client.set_auxiliary_base_urls(base_url, base_url)
     try:
         result = getattr(client, case.method)(**case.kwargs)
     except ValueError as error:
@@ -1049,6 +1134,7 @@ async def test_async_wrapper_reaches_documented_route(
     _drain(received)
     client = AsyncClient(**_client_kwargs(base_url))
     await client.async_init()
+    client._native_client.set_auxiliary_base_urls(base_url, base_url)
     try:
         result = await getattr(client, case.method)(**case.kwargs)
     except ValueError as error:
@@ -1232,3 +1318,74 @@ async def test_asset_exchange_accepts_empty_success_response(asynchronous: bool)
         request = received.get_nowait()
         assert request["path"].split("?", 1)[0] == "/fapi/v3/assetExchange"
         assert request["method"] == "POST"
+
+
+def _batch(**changes: Any) -> dict[str, Any]:  # noqa: ANN401
+    values = {
+        "client_tran_id": "batch-20261026-000000001",
+        "items": BATCH_ITEMS,
+        "nonce": 1761000000000000,
+        "user": USER,
+        "signature": BATCH_SIGNATURE,
+    }
+    return {**values, **changes}
+
+
+def _items(*items: dict[str, Any]) -> str:  # noqa: ANN401
+    return json.dumps(list(items), separators=(",", ":"))
+
+
+_ITEM = {"toAddress": "0x0000000000000000000000000000000000000002", "asset": "USDT", "amount": "1"}
+
+
+@pytest.mark.parametrize(
+    ("method", "kwargs", "match"),
+    [
+        ("create_chain_batch_transfer_signed", _batch(items="[]"), "1 to 10"),
+        ("create_chain_batch_transfer_signed", _batch(items=_items(*[_ITEM] * 11)), "1 to 10"),
+        ("create_chain_batch_transfer_signed", _batch(items=_items(_ITEM, _ITEM)), "only once"),
+        (
+            "create_chain_batch_transfer_signed",
+            _batch(items=_items({**_ITEM, "amount": "1.123456789"})),
+            "8 decimal places",
+        ),
+        (
+            "create_chain_batch_transfer_signed",
+            _batch(items=_items({**_ITEM, "amount": 1})),
+            "decimal",
+        ),
+        (
+            "create_chain_batch_transfer_signed",
+            _batch(items=_items({**_ITEM, "toAddress": "alice"})),
+            "EVM",
+        ),
+        ("create_chain_batch_transfer_signed", _batch(client_tran_id="short"), "20 to 64"),
+        ("create_chain_batch_transfer_signed", _batch(user="alice"), "EVM"),
+        ("create_chain_batch_transfer_signed", _batch(signature="0x12"), "65-byte"),
+        ("get_chain_batch_transfer_history", {"status": "X"}, "status"),
+        (
+            "get_chain_batch_transfer_history",
+            {"start_time": 1, "end_time": 31 * 86_400_000 + 2},
+            "range",
+        ),
+        ("get_futures_income_page", {"page": 101, "limit": 1000}, "100000"),
+        ("get_futures_income_page", {"incomeType": "USER_REBATE"}, "incomeType"),
+        ("get_referral_invitee_info", {"address": "not-a-wallet"}, "Solana"),
+    ],
+)
+def test_new_routes_reject_invalid_input_before_the_wire(
+    method: str,
+    kwargs: dict[str, Any],
+    match: str,
+    server: tuple[str, queue.Queue[dict[str, Any]]],
+) -> None:
+    base_url, received = server
+    _drain(received)
+    client = Client(**_client_kwargs(base_url))
+    client._native_client.set_auxiliary_base_urls(base_url, base_url)
+    try:
+        with pytest.raises(ValueError, match=match):
+            getattr(client, method)(**kwargs)
+    finally:
+        client.close()
+    assert _drain(received) == []

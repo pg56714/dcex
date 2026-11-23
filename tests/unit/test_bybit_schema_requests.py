@@ -130,6 +130,9 @@ async def test_full_official_request_and_signature(case, asynchronous):
             {"symbol": "BTCUSDT", "cell_number": "1.5", "min_price": "1", "max_price": "2"},
             "integer",
         ),
+        ("set_margin_trade_auto_repay", {"autoRepay": "2"}, "autoRepay must be 1"),
+        ("cancel_all_event_quotes", {}, "symbol.*required"),
+        ("get_card_limit", {"cardId": " "}, "cardId.*empty"),
     ],
 )
 def test_invalid_request_rejected_without_transport(name, params, error):

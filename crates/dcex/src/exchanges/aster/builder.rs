@@ -15,6 +15,7 @@ impl AsterClient {
             "get_builder_user_position_risk" => Some(("userPositionRisk", true, false)),
             "get_builder_user_commission_rates" => Some(("userCommissionRates", true, false)),
             "get_builder_user_trades" => Some(("userTrades", false, true)),
+            "get_builder_user_commissions" => Some(("userCommissions", false, true)),
             "get_builder_user_all_orders" => Some(("userAllOrders", true, true)),
             "get_builder_approved_users" => Some(("approvedUserList", false, true)),
             _ => None,

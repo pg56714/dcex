@@ -81,5 +81,217 @@
         }
       }
     }
+  },
+  {
+    "name": "get_swap_v1_quote_chart_symbols",
+    "method": "GET",
+    "path": "/openApi/swap/v1/quote/chartSymbols",
+    "signed": true,
+    "fields": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": false,
+        "description": "Trading pair, e.g. BTC-USDT; use uppercase letters; omit or send an empty string for all supported pairs",
+        "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window in milliseconds, default 5000",
+        "kind": "int"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Chart%20Supported%20Symbols",
+    "summary": "Chart Supported Symbols",
+    "scoped": false
+  },
+  {
+    "name": "get_swap_v1_open_interest_history",
+    "method": "GET",
+    "path": "/openApi/swap/v1/openInterest/history",
+    "signed": true,
+    "fields": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Trading pair, e.g. BTC-USDT; use uppercase letters. Query /openApi/swap/v1/quote/chartSymbols for supported trading pairs.",
+        "kind": "str"
+      },
+      {
+        "name": "interval",
+        "type": "string",
+        "required": true,
+        "description": "Query time range. Valid values: 1h, 4h, 12h, 1d, 1w, 1M, 3M, 1y. Example: 1d.",
+        "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window in milliseconds, default 5000",
+        "kind": "int"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Open%20Interest%20History",
+    "summary": "Open Interest History",
+    "scoped": false
+  },
+  {
+    "name": "get_swap_v1_long_short_ratio_history",
+    "method": "GET",
+    "path": "/openApi/swap/v1/longShortRatio/history",
+    "signed": true,
+    "fields": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Trading pair, e.g. BTC-USDT; use uppercase letters. Query /openApi/swap/v1/quote/chartSymbols for supported trading pairs.",
+        "kind": "str"
+      },
+      {
+        "name": "interval",
+        "type": "string",
+        "required": true,
+        "description": "Query time range. Valid values: 12h, 1d, 1w, 1M, 3M, 1y. Example: 1d.",
+        "kind": "str"
+      },
+      {
+        "name": "ratioType",
+        "type": "string",
+        "required": false,
+        "description": "Ratio type: ACCOUNT, USER or POSITION. Omit for all three series.",
+        "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window in milliseconds, default 5000",
+        "kind": "int"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Long%20Short%20Ratio%20History",
+    "summary": "Long Short Ratio History",
+    "scoped": false,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "ratio_type": {
+          "type": "string",
+          "description": "get_swap_v1_long_short_ratio_history/ratio_type: selects the ACCOUNT, USER or POSITION series rather than giving a ratio value."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_swap_v1_liquidation_statistics",
+    "method": "GET",
+    "path": "/openApi/swap/v1/liquidation/statistics",
+    "signed": true,
+    "fields": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Trading pair, e.g. BTC-USDT; use uppercase letters. Query /openApi/swap/v1/quote/chartSymbols for supported trading pairs.",
+        "kind": "str"
+      },
+      {
+        "name": "interval",
+        "type": "string",
+        "required": true,
+        "description": "Query time range. Valid values: 1h, 4h, 12h, 1d, 1w, 1M, 3M, 1y. Example: 1d.",
+        "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window in milliseconds, default 5000",
+        "kind": "int"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Liquidation%20Statistics",
+    "summary": "Liquidation Statistics",
+    "scoped": false
+  },
+  {
+    "name": "get_swap_v1_liquidation_levels",
+    "method": "GET",
+    "path": "/openApi/swap/v1/liquidation/levels",
+    "signed": true,
+    "fields": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Trading pair, e.g. BTC-USDT; use uppercase letters. Query /openApi/swap/v1/quote/chartSymbols for supported trading pairs.",
+        "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window in milliseconds, default 5000",
+        "kind": "int"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Liquidation%20Levels",
+    "summary": "Liquidation Levels",
+    "scoped": false
+  },
+  {
+    "name": "get_swap_v1_liquidation_heatmap",
+    "method": "GET",
+    "path": "/openApi/swap/v1/liquidation/heatmap",
+    "signed": true,
+    "fields": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Trading pair, e.g. BTC-USDT; use uppercase letters. Query /openApi/swap/v1/quote/chartSymbols for supported trading pairs.",
+        "kind": "str"
+      },
+      {
+        "name": "interval",
+        "type": "string",
+        "required": true,
+        "description": "Query time range. Valid values: 12h, 1d, 1w, 1M, 3M, 1y. Example: 1d.",
+        "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window in milliseconds, default 5000",
+        "kind": "int"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Liquidation%20Heatmap",
+    "summary": "Liquidation Heatmap",
+    "scoped": false
+  },
+  {
+    "name": "get_swap_v1_quote_trading_schedule",
+    "method": "GET",
+    "path": "/openApi/swap/v1/quote/tradingSchedule",
+    "signed": false,
+    "fields": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": false,
+        "description": "Non-crypto contract symbol, for example NCSKMSFT2USD-USDT. Omit to query all eligible contracts",
+        "kind": "str"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Market%20Data/Trading%20Schedule",
+    "summary": "Trading Schedule",
+    "scoped": false
   }
 ]

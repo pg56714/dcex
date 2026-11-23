@@ -46,5 +46,178 @@
         }
       }
     }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/referral/commission/records",
+    "title": "Get Referral Commission Records",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-commission-records",
+    "name": "get_referral_commission_records",
+    "public": false,
+    "fields": [
+      {
+        "name": "userIdList",
+        "python_name": "user_id_list",
+        "type": "array",
+        "required": false,
+        "description": "Invitee ID list. An empty list returns records without filtering by invitee ID."
+      },
+      {
+        "name": "startTime",
+        "python_name": "start_time",
+        "type": "string",
+        "required": false,
+        "description": "Start time in `YYYY-MM-DD HH:mm:ss` format. An invalid value is passed downstream as an empty string; its handling is unverified."
+      },
+      {
+        "name": "endTime",
+        "python_name": "end_time",
+        "type": "string",
+        "required": false,
+        "description": "End time in `YYYY-MM-DD HH:mm:ss` format. An invalid value is passed downstream as an empty string; its handling is unverified."
+      },
+      {
+        "name": "page",
+        "python_name": "page",
+        "type": "integer",
+        "required": false,
+        "description": "One-based page number. `0` is treated as `1`."
+      },
+      {
+        "name": "pageSize",
+        "python_name": "page_size",
+        "type": "integer",
+        "required": false,
+        "description": "Number of records per page. `0` or a value greater than `200` is treated as `10`."
+      },
+      {
+        "name": "productLine",
+        "python_name": "product_line",
+        "type": "integer",
+        "required": false,
+        "description": "Product line: `0` unknown, `1` spot, `2` contracts, `3` options, `4` USDC perpetual, `6` TradeFi, `9` Alpha."
+      }
+    ],
+    "example": {
+      "userIdList": [
+        201,
+        202
+      ],
+      "startTime": "2025-03-01 10:20:30",
+      "endTime": "2025-03-08 11:22:33",
+      "page": 3,
+      "pageSize": 200,
+      "productLine": 1
+    },
+    "has_example": true,
+    "source_file": "v5/referral/referral-commission-records.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of referral commission records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/referral/campaign/rewards",
+    "title": "Get Referral Campaign Rewards",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-campaign-rewards",
+    "name": "get_referral_campaign_rewards",
+    "public": false,
+    "fields": [],
+    "example": {},
+    "has_example": true,
+    "source_file": "v5/referral/referral-campaign-rewards.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/referral/user/identity-profile",
+    "title": "Get Referral User Identity Profile",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-identity-profile",
+    "name": "get_referral_user_identity_profile",
+    "public": false,
+    "fields": [],
+    "example": {},
+    "has_example": true,
+    "source_file": "v5/referral/referral-user-identity-profile.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/referral/user/invitations",
+    "title": "Get Referral User Invitations",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-invitations",
+    "name": "get_referral_user_invitations",
+    "public": false,
+    "fields": [
+      {
+        "name": "userIdList",
+        "python_name": "user_id_list",
+        "type": "array",
+        "required": false,
+        "description": "Invitee ID list. An empty list does not apply an invitee-ID filter."
+      },
+      {
+        "name": "startTime",
+        "python_name": "start_time",
+        "type": "string",
+        "required": false,
+        "description": "Query start time in `YYYY-MM-DD HH:mm:ss` format. Invalid or empty values are passed downstream as `0`."
+      },
+      {
+        "name": "endTime",
+        "python_name": "end_time",
+        "type": "string",
+        "required": false,
+        "description": "Query end time in `YYYY-MM-DD HH:mm:ss` format. Invalid or empty values are passed downstream as `0`."
+      },
+      {
+        "name": "page",
+        "python_name": "page",
+        "type": "integer",
+        "required": false,
+        "description": "Page number. `0` is treated as `1`."
+      },
+      {
+        "name": "pageSize",
+        "python_name": "page_size",
+        "type": "integer",
+        "required": false,
+        "description": "Number of records per page. `0` or a value greater than `200` is treated as `10`."
+      },
+      {
+        "name": "friendStatus",
+        "python_name": "friend_status",
+        "type": "integer",
+        "required": false,
+        "description": "Invitee status. See friendStatus."
+      }
+    ],
+    "example": {
+      "userIdList": [],
+      "startTime": "2026-01-01 00:00:00",
+      "endTime": "2026-01-31 23:59:59",
+      "page": 1,
+      "pageSize": 10,
+      "friendStatus": 0
+    },
+    "has_example": true,
+    "source_file": "v5/referral/referral-user-invitations.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of referral invitation records per response page; this integer counts records."
+        }
+      }
+    }
   }
 ]

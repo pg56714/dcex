@@ -434,5 +434,81 @@
     "source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/agent/api-reference.md#L333",
     "summary": "8. Superior Verification",
     "scoped": false
+  },
+  {
+    "name": "get_agent_v1_reward_channel_commission_list",
+    "method": "GET",
+    "path": "/openApi/agent/v1/reward/channelCommissionList",
+    "signed": true,
+    "fields": [
+      {
+        "name": "uid",
+        "type": "long",
+        "required": false,
+        "description": "Subordinate channel user UID. Omit to query without filtering by subordinate UID.",
+        "kind": "int"
+      },
+      {
+        "name": "businessType",
+        "type": "string",
+        "required": false,
+        "description": "Business type: standardFutures, perpetualFutures or spot. Omit or use an empty string to query all.",
+        "kind": "str"
+      },
+      {
+        "name": "assetType",
+        "type": "int",
+        "required": false,
+        "description": "Asset type: 1 for crypto assets or 2 for traditional finance assets. Omit to query all.",
+        "kind": "int"
+      },
+      {
+        "name": "startTime",
+        "type": "int64",
+        "required": true,
+        "description": "Query start time as a Unix timestamp in milliseconds; must be at least 0.",
+        "kind": "int"
+      },
+      {
+        "name": "endTime",
+        "type": "int64",
+        "required": true,
+        "description": "Query end time as a Unix timestamp in milliseconds; must be greater than or equal to startTime.",
+        "kind": "int"
+      },
+      {
+        "name": "pageIndex",
+        "type": "int",
+        "required": true,
+        "description": "Page number, starting from 1.",
+        "kind": "int"
+      },
+      {
+        "name": "pageSize",
+        "type": "int",
+        "required": true,
+        "description": "Number of records per page, from 1 to 100.",
+        "kind": "int"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window in milliseconds. Defaults to 5000.",
+        "kind": "int"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Agent/Channel%20Commission%20Details",
+    "summary": "Channel Commission Details",
+    "scoped": false,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "get_agent_v1_reward_channel_commission_list/page_size: counts commission records per response page, from 1 to 100."
+        }
+      }
+    }
   }
 ]

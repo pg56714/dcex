@@ -66,6 +66,10 @@ pub(super) const CONTRACT_CHANGE_AUTO_ADD_MARGIN: &str =
     "/api/v1/private/position/change_auto_add_im";
 pub(super) const CONTRACT_CHANGE_LEVERAGE: &str = "/api/v1/private/position/change_leverage";
 pub(super) const CONTRACT_POSITION_MODE: &str = "/api/v1/private/position/position_mode";
+pub(super) const CONTRACT_SUB_ACCOUNT_LEVERAGE: &str =
+    "/api/v1/private/position/leverage/subaccount";
+pub(super) const CONTRACT_SUB_ACCOUNT_POSITION_MODE: &str =
+    "/api/v1/private/position/position_mode/subaccount";
 pub(super) const CONTRACT_CHANGE_POSITION_MODE: &str =
     "/api/v1/private/position/change_position_mode";
 pub(super) const CONTRACT_CHANGE_MULTI_ASSET_MODE: &str =

@@ -181,5 +181,84 @@
     ],
     "source": "https://www.bitget.com/docs/catalog/classic-common-apidata/classic-common-apidata#get-spot-whale-net-flow-data",
     "summary": "Get Spot Whale Net Flow Data"
+  },
+  {
+    "name": "derivatives_get_open_interest_history",
+    "method": "GET",
+    "path": "/api/v3/market/open-interest-history",
+    "public": true,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "symbol",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "period",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/market/derivatives#get-open-interest-history",
+    "summary": "Get Open Interest History"
+  },
+  {
+    "name": "market_get_coins",
+    "method": "GET",
+    "path": "/api/v3/market/coins",
+    "public": true,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "coin",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/market/market-data#get-coins",
+    "summary": "Get Coins"
+  },
+  {
+    "name": "market_get_server_time",
+    "method": "GET",
+    "path": "/api/v3/market/time",
+    "public": true,
+    "confirm": false,
+    "fields": [],
+    "source": "https://www.bitget.com/docs/catalog/market/market-data#get-server-time",
+    "summary": "Get Server Time"
+  },
+  {
+    "name": "reality_market_data_get_order_book_segmented",
+    "method": "GET",
+    "path": "/api/v3/account/reality-orderbook-segmented",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "symbol",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/reality/market-data#get-reality-orderbook-segmented",
+    "summary": "Get Reality OrderBook Segmented",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
   }
 ]

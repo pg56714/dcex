@@ -45,7 +45,14 @@ class PublicClient(AsyncWebSocketMixin):
         await self._native_client.ping()
 
     async def subscribe_channel(self, channel: str, product_symbol: str) -> None:
-        """Subscribe to a Bitget public channel."""
+        """
+        Subscribe to a Bitget public channel (a V3 topic on the UTA public socket).
+
+        ``instruments`` and the futures-only ``liquidation`` take ``""`` and use the client's
+        ``inst_type``. ``open-interest-limit``, ``position-tier`` and ``funding-rate`` take a
+        futures product. ``margin-loan`` and ``margin-coins`` take a coin such as ``"BTC"`` and
+        are always sent with ``instType`` ``uta``.
+        """
         await self._native_client.subscribe_channel(channel, product_symbol)
 
     async def unsubscribe_channel(self, channel: str, product_symbol: str) -> None:
@@ -200,7 +207,13 @@ class PrivateClient(AsyncWebSocketMixin):
         inst_id: str | None = None,
         coin: str | None = None,
     ) -> None:
-        """Subscribe to a private channel; MARGIN/positions-history require a V2 base_url."""
+        """
+        Subscribe to a private channel; MARGIN/positions-history require a V2 base_url.
+
+        Reality topics (``reality-orderbook``, ``reality-orderbook-segmented`` and
+        ``reality-fills``) take ``inst_type="UTA"`` and a symbol such as ``"RAAPLUSDT"``, and
+        need an authenticated, whitelisted connection.
+        """
         await self._native_client.subscribe_channel(inst_type, channel, inst_id, coin)
 
     async def unsubscribe_channel(
@@ -313,7 +326,7 @@ def reality_private(
     passphrase: str,
     timeout: float = 10.0,
 ) -> PrivateClient:
-    """Create an authenticated UTA V3 WebSocket for Reality orderbook data."""
+    """Create an authenticated UTA V3 WebSocket for Reality order books and fills."""
     return PrivateClient(
         api_key,
         api_secret,

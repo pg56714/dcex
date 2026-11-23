@@ -70,5 +70,75 @@
     },
     "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-historical-performance",
     "row": 1077
+  },
+  {
+    "name": "get_glp_v2_overview",
+    "method": "GET",
+    "path": "/api/v5/users/glp/v2/overview",
+    "public": false,
+    "fields": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-overview",
+    "row": 5001
+  },
+  {
+    "name": "get_glp_v2_assessment_details",
+    "method": "GET",
+    "path": "/api/v5/users/glp/v2/details",
+    "public": false,
+    "fields": [
+      {
+        "name": "bizId",
+        "python_name": "biz_id",
+        "type": "string",
+        "required": true,
+        "description": "Product and trading-side identifier. 14 SPOT MAKER, 15 FUT_NTO MAKER, 16 PERP MAKER, 17 SPOT TAKER, 18 FUT_NTO TAKER, 19 PERP TAKER"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "bizId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bizId"
+      ]
+    },
+    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-assessment-details",
+    "row": 5002
+  },
+  {
+    "name": "get_glp_v2_performance_history",
+    "method": "GET",
+    "path": "/api/v5/users/glp/v2/history/performance",
+    "public": false,
+    "fields": [
+      {
+        "name": "bizId",
+        "python_name": "biz_id",
+        "type": "string",
+        "required": true,
+        "description": "Product and trading-side identifier. 14 SPOT MAKER, 15 FUT_NTO MAKER, 16 PERP MAKER, 17 SPOT TAKER, 18 FUT_NTO TAKER, 19 PERP TAKER"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "bizId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bizId"
+      ]
+    },
+    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-performance-history",
+    "row": 5003
   }
 ]

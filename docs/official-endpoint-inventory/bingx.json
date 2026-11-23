@@ -1299,6 +1299,66 @@
       "path": "/openApi/social/v1/swap/signal",
       "title": "Create Signal",
       "official_source": "https://bingx-api.github.io/docs-v3/"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/quote/chartSymbols",
+      "title": "Chart Supported Symbols",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Chart%20Supported%20Symbols"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/openInterest/history",
+      "title": "Open Interest History",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Open%20Interest%20History"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/longShortRatio/history",
+      "title": "Long Short Ratio History",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Long%20Short%20Ratio%20History"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/liquidation/statistics",
+      "title": "Liquidation Statistics",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Liquidation%20Statistics"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/liquidation/levels",
+      "title": "Liquidation Levels",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Liquidation%20Levels"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/liquidation/heatmap",
+      "title": "Liquidation Heatmap",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Trading%20Statistics/Liquidation%20Heatmap"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/quote/tradingSchedule",
+      "title": "Trading Schedule",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Swap/Market%20Data/Trading%20Schedule"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/activity/v1/getPublicActivityList",
+      "title": "Query Public Activity List",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Activity/Query%20Public%20Activity%20List"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/activity/v1/getActivityList",
+      "title": "Query Activity List",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Activity/Query%20Activity%20List"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/agent/v1/reward/channelCommissionList",
+      "title": "Channel Commission Details",
+      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Agent/Channel%20Commission%20Details"
     }
   ],
   "reviewed": "2026-09-28"

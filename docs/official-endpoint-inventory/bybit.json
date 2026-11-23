@@ -2969,6 +2969,90 @@
       "path": "/fht/compliance/tax/v3/private/registertime",
       "title": "Get User Register Date",
       "official_source": "https://bybit-exchange.github.io/docs/v5/tax/register-time"
+    },
+    {
+      "method": "GET",
+      "path": "/v5/ins/connection-limit",
+      "title": "Get Institution Connection Limit",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/institution/connection-limit"
+    },
+    {
+      "method": "GET",
+      "path": "/v5/spot-margin-trade/get-trade-auto-repay",
+      "title": "Get Trade Auto Repay",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/get-trade-auto-repay"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/spot-margin-trade/set-trade-auto-repay",
+      "title": "Set Trade Auto Repay",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/set-trade-auto-repay"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/event/cancel-all",
+      "title": "Cancel All Quotes",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/event/trade/cancel-all"
+    },
+    {
+      "method": "GET",
+      "path": "/v5/spot-margin-trade/fixedborrow-interest-accrued",
+      "title": "Query Fixed-Rate Borrow Penalty Interest",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-interest-accrued"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/spot-margin-trade/fixedborrow-order-cancel",
+      "title": "Cancel Fixed-Rate Borrow Order",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-order-cancel"
+    },
+    {
+      "method": "GET",
+      "path": "/v5/market/corporate-action",
+      "title": "Query Corporate Action",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/market/corporate-action"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/referral/commission/records",
+      "title": "Get Referral Commission Records",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-commission-records"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/referral/campaign/rewards",
+      "title": "Get Referral Campaign Rewards",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-campaign-rewards"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/referral/user/identity-profile",
+      "title": "Get Referral User Identity Profile",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-identity-profile"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/referral/user/invitations",
+      "title": "Get Referral User Invitations",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-invitations"
+    },
+    {
+      "method": "GET",
+      "path": "/v5/market/instrument-summary",
+      "title": "Get Instrument Summary",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/market/instrument-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/card/list",
+      "title": "Query Card List",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-list"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/card/limit/get",
+      "title": "Query Card Limits",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-limit"
     }
   ]
 }

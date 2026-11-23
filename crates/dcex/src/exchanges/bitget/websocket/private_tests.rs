@@ -71,6 +71,16 @@ async fn uta_topics_and_reality_order_books() {
             json!({"op": op, "args": [{"instType": "UTA", "topic": "reality-orderbook", "symbol": "BTCUSDT"}]})
         );
     }
+    // Reality fills and segmented depth (official examples use RAAPLUSDT).
+    for topic in ["reality-fills", "reality-orderbook-segmented"] {
+        ws.subscribe_channel_with_inst_id("UTA", topic, "RAAPLUSDT")
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"op": "subscribe", "args": [{"instType": "UTA", "topic": topic, "symbol": "RAAPLUSDT"}]})
+        );
+    }
     ws.unsubscribe_channel("UTA", "order").await.unwrap();
     ws.unsubscribe_channel_with_inst_id("UTA", "fast-fill", "BTCUSDT")
         .await
@@ -135,6 +145,8 @@ async fn uta_endpoint_rejects_classic_and_malformed_topics() {
         assert!(error.contains(reason), "{reason}: {error}");
     }
     assert!(BitgetPrivateWebSocketArg::uta("reality-orderbook").is_err());
+    assert!(BitgetPrivateWebSocketArg::uta("reality-fills").is_err());
+    assert!(BitgetPrivateWebSocketArg::uta("reality-orderbook-segmented").is_err());
     assert!(BitgetPrivateWebSocketArg::with_inst_id("UTA", "strategy-order", "BTCUSDT").is_err());
     assert!(BitgetPrivateWebSocketArg::with_coin("UTA", "order", " ").is_err());
     assert!(BitgetPrivateWebSocketArg::with_coin("MARGIN", "account-crossed", "US$").is_err());

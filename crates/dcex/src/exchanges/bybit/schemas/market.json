@@ -1,0 +1,119 @@
+[
+  {
+    "method": "GET",
+    "path": "/v5/market/corporate-action",
+    "title": "Query Corporate Action",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/market/corporate-action",
+    "name": "get_corporate_actions",
+    "public": true,
+    "fields": [
+      {
+        "name": "category",
+        "python_name": "category",
+        "type": "string",
+        "required": false,
+        "description": "Product category. `option`"
+      },
+      {
+        "name": "baseCoin",
+        "python_name": "base_coin",
+        "type": "string",
+        "required": false,
+        "description": "Underlying asset ticker, such as `AAPL`"
+      },
+      {
+        "name": "actionType",
+        "python_name": "action_type",
+        "type": "string",
+        "required": false,
+        "description": "Corporate action type. `ForwardSplit`, `ReverseSplit`, or `Dividend`"
+      },
+      {
+        "name": "limit",
+        "python_name": "limit",
+        "type": "integer",
+        "required": false,
+        "description": "Limit for data size per page"
+      },
+      {
+        "name": "cursor",
+        "python_name": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of results"
+      }
+    ],
+    "example": {
+      "category": "option",
+      "baseCoin": "AAPL"
+    },
+    "has_example": true,
+    "source_file": "v5/market/corporate-action.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
+  },
+  {
+    "method": "GET",
+    "path": "/v5/market/instrument-summary",
+    "title": "Get Instrument Summary",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/market/instrument-summary",
+    "name": "get_instrument_summary",
+    "public": true,
+    "fields": [
+      {
+        "name": "category",
+        "python_name": "category",
+        "type": "string",
+        "required": true,
+        "description": "Product type. `linear`, `option`"
+      },
+      {
+        "name": "symbol",
+        "python_name": "symbol",
+        "type": "string",
+        "required": false,
+        "description": "Symbol name"
+      },
+      {
+        "name": "symbolType",
+        "python_name": "symbol_type",
+        "type": "string",
+        "required": false,
+        "description": "Instrument type"
+      },
+      {
+        "name": "marketRegion",
+        "python_name": "market_region",
+        "type": "string",
+        "required": false,
+        "description": "Market region: `HK`, `US`, `CN`, `KR`, etc."
+      },
+      {
+        "name": "baseCoin",
+        "python_name": "base_coin",
+        "type": "string",
+        "required": false,
+        "description": "Base coin, e.g. `NVDA`, `TSLA`"
+      },
+      {
+        "name": "limit",
+        "python_name": "limit",
+        "type": "integer",
+        "required": false,
+        "description": "Limit for data size per page. [`1`, `1000`]. Default: `500`"
+      },
+      {
+        "name": "cursor",
+        "python_name": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      }
+    ],
+    "example": {
+      "category": "linear"
+    },
+    "has_example": true,
+    "source_file": "v5/market/instrument-summary.mdx",
+    "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
+  }
+]

@@ -25,6 +25,19 @@ BITGET_CASES = [
     for msg in op["examples"]
     if msg["op"] == "subscribe"
 ]
+BITGET_SOURCES = {op["row"]: op["official_source"] for op in load_operations("bitget")}
+
+
+def bitget_socket(source: str) -> tuple[str, bool]:
+    """Return the official socket path for a documentation page and whether it logs in."""
+    if "/docs/uta/websocket/sbe/" in source:
+        return "/v3/ws/public/sbe", False
+    if "/docs/uta/" in source:
+        # Reality pages sit under .../reality/public/ but need an authenticated connection.
+        private = "/private/" in source or "/reality/" in source
+        return ("/v3/ws/private" if private else "/v3/ws/public"), private
+    private = "/private/" in source
+    return ("/v2/ws/private" if private else "/v2/ws/public"), private
 
 
 @pytest.mark.asyncio
@@ -77,28 +90,32 @@ def test_alpha_default_url():
 @pytest.mark.parametrize(("row", "message"), BITGET_CASES)
 async def test_bitget_margin_and_sbe(row, message):
     arg = message["args"][0]
-    private = row in {4482, 4483, 4485, 4486}
-    sbe = row >= 4510
-    path = "/v3/ws/public/sbe" if sbe else "/v2/ws/private" if private else "/v2/ws/public"
+    path, private = bitget_socket(BITGET_SOURCES[row])
+    sbe = path.endswith("/sbe")
+    channel = arg.get("topic", arg.get("channel"))
     async with login_peer(path) as (url, received):
         if private:
             client = bitget.PrivateClient("key", "secret", "passphrase", base_url=url, timeout=10)
         elif sbe:
             client = bitget.sbe_public(arg["instType"], base_url=url, timeout=10)
         else:
-            client = bitget.PublicClient(arg["instType"], base_url=url, timeout=10)
+            # Margin parameter topics always send instType uta; any client type works.
+            inst_type = "SPOT" if arg["instType"] == "uta" else arg["instType"]
+            client = bitget.PublicClient(inst_type, base_url=url, timeout=10)
         try:
             await client.connect()
             for op in ("subscribe", "unsubscribe"):
                 method = getattr(client, op + "_channel")
                 if private:
                     await method(
-                        arg["instType"], arg["channel"], arg.get("instId"), arg.get("coin")
+                        arg["instType"],
+                        channel,
+                        arg.get("symbol", arg.get("instId")),
+                        arg.get("coin"),
                     )
                 else:
-                    await method(
-                        arg.get("topic", arg.get("channel")), arg.get("symbol", arg.get("instId"))
-                    )
+                    # instruments takes no symbol; margin-loan and margin-coins take a coin.
+                    await method(channel, arg.get("symbol", arg.get("instId", arg.get("coin", ""))))
                 expected = {"op": op, "args": [arg]}
                 assert await asyncio.wait_for(client.recv(), 10) == expected
         finally:

@@ -28,6 +28,37 @@ class AccountHTTPTransfersHTTP(HTTPManager):
             ),
         )
 
+    def get_chain_batch_transfer_history(
+        self,
+        *,
+        client_tran_id: str | None = None,
+        status: str | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        page: int | None = None,
+        limit: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Batch transfers this account submitted to Aster Chain, with each item's result.
+
+        GET /aster-chain/v3/batch-transfer/history on the Chain host, signed by the API signer.
+        client_tran_id alone returns that batch whatever its age; otherwise batches created in
+        [start_time, end_time) are returned (default the last 7 days, at most 31). status is I,
+        P, S, F or M; limit defaults to 20 (max 100).
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#batch-transfer-history-user_data
+        """
+        return self._native_private(
+            "get_chain_batch_transfer_history",
+            self._native_params(
+                clientTranId=client_tran_id,
+                status=status,
+                startTime=start_time,
+                endTime=end_time,
+                page=page,
+                limit=limit,
+            ),
+        )
+
 
 class TradeHTTPTransfersHTTP(HTTPManager):
     """Transfers methods moved from TradeHTTP."""
@@ -71,5 +102,35 @@ class TradeHTTPTransfersHTTP(HTTPManager):
             "create_prediction_asset_wallet_transfer",
             self._native_params(
                 amount=amount, asset=asset, clientTranId=client_tran_id, kindType=kind_type
+            ),
+        )
+
+    def create_chain_batch_transfer_signed(
+        self,
+        *,
+        client_tran_id: str,
+        items: str,
+        nonce: int,
+        user: str,
+        signature: str,
+    ) -> Any:  # noqa: ANN401
+        """
+        POST /aster-chain/v3/batch-transfer: send assets to up to 10 Aster Chain addresses.
+
+        API transfers have no second confirmation; they execute on submit. Sign the URL-encoded
+        clientTranId, items, nonce and user with the user's main wallet key (EIP-712), as
+        Aster documents; this method forwards those values and the signature unchanged. items
+        is the exact JSON array string that was signed ([{"toAddress", "asset", "amount"}],
+        optional transferChainId); client_tran_id (20-64 characters) makes the call idempotent.
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#batch-transfer-to-addresses-withdraw
+        """
+        return self._native_private(
+            "create_chain_batch_transfer_signed",
+            self._native_params(
+                clientTranId=client_tran_id,
+                items=items,
+                nonce=nonce,
+                user=user,
+                signature=signature,
             ),
         )

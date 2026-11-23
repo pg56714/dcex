@@ -15,3 +15,9 @@ pub use public::KrakenPublicWebSocket;
 
 mod v1;
 pub use v1::KrakenV1WebSocket;
+
+mod unified;
+#[cfg(test)]
+mod unified_tests;
+mod unified_trading;
+pub use unified::{KrakenUnifiedPrivateWebSocket, KrakenUnifiedPublicWebSocket};

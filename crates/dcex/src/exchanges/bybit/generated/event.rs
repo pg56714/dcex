@@ -14,5 +14,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_event_positions(),
         get_event_settlements(symbol => "symbol"),
         submit_event_quote(symbol => "symbol", order_link_id => "orderLinkId", gross_payout_ratio => "grossPayoutRatio", amount => "amount"),
+        cancel_all_event_quotes(symbol => "symbol"),
     ];
 }

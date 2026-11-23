@@ -401,6 +401,7 @@ mod business_methods {
         OkxClient;
         public [
             get_mm_instrument_types(),
+            get_corporate_actions(),
         ];
         private [
             reset_mmp(inst_family => "instFamily"),
@@ -408,6 +409,9 @@ mod business_methods {
             get_mmp_config(inst_family => "instFamily"),
             get_glp_today_performance(),
             get_glp_historical_performance(program => "program"),
+            get_glp_v2_overview(),
+            get_glp_v2_assessment_details(biz_id => "bizId"),
+            get_glp_v2_performance_history(biz_id => "bizId"),
             mass_cancel_options_orders(inst_type => "instType", inst_family => "instFamily"),
             create_rfq_quote(rfq_id => "rfqId", quote_side => "quoteSide", legs => "legs"),
             cancel_rfq_quote(),

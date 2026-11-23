@@ -16,5 +16,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
         institutional_loan_get_transferred_quantity(coin => "coin"),
         stock_plus_assets_transfer(),
         stock_plus_assets_get_transfer_records(),
+        copy_trading_follower_get_copy_max_transferable(project_id => "projectId", coin => "coin"),
     ];
 }

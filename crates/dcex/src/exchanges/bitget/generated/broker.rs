@@ -22,5 +22,11 @@ crate::exchanges::impl_exchange_method_wrappers! {
         classic_affiliate_customer_info_get_customer_trade_volume(),
         classic_affiliate_customer_info_get_direct_commissions(),
         classic_affiliate_customer_info_get_sub_customer_list(),
+        broker_get_trade_volume(),
+        broker_get_order_commission(),
+        broker_get_rebate_info(uid => "uid"),
+        broker_get_subaccount_email(sub_uid => "subUid"),
+        broker_get_total_commission(),
+        broker_modify_subaccount_email(sub_uid => "subUid", subaccount_email => "subaccountEmail"),
     ];
 }

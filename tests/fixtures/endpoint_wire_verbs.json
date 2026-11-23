@@ -142,7 +142,12 @@
     "withdraw_futures_signed": "POST",
     "withdraw_futures_solana_signed": "POST",
     "withdraw_spot_signed": "POST",
-    "withdraw_spot_solana_signed": "POST"
+    "withdraw_spot_solana_signed": "POST",
+    "get_futures_income_page": "GET",
+    "get_referral_invitee_info": "GET",
+    "get_builder_user_commissions": "GET",
+    "get_chain_batch_transfer_history": "GET",
+    "create_chain_batch_transfer_signed": "POST"
   },
   "arcus": {
     "adjust_isolated_margin": "POST",

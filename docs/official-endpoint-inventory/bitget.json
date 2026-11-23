@@ -5235,6 +5235,478 @@
       "channel": "sbe-trade",
       "host": "uta",
       "official_source": "https://www.bitget.com/docs/uta/websocket/sbe/sbe-trade"
+    },
+    {
+      "summary": "Get Agent Customer Asset",
+      "slug": "get-agent-customer-asset",
+      "method": "GET",
+      "operationId": "affiliateGetCustomerAsset",
+      "path": "/api/v3/affiliate/customer-asset",
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-asset"
+    },
+    {
+      "summary": "Get Agent Customer Commission",
+      "slug": "get-agent-customer-commission",
+      "method": "GET",
+      "operationId": "affiliateGetCustomerCommission",
+      "path": "/api/v3/affiliate/customer-commission",
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-commission"
+    },
+    {
+      "summary": "Get Agent Customer Deposit",
+      "slug": "get-agent-customer-deposit",
+      "method": "GET",
+      "operationId": "affiliateGetCustomerDeposit",
+      "path": "/api/v3/affiliate/customer-deposit",
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-deposit"
+    },
+    {
+      "summary": "Get Agent Customer Kyc Result",
+      "slug": "get-agent-customer-kyc-result",
+      "method": "GET",
+      "operationId": "affiliateGetCustomerKycResult",
+      "path": "/api/v3/affiliate/customer-kyc-result",
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-kyc-result"
+    },
+    {
+      "summary": "Get Agent Customer List",
+      "slug": "get-agent-customer-list",
+      "method": "GET",
+      "operationId": "affiliateGetCustomerList",
+      "path": "/api/v3/affiliate/customer-list",
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-list"
+    },
+    {
+      "summary": "Get Agent Customer Trade Volume",
+      "slug": "get-agent-customer-trade-volume",
+      "method": "GET",
+      "operationId": "affiliateGetCustomerTradeVolume",
+      "path": "/api/v3/affiliate/customer-trade-volume",
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-trade-volume"
+    },
+    {
+      "summary": "Get Agent Sub Customer List",
+      "slug": "get-agent-sub-customer-list",
+      "method": "GET",
+      "operationId": "affiliateGetSubCustomerList",
+      "path": "/api/v3/affiliate/sub-customer-list",
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-sub-customer-list"
+    },
+    {
+      "summary": "Get Sub Affiliate Commission",
+      "slug": "get-sub-affiliate-commission",
+      "method": "GET",
+      "operationId": "affiliateGetSubAffiliateCommission",
+      "path": "/api/v3/affiliate/sub-affiliate-commission",
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-sub-affiliate-commission"
+    },
+    {
+      "summary": "Get Sub Affiliate Info",
+      "slug": "get-sub-affiliate-info",
+      "method": "GET",
+      "operationId": "affiliateGetSubAffiliateInfo",
+      "path": "/api/v3/affiliate/sub-affiliate-info",
+      "official_source": "https://www.bitget.com/docs/catalog/affiliate/affiliate#get-sub-affiliate-info"
+    },
+    {
+      "summary": "Get Broker Trade Volume",
+      "slug": "get-broker-trade-volume",
+      "method": "GET",
+      "operationId": "brokerGetTradeVolume",
+      "path": "/api/v3/broker/trade-volume",
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-broker-trade-volume"
+    },
+    {
+      "summary": "Get Order Commission",
+      "slug": "get-order-commission",
+      "method": "GET",
+      "operationId": "brokerGetOrderCommission",
+      "path": "/api/v3/broker/order-commission",
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-order-commission"
+    },
+    {
+      "summary": "Get Rebate Info",
+      "slug": "get-rebate-info",
+      "method": "GET",
+      "operationId": "brokerGetRebateInfo",
+      "path": "/api/v3/broker/rebate-info",
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-rebate-info"
+    },
+    {
+      "summary": "Get Subaccount Email",
+      "slug": "get-subaccount-email",
+      "method": "GET",
+      "operationId": "brokerGetSubaccountEmail",
+      "path": "/api/v3/broker/subaccount-email",
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-subaccount-email"
+    },
+    {
+      "summary": "Get Total Commission",
+      "slug": "get-total-commission",
+      "method": "GET",
+      "operationId": "brokerGetTotalCommission",
+      "path": "/api/v3/broker/total-commission",
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-total-commission"
+    },
+    {
+      "summary": "Modify Subaccount Email",
+      "slug": "modify-subaccount-email",
+      "method": "POST",
+      "operationId": "brokerModifySubaccountEmail",
+      "path": "/api/v3/broker/modify-subaccount-email",
+      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#modify-subaccount-email"
+    },
+    {
+      "summary": "Get Copy Max Transferable",
+      "slug": "get-copy-max-transferable",
+      "method": "GET",
+      "operationId": "copyTradingFollowerGetCopyMaxTransferable",
+      "path": "/api/v3/copy/futures/copy-max-transferable",
+      "official_source": "https://www.bitget.com/docs/catalog/copy-trading/follower#get-copy-max-transferable"
+    },
+    {
+      "summary": "Cash+ Redeem",
+      "slug": "cash-redeem",
+      "method": "POST",
+      "operationId": "cashPlusRedeem",
+      "path": "/api/v3/earn/cashplus/redeem",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#cash-redeem"
+    },
+    {
+      "summary": "Cash+ Subscribe",
+      "slug": "cash-subscribe",
+      "method": "POST",
+      "operationId": "cashPlusSubscribe",
+      "path": "/api/v3/earn/cashplus/subscribe",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#cash-subscribe"
+    },
+    {
+      "summary": "Get Cash+ History Orders",
+      "slug": "get-cash-history-orders",
+      "method": "GET",
+      "operationId": "getCashPlusHistoryOrders",
+      "path": "/api/v3/earn/cashplus/history-orders",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-history-orders"
+    },
+    {
+      "summary": "Get Cash+ Positions",
+      "slug": "get-cash-positions",
+      "method": "GET",
+      "operationId": "getCashPlusPositions",
+      "path": "/api/v3/earn/cashplus/positions",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-positions"
+    },
+    {
+      "summary": "Get Cash+ Redeem Info",
+      "slug": "get-cash-redeem-info",
+      "method": "GET",
+      "operationId": "getCashPlusRedeemInfo",
+      "path": "/api/v3/earn/cashplus/redeem-info",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-info"
+    },
+    {
+      "summary": "Get Cash+ Redeem Result",
+      "slug": "get-cash-redeem-result",
+      "method": "GET",
+      "operationId": "getCashPlusRedeemResult",
+      "path": "/api/v3/earn/cashplus/redeem-result",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-result"
+    },
+    {
+      "summary": "Get Cash+ Subscribe Info",
+      "slug": "get-cash-subscribe-info",
+      "method": "GET",
+      "operationId": "getCashPlusSubscribeInfo",
+      "path": "/api/v3/earn/cashplus/subscribe-info",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-info"
+    },
+    {
+      "summary": "Get Cash+ Subscribe Result",
+      "slug": "get-cash-subscribe-result",
+      "method": "GET",
+      "operationId": "getCashPlusSubscribeResult",
+      "path": "/api/v3/earn/cashplus/subscribe-result",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-result"
+    },
+    {
+      "summary": "Get Savings Product List",
+      "slug": "get-savings-product-list",
+      "method": "GET",
+      "operationId": "getSavingsProduct",
+      "path": "/api/v3/earn/savings/product",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#get-savings-product-list"
+    },
+    {
+      "summary": "Redeem Savings",
+      "slug": "redeem-savings",
+      "method": "POST",
+      "operationId": "savingsRedeem",
+      "path": "/api/v3/earn/savings/redeem",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#redeem-savings"
+    },
+    {
+      "summary": "Savings Account",
+      "slug": "savings-account",
+      "method": "GET",
+      "operationId": "getSavingsAccount",
+      "path": "/api/v3/earn/savings/account",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-account"
+    },
+    {
+      "summary": "Savings Assets",
+      "slug": "savings-assets",
+      "method": "GET",
+      "operationId": "getSavingsAssets",
+      "path": "/api/v3/earn/savings/assets",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-assets"
+    },
+    {
+      "summary": "Savings Records",
+      "slug": "savings-records",
+      "method": "GET",
+      "operationId": "getSavingsRecords",
+      "path": "/api/v3/earn/savings/records",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-records"
+    },
+    {
+      "summary": "Savings Redemption Results",
+      "slug": "savings-redemption-results",
+      "method": "GET",
+      "operationId": "getSavingsRedeemResult",
+      "path": "/api/v3/earn/savings/redeem-result",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-redemption-results"
+    },
+    {
+      "summary": "Savings Subscription Detail",
+      "slug": "savings-subscription-detail",
+      "method": "GET",
+      "operationId": "getSavingsSubscribeInfo",
+      "path": "/api/v3/earn/savings/subscribe-info",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-detail"
+    },
+    {
+      "summary": "Savings Subscription Result",
+      "slug": "savings-subscription-result",
+      "method": "GET",
+      "operationId": "getSavingsSubscribeResult",
+      "path": "/api/v3/earn/savings/subscribe-result",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-result"
+    },
+    {
+      "summary": "Subscribe Savings",
+      "slug": "subscribe-savings",
+      "method": "POST",
+      "operationId": "savingsSubscribe",
+      "path": "/api/v3/earn/savings/subscribe",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/savings#subscribe-savings"
+    },
+    {
+      "summary": "Get Sharkfin Products",
+      "slug": "get-sharkfin-products",
+      "method": "GET",
+      "operationId": "getSharkfinProduct",
+      "path": "/api/v3/earn/sharkfin/product",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#get-sharkfin-products"
+    },
+    {
+      "summary": "SharkFin Account",
+      "slug": "sharkfin-account",
+      "method": "GET",
+      "operationId": "getSharkfinAccount",
+      "path": "/api/v3/earn/sharkfin/account",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-account"
+    },
+    {
+      "summary": "SharkFin Assets",
+      "slug": "sharkfin-assets",
+      "method": "GET",
+      "operationId": "getSharkfinAssets",
+      "path": "/api/v3/earn/sharkfin/assets",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-assets"
+    },
+    {
+      "summary": "SharkFin Records",
+      "slug": "sharkfin-records",
+      "method": "GET",
+      "operationId": "getSharkfinRecords",
+      "path": "/api/v3/earn/sharkfin/records",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-records"
+    },
+    {
+      "summary": "SharkFin Subscription Detail",
+      "slug": "sharkfin-subscription-detail",
+      "method": "GET",
+      "operationId": "getSharkfinSubscribeInfo",
+      "path": "/api/v3/earn/sharkfin/subscribe-info",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-subscription-detail"
+    },
+    {
+      "summary": "SharkFin Subscription Result",
+      "slug": "sharkfin-subscription-result",
+      "method": "GET",
+      "operationId": "getSharkfinSubscribeResult",
+      "path": "/api/v3/earn/sharkfin/subscribe-result",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-subscription-result"
+    },
+    {
+      "summary": "Subscribe SharkFin",
+      "slug": "subscribe-sharkfin",
+      "method": "POST",
+      "operationId": "sharkfinSubscribe",
+      "path": "/api/v3/earn/sharkfin/subscribe",
+      "official_source": "https://www.bitget.com/docs/catalog/earn/sharkfin#subscribe-sharkfin"
+    },
+    {
+      "summary": "Get Open Interest History",
+      "slug": "get-open-interest-history",
+      "method": "GET",
+      "operationId": "derivativesGetOpenInterestHistory",
+      "path": "/api/v3/market/open-interest-history",
+      "official_source": "https://www.bitget.com/docs/catalog/market/derivatives#get-open-interest-history"
+    },
+    {
+      "summary": "Get Announcements",
+      "slug": "get-announcements",
+      "method": "GET",
+      "operationId": "publicGetAnnouncements",
+      "path": "/api/v3/public/annoucements",
+      "official_source": "https://www.bitget.com/docs/catalog/market/market-data#get-announcements"
+    },
+    {
+      "summary": "Get Coins",
+      "slug": "get-coins",
+      "method": "GET",
+      "operationId": "marketGetCoins",
+      "path": "/api/v3/market/coins",
+      "official_source": "https://www.bitget.com/docs/catalog/market/market-data#get-coins"
+    },
+    {
+      "summary": "Get Server Time",
+      "slug": "get-server-time",
+      "method": "GET",
+      "operationId": "marketGetServerTime",
+      "path": "/api/v3/market/time",
+      "official_source": "https://www.bitget.com/docs/catalog/market/market-data#get-server-time"
+    },
+    {
+      "summary": "Get All Margin Loans",
+      "slug": "get-all-margin-loans",
+      "method": "GET",
+      "operationId": "tradingRiskRulesGetMarginLoansAll",
+      "path": "/api/v3/market/margin-loans-all",
+      "official_source": "https://www.bitget.com/docs/catalog/market/trading-risk-rules#get-all-margin-loans"
+    },
+    {
+      "summary": "Get Interest Rate History",
+      "slug": "get-interest-rate-history",
+      "method": "GET",
+      "operationId": "tradingRiskRulesGetInterestRateHistory",
+      "path": "/api/v3/market/interest-rate-history",
+      "official_source": "https://www.bitget.com/docs/catalog/market/trading-risk-rules#get-interest-rate-history"
+    },
+    {
+      "summary": "Get Reality OrderBook Segmented",
+      "slug": "get-reality-orderbook-segmented",
+      "method": "GET",
+      "operationId": "realityMarketDataGetOrderBookSegmented",
+      "path": "/api/v3/account/reality-orderbook-segmented",
+      "official_source": "https://www.bitget.com/docs/catalog/reality/market-data#get-reality-orderbook-segmented"
+    },
+    {
+      "summary": "Estimate Max Purchase Quantity",
+      "slug": "estimate-max-purchase-quantity",
+      "method": "GET",
+      "operationId": "stockPlusOrdersEstimateMaxPurchase",
+      "path": "/api/v3/stockplus/trade/max-purchase",
+      "official_source": "https://www.bitget.com/docs/catalog/stock-plus/orders#estimate-max-purchase-quantity"
+    },
+    {
+      "summary": "Add STP Group Members",
+      "slug": "add-stp-group-members",
+      "method": "POST",
+      "operationId": "utaAccountAddStpGroupMembers",
+      "path": "/api/v3/account/add-groups-members",
+      "official_source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#add-stp-group-members"
+    },
+    {
+      "summary": "Create STP Group",
+      "slug": "create-stp-group",
+      "method": "POST",
+      "operationId": "utaAccountCreateStpGroup",
+      "path": "/api/v3/account/create-stp-groups",
+      "official_source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#create-stp-group"
+    },
+    {
+      "summary": "Get STP Group List",
+      "slug": "get-stp-group-list",
+      "method": "GET",
+      "operationId": "utaAccountGetStpGroupList",
+      "path": "/api/v3/account/stp-groups",
+      "official_source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#get-stp-group-list"
+    },
+    {
+      "summary": "Remove STP Group Members",
+      "slug": "remove-stp-group-members",
+      "method": "POST",
+      "operationId": "utaAccountRemoveStpGroupMembers",
+      "path": "/api/v3/account/remove-groups-members",
+      "official_source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#remove-stp-group-members"
+    },
+    {
+      "method": "WS",
+      "path": "Instruments-Channel",
+      "channel": "Instruments-Channel",
+      "host": "uta",
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Instruments-Channel"
+    },
+    {
+      "method": "WS",
+      "path": "Open-Interest-Limit-Channel",
+      "channel": "Open-Interest-Limit-Channel",
+      "host": "uta",
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Open-Interest-Limit-Channel"
+    },
+    {
+      "method": "WS",
+      "path": "Position-Tier-Channel",
+      "channel": "Position-Tier-Channel",
+      "host": "uta",
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Position-Tier-Channel"
+    },
+    {
+      "method": "WS",
+      "path": "Funding-Rate-Channel",
+      "channel": "Funding-Rate-Channel",
+      "host": "uta",
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Funding-Rate-Channel"
+    },
+    {
+      "method": "WS",
+      "path": "Margin-Loan-Channel",
+      "channel": "Margin-Loan-Channel",
+      "host": "uta",
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Margin-Loan-Channel"
+    },
+    {
+      "method": "WS",
+      "path": "Margin-Coins-Channel",
+      "channel": "Margin-Coins-Channel",
+      "host": "uta",
+      "official_source": "https://www.bitget.com/docs/uta/websocket/public/Margin-Coins-Channel"
+    },
+    {
+      "method": "WS",
+      "path": "Reality-OrderBook-Segmented-Channel",
+      "channel": "Reality-OrderBook-Segmented-Channel",
+      "host": "uta",
+      "official_source": "https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Segmented-Channel"
+    },
+    {
+      "method": "WS",
+      "path": "Reality-Fills-Channel",
+      "channel": "Reality-Fills-Channel",
+      "host": "uta",
+      "official_source": "https://www.bitget.com/docs/uta/websocket/reality/public/Reality-Fills-Channel"
     }
   ],
   "errors": []

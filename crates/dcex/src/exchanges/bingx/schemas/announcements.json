@@ -30,5 +30,122 @@
     "source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/announcement/api-reference.md#L7",
     "summary": "1. Get Announcements",
     "scoped": false
+  },
+  {
+    "name": "get_activity_v1_get_public_activity_list",
+    "method": "GET",
+    "path": "/openApi/activity/v1/getPublicActivityList",
+    "signed": false,
+    "fields": [
+      {
+        "name": "activityName",
+        "type": "string",
+        "required": false,
+        "description": "Keyword for partial matching on activity titles. Leading and trailing spaces are ignored.",
+        "kind": "str"
+      },
+      {
+        "name": "status",
+        "type": "int",
+        "required": false,
+        "description": "Activity status: 1 for starting soon or 2 for ongoing. Defaults to 2. Only 1 and 2 are supported.",
+        "kind": "int"
+      },
+      {
+        "name": "tagUrlKey",
+        "type": "string",
+        "required": false,
+        "description": "Activity type tag urlKey, for example highReward, spot, trading_tournament or draw. Tags are configured in the activity center and are not a fixed enum.",
+        "kind": "str"
+      },
+      {
+        "name": "pageIndex",
+        "type": "int",
+        "required": false,
+        "description": "Page number, starting from 1. Defaults to 1.",
+        "kind": "int"
+      },
+      {
+        "name": "pageSize",
+        "type": "int",
+        "required": false,
+        "description": "Number of activities per page, from 1 to 100. Defaults to 10.",
+        "kind": "int"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Activity/Query%20Public%20Activity%20List",
+    "summary": "Query Public Activity List",
+    "scoped": false,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "get_activity_v1_get_public_activity_list/page_size: counts activities per response page, from 1 to 100."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_activity_v1_get_activity_list",
+    "method": "GET",
+    "path": "/openApi/activity/v1/getActivityList",
+    "signed": true,
+    "fields": [
+      {
+        "name": "activityName",
+        "type": "string",
+        "required": false,
+        "description": "Keyword for partial matching on activity titles. Leading and trailing spaces are ignored.",
+        "kind": "str"
+      },
+      {
+        "name": "status",
+        "type": "int",
+        "required": false,
+        "description": "Activity status: 1 for starting soon or 2 for ongoing. Defaults to 2. Only 1 and 2 are supported.",
+        "kind": "int"
+      },
+      {
+        "name": "tagUrlKey",
+        "type": "string",
+        "required": false,
+        "description": "Activity type tag urlKey, for example highReward, spot, trading_tournament or draw. Tags are configured in the activity center and are not a fixed enum.",
+        "kind": "str"
+      },
+      {
+        "name": "pageIndex",
+        "type": "int",
+        "required": false,
+        "description": "Page number, starting from 1. Defaults to 1.",
+        "kind": "int"
+      },
+      {
+        "name": "pageSize",
+        "type": "int",
+        "required": false,
+        "description": "Number of activities per page, from 1 to 100. Defaults to 10.",
+        "kind": "int"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window in milliseconds. Defaults to 5000.",
+        "kind": "int"
+      }
+    ],
+    "source": "https://bingx-api.github.io/docs-v3/#/en/Activity/Query%20Activity%20List",
+    "summary": "Query Activity List",
+    "scoped": false,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "get_activity_v1_get_activity_list/page_size: counts activities per response page, from 1 to 100."
+        }
+      }
+    }
   }
 ]

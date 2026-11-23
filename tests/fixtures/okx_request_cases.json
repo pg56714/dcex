@@ -497,5 +497,59 @@
     },
     "public": false,
     "official_source": "https://www.okx.com/docs-v5/en/#affiliate-rest-api-get-sub-affiliate-list"
+  },
+  {
+    "name": "get_glp_v2_overview",
+    "method": "GET",
+    "path": "/api/v5/users/glp/v2/overview",
+    "kwargs": {},
+    "wire": {},
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-overview"
+  },
+  {
+    "name": "get_glp_v2_assessment_details",
+    "method": "GET",
+    "path": "/api/v5/users/glp/v2/details",
+    "kwargs": {
+      "biz_id": "16"
+    },
+    "wire": {
+      "bizId": "16"
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-assessment-details"
+  },
+  {
+    "name": "get_glp_v2_performance_history",
+    "method": "GET",
+    "path": "/api/v5/users/glp/v2/history/performance",
+    "kwargs": {
+      "biz_id": "19"
+    },
+    "wire": {
+      "bizId": "19"
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-performance-history"
+  },
+  {
+    "name": "get_corporate_actions",
+    "method": "GET",
+    "path": "/api/v5/public/corporate-actions",
+    "kwargs": {
+      "ticker": "AAPL",
+      "limit": "20",
+      "after": "CA20261112AAPL002",
+      "before": "CA20261112AAPL001"
+    },
+    "wire": {
+      "ticker": "AAPL",
+      "limit": "20",
+      "after": "CA20261112AAPL002",
+      "before": "CA20261112AAPL001"
+    },
+    "public": true,
+    "official_source": "https://www.okx.com/docs-v5/en/#public-data-rest-api-get-corporate-actions"
   }
 ]

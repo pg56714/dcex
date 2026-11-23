@@ -180,3 +180,31 @@ class GeneratedCardHTTP(MarketHTTP):
         Source: https://bybit-exchange.github.io/docs/v5/bybit-card/point/tier
         """
         return await self._native_private("get_card_reward_points_tier", [])
+
+    async def get_card_list(self, *, include_final_cards: bool | None = None) -> dict[str, Any]:
+        """
+        Query Card List. POST /v5/card/list.
+
+        Source: https://bybit-exchange.github.io/docs/v5/bybit-card/card-list
+
+        Args:
+            include_final_cards: Whether to include cancelled and invalid cards. `true`: include
+                final cards. Omitted, `false`, or `null`: use the default filtering
+        """
+        return await self._native_private(
+            "get_card_list", self._native_params(**{"includeFinalCards": include_final_cards})
+        )
+
+    async def get_card_limit(self, *, card_id: str) -> dict[str, Any]:
+        """
+        Query Card Limits. POST /v5/card/limit/get.
+
+        Source: https://bybit-exchange.github.io/docs/v5/bybit-card/card-limit
+
+        Args:
+            card_id: Card ID belonging to the authenticated user. Cannot be missing, `null`, empty,
+                or whitespace-only
+        """
+        return await self._native_private(
+            "get_card_limit", self._native_params(**{"cardId": card_id})
+        )

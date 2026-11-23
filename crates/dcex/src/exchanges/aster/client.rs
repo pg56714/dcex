@@ -443,9 +443,14 @@ impl AsterClient {
             ));
         }
 
-        let base_url = match market {
-            AsterMarket::Futures => &self.futures_base_url,
-            AsterMarket::Spot => &self.spot_base_url,
+        // Aster Chain routes live on their own host; signed ones use the futures V3 contract.
+        let base_url = if path.starts_with("/aster-chain/") {
+            &self.chain_base_url
+        } else {
+            match market {
+                AsterMarket::Futures => &self.futures_base_url,
+                AsterMarket::Spot => &self.spot_base_url,
+            }
         };
         let encoded = encode_params(&params);
         let mut request =

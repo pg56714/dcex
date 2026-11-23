@@ -135,6 +135,11 @@ fn validate_conditions(path: &str, body: &Map<String, Value>) -> Result<()> {
             return Err(invalid("exportFileType must be orc or csv"));
         }
     }
+    if path == "/v5/spot-margin-trade/set-trade-auto-repay"
+        && !matches!(text("autoRepay"), Some("0" | "1"))
+    {
+        return Err(invalid("autoRepay must be 1 (enable) or 0 (disable)"));
+    }
     // 0 means the instrument's quoteMaxValidMs, which also caps any other value.
     if path == "/v5/event/quotes"
         && body
@@ -204,6 +209,8 @@ fn load_schemas() -> Vec<Endpoint> {
         include_str!("../schemas/subaccount.json"),
         include_str!("../schemas/earn.json"),
         include_str!("../schemas/tax.json"),
+        include_str!("../schemas/margin.json"),
+        include_str!("../schemas/market.json"),
     ]
     .into_iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Endpoint>>(raw).expect("checked endpoint schemas"))

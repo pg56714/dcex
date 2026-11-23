@@ -14,6 +14,8 @@ from .event_http import GeneratedEventHTTP
 from .fiat_http import GeneratedFiatHTTP
 from .file_upload_http import GeneratedFileUploadHTTP
 from .loan_http import GeneratedLoanHTTP
+from .margin_http import GeneratedMarginHTTP
+from .market_http import GeneratedMarketHTTP
 from .pwm_http import GeneratedPwmHTTP
 from .referral_http import GeneratedReferralHTTP
 from .stocks_http import GeneratedStocksHTTP
@@ -38,6 +40,8 @@ class GeneratedHTTP(
     GeneratedFiatHTTP,
     GeneratedFileUploadHTTP,
     GeneratedLoanHTTP,
+    GeneratedMarginHTTP,
+    GeneratedMarketHTTP,
     GeneratedPwmHTTP,
     GeneratedReferralHTTP,
     GeneratedStocksHTTP,

@@ -11,7 +11,11 @@ crate::exchanges::impl_exchange_method_wrappers! {
         classic_common_apidata_position_long_short(symbol => "symbol"),
         classic_common_apidata_taker_buy_sell(symbol => "symbol"),
         classic_common_apidata_whale_net_flow(symbol => "symbol"),
+        derivatives_get_open_interest_history(symbol => "symbol", period => "period"),
+        market_get_coins(),
+        market_get_server_time(),
     ];
     private [
+        reality_market_data_get_order_book_segmented(symbol => "symbol"),
     ];
 }

@@ -2827,6 +2827,30 @@
       "path": "/api/v5/account/activate-feature",
       "title": "Activate feature",
       "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-activate-feature"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/users/glp/v2/overview",
+      "title": "GET / Get GLP v2 overview",
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-overview"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/users/glp/v2/details",
+      "title": "GET / Get GLP v2 assessment details",
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-assessment-details"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/users/glp/v2/history/performance",
+      "title": "GET / Get GLP v2 performance history",
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-v2-performance-history"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/public/corporate-actions",
+      "title": "Get corporate actions",
+      "official_source": "https://www.okx.com/docs-v5/en/#public-data-rest-api-get-corporate-actions"
     }
   ]
 }

@@ -1103,5 +1103,73 @@
     ],
     "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes#check-trade-detail",
     "summary": "Check Trade Detail"
+  },
+  {
+    "name": "stock_plus_orders_estimate_max_purchase",
+    "method": "GET",
+    "path": "/api/v3/stockplus/trade/max-purchase",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "symbol",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "orderType",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "price",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "side",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "currency",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "orderId",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders#estimate-max-purchase-quantity",
+    "summary": "Estimate Max Purchase Quantity",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "price": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
   }
 ]

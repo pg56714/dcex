@@ -3,8 +3,15 @@ use super::super::BingxClient;
 crate::exchanges::impl_exchange_method_wrappers! {
     @extend; BingxClient;
     public [
+        get_swap_v1_quote_trading_schedule(),
     ];
     private [
         post_api_lindorm_v1_ai_kline_query(indicator_type => "indicatorType", access_token => "access_token", proxy_user => "proxy_user"),
+        get_swap_v1_quote_chart_symbols(),
+        get_swap_v1_open_interest_history(symbol => "symbol", interval => "interval"),
+        get_swap_v1_long_short_ratio_history(symbol => "symbol", interval => "interval"),
+        get_swap_v1_liquidation_statistics(symbol => "symbol", interval => "interval"),
+        get_swap_v1_liquidation_levels(symbol => "symbol"),
+        get_swap_v1_liquidation_heatmap(symbol => "symbol", interval => "interval"),
     ];
 }

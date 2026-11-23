@@ -1219,6 +1219,181 @@
       "official_source": "https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/trade"
     },
     {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "book",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/book"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "heartbeat",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/heartbeat"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "instrument",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/instrument"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "level3",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/level3"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "ohlc",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/ohlc"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "ping",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/ping"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "rfqs",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/rfqs"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "status",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/status"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "ticker",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/ticker"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/public",
+      "host": "unified-websocket",
+      "channel": "trade",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/trade"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "add_order",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/add_order"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "amend_order",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/amend_order"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "balances",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/balances"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "batch_add",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/batch_add"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "batch_cancel",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/batch_cancel"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "cancel_after",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/cancel_after"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "cancel_all",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/cancel_all"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "cancel_order",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/cancel_order"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "executions",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/executions"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "ledgers",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/ledgers"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "margin",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/margin"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "positions",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/positions"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "preferences",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/preferences"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "quotes",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/quotes"
+    },
+    {
+      "method": "WS",
+      "path": "/v2/private",
+      "host": "unified-websocket",
+      "channel": "set_preference",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/unified-ws/set_preference"
+    },
+    {
       "method": "GET",
       "path": "/derivatives/api/v3/options-mm-greek-limits",
       "title": "Get options MM greek limits",
@@ -1265,6 +1440,43 @@
       "path": "/derivatives/api/v3/portfolio-margining/simulate-iv",
       "title": "Calculate the IV for options at a specific price",
       "official_source": "https://docs.kraken.com/api-reference/account-information/simulate-iv",
+      "spec": "/openapi/futures-rest.yaml"
+    },
+    {
+      "spec": "/openapi/spot-rest.yaml",
+      "method": "POST",
+      "path": "/0/private/AddStrategy",
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/add-strategy"
+    },
+    {
+      "spec": "/openapi/spot-rest.yaml",
+      "method": "POST",
+      "path": "/0/private/CancelStrategy",
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/cancel-strategy"
+    },
+    {
+      "spec": "/openapi/spot-rest.yaml",
+      "method": "POST",
+      "path": "/0/private/GetOpenStrategies",
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/get-open-strategies"
+    },
+    {
+      "spec": "/openapi/spot-rest.yaml",
+      "method": "POST",
+      "path": "/0/private/QueryStrategies",
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/query-strategies"
+    },
+    {
+      "spec": "/openapi/spot-rest.yaml",
+      "method": "POST",
+      "path": "/0/private/GetClosedStrategies",
+      "official_source": "https://docs.kraken.com/api-reference/algo-trading/get-closed-strategies"
+    },
+    {
+      "method": "GET",
+      "path": "/derivatives/api/v3/transfer/assets",
+      "title": "Get transferable assets",
+      "official_source": "https://docs.kraken.com/openapi/futures-rest.yaml",
       "spec": "/openapi/futures-rest.yaml"
     }
   ],

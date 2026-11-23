@@ -702,7 +702,8 @@ pub(in crate::exchanges::aster) fn validate_private_params(
             validate_symbol_alias(params, true)?;
             validate_trade_history(params)
         }
-        "get_futures_income" => {
+        "get_futures_income" | "get_futures_income_page" => {
+            let paged = method_name == "get_futures_income_page";
             params.ensure_allowed(
                 &[
                     "product_symbol",
@@ -711,9 +712,24 @@ pub(in crate::exchanges::aster) fn validate_private_params(
                     "startTime",
                     "endTime",
                     "limit",
+                    if paged { "page" } else { "limit" },
                 ],
                 &[],
             )?;
+            if paged {
+                params.optional_u64_range("page", 1, u64::MAX)?;
+                params.optional_u64_range("limit", 1, 1000)?;
+                // Aster caps the reachable window at page x limit <= 100,000 (default limit 100).
+                let page = params.get("page").map_or(Ok(1), str::parse::<u64>);
+                let limit = params.get("limit").map_or(Ok(100), str::parse::<u64>);
+                if let (Ok(page), Ok(limit)) = (page, limit)
+                    && page.saturating_mul(limit) > 100_000
+                {
+                    return Err(DcexError::InvalidInput(
+                        "Aster incomePage page x limit cannot exceed 100000".into(),
+                    ));
+                }
+            }
             validate_symbol_alias(params, false)?;
             params.optional_one_of(
                 "incomeType",
@@ -747,6 +763,23 @@ pub(in crate::exchanges::aster) fn validate_private_params(
             }
             params.optional_u64_range("limit", 1, 1000)?;
             params.ensure_time_order("startTime", "endTime")
+        }
+        "get_referral_invitee_info" => {
+            params.ensure_allowed(&["address"], &[])?;
+            let address = params.required("address")?.trim();
+            let evm = address
+                .strip_prefix("0x")
+                .is_some_and(|hex| hex.len() == 40 && hex.bytes().all(|b| b.is_ascii_hexdigit()));
+            let solana = (32..=44).contains(&address.len())
+                && bs58::decode(address)
+                    .into_vec()
+                    .is_ok_and(|key| key.len() == 32);
+            if !(evm || solana) {
+                return Err(DcexError::InvalidInput(
+                    "Aster address requires an EVM (0x + 40 hex) or Solana wallet address".into(),
+                ));
+            }
+            Ok(())
         }
         "get_futures_force_orders" => {
             params.ensure_allowed(

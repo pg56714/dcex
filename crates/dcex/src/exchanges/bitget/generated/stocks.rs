@@ -27,5 +27,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
         stock_plus_stock_quotes_get_intraday(symbol => "symbol"),
         stock_plus_stock_quotes_get_quote(symbol => "symbol"),
         stock_plus_stock_quotes_get_trade_detail(symbol => "symbol", count => "count"),
+        stock_plus_orders_estimate_max_purchase(symbol => "symbol", order_type => "orderType", side => "side"),
     ];
 }

@@ -115,6 +115,9 @@ fn load_schemas() -> Vec<Endpoint> {
         include_str!("../schemas/p2p.json"),
         include_str!("../schemas/tax.json"),
         include_str!("../schemas/stocks.json"),
+        include_str!("../schemas/affiliate.json"),
+        include_str!("../schemas/earn.json"),
+        include_str!("../schemas/stp.json"),
     ]
     .into_iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Endpoint>>(raw).expect("checked endpoint schemas"))

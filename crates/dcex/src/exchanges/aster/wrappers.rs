@@ -30,6 +30,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_futures_position_risk(),
         get_futures_user_trades(product_symbol => "product_symbol"),
         get_futures_income(),
+        get_futures_income_page(),
+        get_referral_invitee_info(address => "address"),
         get_futures_leverage_bracket(),
         get_futures_adl_quantile(),
         get_futures_force_orders(),
@@ -213,6 +215,7 @@ mod business_methods {
             get_builder_user_position_risk(),
             get_builder_user_commission_rates(symbol => "symbol"),
             get_builder_user_trades(),
+            get_builder_user_commissions(),
             get_builder_user_all_orders(),
             get_builder_approved_users(),
             /// API withdrawals and external transfers have no second confirmation; they execute on submit.
@@ -221,6 +224,9 @@ mod business_methods {
             withdraw_spot_solana_signed(chain_id => "chainId", asset => "asset", amount => "amount", fee => "fee", receiver => "receiver"),
             /// API withdrawals and external transfers have no second confirmation; they execute on submit.
             withdraw_futures_signed(chain_id => "chainId", asset => "asset", amount => "amount", fee => "fee", receiver => "receiver", user_nonce => "userNonce", user_signature => "userSignature"),
+            get_chain_batch_transfer_history(),
+            /// API transfers have no second confirmation; they execute on submit.
+            create_chain_batch_transfer_signed(client_tran_id => "clientTranId", items => "items", nonce => "nonce", user => "user", signature => "signature"),
             /// API withdrawals and external transfers have no second confirmation; they execute on submit.
             withdraw_futures_solana_signed(chain_id => "chainId", asset => "asset", amount => "amount", fee => "fee", receiver => "receiver"),
         ];

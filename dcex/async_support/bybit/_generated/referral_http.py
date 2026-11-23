@@ -27,3 +27,101 @@ class GeneratedReferralHTTP(MarketHTTP):
             "get_user_invitation_referrals",
             self._native_params(**{"status": status, "size": size, "cursor": cursor}),
         )
+
+    async def get_referral_commission_records(
+        self,
+        *,
+        user_id_list: list[Any] | None = None,
+        start_time: str | None = None,
+        end_time: str | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        product_line: int | None = None,
+    ) -> dict[str, Any]:
+        """
+        Get Referral Commission Records. POST /v5/referral/commission/records.
+
+        Source: https://bybit-exchange.github.io/docs/v5/referral/referral-commission-records
+
+        Args:
+            user_id_list: Invitee ID list. An empty list returns records without filtering by
+                invitee ID.
+            start_time: Start time in `YYYY-MM-DD HH:mm:ss` format. An invalid value is passed
+                downstream as an empty string; its handling is unverified.
+            end_time: End time in `YYYY-MM-DD HH:mm:ss` format. An invalid value is passed
+                downstream as an empty string; its handling is unverified.
+            page: One-based page number. `0` is treated as `1`.
+            page_size: Number of records per page. `0` or a value greater than `200` is treated as
+                `10`.
+            product_line: Product line: `0` unknown, `1` spot, `2` contracts, `3` options, `4` USDC
+                perpetual, `6` TradeFi, `9` Alpha.
+        """
+        return await self._native_private(
+            "get_referral_commission_records",
+            self._native_params(
+                **{
+                    "userIdList": user_id_list,
+                    "startTime": start_time,
+                    "endTime": end_time,
+                    "page": page,
+                    "pageSize": page_size,
+                    "productLine": product_line,
+                }
+            ),
+        )
+
+    async def get_referral_campaign_rewards(self) -> dict[str, Any]:
+        """
+        Get Referral Campaign Rewards. POST /v5/referral/campaign/rewards.
+
+        Source: https://bybit-exchange.github.io/docs/v5/referral/referral-campaign-rewards
+        """
+        return await self._native_private("get_referral_campaign_rewards", [])
+
+    async def get_referral_user_identity_profile(self) -> dict[str, Any]:
+        """
+        Get Referral User Identity Profile. POST /v5/referral/user/identity-profile.
+
+        Source: https://bybit-exchange.github.io/docs/v5/referral/referral-user-identity-profile
+        """
+        return await self._native_private("get_referral_user_identity_profile", [])
+
+    async def get_referral_user_invitations(
+        self,
+        *,
+        user_id_list: list[Any] | None = None,
+        start_time: str | None = None,
+        end_time: str | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        friend_status: int | None = None,
+    ) -> dict[str, Any]:
+        """
+        Get Referral User Invitations. POST /v5/referral/user/invitations.
+
+        Source: https://bybit-exchange.github.io/docs/v5/referral/referral-user-invitations
+
+        Args:
+            user_id_list: Invitee ID list. An empty list does not apply an invitee-ID filter.
+            start_time: Query start time in `YYYY-MM-DD HH:mm:ss` format. Invalid or empty values
+                are passed downstream as `0`.
+            end_time: Query end time in `YYYY-MM-DD HH:mm:ss` format. Invalid or empty values are
+                passed downstream as `0`.
+            page: Page number. `0` is treated as `1`.
+            page_size: Number of records per page. `0` or a value greater than `200` is treated as
+                `10`.
+            friend_status: Invitee status. See friendStatus.
+        """
+        return await self._native_private(
+            "get_referral_user_invitations",
+            self._native_params(
+                **{
+                    "userIdList": user_id_list,
+                    "startTime": start_time,
+                    "endTime": end_time,
+                    "page": page,
+                    "pageSize": page_size,
+                    "friendStatus": friend_status,
+                }
+            ),
+        )

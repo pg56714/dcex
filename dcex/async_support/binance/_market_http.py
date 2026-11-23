@@ -1535,6 +1535,20 @@ class MarketHTTP(HTTPManager):
         """
         return await self._native_public("pm_pro_portfolio_margin_collateral_rate", self._params())
 
+    async def pm_pro_get_portfolio_margin_tiered_collateral_rates(self) -> Any:  # noqa: ANN401
+        """
+
+        Get Portfolio Margin Tiered Collateral Rates (MARKET_DATA).
+
+        GET /sapi/v2/portfolio/retail/collateralRate; replaces the deprecated
+        GET /sapi/v1/portfolio/collateralRate. Decimal values are strings. Source:
+        https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin-pro/api/rest-api/market-data
+
+        """
+        return await self._native_public(
+            "pm_pro_get_portfolio_margin_tiered_collateral_rates", self._params()
+        )
+
     async def query_pm_pro_portfolio_margin_asset_index_price(
         self, *, asset: str | None = None
     ) -> Any:  # noqa: ANN401

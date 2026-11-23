@@ -412,3 +412,109 @@ class GeneratedBrokerHTTP(MarketHTTP):
                 }
             ),
         )
+
+    async def broker_get_trade_volume(
+        self,
+        *,
+        start_time: str | None = None,
+        end_time: str | None = None,
+        page_size: str | None = None,
+        page_no: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        Get Broker Trade Volume.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/broker/broker#get-broker-trade-volume
+        """
+        return await self._native_private(
+            "broker_get_trade_volume",
+            self._native_params(
+                **{
+                    "startTime": start_time,
+                    "endTime": end_time,
+                    "pageSize": page_size,
+                    "pageNo": page_no,
+                }
+            ),
+        )
+
+    async def broker_get_order_commission(
+        self,
+        *,
+        start_time: str | None = None,
+        end_time: str | None = None,
+        limit: str | None = None,
+        uid: str | None = None,
+        orderid: str | None = None,
+        id_less_than: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        Get Order Commission.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/broker/broker#get-order-commission
+        """
+        return await self._native_private(
+            "broker_get_order_commission",
+            self._native_params(
+                **{
+                    "startTime": start_time,
+                    "endTime": end_time,
+                    "limit": limit,
+                    "uid": uid,
+                    "orderid": orderid,
+                    "idLessThan": id_less_than,
+                }
+            ),
+        )
+
+    async def broker_get_rebate_info(self, *, uid: str) -> dict[str, Any]:
+        """
+        Get Rebate Info.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/broker/broker#get-rebate-info
+        """
+        return await self._native_private(
+            "broker_get_rebate_info", self._native_params(**{"uid": uid})
+        )
+
+    async def broker_get_subaccount_email(self, *, sub_uid: str) -> dict[str, Any]:
+        """
+        Get Subaccount Email.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/broker/broker#get-subaccount-email
+        """
+        return await self._native_private(
+            "broker_get_subaccount_email", self._native_params(**{"subUid": sub_uid})
+        )
+
+    async def broker_get_total_commission(
+        self, *, start_time: str | None = None, end_time: str | None = None
+    ) -> dict[str, Any]:
+        """
+        Get Total Commission.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/broker/broker#get-total-commission
+        """
+        return await self._native_private(
+            "broker_get_total_commission",
+            self._native_params(**{"startTime": start_time, "endTime": end_time}),
+        )
+
+    async def broker_modify_subaccount_email(
+        self, *, sub_uid: str, subaccount_email: str
+    ) -> dict[str, Any]:
+        """
+        Modify Subaccount Email.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/broker/broker#modify-subaccount-email
+        """
+        return await self._native_private(
+            "broker_modify_subaccount_email",
+            self._native_params(**{"subUid": sub_uid, "subaccountEmail": subaccount_email}),
+        )

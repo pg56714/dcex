@@ -952,6 +952,33 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             ),
         )
 
+    async def get_builder_user_commissions(
+        self,
+        *,
+        user_addresses: str | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        page: int | None = None,
+        limit: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Query the builder fees earned on trades of users under this builder code.
+
+        Covers the same trades as get_builder_user_trades, including privacy-mode users, and
+        returns only the fee fields. The start time cannot be more than 90 days back.
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#get-builder-user-commissions-user_data
+        """
+        return await self._native_private(
+            "get_builder_user_commissions",
+            self._native_params(
+                userAddresses=user_addresses,
+                startTime=start_time,
+                endTime=end_time,
+                page=page,
+                limit=limit,
+            ),
+        )
+
     async def get_builder_user_all_orders(
         self,
         *,
