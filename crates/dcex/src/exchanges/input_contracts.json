@@ -1028,6 +1028,173 @@
             }
           }
         }
+      },
+      "get_chain_account_status": {
+        "type": "object",
+        "properties": {}
+      },
+      "set_chain_account_status": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_chain_staking_account_status": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_chain_my_staking": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_chain_claimable_rewards": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_chain_spot_deposit_address": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_chain_perp_withdraw_info": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_chain_perp_deposit_withdraw_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "create_chain_transfer_signed": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "transfer_chain_perp_wallet": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "transfer_chain_spot_wallet": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "create_chain_staking_signed": {
+        "type": "object",
+        "properties": {
+          "stakeAmount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "stake_amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "deposit_chain_stake_signed": {
+        "type": "object",
+        "properties": {
+          "stakeAmount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "stake_amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "update_chain_staking_lock_period_signed": {
+        "type": "object",
+        "properties": {}
+      },
+      "claim_chain_staking_rewards_signed": {
+        "type": "object",
+        "properties": {
+          "requestedAmount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "requested_amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "withdraw_chain_perp_signed": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "fee": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "withdraw_chain_perp_solana_signed": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "fee": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "withdraw_chain_spot_signed": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "fee": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "withdraw_chain_spot_solana_signed": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "fee": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
       }
     },
     "backpack": {

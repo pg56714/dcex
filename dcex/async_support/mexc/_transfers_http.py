@@ -16,7 +16,7 @@ class AccountHTTPTransfersHTTP(HTTPManager):
         amount: str,
         recvWindow: int | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Transfer assets between MEXC Spot and Futures accounts."""
+        """Transfer assets between this account's MEXC SPOT, FUTURES and OTC accounts."""
         return await self._native_private(
             "user_universal_transfer",
             self._native_params(
@@ -94,7 +94,7 @@ class AccountHTTPTransfersHTTP(HTTPManager):
         size: int | None = None,
         recvWindow: int | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Retrieve MEXC universal transfer history."""
+        """Retrieve MEXC universal transfer history; account types are SPOT, FUTURES or OTC."""
         return await self._native_private(
             "get_user_universal_transfer_history",
             self._native_params(

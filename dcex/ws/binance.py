@@ -79,7 +79,14 @@ class PublicClient(AsyncWebSocketMixin):
 
 
 class PrivateClient(AsyncWebSocketMixin):
-    """Async Binance futures private user data WebSocket client."""
+    """
+    Async Binance private user data WebSocket client.
+
+    profile selects the stream: futures (default), coin_futures, options, portfolio_margin,
+    margin (the V2 margin stream: account, balance and order updates, marginLevelChange and
+    liabilityChange) or margin_risk (the V1 margin risk stream, for accounts Binance has not
+    migrated yet; migrated accounts get -3086 from its listen key).
+    """
 
     def __init__(
         self,

@@ -20,5 +20,22 @@
     "required": [
       "batchId"
     ]
+  },
+  {
+    "name": "migrate_user_assets_signed",
+    "path": "/fapi/v3/asset/migrateUser",
+    "method": "HttpMethod::Post",
+    "is_public": false,
+    "presigned": true,
+    "fields": [
+      "user",
+      "nonce",
+      "signature"
+    ],
+    "required": [
+      "user",
+      "nonce",
+      "signature"
+    ]
   }
 ]

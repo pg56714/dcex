@@ -277,10 +277,10 @@ impl AsterClient {
     }
     /// Sends Aster's `nonceWindow` on every signed write request: the sequencer rejects a
     /// request (`-4227`) that it has not processed within this many milliseconds of the
-    /// request's nonce, and never executes it later. Reads ignore the parameter, and a guarded
-    /// cancel would measure it from the original order's nonce, so neither gets it. `None`, the
-    /// default, leaves requests unchanged. (Unrelated to the local check that a supplied nonce
-    /// is recent.)
+    /// request's nonce, and never executes it later. Reads ignore the parameter, a guarded
+    /// cancel would measure it from the original order's nonce, and the Aster Chain API does
+    /// not document it, so none of them gets it. `None`, the default, leaves requests
+    /// unchanged. (Unrelated to the local check that a supplied nonce is recent.)
     pub fn with_nonce_window(mut self, milliseconds: Option<u64>) -> Result<Self> {
         if milliseconds.is_some_and(|value| !(1..=60_000).contains(&value)) {
             return Err(DcexError::InvalidInput(
@@ -424,6 +424,7 @@ impl AsterClient {
             if let Some(window) = self.nonce_window
                 && method != HttpMethod::Get
                 && !guarded_cancel
+                && !path.starts_with("/aster-chain/")
             {
                 params.push(("nonceWindow".to_string(), window.to_string()));
             }

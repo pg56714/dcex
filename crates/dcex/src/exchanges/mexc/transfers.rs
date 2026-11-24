@@ -11,6 +11,9 @@ mod account_requests {
     };
     use crate::http::HttpMethod;
 
+    /// Accounts of the user universal transfer (`/api/v3/capital/transfer`).
+    const USER_TRANSFER_ACCOUNTS: &[&str] = &["SPOT", "FUTURES", "OTC"];
+
     /// `clientTranId` is a 32-character alphanumeric string.
     fn validate_client_tran_id(params: &MexcParams) -> Result<()> {
         match params.get("clientTranId") {
@@ -123,8 +126,9 @@ mod account_requests {
                 for key in ["fromAccountType", "toAccountType", "asset", "amount"] {
                     params.required(key)?;
                 }
-                validate_enum(params, "fromAccountType", &["SPOT", "FUTURES"])?;
-                validate_enum(params, "toAccountType", &["SPOT", "FUTURES"])?;
+                // MEXC spot change log 2026-09-11: universal transfers also take OTC.
+                validate_enum(params, "fromAccountType", USER_TRANSFER_ACCOUNTS)?;
+                validate_enum(params, "toAccountType", USER_TRANSFER_ACCOUNTS)?;
                 self.spot_private(
                     HttpMethod::Post,
                     SPOT_USER_UNIVERSAL_TRANSFER,
@@ -156,8 +160,8 @@ mod account_requests {
                 ])?;
                 params.required("fromAccountType")?;
                 params.required("toAccountType")?;
-                validate_enum(params, "fromAccountType", &["SPOT", "FUTURES"])?;
-                validate_enum(params, "toAccountType", &["SPOT", "FUTURES"])?;
+                validate_enum(params, "fromAccountType", USER_TRANSFER_ACCOUNTS)?;
+                validate_enum(params, "toAccountType", USER_TRANSFER_ACCOUNTS)?;
                 validate_u64_range(params, "page", 1, u64::MAX)?;
                 validate_u64_range(params, "size", 1, 100)?;
                 self.spot_private(

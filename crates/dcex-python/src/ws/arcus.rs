@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use dcex::ws::arcus::ArcusWebSocket;
+use dcex::ws::arcus::{ArcusSubscription, ArcusWebSocket};
 
 use super::*;
 
@@ -112,37 +112,60 @@ impl PythonArcusWebSocketClient {
         })
     }
 
-    #[pyo3(signature = (channel, id=None))]
+    #[pyo3(signature = (
+        channel, id=None, account_index=None, market=None, snapshot=None,
+        n_recent_closed=None, n_fills=None
+    ))]
+    #[allow(clippy::too_many_arguments)]
     fn subscribe<'py>(
         &self,
         py: Python<'py>,
         channel: String,
         id: Option<String>,
+        account_index: Option<u8>,
+        market: Option<String>,
+        snapshot: Option<bool>,
+        n_recent_closed: Option<u32>,
+        n_fills: Option<u32>,
     ) -> PyResult<Bound<'py, PyAny>> {
+        let options = ArcusSubscription {
+            account_index,
+            market,
+            snapshot,
+            n_recent_closed,
+            n_fills,
+        };
         let client = self.client.clone();
         future_into_py(py, async move {
             client
                 .lock()
                 .await
-                .subscribe(&channel, id.as_deref())
+                .subscribe_with(&channel, id.as_deref(), &options)
                 .await
                 .map_err(to_py_runtime_error)
         })
     }
 
-    #[pyo3(signature = (channel, id=None))]
+    #[pyo3(signature = (channel, id=None, account_index=None, market=None))]
     fn unsubscribe<'py>(
         &self,
         py: Python<'py>,
         channel: String,
         id: Option<String>,
+        account_index: Option<u8>,
+        market: Option<String>,
     ) -> PyResult<Bound<'py, PyAny>> {
+        let options = ArcusSubscription {
+            account_index,
+            market,
+            ..ArcusSubscription::default()
+        };
         let client = self.client.clone();
         future_into_py(py, async move {
             client
                 .lock()
                 .await
-                .unsubscribe(&channel, id.as_deref())
+                .unsubscribe_with(&channel, id.as_deref(), &options)
                 .await
                 .map_err(to_py_runtime_error)
         })

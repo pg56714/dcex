@@ -63,8 +63,11 @@ impl BinancePrivateWebSocket {
     }
 
     /// Use an existing HTTP client, preserving its market-specific base URLs.
-    /// Margin risk covers cross-margin liability/call events; trade/account events
-    /// use SpotApiClient userDataStream.subscribe.listenToken instead.
+    /// `margin` is the dedicated margin user data stream (V2 listen key at
+    /// `wss://fstream.binance.com/private`): account, balance and order updates plus
+    /// marginLevelChange and liabilityChange. Binance migrates accounts to it gradually, and
+    /// migrated accounts get -3086 from the V1 listen key behind `margin_risk`, which streams
+    /// only cross-margin liability and margin call events from margin-stream.binance.com.
     pub fn with_profile(
         http_client: BinanceClient,
         profile: &str,
@@ -72,7 +75,7 @@ impl BinancePrivateWebSocket {
         websocket_base_url: Option<String>,
     ) -> Result<Self> {
         let default_url = match profile {
-            "futures" | "options" => FUTURES_PRIVATE_WS_BASE_URL,
+            "futures" | "options" | "margin" => FUTURES_PRIVATE_WS_BASE_URL,
             "coin_futures" => "wss://dstream.binance.com",
             "portfolio_margin" => "wss://fstream.binance.com/pm",
             "margin_risk" => "wss://margin-stream.binance.com",
@@ -132,6 +135,7 @@ impl BinancePrivateWebSocket {
             "options" => self.http_client.create_options_listen_key().await?,
             "portfolio_margin" => self.http_client.create_pm_listen_key().await?,
             "margin_risk" => self.http_client.create_margin_listen_key().await?,
+            "margin" => self.http_client.create_margin_listen_key_v2().await?,
             _ => self.http_client.create_futures_listen_key().await?,
         };
         extract_listen_key(&response)
@@ -156,6 +160,13 @@ impl BinancePrivateWebSocket {
                     .keep_alive_margin_listen_key(self.listen_key.as_deref().expect("checked key"))
                     .await?
             }
+            "margin" => {
+                self.http_client
+                    .keep_alive_margin_listen_key_v2(
+                        self.listen_key.as_deref().expect("checked key"),
+                    )
+                    .await?
+            }
             _ => self.http_client.keep_alive_futures_listen_key().await?,
         };
         Ok(())
@@ -168,6 +179,7 @@ impl BinancePrivateWebSocket {
                 "options" => self.http_client.close_options_listen_key().await?,
                 "portfolio_margin" => self.http_client.close_pm_listen_key().await?,
                 "margin_risk" => self.http_client.close_margin_listen_key().await?,
+                "margin" => self.http_client.close_margin_listen_key_v2().await?,
                 _ => self.http_client.close_futures_listen_key().await?,
             };
             self.listen_key = None;

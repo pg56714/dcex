@@ -794,6 +794,25 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             "cancel_prediction_listen_key", self._native_params(listenKey=listen_key)
         )
 
+    async def migrate_user_assets_signed(
+        self, *, user: str, nonce: int, signature: str
+    ) -> dict[str, Any] | list[Any]:
+        """
+        POST /fapi/v3/asset/migrateUser: migrate every asset with a positive available balance.
+
+        Migrations have no second confirmation; they execute on submit. The source account
+        (user) must have no open positions or orders, and a batch moves up to 300 assets.
+        Sign the URL-encoded user and nonce with the source wallet's key (EIP-712 for EVM,
+        Ed25519 for Solana), as Aster's 70_migrateUser.js demo does; this method forwards the
+        signed form unchanged. Aster's docs name the destination only as the authenticated
+        account. Keep the returned batchId for get_asset_migration_history.
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#migrate-user-assets-withdraw
+        """
+        return await self._native_private(
+            "migrate_user_assets_signed",
+            self._native_params(user=user, nonce=nonce, signature=signature),
+        )
+
     async def get_asset_migration_history(self, *, batch_id: str) -> dict[str, Any] | list[Any]:
         """Query a migration batch with the authenticated destination account."""
         return await self._native_private(

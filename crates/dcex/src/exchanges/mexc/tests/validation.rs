@@ -23,6 +23,39 @@ async fn advanced_contract_orders_reject_missing_required_fields_before_transpor
 }
 
 #[tokio::test]
+async fn universal_transfers_take_otc_and_reject_unknown_accounts() {
+    // MEXC spot change log 2026-09-11: fromAccountType/toAccountType also take OTC.
+    let transfer = |from: &str| {
+        params::MexcParams::from_pairs(vec![
+            ("fromAccountType".into(), from.into()),
+            ("toAccountType".into(), "SPOT".into()),
+            ("asset".into(), "USDT".into()),
+            ("amount".into(), "1".into()),
+        ])
+    };
+    let error = client()
+        .account_private_request("user_universal_transfer", &transfer("MARGIN"))
+        .await
+        .expect_err("unknown account type");
+    assert!(error.to_string().contains("fromAccountType"), "{error}");
+    // OTC passes validation; unit tests then stop at the transport, before any exchange.
+    let error = client()
+        .account_private_request("user_universal_transfer", &transfer("OTC"))
+        .await
+        .expect_err("no exchange in unit tests");
+    assert!(!error.to_string().contains("AccountType"), "{error}");
+    let history = params::MexcParams::from_pairs(vec![
+        ("fromAccountType".into(), "OTC".into()),
+        ("toAccountType".into(), "FUTURES".into()),
+    ]);
+    let error = client()
+        .account_private_request("get_user_universal_transfer_history", &history)
+        .await
+        .expect_err("no exchange in unit tests");
+    assert!(!error.to_string().contains("AccountType"), "{error}");
+}
+
+#[tokio::test]
 async fn multi_asset_mode_rejects_non_boolean_path_value() {
     let params = params::MexcParams::from_pairs(vec![("isMultiAssetMode".into(), "yes".into())]);
     let error = client()

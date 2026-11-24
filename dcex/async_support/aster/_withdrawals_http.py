@@ -168,3 +168,162 @@ class TradeHTTPWithdrawalsHTTP(HTTPManager):
                 userSignature=user_signature,
             ),
         )
+
+    async def withdraw_chain_perp_signed(
+        self,
+        *,
+        chain_id: int,
+        asset: str,
+        amount: str,
+        fee: str,
+        receiver: str,
+        user_nonce: str,
+        user_signature: str,
+        nonce: int,
+        user: str,
+        signature: str,
+        signature_type: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Withdraw from the Chain perp wallet to an EVM address.
+
+        API withdrawals have no second confirmation; they execute on submit. Aster rejects the API
+        signer here: as its 115_perpWithdrawEvm.js demo does, the main wallet signs the whole
+        form, nonce and user included, into signature, besides user_signature; this method
+        forwards both unchanged. signature_type is EOA (default) or SafeWallet.
+
+        POST /aster-chain/v3/perp/user-withdraw on the Chain host.
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw
+        """
+        return await self._native_private(
+            "withdraw_chain_perp_signed",
+            self._native_params(
+                chainId=chain_id,
+                asset=asset,
+                amount=amount,
+                fee=fee,
+                receiver=receiver,
+                userNonce=user_nonce,
+                signatureType=signature_type,
+                userSignature=user_signature,
+                nonce=nonce,
+                user=user,
+                signature=signature,
+            ),
+        )
+
+    async def withdraw_chain_perp_solana_signed(
+        self,
+        *,
+        chain_id: int,
+        asset: str,
+        amount: str,
+        fee: str,
+        receiver: str,
+        user_nonce: str,
+        user_signature: str,
+        nonce: int,
+        user: str,
+        signature: str,
+    ) -> Any:  # noqa: ANN401
+        """
+        Withdraw from the Chain perp wallet to a Solana address (chain_id 101).
+
+        API withdrawals have no second confirmation; they execute on submit. As Aster's
+        116_perpWithdrawSolana.js demo does, the main wallet signs the whole form and
+        user_signature is the Base58 Ed25519 authorization; both are forwarded unchanged.
+        The demo signs amount and fee without trailing zeros (1.20 as 1.2): send them as
+        signed.
+
+        POST /aster-chain/v3/perp/user-solana-withdraw on the Chain host.
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw
+        """
+        return await self._native_private(
+            "withdraw_chain_perp_solana_signed",
+            self._native_params(
+                chainId=chain_id,
+                asset=asset,
+                amount=amount,
+                fee=fee,
+                receiver=receiver,
+                userNonce=user_nonce,
+                userSignature=user_signature,
+                nonce=nonce,
+                user=user,
+                signature=signature,
+            ),
+        )
+
+    async def withdraw_chain_spot_signed(
+        self,
+        *,
+        chain_id: int,
+        asset: str,
+        amount: str,
+        fee: str,
+        receiver: str,
+        user_nonce: str,
+        user_signature: str,
+        signature_chain_id: int | None = None,
+        signature_type: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Withdraw from the Chain spot wallet to an EVM address.
+
+        API withdrawals have no second confirmation; they execute on submit. user_nonce and
+        user_signature carry the wallet's authorization and are sent verbatim; the API signer,
+        which needs withdraw permission, signs the request as Aster's 120_spotWithdrawEvm.js demo
+        does. signature_chain_id defaults to chain_id; signature_type is EOA or SafeWallet.
+
+        POST /aster-chain/v3/spot/user-withdraw on the Chain host.
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw-1
+        """
+        return await self._native_private(
+            "withdraw_chain_spot_signed",
+            self._native_params(
+                chainId=chain_id,
+                signatureChainId=signature_chain_id,
+                asset=asset,
+                amount=amount,
+                fee=fee,
+                receiver=receiver,
+                userNonce=user_nonce,
+                signatureType=signature_type,
+                userSignature=user_signature,
+            ),
+        )
+
+    async def withdraw_chain_spot_solana_signed(
+        self,
+        *,
+        chain_id: int,
+        asset: str,
+        amount: str,
+        fee: str,
+        receiver: str,
+        user_nonce: str,
+        user_signature: str,
+    ) -> Any:  # noqa: ANN401
+        """
+        Withdraw from the Chain spot wallet to a Solana address (chain_id 101).
+
+        API withdrawals have no second confirmation; they execute on submit. user_signature is the
+        wallet's Base58 Ed25519 authorization, sent verbatim; the API signer signs the request as
+        Aster's 121_spotWithdrawSolana.js demo does. The demo signs amount and fee without
+        trailing zeros (1.20 as 1.2): send them as signed.
+
+        POST /aster-chain/v3/spot/user-solana-withdraw on the Chain host.
+        Source: https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw-1
+        """
+        return await self._native_private(
+            "withdraw_chain_spot_solana_signed",
+            self._native_params(
+                chainId=chain_id,
+                asset=asset,
+                amount=amount,
+                fee=fee,
+                receiver=receiver,
+                userNonce=user_nonce,
+                userSignature=user_signature,
+            ),
+        )

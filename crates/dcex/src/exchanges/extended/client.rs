@@ -195,6 +195,21 @@ impl ExtendedClient {
             .await
     }
 
+    /// A private GET that Extended answers with `text/csv`; the CSV comes back as a JSON
+    /// string. JSON stays acceptable so error bodies still decode.
+    pub(super) async fn private_get_csv(
+        &self,
+        path: &str,
+        params: Vec<(String, String)>,
+    ) -> Result<ValidatedResponse> {
+        let accept = BTreeMap::from([(
+            "Accept".to_string(),
+            "text/csv, application/json".to_string(),
+        )]);
+        self.request(HttpMethod::Get, path, params, None, true, accept)
+            .await
+    }
+
     pub(super) async fn private_post_value(
         &self,
         path: &str,

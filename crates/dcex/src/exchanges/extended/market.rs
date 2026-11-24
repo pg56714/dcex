@@ -166,6 +166,12 @@ impl ExtendedClient {
                 self.public_get(&format!("/api/v1/info/assets/{asset}/price"), Vec::new())
                     .await
             }
+            "get_referral_link_info" => {
+                params.ensure_allowed(&["id"], &[])?;
+                params.required("id")?;
+                self.public_get(REFERRAL_LINK_INFO, params.only(&["id"]))
+                    .await
+            }
             _ => {
                 return Err(DcexError::InvalidInput(format!(
                     "unsupported Extended public method: {method_name}"

@@ -710,6 +710,48 @@
     "fields": []
   },
   {
+    "name": "close_margin_listen_key_v2",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Delete",
+    "path": "/sapi/v2/margin/listen-key",
+    "public": false,
+    "api_key": true,
+    "allowed": [],
+    "fields": []
+  },
+  {
+    "name": "keep_alive_margin_listen_key_v2",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Put",
+    "path": "/sapi/v2/margin/listen-key",
+    "public": false,
+    "api_key": true,
+    "allowed": [
+      "listenKey"
+    ],
+    "fields": [
+      {
+        "key": "listenKey",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "create_margin_listen_key_v2",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v2/margin/listen-key",
+    "public": false,
+    "api_key": true,
+    "allowed": [],
+    "fields": []
+  },
+  {
     "name": "place_margin_oto",
     "market": "BinanceMarket::Spot",
     "symbol_market": "BinanceMarket::Spot",

@@ -2879,6 +2879,24 @@ fn additional_risk_endpoints_use_documented_routes() {
             "POST",
             "/sapi/v1/margin/listen-key",
         ),
+        private(
+            "close_margin_listen_key_v2",
+            &[],
+            "DELETE",
+            "/sapi/v2/margin/listen-key",
+        ),
+        private(
+            "keep_alive_margin_listen_key_v2",
+            &[("listenKey", "listen-token")],
+            "PUT",
+            "/sapi/v2/margin/listen-key",
+        ),
+        private(
+            "create_margin_listen_key_v2",
+            &[],
+            "POST",
+            "/sapi/v2/margin/listen-key",
+        ),
         public(
             "get_spot_aggregate_trades",
             &[("product_symbol", "BTC-USDT-SPOT")],

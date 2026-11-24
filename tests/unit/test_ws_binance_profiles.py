@@ -113,6 +113,7 @@ async def test_native_subscription_and_unsubscription(
         ("options", "/eapi/v1/listenKey", "/private/ws/listen-key"),
         ("portfolio_margin", "/papi/v1/listenKey", "/pm/ws/listen-key"),
         ("margin_risk", "/sapi/v1/margin/listen-key", "/ws/listen-key"),
+        ("margin", "/sapi/v2/margin/listen-key", "/private/ws/listen-key"),
     ],
 )
 async def test_native_private_profile_lifecycle(profile: str, http_path: str, ws_path: str) -> None:
@@ -159,7 +160,7 @@ async def test_native_private_profile_lifecycle(profile: str, http_path: str, ws
         assert await client.connect() == "listen-key"
         assert (await client.recv())["e"] == "ACCOUNT_UPDATE"
         await client.keep_alive()
-        if profile == "margin_risk":
+        if profile in {"margin_risk", "margin"}:
             assert payloads[-1]["listenKey"] == "listen-key"
         await client.close()
         assert client.listen_key() is None

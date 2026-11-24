@@ -27,4 +27,24 @@ pub(super) const BUILDER_TRADES: &str = "/api/v1/builder/trades";
 pub(super) const BRIDGE_CONFIG: &str = "/api/v1/user/bridge/config";
 pub(super) const BRIDGE_QUOTE: &str = "/api/v1/user/bridge/quote";
 pub(super) const MASS_CANCEL: &str = "/api/v1/user/order/massCancel";
+
+// Referral endpoints moved under /api/v1/referrals; the request and response formats of the
+// legacy /api/v1/user/referrals/*, /api/v1/user/affiliate and /api/v1/info/referral/link
+// paths are unchanged.
+pub(super) const REFERRALS: &str = "/api/v1/referrals";
+pub(super) const REFERRAL_AFFILIATE: &str = "/api/v1/referrals/affiliate";
+pub(super) const REFERRAL_STATUS: &str = "/api/v1/referrals/status";
+pub(super) const REFERRAL_LINKS: &str = "/api/v1/referrals/links";
+pub(super) const REFERRAL_LINK_INFO: &str = "/api/v1/referrals/info/link";
+pub(super) const REFERRAL_DASHBOARD: &str = "/api/v1/referrals/dashboard";
+pub(super) const REFERRAL_USE: &str = "/api/v1/referrals/use";
+pub(super) const REFERRAL_REBATES_PERIOD_CSV: &str = "/api/v1/referrals/rebates/period/csv";
+pub(super) const REFERRAL_REBATES_USER_CSV: &str = "/api/v1/referrals/rebates/user/csv";
+pub(super) const REFERRAL_REBATES_SUBAFFILIATE_CSV: &str =
+    "/api/v1/referrals/rebates/subaffiliate/csv";
+pub(super) const REFERRAL_REBATES_LINK_CSV: &str = "/api/v1/referrals/rebates/link/csv";
+/// The referral `Period` enum.
+pub(super) const REFERRAL_PERIODS: &[&str] = &["DAY", "WEEK", "MONTH", "YEAR", "ALL"];
+/// The referral `Granularity` enum: the period one CSV row covers.
+pub(super) const REFERRAL_GRANULARITIES: &[&str] = &["DAY", "WEEK", "MONTH"];
 pub(super) const DEADMAN_SWITCH: &str = "/api/v1/user/deadmanswitch";

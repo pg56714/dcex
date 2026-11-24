@@ -1,7 +1,7 @@
 {
-  "reviewed": "2026-09-28",
+  "reviewed": "2026-11-24",
   "source": "https://api.docs.extended.exchange/",
-  "source_sha256": "0b52be116a1f74769ad49d296db9065d6de7b0896f1ffeb4ff0072e2b9e5ed8c",
+  "source_sha256": "4807de730a9f8ff36d2722738e5078afb025f354d58ca558f7887fd398f49566",
   "endpoints": [
     {
       "method": "WS",
@@ -271,43 +271,73 @@
       "method": "GET",
       "title": "Get affiliate data",
       "official_source": "https://api.docs.extended.exchange/#get-affiliate-data",
-      "path": "/api/v1/user/affiliate"
+      "path": "/api/v1/referrals/affiliate"
     },
     {
       "method": "GET",
       "title": "Get referral status",
       "official_source": "https://api.docs.extended.exchange/#get-referral-status",
-      "path": "/api/v1/user/referrals/status"
+      "path": "/api/v1/referrals/status"
     },
     {
       "method": "GET",
       "title": "Get referral links",
       "official_source": "https://api.docs.extended.exchange/#get-referral-links",
-      "path": "/api/v1/user/referrals/links"
+      "path": "/api/v1/referrals/links"
+    },
+    {
+      "method": "GET",
+      "title": "Get referral link info",
+      "official_source": "https://api.docs.extended.exchange/#get-referral-link-info",
+      "path": "/api/v1/referrals/info/link"
     },
     {
       "method": "GET",
       "title": "Get referral dashboard",
       "official_source": "https://api.docs.extended.exchange/#get-referral-dashboard",
-      "path": "/api/v1/user/referrals/dashboard"
+      "path": "/api/v1/referrals/dashboard"
+    },
+    {
+      "method": "GET",
+      "title": "Export referral rebates",
+      "official_source": "https://api.docs.extended.exchange/#export-referral-rebates",
+      "path": "/api/v1/referrals/rebates/period/csv"
+    },
+    {
+      "method": "GET",
+      "title": "Export referral rebates",
+      "official_source": "https://api.docs.extended.exchange/#export-referral-rebates",
+      "path": "/api/v1/referrals/rebates/user/csv"
+    },
+    {
+      "method": "GET",
+      "title": "Export referral rebates",
+      "official_source": "https://api.docs.extended.exchange/#export-referral-rebates",
+      "path": "/api/v1/referrals/rebates/subaffiliate/csv"
+    },
+    {
+      "method": "GET",
+      "title": "Export referral rebates",
+      "official_source": "https://api.docs.extended.exchange/#export-referral-rebates",
+      "path": "/api/v1/referrals/rebates/link/csv"
     },
     {
       "method": "POST",
       "title": "Use referral link",
       "official_source": "https://api.docs.extended.exchange/#use-referral-link",
-      "path": "/api/v1/user/referrals/use"
+      "path": "/api/v1/referrals/use"
     },
     {
       "method": "POST",
       "title": "Create referral link code",
       "official_source": "https://api.docs.extended.exchange/#create-referral-link-code",
-      "path": "/api/v1/user/referrals"
+      "path": "/api/v1/referrals"
     },
     {
       "method": "PUT",
       "title": "Update referral link code",
       "official_source": "https://api.docs.extended.exchange/#update-referral-link-code",
-      "path": "/api/v1/user/referrals"
+      "path": "/api/v1/referrals"
     },
     {
       "method": "GET",

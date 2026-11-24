@@ -1134,6 +1134,205 @@ fn remaining_vault_and_rewards_routes() {
     ]);
 }
 
+#[test]
+fn referral_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "get_affiliate_data",
+            &[],
+            "GET",
+            "/api/v1/referrals/affiliate",
+        ),
+        private(
+            "get_referral_status",
+            &[],
+            "GET",
+            "/api/v1/referrals/status",
+        ),
+        private("get_referral_links", &[], "GET", "/api/v1/referrals/links"),
+        public(
+            "get_referral_link_info",
+            &[("id", "ABC")],
+            "GET",
+            "/api/v1/referrals/info/link?id=ABC",
+        ),
+        private(
+            "get_referral_dashboard",
+            &[("period", "MONTH")],
+            "GET",
+            "/api/v1/referrals/dashboard?period=MONTH",
+        ),
+        private(
+            "export_referral_rebates_by_period",
+            &[
+                ("period", "YEAR"),
+                ("granularity", "WEEK"),
+                ("links", "ABC"),
+                ("links", "XYZ"),
+            ],
+            "GET",
+            "/api/v1/referrals/rebates/period/csv?period=YEAR&granularity=WEEK&links=ABC&links=XYZ",
+        ),
+        private(
+            "export_referral_rebates_by_user",
+            &[
+                ("period", "ALL"),
+                ("subaffiliates", "42"),
+                ("subaffiliates", "43"),
+            ],
+            "GET",
+            "/api/v1/referrals/rebates/user/csv?period=ALL&subaffiliates=42&subaffiliates=43",
+        ),
+        private(
+            "export_referral_rebates_by_subaffiliate",
+            &[("period", "DAY")],
+            "GET",
+            "/api/v1/referrals/rebates/subaffiliate/csv?period=DAY",
+        ),
+        private(
+            "export_referral_rebates_by_link",
+            &[("period", "WEEK"), ("links", "ABC")],
+            "GET",
+            "/api/v1/referrals/rebates/link/csv?period=WEEK&links=ABC",
+        ),
+        private(
+            "use_referral_code",
+            &[("code", "ABC")],
+            "POST",
+            "/api/v1/referrals/use",
+        ),
+        private(
+            "create_referral_code",
+            &[("id", "ABC"), ("isDefault", "true")],
+            "POST",
+            "/api/v1/referrals",
+        ),
+        private(
+            "update_referral_code",
+            &[
+                ("id", "ABC"),
+                ("isDefault", "false"),
+                ("hiddenAtUi", "true"),
+            ],
+            "PUT",
+            "/api/v1/referrals",
+        ),
+    ]);
+}
+
+#[test]
+fn referral_code_bodies_carry_the_documented_fields() {
+    for (name, params, expected) in [
+        (
+            "create_referral_code",
+            &[("id", "ABC"), ("isDefault", "true"), ("label", "My link")][..],
+            json!({"id": "ABC", "isDefault": true, "label": "My link"}),
+        ),
+        (
+            "update_referral_code",
+            &[
+                ("id", "ABC"),
+                ("isDefault", "false"),
+                ("hiddenAtUi", "true"),
+            ][..],
+            json!({"id": "ABC", "isDefault": false, "hiddenAtUi": true}),
+        ),
+    ] {
+        let (result, requests) = run(Kind::Private, name, pairs(params));
+        result.expect(name);
+        let sent: Value = serde_json::from_str(body(&requests[0])).expect("JSON body");
+        assert_eq!(sent, expected, "{name}");
+    }
+}
+
+#[test]
+fn referral_rebate_exports_ask_for_csv() {
+    // The exports answer text/csv; JSON stays acceptable for error bodies.
+    let (result, requests) = run(
+        Kind::Private,
+        "export_referral_rebates_by_link",
+        pairs(&[("period", "WEEK")]),
+    );
+    result.expect("export");
+    let head = requests[0].to_ascii_lowercase();
+    assert!(
+        head.contains("accept: text/csv, application/json"),
+        "{head}"
+    );
+}
+
+#[test]
+fn referral_requests_outside_the_documented_contract_are_rejected() {
+    for (kind, name, params) in [
+        // Create requires isDefault; update also requires hiddenAtUi and takes no label.
+        (Kind::Private, "create_referral_code", &[("id", "ABC")][..]),
+        (
+            Kind::Private,
+            "update_referral_code",
+            &[("id", "ABC"), ("isDefault", "true")][..],
+        ),
+        (
+            Kind::Private,
+            "update_referral_code",
+            &[
+                ("id", "ABC"),
+                ("isDefault", "true"),
+                ("hiddenAtUi", "false"),
+                ("label", "x"),
+            ][..],
+        ),
+        // Period and granularity are enums, and only the period export takes granularity.
+        (
+            Kind::Private,
+            "get_referral_dashboard",
+            &[("period", "HOUR")][..],
+        ),
+        (
+            Kind::Private,
+            "export_referral_rebates_by_period",
+            &[("period", "WEEK")][..],
+        ),
+        (
+            Kind::Private,
+            "export_referral_rebates_by_period",
+            &[("period", "WEEK"), ("granularity", "YEAR")][..],
+        ),
+        (
+            Kind::Private,
+            "export_referral_rebates_by_user",
+            &[("period", "WEEK"), ("granularity", "DAY")][..],
+        ),
+        // The filters cannot be combined, and each export takes only its own.
+        (
+            Kind::Private,
+            "export_referral_rebates_by_user",
+            &[
+                ("period", "WEEK"),
+                ("links", "ABC"),
+                ("subaffiliates", "42"),
+            ][..],
+        ),
+        (
+            Kind::Private,
+            "export_referral_rebates_by_subaffiliate",
+            &[("period", "WEEK"), ("links", "ABC")][..],
+        ),
+        (
+            Kind::Private,
+            "export_referral_rebates_by_link",
+            &[("period", "WEEK"), ("subaffiliates", "42")][..],
+        ),
+        (
+            Kind::Private,
+            "export_referral_rebates_by_subaffiliate",
+            &[("period", "WEEK"), ("subaffiliates", "abc")][..],
+        ),
+        (Kind::Public, "get_referral_link_info", &[][..]),
+    ] {
+        assert_rejected_offline(kind, name, pairs(params));
+    }
+}
+
 #[tokio::test]
 async fn every_typed_wrapper_reaches_dispatch() {
     // The typed Rust methods must reach the same dispatch Python calls by name.

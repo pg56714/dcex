@@ -766,7 +766,8 @@ pub(in crate::exchanges::aster) fn validate_private_params(
         }
         "get_referral_invitee_info" => {
             params.ensure_allowed(&["address"], &[])?;
-            let address = params.required("address")?.trim();
+            // Checked as sent: the request forwards the value untrimmed.
+            let address = params.required("address")?;
             let evm = address
                 .strip_prefix("0x")
                 .is_some_and(|hex| hex.len() == 40 && hex.bytes().all(|b| b.is_ascii_hexdigit()));

@@ -13,6 +13,32 @@ pub struct ArcusWebSocket {
     connection: WebSocketConnection,
 }
 
+/// Channels scoped to an address, which take `accountIndex` (subaccount 0-9, default 0).
+const ACCOUNT_CHANNELS: &[&str] = &[
+    "account",
+    "positions",
+    "spotPositions",
+    "orders",
+    "userFills",
+    "spotFills",
+    "funding",
+    "accountTransferUpdates",
+    "accountAttributeUpdates",
+    "settleLoanResults",
+];
+
+/// Optional fields of an Arcus subscription. `account_index` and `market` are part of the
+/// subscription's identity, so an unsubscribe repeats them; `snapshot`, `n_recent_closed`
+/// (orders) and `n_fills` (userFills, 1-500) apply to subscribing only.
+#[derive(Clone, Debug, Default)]
+pub struct ArcusSubscription {
+    pub account_index: Option<u8>,
+    pub market: Option<String>,
+    pub snapshot: Option<bool>,
+    pub n_recent_closed: Option<u32>,
+    pub n_fills: Option<u32>,
+}
+
 impl ArcusWebSocket {
     pub fn set_product_table(
         &mut self,
@@ -92,11 +118,38 @@ impl ArcusWebSocket {
     }
 
     pub async fn subscribe(&mut self, channel: &str, id: Option<&str>) -> Result<()> {
-        self.send_subscription("subscribe", channel, id).await
+        self.subscribe_with(channel, id, &ArcusSubscription::default())
+            .await
     }
 
     pub async fn unsubscribe(&mut self, channel: &str, id: Option<&str>) -> Result<()> {
-        self.send_subscription("unsubscribe", channel, id).await
+        self.unsubscribe_with(channel, id, &ArcusSubscription::default())
+            .await
+    }
+
+    /// Subscribe with optional fields: `account_index` and `snapshot` on account channels,
+    /// `market` on positions, orders and userFills, `n_recent_closed` on orders and
+    /// `n_fills` on userFills.
+    pub async fn subscribe_with(
+        &mut self,
+        channel: &str,
+        id: Option<&str>,
+        options: &ArcusSubscription,
+    ) -> Result<()> {
+        self.send_subscription("subscribe", channel, id, options)
+            .await
+    }
+
+    /// Unsubscribe; repeat the `account_index` and `market` the subscription used, or Arcus
+    /// drops only the subaccount-0 (or unfiltered) subscription.
+    pub async fn unsubscribe_with(
+        &mut self,
+        channel: &str,
+        id: Option<&str>,
+        options: &ArcusSubscription,
+    ) -> Result<()> {
+        self.send_subscription("unsubscribe", channel, id, options)
+            .await
     }
 
     async fn send_subscription(
@@ -104,6 +157,7 @@ impl ArcusWebSocket {
         action: &str,
         channel: &str,
         id: Option<&str>,
+        options: &ArcusSubscription,
     ) -> Result<()> {
         let required_id = match channel {
             "l2Orderbook"
@@ -144,17 +198,7 @@ impl ArcusWebSocket {
             )));
         }
         let resolved = if matches!(channel, "l2Orderbook" | "bbo" | "trades") {
-            id.map(|symbol| {
-                self.product_table.as_ref().map_or_else(
-                    || Ok(symbol.to_string()),
-                    |table| {
-                        table
-                            .resolve_symbol("arcus", symbol, Some("swap"), None)
-                            .map(|row| row.exchange_symbol.clone())
-                    },
-                )
-            })
-            .transpose()?
+            id.map(|symbol| self.market_symbol(symbol)).transpose()?
         } else {
             id.map(str::to_string)
         };
@@ -163,7 +207,74 @@ impl ArcusWebSocket {
         if let Some(id) = id {
             payload["id"] = Value::String(id.to_string());
         }
+        self.add_options(action, channel, options, &mut payload)?;
         self.connection.send_json(&payload).await
+    }
+
+    /// A market display name, resolved through the product table when one is loaded.
+    fn market_symbol(&self, symbol: &str) -> Result<String> {
+        match &self.product_table {
+            Some(table) => table
+                .resolve_symbol("arcus", symbol, Some("swap"), None)
+                .map(|row| row.exchange_symbol.clone()),
+            None => Ok(symbol.to_string()),
+        }
+    }
+
+    /// The optional fields the channel's page documents; anything else fails before sending.
+    fn add_options(
+        &self,
+        action: &str,
+        channel: &str,
+        options: &ArcusSubscription,
+        payload: &mut Value,
+    ) -> Result<()> {
+        let unsupported = |field: &str| {
+            DcexError::InvalidInput(format!("Arcus {action} {channel} does not take {field}"))
+        };
+        let account = ACCOUNT_CHANNELS.contains(&channel);
+        let subscribing = action == "subscribe";
+        if let Some(index) = options.account_index {
+            if !account {
+                return Err(unsupported("accountIndex"));
+            }
+            if index > 9 {
+                return Err(DcexError::InvalidInput(
+                    "Arcus accountIndex must be a subaccount from 0 to 9".into(),
+                ));
+            }
+            payload["accountIndex"] = index.into();
+        }
+        if let Some(market) = &options.market {
+            if !matches!(channel, "positions" | "orders" | "userFills") {
+                return Err(unsupported("market"));
+            }
+            payload["market"] = self.market_symbol(market)?.into();
+        }
+        if let Some(snapshot) = options.snapshot {
+            if !subscribing || !account || channel == "settleLoanResults" {
+                return Err(unsupported("snapshot"));
+            }
+            payload["snapshot"] = snapshot.into();
+        }
+        if let Some(count) = options.n_recent_closed {
+            if !subscribing || channel != "orders" || count == 0 {
+                return Err(unsupported("nRecentClosed"));
+            }
+            payload["nRecentClosed"] = count.into();
+        }
+        if let Some(count) = options.n_fills {
+            if !subscribing || channel != "userFills" {
+                return Err(unsupported("nFills"));
+            }
+            if !(1..=500).contains(&count) {
+                return Err(DcexError::InvalidInput(
+                    "Arcus userFills nFills must be 1 to 500".into(),
+                ));
+            }
+            payload["nFills"] = count.into();
+        }
+        Ok(())
     }
 
     pub async fn recv_bytes(&mut self) -> Result<Vec<u8>> {
@@ -283,5 +394,134 @@ mod tests {
         let mut client = ArcusWebSocket::new(false, Duration::from_secs(1)).unwrap();
         assert!(client.subscribe("orders", None).await.is_err());
         assert!(client.subscribe("unknown", Some("BTC-USD")).await.is_err());
+        let rejected = [
+            (
+                "subscribe",
+                "orders",
+                ArcusSubscription {
+                    account_index: Some(10),
+                    ..Default::default()
+                },
+            ),
+            (
+                "subscribe",
+                "l2Orderbook",
+                ArcusSubscription {
+                    account_index: Some(1),
+                    ..Default::default()
+                },
+            ),
+            (
+                "subscribe",
+                "account",
+                ArcusSubscription {
+                    market: Some("BTC-USD".into()),
+                    ..Default::default()
+                },
+            ),
+            (
+                "subscribe",
+                "settleLoanResults",
+                ArcusSubscription {
+                    snapshot: Some(false),
+                    ..Default::default()
+                },
+            ),
+            (
+                "unsubscribe",
+                "orders",
+                ArcusSubscription {
+                    snapshot: Some(false),
+                    ..Default::default()
+                },
+            ),
+            (
+                "subscribe",
+                "userFills",
+                ArcusSubscription {
+                    n_fills: Some(501),
+                    ..Default::default()
+                },
+            ),
+            (
+                "subscribe",
+                "positions",
+                ArcusSubscription {
+                    n_fills: Some(10),
+                    ..Default::default()
+                },
+            ),
+            (
+                "subscribe",
+                "orders",
+                ArcusSubscription {
+                    n_recent_closed: Some(0),
+                    ..Default::default()
+                },
+            ),
+        ];
+        for (action, channel, options) in rejected {
+            let result = if action == "subscribe" {
+                client
+                    .subscribe_with(channel, Some("0xabc"), &options)
+                    .await
+            } else {
+                client
+                    .unsubscribe_with(channel, Some("0xabc"), &options)
+                    .await
+            };
+            assert!(result.is_err(), "{action} {channel} {options:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn account_subscriptions_carry_subaccount_and_filters() {
+        let mut peer = crate::ws::test_peer::TestPeer::start().await;
+        let mut client =
+            ArcusWebSocket::with_url(peer.url.clone(), Duration::from_secs(5)).unwrap();
+        client.connect().await.unwrap();
+        let orders = ArcusSubscription {
+            account_index: Some(3),
+            market: Some("BTC-USD".into()),
+            snapshot: Some(false),
+            n_recent_closed: Some(10),
+            n_fills: None,
+        };
+        client
+            .subscribe_with("orders", Some("0xabc"), &orders)
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "subscribe", "channel": "orders", "id": "0xabc", "accountIndex": 3,
+                   "market": "BTC-USD", "snapshot": false, "nRecentClosed": 10})
+        );
+        let fills = ArcusSubscription {
+            n_fills: Some(500),
+            ..Default::default()
+        };
+        client
+            .subscribe_with("userFills", Some("0xabc"), &fills)
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "subscribe", "channel": "userFills", "id": "0xabc", "nFills": 500})
+        );
+        // The unsubscribe repeats the subscription's identity: subaccount and market.
+        let identity = ArcusSubscription {
+            account_index: Some(3),
+            market: Some("BTC-USD".into()),
+            ..Default::default()
+        };
+        client
+            .unsubscribe_with("orders", Some("0xabc"), &identity)
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "unsubscribe", "channel": "orders", "id": "0xabc", "accountIndex": 3,
+                   "market": "BTC-USD"})
+        );
     }
 }

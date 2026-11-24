@@ -188,6 +188,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
     ];
     private [
         get_asset_migration_history(batch_id => "batchId"),
+        /// Asset migrations have no second confirmation; they execute on submit.
+        migrate_user_assets_signed(user => "user", nonce => "nonce", signature => "signature"),
     ];
 }
 
@@ -227,6 +229,30 @@ mod business_methods {
             get_chain_batch_transfer_history(),
             /// API transfers have no second confirmation; they execute on submit.
             create_chain_batch_transfer_signed(client_tran_id => "clientTranId", items => "items", nonce => "nonce", user => "user", signature => "signature"),
+            get_chain_account_status(),
+            set_chain_account_status(status => "status"),
+            /// API transfers have no second confirmation; they execute on submit.
+            create_chain_transfer_signed(asset => "asset", amount => "amount", to_address => "toAddress", nonce => "nonce", user => "user", signature => "signature"),
+            get_chain_staking_account_status(),
+            get_chain_my_staking(),
+            get_chain_claimable_rewards(),
+            create_chain_staking_signed(validator_address => "validatorAddress", stake_amount => "stakeAmount", period_code => "periodCode", nonce => "nonce", user => "user", signature => "signature"),
+            deposit_chain_stake_signed(validator_address => "validatorAddress", stake_amount => "stakeAmount", nonce => "nonce", user => "user", signature => "signature"),
+            update_chain_staking_lock_period_signed(period_code => "periodCode", nonce => "nonce", user => "user", signature => "signature"),
+            claim_chain_staking_rewards_signed(requested_amount => "requestedAmount", nonce => "nonce", user => "user", signature => "signature"),
+            get_chain_spot_deposit_address(),
+            /// API withdrawals and external transfers have no second confirmation; they execute on submit.
+            withdraw_chain_perp_signed(chain_id => "chainId", asset => "asset", amount => "amount", fee => "fee", receiver => "receiver", user_nonce => "userNonce", user_signature => "userSignature", nonce => "nonce", user => "user", signature => "signature"),
+            /// API withdrawals and external transfers have no second confirmation; they execute on submit.
+            withdraw_chain_perp_solana_signed(chain_id => "chainId", asset => "asset", amount => "amount", fee => "fee", receiver => "receiver", user_nonce => "userNonce", user_signature => "userSignature", nonce => "nonce", user => "user", signature => "signature"),
+            get_chain_perp_withdraw_info(),
+            get_chain_perp_deposit_withdraw_history(),
+            transfer_chain_perp_wallet(asset => "asset", amount => "amount", client_tran_id => "clientTranId", kind_type => "kindType"),
+            transfer_chain_spot_wallet(asset => "asset", amount => "amount", client_tran_id => "clientTranId", kind_type => "kindType"),
+            /// API withdrawals and external transfers have no second confirmation; they execute on submit.
+            withdraw_chain_spot_signed(chain_id => "chainId", asset => "asset", amount => "amount", fee => "fee", receiver => "receiver", user_nonce => "userNonce", user_signature => "userSignature"),
+            /// API withdrawals and external transfers have no second confirmation; they execute on submit.
+            withdraw_chain_spot_solana_signed(chain_id => "chainId", asset => "asset", amount => "amount", fee => "fee", receiver => "receiver", user_nonce => "userNonce", user_signature => "userSignature"),
             /// API withdrawals and external transfers have no second confirmation; they execute on submit.
             withdraw_futures_solana_signed(chain_id => "chainId", asset => "asset", amount => "amount", fee => "fee", receiver => "receiver"),
         ];

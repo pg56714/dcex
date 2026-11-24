@@ -2,16 +2,15 @@
   "reviewed": "2026-09-30",
   "source_file": "dcex 端點覆蓋表.html",
   "source_sha256": "6479d7c578f35b2bd9b6a243c37b239dbea399f17054dbecd1edfe98ffd92e07",
-  "row_count": 4475,
+  "row_count": 4483,
   "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; no pending rows remain. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
   "counts": {
-    "protocol": 351,
-    "partial": 1,
-    "implemented": 3159,
+    "protocol": 352,
+    "implemented": 3187,
     "superseded": 843,
     "unavailable": 82,
     "unverified": 9,
-    "blocked": 30
+    "blocked": 10
   },
   "rows": [
     {
@@ -355,14 +354,12 @@
       "category": "WebSocket coverage",
       "endpoint": "Margin user data (margin-stream.binance.com, /sapi/v1/margin/listen-key)",
       "source_status": "missing",
-      "status": "partial",
+      "status": "protocol",
       "rust": true,
       "python_sync": null,
       "python_async": true,
-      "methods": [
-        "subscribe_user_data_listen_token"
-      ],
-      "note": "Cross-margin risk listen-key lifecycle is supported. Trade/account events can use SpotApiClient.subscribe_user_data_listen_token with a caller-provided token. REST POST /sapi/v1/userListenToken is not wrapped: the current official page omits an explicit authentication/signature specification and the official SDK has no matching implementation.",
+      "methods": [],
+      "note": "The dedicated margin user data stream (V2, margin trading change log 2026-09-25, effective 2026-10-14) is supported: PrivateClient profile margin creates, refreshes and closes the /sapi/v2/margin/listen-key key and streams account, balance and order updates plus marginLevelChange and liabilityChange at wss://fstream.binance.com/private/ws/<listenKey>. Profile margin_risk keeps the V1 listen key and margin-stream.binance.com liability and margin call events for accounts Binance has not migrated. POST /sapi/v1/userListenToken stays blocked (row 3588); migrated accounts get -3086 from it.",
       "evidence": [
         "crates/dcex/src/exchanges/binance/websocket",
         "crates/dcex/src/exchanges/binance/websocket/api_schema.rs",
@@ -10515,7 +10512,7 @@
       "methods": [
         "close_margin_listen_key"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Binance migrates margin accounts to the V2 listen key (/sapi/v2/margin/listen-key); migrated or new accounts get -3086 here.",
       "evidence": [
         "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
         "tests/unit/test_binance_risk_endpoints.py"
@@ -10539,7 +10536,7 @@
       "methods": [
         "create_margin_listen_key"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Binance migrates margin accounts to the V2 listen key (/sapi/v2/margin/listen-key); migrated or new accounts get -3086 here.",
       "evidence": [
         "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
         "tests/unit/test_binance_risk_endpoints.py"
@@ -10563,7 +10560,7 @@
       "methods": [
         "keep_alive_margin_listen_key"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Binance migrates margin accounts to the V2 listen key (/sapi/v2/margin/listen-key); migrated or new accounts get -3086 here.",
       "evidence": [
         "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
         "tests/unit/test_binance_risk_endpoints.py"
@@ -63201,13 +63198,18 @@
       "category": "Futures/Account",
       "endpoint": "POST /fapi/v3/asset/migrateUser",
       "source_status": "missing",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "migrateUser requires a source-wallet signature but the official V3 page does not define a complete EIP-712 domain, typed fields and signing example for this operation. Verify those with an official migration SDK/vector before implementation.",
-      "evidence": [],
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "migrate_user_assets_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo/70_migrateUser.js establishes the signing: the source wallet signs the URL-encoded user and nonce (EIP-712 Message{msg}), and the form carries user, nonce and signature only. dcex forwards the caller-signed form unchanged to the futures host; verified offline in Rust and Python sync/async. Aster's docs name the destination only as the authenticated account. Not tested with a live account; migrations execute on submit.",
+      "evidence": [
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/funding.rs"
+      ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#migrate-user-assets-withdraw",
       "http_method": "POST",
       "path": "/fapi/v3/asset/migrateUser"
@@ -65078,7 +65080,7 @@
       "exchange": "extended",
       "kind": "REST",
       "category": "Referral",
-      "endpoint": "GET /api/v1/user/affiliate",
+      "endpoint": "GET /api/v1/referrals/affiliate",
       "source_status": "missing",
       "status": "implemented",
       "rust": true,
@@ -65087,12 +65089,13 @@
       "methods": [
         "get_affiliate_data"
       ],
-      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28).",
+      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28). Extended moved the referral endpoints to /api/v1/referrals (Referrals section, docs reviewed 2026-11-24; formats unchanged), and dcex sends the new path.",
       "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
         "tests/unit/test_extended_endpoint_coverage.py"
       ],
       "official_source": "https://api.docs.extended.exchange/#get-affiliate-data",
-      "path": "/api/v1/user/affiliate",
+      "path": "/api/v1/referrals/affiliate",
       "http_method": "GET"
     },
     {
@@ -72856,7 +72859,7 @@
       "exchange": "extended",
       "kind": "REST",
       "category": "Referral",
-      "endpoint": "GET /api/v1/user/referrals/status",
+      "endpoint": "GET /api/v1/referrals/status",
       "source_status": "missing",
       "status": "implemented",
       "rust": true,
@@ -72865,12 +72868,13 @@
       "methods": [
         "get_referral_status"
       ],
-      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28).",
+      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28). Extended moved the referral endpoints to /api/v1/referrals (Referrals section, docs reviewed 2026-11-24; formats unchanged), and dcex sends the new path.",
       "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
         "tests/unit/test_extended_endpoint_coverage.py"
       ],
       "official_source": "https://api.docs.extended.exchange/#get-referral-status",
-      "path": "/api/v1/user/referrals/status",
+      "path": "/api/v1/referrals/status",
       "http_method": "GET"
     },
     {
@@ -72879,7 +72883,7 @@
       "exchange": "extended",
       "kind": "REST",
       "category": "Referral",
-      "endpoint": "GET /api/v1/user/referrals/links",
+      "endpoint": "GET /api/v1/referrals/links",
       "source_status": "missing",
       "status": "implemented",
       "rust": true,
@@ -72888,12 +72892,13 @@
       "methods": [
         "get_referral_links"
       ],
-      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28).",
+      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28). Extended moved the referral endpoints to /api/v1/referrals (Referrals section, docs reviewed 2026-11-24; formats unchanged), and dcex sends the new path.",
       "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
         "tests/unit/test_extended_endpoint_coverage.py"
       ],
       "official_source": "https://api.docs.extended.exchange/#get-referral-links",
-      "path": "/api/v1/user/referrals/links",
+      "path": "/api/v1/referrals/links",
       "http_method": "GET"
     },
     {
@@ -72902,7 +72907,7 @@
       "exchange": "extended",
       "kind": "REST",
       "category": "Referral",
-      "endpoint": "GET /api/v1/user/referrals/dashboard",
+      "endpoint": "GET /api/v1/referrals/dashboard",
       "source_status": "missing",
       "status": "implemented",
       "rust": true,
@@ -72911,12 +72916,13 @@
       "methods": [
         "get_referral_dashboard"
       ],
-      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28).",
+      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28). Extended moved the referral endpoints to /api/v1/referrals (Referrals section, docs reviewed 2026-11-24; formats unchanged), and dcex sends the new path. period is checked against DAY, WEEK, MONTH, YEAR and ALL.",
       "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
         "tests/unit/test_extended_endpoint_coverage.py"
       ],
       "official_source": "https://api.docs.extended.exchange/#get-referral-dashboard",
-      "path": "/api/v1/user/referrals/dashboard",
+      "path": "/api/v1/referrals/dashboard",
       "http_method": "GET"
     },
     {
@@ -72925,7 +72931,7 @@
       "exchange": "extended",
       "kind": "REST",
       "category": "Referral",
-      "endpoint": "POST /api/v1/user/referrals/use",
+      "endpoint": "POST /api/v1/referrals/use",
       "source_status": "missing",
       "status": "implemented",
       "rust": true,
@@ -72934,12 +72940,13 @@
       "methods": [
         "use_referral_code"
       ],
-      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28).",
+      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28). Extended moved the referral endpoints to /api/v1/referrals (Referrals section, docs reviewed 2026-11-24; formats unchanged), and dcex sends the new path.",
       "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
         "tests/unit/test_extended_endpoint_coverage.py"
       ],
       "official_source": "https://api.docs.extended.exchange/#use-referral-link",
-      "path": "/api/v1/user/referrals/use",
+      "path": "/api/v1/referrals/use",
       "http_method": "POST"
     },
     {
@@ -72948,7 +72955,7 @@
       "exchange": "extended",
       "kind": "REST",
       "category": "Referral",
-      "endpoint": "POST /api/v1/user/referrals",
+      "endpoint": "POST /api/v1/referrals",
       "source_status": "missing",
       "status": "implemented",
       "rust": true,
@@ -72957,12 +72964,13 @@
       "methods": [
         "create_referral_code"
       ],
-      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28).",
+      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28). Extended moved the referral endpoints to /api/v1/referrals (Referrals section, docs reviewed 2026-11-24; formats unchanged), and dcex sends the new path. The body takes id and isDefault (required), label and hiddenAtUi.",
       "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
         "tests/unit/test_extended_endpoint_coverage.py"
       ],
       "official_source": "https://api.docs.extended.exchange/#create-referral-link-code",
-      "path": "/api/v1/user/referrals",
+      "path": "/api/v1/referrals",
       "http_method": "POST"
     },
     {
@@ -72971,7 +72979,7 @@
       "exchange": "extended",
       "kind": "REST",
       "category": "Referral",
-      "endpoint": "PUT /api/v1/user/referrals",
+      "endpoint": "PUT /api/v1/referrals",
       "source_status": "missing",
       "status": "implemented",
       "rust": true,
@@ -72980,12 +72988,13 @@
       "methods": [
         "update_referral_code"
       ],
-      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28).",
+      "note": "Implemented in Rust and Python sync/async; full request routing and payload verified offline (2026-09-28). Extended moved the referral endpoints to /api/v1/referrals (Referrals section, docs reviewed 2026-11-24; formats unchanged), and dcex sends the new path. The body takes id, isDefault and hiddenAtUi, all required.",
       "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
         "tests/unit/test_extended_endpoint_coverage.py"
       ],
       "official_source": "https://api.docs.extended.exchange/#update-referral-link-code",
-      "path": "/api/v1/user/referrals",
+      "path": "/api/v1/referrals",
       "http_method": "PUT"
     },
     {
@@ -77403,14 +77412,17 @@
       "category": "Official documentation inventory",
       "endpoint": "GET /aster-chain/v3/account/status",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_chain_account_status"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-account-status-user_data"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-account-status-user_data",
       "http_method": "GET",
@@ -77425,14 +77437,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/account/modify-status",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "set_chain_account_status"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#modify-account-status-trade"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#modify-account-status-trade",
       "http_method": "POST",
@@ -77447,14 +77462,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/transfer",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_chain_transfer_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: the main wallet signs the whole form (EIP-712) and dcex forwards it unchanged. Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account. API withdrawals and transfers execute on submit.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#transfer-to-address-withdraw"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#transfer-to-address-withdraw",
       "http_method": "POST",
@@ -77469,14 +77487,17 @@
       "category": "Official documentation inventory",
       "endpoint": "GET /aster-chain/v3/staking/stakeAccountStatus",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_chain_staking_account_status"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-staking-account-status-user_data"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-staking-account-status-user_data",
       "http_method": "GET",
@@ -77491,14 +77512,17 @@
       "category": "Official documentation inventory",
       "endpoint": "GET /aster-chain/v3/staking/myStaking",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_chain_my_staking"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-my-staking-user_data"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-my-staking-user_data",
       "http_method": "GET",
@@ -77513,14 +77537,17 @@
       "category": "Official documentation inventory",
       "endpoint": "GET /aster-chain/v3/staking/claimableRewards",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_chain_claimable_rewards"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-claimable-rewards-user_data"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-claimable-rewards-user_data",
       "http_method": "GET",
@@ -77535,14 +77562,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/staking/create",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_chain_staking_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: the main wallet signs the whole form (EIP-712) and dcex forwards it unchanged. Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#create-staking-trade"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#create-staking-trade",
       "http_method": "POST",
@@ -77557,14 +77587,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/staking/deposit",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "deposit_chain_stake_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: the main wallet signs the whole form (EIP-712) and dcex forwards it unchanged. Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#deposit-stake-trade"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#deposit-stake-trade",
       "http_method": "POST",
@@ -77579,14 +77612,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/staking/updateLockPeriod",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "update_chain_staking_lock_period_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: the main wallet signs the whole form (EIP-712) and dcex forwards it unchanged. Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#update-lock-period-trade"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#update-lock-period-trade",
       "http_method": "POST",
@@ -77601,14 +77637,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/staking/claimRewards",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "claim_chain_staking_rewards_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: the main wallet signs the whole form (EIP-712) and dcex forwards it unchanged. Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#claim-rewards-trade"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#claim-rewards-trade",
       "http_method": "POST",
@@ -77648,14 +77687,17 @@
       "category": "Official documentation inventory",
       "endpoint": "GET /aster-chain/v3/spot/user-deposit-address",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific table identifies user data or wallet withdrawal, but does not define outer request authentication/account binding. A withdrawal userSignature is not a documented replacement for API authentication. Requires the chainapi authentication and, where applicable, wallet-signature contract.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_chain_spot_deposit_address"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-user-deposit-address-user_data"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-user-deposit-address-user_data",
       "http_method": "GET",
@@ -77670,14 +77712,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/perp/user-withdraw",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific table identifies user data or wallet withdrawal, but does not define outer request authentication/account binding. A withdrawal userSignature is not a documented replacement for API authentication. Requires the chainapi authentication and, where applicable, wallet-signature contract.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "withdraw_chain_perp_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: the main wallet signs the whole form (EIP-712) and dcex forwards it unchanged. Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account. API withdrawals and transfers execute on submit.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw",
       "http_method": "POST",
@@ -77692,14 +77737,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/perp/user-solana-withdraw",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific table identifies user data or wallet withdrawal, but does not define outer request authentication/account binding. A withdrawal userSignature is not a documented replacement for API authentication. Requires the chainapi authentication and, where applicable, wallet-signature contract.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "withdraw_chain_perp_solana_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: the main wallet signs the whole form (EIP-712) and dcex forwards it unchanged. Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account. API withdrawals and transfers execute on submit.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw",
       "http_method": "POST",
@@ -77714,14 +77762,17 @@
       "category": "Official documentation inventory",
       "endpoint": "GET /aster-chain/v3/perp/user-withdraw-info",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific table identifies user data or wallet withdrawal, but does not define outer request authentication/account binding. A withdrawal userSignature is not a documented replacement for API authentication. Requires the chainapi authentication and, where applicable, wallet-signature contract.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_chain_perp_withdraw_info"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-withdraw-info-user_data"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#get-withdraw-info-user_data",
       "http_method": "GET",
@@ -77736,14 +77787,17 @@
       "category": "Official documentation inventory",
       "endpoint": "GET /aster-chain/v3/perp/deposit-withdraw-history",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific table identifies user data or wallet withdrawal, but does not define outer request authentication/account binding. A withdrawal userSignature is not a documented replacement for API authentication. Requires the chainapi authentication and, where applicable, wallet-signature contract.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_chain_perp_deposit_withdraw_history"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#depositwithdraw-history-user_data"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#depositwithdraw-history-user_data",
       "http_method": "GET",
@@ -77758,14 +77812,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/perp/wallet/transfer",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "transfer_chain_perp_wallet"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account. API withdrawals and transfers execute on submit.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#wallet-transfer-trade"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#wallet-transfer-trade",
       "http_method": "POST",
@@ -77780,14 +77837,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/spot/user-withdraw",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific table identifies user data or wallet withdrawal, but does not define outer request authentication/account binding. A withdrawal userSignature is not a documented replacement for API authentication. Requires the chainapi authentication and, where applicable, wallet-signature contract.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "withdraw_chain_spot_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account. API withdrawals and transfers execute on submit.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw",
       "http_method": "POST",
@@ -77802,14 +77862,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/spot/user-solana-withdraw",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific table identifies user data or wallet withdrawal, but does not define outer request authentication/account binding. A withdrawal userSignature is not a documented replacement for API authentication. Requires the chainapi authentication and, where applicable, wallet-signature contract.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "withdraw_chain_spot_solana_signed"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account. API withdrawals and transfers execute on submit.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw",
       "http_method": "POST",
@@ -77824,14 +77887,17 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /aster-chain/v3/spot/wallet/transfer",
       "source_status": "official inventory",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "The Chain-specific parameter table requires an EIP-712 signature but omits its domain, typed message and canonical payload encoding. The fapi/sapi V3 demo does not establish that its signing contract applies to chainapi. Requires an official Chain signing specification or test vector.",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "transfer_chain_spot_wallet"
+      ],
+      "note": "Added 2026-11-23. Aster's official asterdex/API-demo futures-v3-demo file for this route establishes the Chain signing: signed by the API signer with the futures V3 contract (params, nonce, user, signer). Fields, validation, Chain host, verb and signing verified offline in Rust and Python sync/async. Not tested with a live account. API withdrawals and transfers execute on submit.",
       "evidence": [
-        "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#wallet-transfer-trade"
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#wallet-transfer-trade",
       "http_method": "POST",
@@ -105867,7 +105933,7 @@
       "methods": [
         "get_chain_batch_transfer_history"
       ],
-      "note": "Added 2026-10-26. Chain host, signed by the API signer with the futures V3 contract (params, nonce, user, signer), as Aster's official 102_batchTransferHistory.js demo does; the signed message, Chain host and query verified offline in Rust and Python sync/async. Other signed Chain routes stay blocked: no official example establishes their signing.",
+      "note": "Added 2026-10-26. Chain host, signed by the API signer with the futures V3 contract (params, nonce, user, signer), as Aster's official 102_batchTransferHistory.js demo does; the signed message, Chain host and query verified offline in Rust and Python sync/async.",
       "evidence": [
         "tests/unit/test_aster_endpoint_coverage.py",
         "crates/dcex/src/exchanges/aster/tests/signing.rs::chain_batch_transfer_history_is_signed_on_the_chain_host_like_futures_v3"
@@ -107085,6 +107151,198 @@
       ],
       "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin-pro/api/rest-api/market-data",
       "path": "/sapi/v2/portfolio/retail/collateralRate",
+      "http_method": "GET"
+    },
+    {
+      "row": 5147,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /sapi/v2/margin/listen-key",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_margin_listen_key_v2"
+      ],
+      "note": "Added 2026-11-23 (margin trading change log 2026-09-25, effective 2026-10-14): start the dedicated margin user data stream (V2), used by the WebSocket PrivateClient profile margin. Migrated or new accounts get -3086 from the V1 listen key and userListenToken. Offline wire tests cover verb, path and API-key header; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_binance_risk_endpoints.py",
+        "tests/unit/test_ws_binance_profiles.py::test_native_private_profile_lifecycle"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#start-user-data-stream-v2",
+      "path": "/sapi/v2/margin/listen-key",
+      "http_method": "POST"
+    },
+    {
+      "row": 5148,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "PUT /sapi/v2/margin/listen-key",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "keep_alive_margin_listen_key_v2"
+      ],
+      "note": "Added 2026-11-23 (margin trading change log 2026-09-25, effective 2026-10-14): keep alive the dedicated margin user data stream (V2), used by the WebSocket PrivateClient profile margin. Migrated or new accounts get -3086 from the V1 listen key and userListenToken. Offline wire tests cover verb, path and API-key header; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_binance_risk_endpoints.py",
+        "tests/unit/test_ws_binance_profiles.py::test_native_private_profile_lifecycle"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#keepalive-user-data-stream-v2",
+      "path": "/sapi/v2/margin/listen-key",
+      "http_method": "PUT"
+    },
+    {
+      "row": 5149,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "DELETE /sapi/v2/margin/listen-key",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "close_margin_listen_key_v2"
+      ],
+      "note": "Added 2026-11-23 (margin trading change log 2026-09-25, effective 2026-10-14): close the dedicated margin user data stream (V2), used by the WebSocket PrivateClient profile margin. Migrated or new accounts get -3086 from the V1 listen key and userListenToken. Offline wire tests cover verb, path and API-key header; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_binance_risk_endpoints.py",
+        "tests/unit/test_ws_binance_profiles.py::test_native_private_profile_lifecycle"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#close-user-data-stream-v2",
+      "path": "/sapi/v2/margin/listen-key",
+      "http_method": "DELETE"
+    },
+    {
+      "row": 5150,
+      "source_index": null,
+      "exchange": "extended",
+      "kind": "REST",
+      "category": "Referral",
+      "endpoint": "GET /api/v1/referrals/info/link",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_referral_link_info"
+      ],
+      "note": "Added 2026-11-24: public referral link lookup (no authentication; 404 for an unknown code). Offline wire tests cover verb, path and query; not tested against the live API.",
+      "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
+        "tests/unit/test_extended_endpoint_coverage.py"
+      ],
+      "official_source": "https://api.docs.extended.exchange/#get-referral-link-info",
+      "path": "/api/v1/referrals/info/link",
+      "http_method": "GET"
+    },
+    {
+      "row": 5151,
+      "source_index": null,
+      "exchange": "extended",
+      "kind": "REST",
+      "category": "Referral",
+      "endpoint": "GET /api/v1/referrals/rebates/period/csv",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "export_referral_rebates_by_period"
+      ],
+      "note": "Added 2026-11-24: referral rebates CSV per day, week or month (period and granularity required; links or subaffiliates, repeated, not both). Returned as text; requests accept text/csv. Offline wire tests cover verb, path, repeated query keys and the CSV response; not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
+        "tests/unit/test_extended_endpoint_coverage.py"
+      ],
+      "official_source": "https://api.docs.extended.exchange/#export-referral-rebates",
+      "path": "/api/v1/referrals/rebates/period/csv",
+      "http_method": "GET"
+    },
+    {
+      "row": 5152,
+      "source_index": null,
+      "exchange": "extended",
+      "kind": "REST",
+      "category": "Referral",
+      "endpoint": "GET /api/v1/referrals/rebates/user/csv",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "export_referral_rebates_by_user"
+      ],
+      "note": "Added 2026-11-24: referral rebates CSV per referred user (period required; links or subaffiliates, repeated, not both). Returned as text; requests accept text/csv. Offline wire tests only; not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
+        "tests/unit/test_extended_endpoint_coverage.py"
+      ],
+      "official_source": "https://api.docs.extended.exchange/#export-referral-rebates",
+      "path": "/api/v1/referrals/rebates/user/csv",
+      "http_method": "GET"
+    },
+    {
+      "row": 5153,
+      "source_index": null,
+      "exchange": "extended",
+      "kind": "REST",
+      "category": "Referral",
+      "endpoint": "GET /api/v1/referrals/rebates/subaffiliate/csv",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "export_referral_rebates_by_subaffiliate"
+      ],
+      "note": "Added 2026-11-24: referral rebates CSV per subaffiliate (period required; subaffiliates repeated). Returned as text; requests accept text/csv. Offline wire tests only; not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
+        "tests/unit/test_extended_endpoint_coverage.py"
+      ],
+      "official_source": "https://api.docs.extended.exchange/#export-referral-rebates",
+      "path": "/api/v1/referrals/rebates/subaffiliate/csv",
+      "http_method": "GET"
+    },
+    {
+      "row": 5154,
+      "source_index": null,
+      "exchange": "extended",
+      "kind": "REST",
+      "category": "Referral",
+      "endpoint": "GET /api/v1/referrals/rebates/link/csv",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "export_referral_rebates_by_link"
+      ],
+      "note": "Added 2026-11-24: referral rebates CSV per referral link (period required; links repeated). Returned as text; requests accept text/csv. Offline wire tests cover the CSV response in sync and async clients; not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/extended/tests/endpoint_coverage.rs",
+        "tests/unit/test_extended_endpoint_coverage.py"
+      ],
+      "official_source": "https://api.docs.extended.exchange/#export-referral-rebates",
+      "path": "/api/v1/referrals/rebates/link/csv",
       "http_method": "GET"
     }
   ],

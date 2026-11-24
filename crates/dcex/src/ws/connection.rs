@@ -83,7 +83,9 @@ impl WebSocketConnection {
         }
         let connect_result = timeout(self.config.timeout, connect_async(request))
             .await
-            .map_err(|_| DcexError::Transport(format!("WebSocket connect timed out: {url}")))?;
+            .map_err(|_| {
+                DcexError::Transport(format!("WebSocket connect timed out: {}", endpoint(&url)))
+            })?;
         let (stream, _) = connect_result
             .map_err(|error| DcexError::Transport(format!("WebSocket connect failed: {error}")))?;
         self.stream = Some(stream);
@@ -222,5 +224,85 @@ impl WebSocketConnection {
         self.stream.as_mut().ok_or_else(|| {
             DcexError::InvalidInput("WebSocket is not connected; call connect first.".to_string())
         })
+    }
+}
+
+/// The scheme, host and port of a stream URL, for error messages: private stream URLs carry
+/// listen keys in the path (Binance, Aster) or the query (MEXC, BingX).
+fn endpoint(url: &str) -> String {
+    match url::Url::parse(url) {
+        Ok(parsed) => {
+            let host = parsed.host_str().unwrap_or_default();
+            match parsed.port() {
+                Some(port) => format!("{}://{host}:{port}", parsed.scheme()),
+                None => format!("{}://{host}", parsed.scheme()),
+            }
+        }
+        Err(_) => "<invalid URL>".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::{WebSocketConfig, WebSocketConnection, endpoint};
+
+    async fn connect_error(url: String) -> String {
+        let config = WebSocketConfig::new(url, Duration::from_millis(300)).expect("config");
+        WebSocketConnection::new(config)
+            .connect()
+            .await
+            .expect_err("no WebSocket server")
+            .to_string()
+    }
+
+    #[tokio::test]
+    async fn connect_errors_leave_out_listen_keys() {
+        use std::io::{Read, Write};
+
+        // A rejected handshake: the peer answers the upgrade request with 404.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let port = listener.local_addr().expect("address").port();
+        let peer = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().expect("accept");
+            let mut request = [0_u8; 1024];
+            let _ = stream.read(&mut request);
+            stream
+                .write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n")
+                .expect("respond");
+        });
+        let message = connect_error(format!("ws://127.0.0.1:{port}/ws/listen-key-secret")).await;
+        peer.join().expect("peer");
+        assert!(message.contains("connect failed"), "{message}");
+        assert!(!message.contains("listen-key-secret"), "{message}");
+        // Timed out: the peer accepts the TCP connection but never answers the handshake.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let port = listener.local_addr().expect("address").port();
+        let held = std::thread::spawn(move || listener.accept().map(|(stream, _)| stream));
+        let message = connect_error(format!(
+            "ws://127.0.0.1:{port}/ws?listenKey=listen-key-secret"
+        ))
+        .await;
+        drop(held.join());
+        assert!(message.contains("timed out"), "{message}");
+        assert!(!message.contains("listen-key-secret"), "{message}");
+    }
+
+    #[test]
+    fn error_endpoints_leave_out_listen_keys() {
+        assert_eq!(
+            endpoint("wss://fstream.asterdex.com/ws/listen-key-secret"),
+            "wss://fstream.asterdex.com"
+        );
+        assert_eq!(
+            endpoint("wss://wbs-api.mexc.com:443/ws?listenKey=listen-key-secret"),
+            "wss://wbs-api.mexc.com"
+        );
+        assert_eq!(
+            endpoint("ws://127.0.0.1:9001/private?listenKey=x"),
+            "ws://127.0.0.1:9001"
+        );
+        assert_eq!(endpoint("not a url"), "<invalid URL>");
     }
 }

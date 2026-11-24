@@ -456,7 +456,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
 
     def get_affiliate_data(self) -> dict[str, Any] | list[Any]:
         """
-        Get affiliate data.
+        Get affiliate data; Extended answers 404 when the user is not an affiliate.
 
         Source: https://api.docs.extended.exchange/#get-affiliate-data
         """
@@ -480,12 +480,85 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
 
     def get_referral_dashboard(self, *, period: str) -> dict[str, Any] | list[Any]:
         """
-        Get referral dashboard for a caller-selected period.
+        Get referral dashboard statistics; period is DAY, WEEK, MONTH, YEAR or ALL.
 
         Source: https://api.docs.extended.exchange/#get-referral-dashboard
         """
         return self._native_private(
             "get_referral_dashboard", self._native_params(**{"period": period})
+        )
+
+    def export_referral_rebates_by_period(
+        self,
+        *,
+        period: str,
+        granularity: str,
+        links: str | Sequence[str] | None = None,
+        subaffiliates: int | Sequence[int] | None = None,
+    ) -> str:
+        """
+        Export referral rebates as CSV text, one row per granularity (DAY, WEEK or MONTH).
+
+        period is DAY, WEEK, MONTH, YEAR or ALL. Filter by referral link codes or by
+        subaffiliate client IDs, not both.
+
+        Source: https://api.docs.extended.exchange/#export-referral-rebates
+        """
+        return self._native_private(
+            "export_referral_rebates_by_period",
+            self._native_params(
+                period=period, granularity=granularity, links=links, subaffiliates=subaffiliates
+            ),
+        )
+
+    def export_referral_rebates_by_user(
+        self,
+        *,
+        period: str,
+        links: str | Sequence[str] | None = None,
+        subaffiliates: int | Sequence[int] | None = None,
+    ) -> str:
+        """
+        Export referral rebates per referred user as CSV text.
+
+        period is DAY, WEEK, MONTH, YEAR or ALL. Filter by referral link codes or by
+        subaffiliate client IDs, not both.
+
+        Source: https://api.docs.extended.exchange/#export-referral-rebates
+        """
+        return self._native_private(
+            "export_referral_rebates_by_user",
+            self._native_params(period=period, links=links, subaffiliates=subaffiliates),
+        )
+
+    def export_referral_rebates_by_subaffiliate(
+        self, *, period: str, subaffiliates: int | Sequence[int] | None = None
+    ) -> str:
+        """
+        Export referral rebates per subaffiliate as CSV text.
+
+        period is DAY, WEEK, MONTH, YEAR or ALL; subaffiliates filters by client ID.
+
+        Source: https://api.docs.extended.exchange/#export-referral-rebates
+        """
+        return self._native_private(
+            "export_referral_rebates_by_subaffiliate",
+            self._native_params(period=period, subaffiliates=subaffiliates),
+        )
+
+    def export_referral_rebates_by_link(
+        self, *, period: str, links: str | Sequence[str] | None = None
+    ) -> str:
+        """
+        Export referral rebates per referral link as CSV text.
+
+        period is DAY, WEEK, MONTH, YEAR or ALL; links filters by referral link code.
+
+        Source: https://api.docs.extended.exchange/#export-referral-rebates
+        """
+        return self._native_private(
+            "export_referral_rebates_by_link",
+            self._native_params(period=period, links=links),
         )
 
     def use_referral_code(self, *, code: str) -> dict[str, Any] | list[Any]:
@@ -497,23 +570,30 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
         return self._native_private("use_referral_code", self._native_params(**{"code": code}))
 
     def create_referral_code(
-        self, *, id: str, is_default: bool | None = None, hidden_at_ui: bool | None = None
+        self,
+        *,
+        id: str,
+        is_default: bool,
+        label: str | None = None,
+        hidden_at_ui: bool | None = None,
     ) -> dict[str, Any] | list[Any]:
         """
-        Create a referral link code.
+        Create a referral link code; label defaults to the code and hidden_at_ui to False.
 
         Source: https://api.docs.extended.exchange/#create-referral-link-code
         """
         return self._native_private(
             "create_referral_code",
-            self._native_params(**{"id": id, "isDefault": is_default, "hiddenAtUi": hidden_at_ui}),
+            self._native_params(
+                **{"id": id, "isDefault": is_default, "label": label, "hiddenAtUi": hidden_at_ui}
+            ),
         )
 
     def update_referral_code(
-        self, *, id: str, is_default: bool | None = None, hidden_at_ui: bool | None = None
+        self, *, id: str, is_default: bool, hidden_at_ui: bool
     ) -> dict[str, Any] | list[Any]:
         """
-        Update a referral link code.
+        Update a referral link code's default and hidden flags.
 
         Source: https://api.docs.extended.exchange/#update-referral-link-code
         """

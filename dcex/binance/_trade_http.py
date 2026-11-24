@@ -3273,6 +3273,41 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             self._params(product_symbol=product_symbol, recvWindow=recv_window),
         )
 
+    def close_margin_listen_key_v2(self) -> Any:  # noqa: ANN401
+        """
+        DELETE /sapi/v2/margin/listen-key: close the margin user data stream (V2).
+
+        Source:
+        https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#close-user-data-stream-v2
+
+        """
+        return self._native_private("close_margin_listen_key_v2", self._params())
+
+    def keep_alive_margin_listen_key_v2(self, *, listen_key: str) -> Any:  # noqa: ANN401
+        """
+        PUT /sapi/v2/margin/listen-key: extend the V2 margin listen key by 60 minutes.
+
+        Source:
+        https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#keepalive-user-data-stream-v2
+
+        """
+        return self._native_private(
+            "keep_alive_margin_listen_key_v2", self._params(listenKey=listen_key)
+        )
+
+    def create_margin_listen_key_v2(self) -> Any:  # noqa: ANN401
+        """
+        POST /sapi/v2/margin/listen-key: start the dedicated margin user data stream (V2).
+
+        Stream it at wss://fstream.binance.com/private/ws/<listenKey>, or use the
+        WebSocket PrivateClient with profile="margin". Accounts Binance has migrated get
+        -3086 from create_margin_listen_key and userListenToken.
+        Source:
+        https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#start-user-data-stream-v2
+
+        """
+        return self._native_private("create_margin_listen_key_v2", self._params())
+
     def close_margin_listen_key(self) -> Any:  # noqa: ANN401
         """
         DELETE /sapi/v1/margin/listen-key.

@@ -133,3 +133,11 @@ class MarketHTTP(HTTPManager):
     def get_vault_summary(self) -> Any:  # noqa: ANN401
         """GET /api/v1/vault/public/summary."""
         return self._native_public("get_vault_summary", self._native_params())
+
+    def get_referral_link_info(self, *, id: str) -> dict[str, Any] | list[Any]:
+        """
+        Get public information about a referral link code; Extended answers 404 if it is unknown.
+
+        Source: https://api.docs.extended.exchange/#get-referral-link-info
+        """
+        return self._native_public("get_referral_link_info", self._native_params(id=id))

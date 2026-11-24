@@ -45,13 +45,39 @@ class PublicClient(AsyncWebSocketMixin):
             request_id, method, json.dumps(payload, allow_nan=False)
         )
 
-    async def subscribe(self, channel: str, id: str | None = None) -> None:
-        """Subscribe to a market/global or address-scoped channel."""
-        await self._native_client.subscribe(channel, id)
+    async def subscribe(
+        self,
+        channel: str,
+        id: str | None = None,
+        *,
+        account_index: int | None = None,
+        market: str | None = None,
+        snapshot: bool | None = None,
+        n_recent_closed: int | None = None,
+        n_fills: int | None = None,
+    ) -> None:
+        """
+        Subscribe to a market/global or address-scoped channel.
 
-    async def unsubscribe(self, channel: str, id: str | None = None) -> None:
-        """Remove a channel subscription."""
-        await self._native_client.unsubscribe(channel, id)
+        Address-scoped channels take account_index (subaccount 0-9, default 0) and, except
+        settleLoanResults, snapshot; positions, orders and userFills take a market filter;
+        orders takes n_recent_closed and userFills n_fills (1-500). Unsubscribe with the same
+        account_index and market.
+        """
+        await self._native_client.subscribe(
+            channel, id, account_index, market, snapshot, n_recent_closed, n_fills
+        )
+
+    async def unsubscribe(
+        self,
+        channel: str,
+        id: str | None = None,
+        *,
+        account_index: int | None = None,
+        market: str | None = None,
+    ) -> None:
+        """Remove a channel subscription; repeat the subscription's account_index and market."""
+        await self._native_client.unsubscribe(channel, id, account_index, market)
 
     async def subscribe_bbo(self, market: str) -> None:
         """Subscribe to best-bid/offer updates for a display-name market."""
@@ -74,7 +100,12 @@ class PublicClient(AsyncWebSocketMixin):
 
 
 class PrivateClient(PublicClient):
-    """Address-scoped order/account streams; Arcus makes these publicly readable."""
+    """
+    Address-scoped order/account streams; Arcus makes these publicly readable.
+
+    account_index selects the subaccount (0-9) the subscribe_* helpers stream; None keeps
+    Arcus's default, subaccount 0.
+    """
 
     def __init__(
         self,
@@ -83,11 +114,13 @@ class PrivateClient(PublicClient):
         testnet: bool = False,
         timeout: float = 10.0,
         base_url: str | None = None,
+        account_index: int | None = None,
     ) -> None:
         super().__init__(testnet=testnet, timeout=timeout, base_url=base_url)
         self.address = address or os.getenv("ARCUS_ADDRESS")
         if not self.address:
             raise ValueError("Arcus account WebSocket requires a wallet address.")
+        self.account_index = account_index
 
     async def post_request(self, signed_frame: dict[str, Any]) -> None:
         """
@@ -107,23 +140,23 @@ class PrivateClient(PublicClient):
 
     async def subscribe_settle_loan_results(self) -> None:
         """Subscribe to applied and rejected loan-settlement results."""
-        await self.subscribe("settleLoanResults", self.address)
+        await self.subscribe("settleLoanResults", self.address, account_index=self.account_index)
 
     async def subscribe_account(self) -> None:
         """Subscribe to account snapshots and state updates."""
-        await self.subscribe("account", self.address)
+        await self.subscribe("account", self.address, account_index=self.account_index)
 
     async def subscribe_orders(self) -> None:
         """Subscribe to order acknowledgements and terminal state."""
-        await self.subscribe("orders", self.address)
+        await self.subscribe("orders", self.address, account_index=self.account_index)
 
     async def subscribe_fills(self) -> None:
         """Subscribe to account fills."""
-        await self.subscribe("userFills", self.address)
+        await self.subscribe("userFills", self.address, account_index=self.account_index)
 
     async def subscribe_positions(self) -> None:
         """Subscribe to open position updates."""
-        await self.subscribe("positions", self.address)
+        await self.subscribe("positions", self.address, account_index=self.account_index)
 
 
 def public(
@@ -139,9 +172,16 @@ def private(
     testnet: bool = False,
     timeout: float = 10.0,
     base_url: str | None = None,
+    account_index: int | None = None,
 ) -> PrivateClient:
     """Create an Arcus address-scoped WebSocket client."""
-    return PrivateClient(address=address, testnet=testnet, timeout=timeout, base_url=base_url)
+    return PrivateClient(
+        address=address,
+        testnet=testnet,
+        timeout=timeout,
+        base_url=base_url,
+        account_index=account_index,
+    )
 
 
 __all__ = ["PrivateClient", "PublicClient", "private", "public"]

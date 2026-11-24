@@ -139,13 +139,13 @@ Rust ledger 中沒有 `::symbol` 的引用刻意維持**檔案層級證據**：
 
 wire 名稱完整性已涵蓋全部 14 個交易所的既有端點封包測試；
 控制欄位以端點、完整路徑及已核對值限定，一般 description 不會免除 decimal 檢查。
-Backpack 百分比必須大於 0 且不超過 100，以精確十進位方式比較。
-Kraken 現貨數量 0 僅允許 reduce_only 或 ordertype=settle-position；
-x-zero-when 的陣列表示條件群組之間 OR，各群組內仍為 AND。
+Backpack 百分比由 `x-percent-range` 要求大於 0 且不超過 100，以精確十進位方式比較，不經二進位浮點數。
+Kraken 現貨數量 0 僅允許 `reduce_only` 或 `ordertype=settle-position`；
+`x-zero-when` 的陣列表示條件群組之間 OR，各群組內仍為 AND。
 
 [OKX amend-order 官方文件](https://www.okx.com/docs-v5/en/#order-book-trading-trade-post-amend-order)
-以 attachAlgoOrds[].sz 表示分批止盈數量；newSz 屬於外層主訂單，三個 amend 宣告均保留此區別。
-批次 TP/SL 必須是物件；BingX 的 null 與空字串選填值保留原樣，不編碼成字串 null。
+以 `attachAlgoOrds[].sz` 表示分批止盈數量；`newSz` 屬於外層主訂單，三個 amend 宣告均保留此區別。
+批次 TP/SL 必須是物件；BingX 的 null 與空字串選填值保留原樣，不編碼成字串 `null`。
 
 資金 catalog 入口先將提款／轉帳名稱交由各自 owner，再使用共用 transport 實作。
 金融名稱片段（包括 price、amount、size、qty、fee、margin、collateral、share）

@@ -166,24 +166,48 @@ CASES = [
         expect_body=WITHDRAWAL,
         body=WITHDRAWAL,
     ),
-    priv("get_affiliate_data", "/api/v1/user/affiliate"),
-    priv("get_referral_status", "/api/v1/user/referrals/status"),
-    priv("get_referral_links", "/api/v1/user/referrals/links"),
-    priv("get_referral_dashboard", "/api/v1/user/referrals/dashboard?period=WEEK", period="WEEK"),
+    priv("get_affiliate_data", "/api/v1/referrals/affiliate"),
+    priv("get_referral_status", "/api/v1/referrals/status"),
+    priv("get_referral_links", "/api/v1/referrals/links"),
+    pub("get_referral_link_info", "/api/v1/referrals/info/link?id=TEST", id="TEST"),
+    priv("get_referral_dashboard", "/api/v1/referrals/dashboard?period=WEEK", period="WEEK"),
     priv(
-        "use_referral_code", "/api/v1/user/referrals/use", expect_body={"code": "TEST"}, code="TEST"
+        "export_referral_rebates_by_period",
+        "/api/v1/referrals/rebates/period/csv?period=MONTH&granularity=DAY&links=A&links=B",
+        period="MONTH",
+        granularity="DAY",
+        links=["A", "B"],
     ),
     priv(
+        "export_referral_rebates_by_user",
+        "/api/v1/referrals/rebates/user/csv?period=ALL&subaffiliates=42",
+        period="ALL",
+        subaffiliates=42,
+    ),
+    priv(
+        "export_referral_rebates_by_subaffiliate",
+        "/api/v1/referrals/rebates/subaffiliate/csv?period=YEAR&subaffiliates=42&subaffiliates=43",
+        period="YEAR",
+        subaffiliates=[42, 43],
+    ),
+    priv(
+        "export_referral_rebates_by_link",
+        "/api/v1/referrals/rebates/link/csv?period=WEEK",
+        period="WEEK",
+    ),
+    priv("use_referral_code", "/api/v1/referrals/use", expect_body={"code": "TEST"}, code="TEST"),
+    priv(
         "create_referral_code",
-        "/api/v1/user/referrals",
-        expect_body={"id": "TEST", "isDefault": True, "hiddenAtUi": False},
+        "/api/v1/referrals",
+        expect_body={"id": "TEST", "isDefault": True, "label": "Main", "hiddenAtUi": False},
         id="TEST",
         is_default=True,
+        label="Main",
         hidden_at_ui=False,
     ),
     priv(
         "update_referral_code",
-        "/api/v1/user/referrals",
+        "/api/v1/referrals",
         expect_body={"id": "TEST", "isDefault": False, "hiddenAtUi": True},
         id="TEST",
         is_default=False,
@@ -481,6 +505,7 @@ def _assert_request(case: WireCase, requests: list[dict[str, Any]]) -> None:
     assert len(requests) == 1, requests
     request = requests[0]
     from tests.unit.wire_contracts import assert_wire_contract
+
     assert_wire_contract("extended", case.method, request)
     assert request["method"] == EXPECTED_VERBS[case.method]
     assert request["path"] == case.target
@@ -781,3 +806,58 @@ async def test_new_risk_controls_reject_invalid_input_before_transport(
             await client.close()
         else:
             client.close()
+
+
+REBATES_CSV = (
+    "date_created,code,label,your_earnings,traded_volume,total_fees\n"
+    "2025-05-09,ABC,ABC,10,1000,100\n"
+)
+
+
+@pytest.mark.asyncio
+async def test_referral_rebate_exports_return_the_csv_text() -> None:
+    """Extended answers text/csv; sync and async return it verbatim instead of decoding JSON."""
+    with _http_server(response_bytes=REBATES_CSV.encode(), content_type="text/csv") as (
+        base_url,
+        received,
+    ):
+        client = Client(**_client_kwargs(base_url))
+        try:
+            assert client.export_referral_rebates_by_link(period="WEEK", links="ABC") == REBATES_CSV
+        finally:
+            client.close()
+        async_client = AsyncClient(**_client_kwargs(base_url))
+        await async_client.async_init()
+        try:
+            exported = await async_client.export_referral_rebates_by_link(
+                period="WEEK", links="ABC"
+            )
+        finally:
+            await async_client.close()
+        assert exported == REBATES_CSV
+        paths = [request["path"] for request in _drain(received)]
+    assert paths == ["/api/v1/referrals/rebates/link/csv?period=WEEK&links=ABC"] * 2
+
+
+@pytest.mark.parametrize(
+    ("method", "kwargs"),
+    [
+        ("create_referral_code", {"id": "TEST"}),
+        ("update_referral_code", {"id": "TEST", "is_default": True}),
+        ("get_referral_dashboard", {"period": "HOUR"}),
+        ("export_referral_rebates_by_period", {"period": "WEEK", "granularity": "YEAR"}),
+        ("export_referral_rebates_by_user", {"period": "WEEK", "links": "A", "subaffiliates": 42}),
+    ],
+)
+def test_referral_requests_outside_the_documented_contract_never_reach_the_wire(
+    method: str, kwargs: dict[str, Any], server: tuple[str, queue.Queue[dict[str, Any]]]
+) -> None:
+    base_url, received = server
+    _drain(received)
+    client = Client(**_client_kwargs(base_url))
+    try:
+        with pytest.raises((TypeError, ValueError, FailedRequestError)):
+            getattr(client, method)(**kwargs)
+    finally:
+        client.close()
+    assert _drain(received) == []

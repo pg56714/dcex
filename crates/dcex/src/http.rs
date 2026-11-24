@@ -232,9 +232,18 @@ fn scalar(value: &Value) -> Option<String> {
 }
 
 /// reqwest's top-level message ("error sending request for url ...") hides the cause,
-/// such as a timeout or a connection reset; append each source in the chain.
+/// such as a timeout or a connection reset; append each source in the chain. reqwest also
+/// names the full URL, whose query can carry signatures and auth tokens (Lighter's `auth`),
+/// so only the URL without its query is kept.
 fn transport_error(error: reqwest::Error) -> DcexError {
+    let url = error
+        .url()
+        .map(|url| crate::sanitization::sanitize_url(url.as_str()));
+    let error = error.without_url();
     let mut message = error.to_string();
+    if let Some(url) = url {
+        message.push_str(&format!(" ({url})"));
+    }
     let mut source = std::error::Error::source(&error);
     while let Some(cause) = source {
         message.push_str(": ");
@@ -426,14 +435,9 @@ X-Test: yes\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{\"ok\":true}",
         // Accept and hold the connection without answering.
         let handle = thread::spawn(move || listener.accept().map(|(stream, _)| stream));
         let client = AsyncHttpClient::new(Duration::from_millis(200)).expect("client");
-        let error = client
-            .execute(HttpRequest::new(
-                HttpMethod::Get,
-                format!("http://{address}"),
-                "/slow",
-            ))
-            .await
-            .expect_err("timeout");
+        let mut request = HttpRequest::new(HttpMethod::Get, format!("http://{address}"), "/slow");
+        request.query = vec![("auth".into(), "token-secret".into())];
+        let error = client.execute(request).await.expect_err("timeout");
         drop(handle.join());
         let message = error.to_string();
         assert!(message.contains(": "), "{message}");
@@ -441,6 +445,9 @@ X-Test: yes\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{\"ok\":true}",
             message.to_ascii_lowercase().contains("timed out"),
             "{message}"
         );
+        // The URL is named without its query, which can carry signatures and tokens.
+        assert!(message.contains("/slow"), "{message}");
+        assert!(!message.contains("token-secret"), "{message}");
     }
 
     #[test]
