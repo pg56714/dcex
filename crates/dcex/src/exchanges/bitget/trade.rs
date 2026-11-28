@@ -308,9 +308,18 @@ impl BitgetClient {
                         "endTime",
                         "limit",
                         "cursor",
+                        "execVenue",
                     ],
                     false,
                 )?;
+                // Change log 2026-11-17: filter Reality (rToken) fills by execution venue.
+                if let Some(venue) = params.get("execVenue")
+                    && !matches!(venue, "internal_market" | "lit_market")
+                {
+                    return Err(crate::DcexError::InvalidInput(format!(
+                        "invalid Bitget execVenue: {venue}; expected internal_market or lit_market"
+                    )));
+                }
                 self.get_private(
                     UTA_FILLS,
                     params.only(&[
@@ -320,6 +329,7 @@ impl BitgetClient {
                         "endTime",
                         "limit",
                         "cursor",
+                        "execVenue",
                     ]),
                 )
                 .await

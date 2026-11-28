@@ -114,7 +114,8 @@ impl PythonArcusWebSocketClient {
 
     #[pyo3(signature = (
         channel, id=None, account_index=None, market=None, snapshot=None,
-        n_recent_closed=None, n_fills=None
+        n_recent_closed=None, n_fills=None, n_levels=None, sig_figs=None, round_step=None,
+        throttle_ms=None
     ))]
     #[allow(clippy::too_many_arguments)]
     fn subscribe<'py>(
@@ -127,6 +128,10 @@ impl PythonArcusWebSocketClient {
         snapshot: Option<bool>,
         n_recent_closed: Option<u32>,
         n_fills: Option<u32>,
+        n_levels: Option<u32>,
+        sig_figs: Option<u32>,
+        round_step: Option<u32>,
+        throttle_ms: Option<u32>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let options = ArcusSubscription {
             account_index,
@@ -134,6 +139,10 @@ impl PythonArcusWebSocketClient {
             snapshot,
             n_recent_closed,
             n_fills,
+            n_levels,
+            sig_figs,
+            round_step,
+            throttle_ms,
         };
         let client = self.client.clone();
         future_into_py(py, async move {
@@ -146,7 +155,10 @@ impl PythonArcusWebSocketClient {
         })
     }
 
-    #[pyo3(signature = (channel, id=None, account_index=None, market=None))]
+    #[pyo3(signature = (
+        channel, id=None, account_index=None, market=None, sig_figs=None, round_step=None
+    ))]
+    #[allow(clippy::too_many_arguments)]
     fn unsubscribe<'py>(
         &self,
         py: Python<'py>,
@@ -154,10 +166,14 @@ impl PythonArcusWebSocketClient {
         id: Option<String>,
         account_index: Option<u8>,
         market: Option<String>,
+        sig_figs: Option<u32>,
+        round_step: Option<u32>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let options = ArcusSubscription {
             account_index,
             market,
+            sig_figs,
+            round_step,
             ..ArcusSubscription::default()
         };
         let client = self.client.clone();

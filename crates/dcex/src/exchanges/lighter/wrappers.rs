@@ -36,6 +36,11 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_token_list(),
         get_tokens(account_index => "account_index"),
         get_trades(sort_by => "sort_by", limit => "limit"),
+        get_price_oracle_info(),
+        get_binary_options_events(),
+        get_fee_tiers(),
+        get_up_down_candles(symbol => "symbol", duration => "duration", start_timestamp => "start_timestamp", end_timestamp => "end_timestamp"),
+        get_points_leaderboard(type_ => "type"),
 
     ];
     private [
@@ -54,6 +59,10 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_account_orders(client_order_indexes => "client_order_indexes"),
         get_account_inactive_orders(limit => "limit"),
         get_account_limits(),
+        get_live_points_total(),
+        get_binary_options_pnl(),
+        set_account_metadata(master_account_index => "master_account_index", target_account_index => "target_account_index", api_key_index => "api_key_index", metadata => "metadata"),
+        set_api_key_restrictions(api_key_index => "api_key_index", public_key => "public_key", market_ids => "market_ids", valid_until => "valid_until", timestamp => "timestamp", signature => "signature"),
         get_deposit_history(l1_address => "l1_address"),
         get_export(type_ => "type"),
 

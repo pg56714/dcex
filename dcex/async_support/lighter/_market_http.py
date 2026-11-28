@@ -194,9 +194,85 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
         self,
         account_index: int,
         api_key_index: int | None = None,
+        authorization: str | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Retrieve Lighter API key metadata."""
+        """Retrieve Lighter API key metadata; auth for the account adds each key's restrictions."""
         return await self._native_public("get_api_keys", self._native_params(**locals()))
+
+    async def get_price_oracle_info(self, symbol: str | None = None) -> dict[str, Any] | list[Any]:
+        """Retrieve price oracle sources, median exchanges and price caps (one symbol or all)."""
+        return await self._native_public("get_price_oracle_info", self._native_params(**locals()))
+
+    async def get_binary_options_events(
+        self,
+        *,
+        event_ids: list[int] | str | None = None,
+        market_ids: list[int] | str | None = None,
+        creator_account_index: int | None = None,
+        cursor: int | None = None,
+        active: bool | None = None,
+        limit: int | None = None,
+        tag: str | None = None,
+        event_kind: str | None = None,
+        start_from: int | None = None,
+        start_before: int | None = None,
+        sort: str | None = None,
+        order: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Discover binary options events and their order books (Lighter only).
+
+        event_ids and market_ids take up to 50 positive IDs each and are mutually exclusive;
+        event_kind is one_off or recurrent, sort id or start_at, order asc or desc.
+        """
+        return await self._native_public(
+            "get_binary_options_events",
+            self._native_params(
+                event_ids=_id_list(event_ids),
+                market_ids=_id_list(market_ids),
+                creator_account_index=creator_account_index,
+                cursor=cursor,
+                active=active,
+                limit=limit,
+                tag=tag,
+                event_kind=event_kind,
+                start_from=start_from,
+                start_before=start_before,
+                sort=sort,
+                order=order,
+            ),
+        )
+
+    async def get_fee_tiers(self, filter: str | None = None) -> dict[str, Any] | list[Any]:  # noqa: A002
+        """Retrieve fee tiers; filter is all, bo (binary options and staking), perps or spot."""
+        return await self._native_public("get_fee_tiers", self._native_params(**locals()))
+
+    async def get_up_down_candles(
+        self,
+        symbol: str,
+        duration: str,
+        start_timestamp: int,
+        end_timestamp: int,
+        resolution: str | None = None,
+        limit: int | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Retrieve the underlying-price candles of an Up/Down series, oldest first (Lighter only).
+
+        symbol and duration name the series (e.g. btc and 5m); resolution is 1s or 30s and
+        one request covers at most 24 hours.
+        """
+        return await self._native_public("get_up_down_candles", self._native_params(**locals()))
+
+    async def get_points_leaderboard(
+        self,
+        type_: str,
+        l1_address: str | None = None,
+        competition_id: str | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """Retrieve the points leaderboard (weekly, all or competition; Robinhood Chain only)."""
+        return await self._native_public("get_points_leaderboard", self._native_params(**locals()))
 
     async def get_public_pools_metadata(
         self,
@@ -396,3 +472,10 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
     async def get_explorer_total(self) -> dict[str, Any] | list[Any]:
         """Query the official Lighter explorer API."""
         return await self._native_public("get_explorer_total", self._native_params(**{}))
+
+
+def _id_list(ids: list[int] | str | None) -> str | None:
+    """Join IDs as the comma-separated list the events endpoint takes."""
+    if ids is None or isinstance(ids, str):
+        return ids
+    return ",".join(str(value) for value in ids)

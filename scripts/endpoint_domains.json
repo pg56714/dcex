@@ -1271,7 +1271,13 @@
       "get_glp_v2_overview": "glp",
       "get_glp_v2_assessment_details": "glp",
       "get_glp_v2_performance_history": "glp",
-      "get_corporate_actions": "market"
+      "get_corporate_actions": "market",
+      "get_glp_c_instruments": "glp",
+      "enroll_glp_c_instruments": "glp",
+      "get_glp_c_enrollment_stats": "glp",
+      "get_glp_c_minute_assessment": "glp",
+      "get_glp_c_hourly_instrument_assessment": "glp",
+      "get_glp_c_hourly_assessment_summary": "glp"
     },
     "generated_methods": [],
     "wrapper_domains": {

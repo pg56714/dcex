@@ -23,7 +23,9 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_service_info(),
         get_leaderboard(),
 
-        get_markets(), get_fee_tiers(),
+        get_markets(), get_market_fee_schedules(), get_corporate_actions(),
+        get_market_corporate_actions(market => "market"), get_lending_attributes(),
+        get_fee_tiers(),
         get_account(), get_bbo(market => "market"),
         get_l2_orderbook(market => "market"), get_positions(),
         get_open_orders(), get_order_status(order_id => "order_id"),

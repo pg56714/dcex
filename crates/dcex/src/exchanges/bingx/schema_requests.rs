@@ -262,6 +262,13 @@ impl BingxClient {
             for key in ["entryPrice", "tpPrice", "slPrice"] {
                 validate_positive_number(params, key)?;
             }
+            // BingX change log 2026-11-23: signalType sets how the entry order executes.
+            if params
+                .get("signalType")
+                .is_some_and(|value| !matches!(value, "LIMIT" | "MARKET"))
+            {
+                return Err(invalid("signal signalType must be LIMIT or MARKET"));
+            }
             // BingX change log 2026-10-20: orderType sets how the TP/SL orders execute.
             if let Some(order_type) = params.get("orderType") {
                 if !matches!(order_type, "LIMIT" | "MARKET") {

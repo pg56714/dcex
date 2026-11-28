@@ -1075,8 +1075,13 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, TradeHTTPTransfers
         triggerType: int,
         trend: int,
         from_: int,
+        vol: str | float | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """MEXC Contract amend contract plan order."""
+        """
+        MEXC Contract amend contract plan order.
+
+        vol (quantity) is required and positive when from_ is 2 (modified in the order list).
+        """
         return await self._native_private(
             "amend_contract_plan_order",
             self._native_params(
@@ -1088,6 +1093,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, TradeHTTPTransfers
                 triggerType=triggerType,
                 trend=trend,
                 **{"from": from_},
+                vol=vol,
             ),
         )
 

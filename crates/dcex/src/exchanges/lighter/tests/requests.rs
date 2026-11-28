@@ -26,6 +26,33 @@ fn request_matches_python_encoding() {
 }
 
 #[test]
+fn request_bodies_are_never_labelled_json() {
+    // Every documented Lighter POST body is application/x-www-form-urlencoded.
+    let client = LighterClient::new(Duration::from_secs(10)).expect("client");
+    let body = vec![("code".to_string(), "ABC".to_string())];
+    let build = |content_type, body: Vec<(String, String)>| {
+        client.build_request(
+            HttpMethod::Post,
+            "/api/v1/referral/use",
+            Vec::new(),
+            body,
+            false,
+            BTreeMap::new(),
+            content_type,
+        )
+    };
+    assert!(build(LighterContentType::Json, body.clone()).is_err());
+    let form = build(LighterContentType::Form, body).expect("form request");
+    assert_eq!(form.body, RequestBody::Raw(b"code=ABC".to_vec()));
+    assert_eq!(
+        form.headers.get("Content-Type").map(String::as_str),
+        Some("application/x-www-form-urlencoded")
+    );
+    // A body-less request may still say JSON.
+    assert!(build(LighterContentType::Json, Vec::new()).is_ok());
+}
+
+#[test]
 fn robinhood_uses_its_own_market_ids() {
     let mainnet = MarketInfo {
         exchange: "lighter".to_string(),

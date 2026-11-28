@@ -1147,6 +1147,32 @@ fn pairs(params: &[(&str, &str)]) -> Vec<(String, String)> {
 }
 
 #[test]
+fn asset_listings_take_include_spv() {
+    // Change log 2026-11-26: include_spv=false leaves out tokenized SPV entries.
+    for name in ["get_spot_assets", "get_spot_asset_pairs"] {
+        let (url, handle) = serve_one(r#"{"error":[],"result":{}}"#, "{}");
+        let client = client_for(url);
+        crate::http::block_on(async move {
+            client
+                .public_request(name, pairs(&[("include_spv", "false")]))
+                .await
+        })
+        .expect(name);
+        let (head, _) = handle.join().expect("server");
+        let line = head.lines().next().unwrap_or_default();
+        assert!(line.contains("include_spv=false"), "{name}: {line}");
+        let client = client_for("http://127.0.0.1:9".to_string());
+        let error = crate::http::block_on(async move {
+            client
+                .public_request(name, pairs(&[("include_spv", "no")]))
+                .await
+        })
+        .expect_err("invalid include_spv");
+        assert!(error.to_string().contains("include_spv"), "{name}: {error}");
+    }
+}
+
+#[test]
 fn every_dispatch_name_uses_official_route() {
     for (public, method, params, http_method, path) in ROUTE_CASES {
         let (url, server) = serve_one(

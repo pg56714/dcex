@@ -109,9 +109,24 @@ impl LighterClient {
             "get_account_limits"
             | "get_fastwithdraw_info"
             | "get_referral_points"
-            | "get_maker_only_api_keys" => {
+            | "get_maker_only_api_keys"
+            | "get_live_points_total" => {
                 params.ensure_allowed(&["account_index", "authorization"])?;
                 self.validate_private_account(params)?;
+                validate_optional_nonempty(params, &["authorization"])
+            }
+            "get_binary_options_pnl" => {
+                params.ensure_allowed(&[
+                    "account_index",
+                    "event_id",
+                    "cursor",
+                    "limit",
+                    "authorization",
+                ])?;
+                self.validate_private_account(params)?;
+                params.optional_u64("event_id")?;
+                params.optional_u64("cursor")?;
+                params.optional_u64_range("limit", 1, 100)?;
                 validate_optional_nonempty(params, &["authorization"])
             }
             "get_account_active_orders" => {
@@ -495,6 +510,30 @@ mod account_requests {
                         &["token_id", "account_index"],
                         &[],
                     ),
+                    "set_account_metadata" => (
+                        "/api/v1/setAccountMetadata",
+                        true,
+                        false,
+                        &[
+                            "master_account_index",
+                            "target_account_index",
+                            "api_key_index",
+                            "metadata",
+                            "authorization",
+                        ],
+                        &[
+                            "master_account_index",
+                            "target_account_index",
+                            "api_key_index",
+                            "metadata",
+                        ],
+                        &[
+                            "master_account_index",
+                            "target_account_index",
+                            "api_key_index",
+                        ],
+                        &[],
+                    ),
                     "acknowledge_notification" => (
                         "/api/v1/notification/ack",
                         true,
@@ -523,6 +562,26 @@ mod account_requests {
             }
             for key in bools {
                 p.optional_one_of(key, &["true", "false"])?;
+            }
+            if name == "set_account_metadata" {
+                p.required_u64_range("api_key_index", 0, 255)?;
+                // A JSON object; name and description are at most 256 characters each.
+                let metadata: serde_json::Value = serde_json::from_str(p.required("metadata")?)
+                    .map_err(|_| {
+                        DcexError::InvalidInput("Lighter metadata must be a JSON object".into())
+                    })?;
+                let object = metadata.as_object().ok_or_else(|| {
+                    DcexError::InvalidInput("Lighter metadata must be a JSON object".into())
+                })?;
+                for key in ["name", "description"] {
+                    if object.get(key).is_some_and(|value| {
+                        value.as_str().is_none_or(|text| text.chars().count() > 256)
+                    }) {
+                        return Err(DcexError::InvalidInput(format!(
+                            "Lighter metadata {key} must be a string of at most 256 characters"
+                        )));
+                    }
+                }
             }
             if name == "set_maker_only_api_keys" {
                 let indexes: Vec<u64> = serde_json::from_str(p.required("api_key_indexes")?)

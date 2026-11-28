@@ -324,5 +324,25 @@
       "kickbackBps": 125
     },
     "signed": true
+  },
+  {
+    "method": "transfer_between_subaccounts",
+    "kwargs": {
+      "from_account_index": 0,
+      "to_account_index": 1,
+      "amount": "100000000000",
+      "nonce": "1718644999000"
+    },
+    "http_method": "POST",
+    "path": "/v1/transfer",
+    "query": {},
+    "body": {
+      "ethereumAddress": "0x4444444444444444444444444444444444444444",
+      "fromAccountIndex": 0,
+      "toAccountIndex": 1,
+      "amount": "100000000000",
+      "nonce": "1718644999000"
+    },
+    "signed": true
   }
 ]

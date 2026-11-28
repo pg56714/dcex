@@ -170,6 +170,25 @@ class AccountHTTP(AccountHTTPWithdrawalsHTTP, AccountHTTPTransfersHTTP, HTTPMana
         """Retrieve Lighter partner statistics."""
         return self._native_private("get_partner_stats", self._native_params(**locals()))
 
+    def get_live_points_total(
+        self,
+        account_index: int | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """Retrieve an account's live points total (Robinhood Chain only)."""
+        return self._native_private("get_live_points_total", self._native_params(**locals()))
+
+    def get_binary_options_pnl(
+        self,
+        account_index: int | None = None,
+        event_id: int | None = None,
+        cursor: int | None = None,
+        limit: int | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """Retrieve realized binary options PnL grouped by event, newest first (Lighter only)."""
+        return self._native_private("get_binary_options_pnl", self._native_params(**locals()))
+
     def get_maker_only_api_keys(
         self,
         account_index: int | None = None,

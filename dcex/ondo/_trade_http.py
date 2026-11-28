@@ -136,6 +136,54 @@ class TradeHTTP(TradeHTTPBatchHTTP, HTTPManager):
     def remove_stop_order(self, market: str, type: str | None = None) -> Any:
         return self._native_private("remove_stop_order", market=market, type=type)
 
+    def amend_order(
+        self,
+        orderID: str,
+        version: int,
+        size: str | None = None,
+        price: str | None = None,
+        postOnly: bool | None = None,
+    ) -> Any:
+        """
+        PATCH /v1/perps/orders/{orderID}: change an open limit order's size, price or both.
+
+        orderID is the order ID or client:{clientOrderId}; version is the order's amend count
+        from your latest view of it (0 if never amended), and a stale one returns 409
+        amend_version_mismatch with nothing changed. size is the new total size including any
+        filled quantity; an omitted field keeps its value. postOnly=True rejects an amend whose
+        new price would trade instead of filling it.
+        """
+        return self._native_private(
+            "amend_order",
+            orderID=orderID,
+            version=version,
+            size=size,
+            price=price,
+            postOnly=postOnly,
+        )
+
+    def amend_stop_order(
+        self,
+        orderID: str,
+        version: int,
+        triggerPrice: str | None = None,
+        quantity: str | None = None,
+    ) -> Any:
+        """
+        PATCH /v1/perps/stop_order/{orderID}: change an untriggered take profit or stop loss.
+
+        orderID is the stop order's ID and version its amend count (0 if never amended); a
+        stale version returns 409 amend_version_mismatch. quantity applies only to a stop
+        order that closes part of the position.
+        """
+        return self._native_private(
+            "amend_stop_order",
+            orderID=orderID,
+            version=version,
+            triggerPrice=triggerPrice,
+            quantity=quantity,
+        )
+
     def get_order(self, orderID: str) -> Any:
         return self._native_private("get_order", orderID=orderID)
 

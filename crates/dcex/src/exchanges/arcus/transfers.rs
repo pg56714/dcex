@@ -149,6 +149,74 @@ fn strip_hex_prefix(value: &str) -> &str {
         .unwrap_or(value)
 }
 
+/// The `TransferV1` typed canonical payload an API key signs (op 6): compact JSON with
+/// sorted keys, the lowercase address and the amount as integer quote quantums.
+pub(super) fn transfer_message(
+    value: &serde_json::Value,
+    timestamp: u64,
+) -> crate::Result<Vec<u8>> {
+    let typed = std::collections::BTreeMap::from([
+        (
+            "ad",
+            serde_json::json!(
+                value["ethereumAddress"]
+                    .as_str()
+                    .expect("validated address")
+                    .to_ascii_lowercase()
+            ),
+        ),
+        ("af", value["fromAccountIndex"].clone()),
+        ("at", value["toAccountIndex"].clone()),
+        ("ct", serde_json::json!(timestamp)),
+        ("n", value["nonce"].clone()),
+        ("op", serde_json::json!(6)),
+        (
+            "q",
+            serde_json::json!(
+                value["amount"]
+                    .as_str()
+                    .expect("validated amount")
+                    .parse::<i64>()
+                    .expect("validated amount")
+            ),
+        ),
+        ("v", serde_json::json!(1)),
+    ]);
+    serde_json::to_vec(&typed).map_err(super::params::invalid)
+}
+
+impl super::client::ArcusClient {
+    /// The key must be bound to the transfer's wallet; the indexes must differ.
+    pub(super) fn validate_key_signed_transfer(
+        &self,
+        value: &serde_json::Value,
+    ) -> crate::Result<()> {
+        use super::params::invalid;
+        let configured = self
+            .address
+            .as_deref()
+            .ok_or_else(|| invalid("configure the API key's master address"))?;
+        let address = value["ethereumAddress"]
+            .as_str()
+            .expect("validated address");
+        if !strip_hex_prefix(address).eq_ignore_ascii_case(strip_hex_prefix(configured)) {
+            return Err(invalid(
+                "transfer ethereumAddress must match the configured address",
+            ));
+        }
+        if value["fromAccountIndex"] == value["toAccountIndex"] {
+            return Err(invalid("transfer account indexes must differ"));
+        }
+        let amount = value["amount"].as_str().expect("validated amount");
+        if !amount.parse::<i64>().is_ok_and(|amount| amount > 0) {
+            return Err(invalid(
+                "transfer amount must be a positive int64 quote-quantum string",
+            ));
+        }
+        Ok(())
+    }
+}
+
 mod wrappers {
     use crate::exchanges::arcus::ArcusClient;
     crate::exchanges::impl_exchange_method_wrappers! {
@@ -157,7 +225,14 @@ mod wrappers {
 
      ];
      private [
-    submit_internal_transfer(signed_transfer_json => "signed_transfer_json")
+    submit_internal_transfer(signed_transfer_json => "signed_transfer_json"),
+    transfer_between_subaccounts(
+        ethereum_address => "ethereumAddress",
+        from_account_index => "fromAccountIndex",
+        to_account_index => "toAccountIndex",
+        amount => "amount",
+        nonce => "nonce"
+    )
      ];
     }
 }

@@ -379,6 +379,18 @@
           "type": "string"
         },
         "location": "query"
+      },
+      {
+        "wire": "clientType",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "Hedge",
+            "HFT"
+          ]
+        },
+        "location": "query"
       }
     ],
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan#get-product-info",

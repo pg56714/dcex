@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use flate2::Compression;
 use flate2::write::GzEncoder;
-use serde_json::json;
+use serde_json::{Value, json};
 use tokio_tungstenite::tungstenite::Message;
 
 use super::BingxPublicWebSocket;
@@ -79,6 +79,21 @@ async fn gzip_pings_are_answered_and_bad_frames_are_decode_errors() {
     peer.push("{}");
     assert_eq!(ws.recv_bytes().await.unwrap(), b"{}");
     assert_eq!(peer.next_text().await, "Pong");
+    // Spot's heartbeat is a gzip JSON object; it is answered, not returned.
+    let spot_ping = br#"{"ping":"6003cd65","time":"2026-11-24T21:52:44.378+0800"}"#;
+    for bytes in [false, true] {
+        peer.push_message(Message::Binary(gzip(spot_ping).into()));
+        peer.push_message(Message::Binary(
+            gzip(b"{\"dataType\":\"BTC-USDT@ticker\"}").into(),
+        ));
+        let event: Value = if bytes {
+            serde_json::from_slice(&ws.recv_bytes().await.unwrap()).unwrap()
+        } else {
+            ws.recv().await.unwrap()
+        };
+        assert_eq!(event["dataType"], "BTC-USDT@ticker");
+        assert_eq!(peer.next_text().await, "Pong");
+    }
     ws.ping().await.unwrap();
     assert_eq!(peer.next_text().await, "Ping");
 

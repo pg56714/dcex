@@ -87,6 +87,18 @@ class PublicClient(AsyncWebSocketMixin):
         """Subscribe to spot market stats updates for all spot markets."""
         await self._native_client.subscribe_all_spot_market_stats()
 
+    async def subscribe_bo_market_stats(self, market_id: int | str) -> None:
+        """Subscribe to one binary options market's stats (market_stats excludes them)."""
+        await self.subscribe(f"bo_market_stats/{market_id}")
+
+    async def subscribe_all_bo_market_stats(self) -> None:
+        """Subscribe to every binary options market's stats, keyed by market ID."""
+        await self.subscribe("bo_market_stats/all")
+
+    async def subscribe_up_down_candles(self, symbol: str, duration: str, resolution: str) -> None:
+        """Subscribe to an Up/Down series' underlying-price candles (resolution 1s or 30s)."""
+        await self.subscribe(f"up_down_candle/{symbol}/{duration}/{resolution}")
+
     async def subscribe_height(self) -> None:
         """Subscribe to blockchain height updates."""
         await self._native_client.subscribe_height()

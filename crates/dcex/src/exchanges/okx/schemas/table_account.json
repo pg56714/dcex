@@ -376,5 +376,31 @@
     ],
     "bools": [],
     "schema": "{\"type\":\"object\",\"properties\":{\"ccy\":{\"type\":\"string\",\"description\":\"Stablecoin, e.g. USDG\"},\"days\":{\"type\":\"string\",\"description\":\"Number of historical days to return. The default is 100 . The maximum is 100\"}},\"required\":[\"ccy\"]}"
+  },
+  {
+    "name": "get_travel_rule_locked_deposits",
+    "path": "/api/v5/asset/travel-rule/get-locked",
+    "post": false,
+    "public": false,
+    "keys": [],
+    "required": [],
+    "bools": [],
+    "schema": "{\"type\":\"object\",\"properties\":{},\"required\":[]}"
+  },
+  {
+    "name": "unlock_travel_rule_deposit",
+    "path": "/api/v5/asset/travel-rule/unlock",
+    "post": true,
+    "public": false,
+    "keys": [
+      "depId",
+      "questionnaire"
+    ],
+    "required": [
+      "depId",
+      "questionnaire"
+    ],
+    "bools": [],
+    "schema": "{\"type\":\"object\",\"properties\":{\"depId\":{\"type\":\"string\"},\"questionnaire\":{\"type\":\"object\",\"properties\":{\"personType\":{\"type\":\"string\",\"enum\":[\"1\",\"2\"]},\"walletType\":{\"type\":\"string\",\"enum\":[\"exchange\",\"private\"]},\"exchId\":{\"type\":\"string\"},\"exchName\":{\"type\":\"string\"},\"origFirstName\":{\"type\":\"string\"},\"origLastName\":{\"type\":\"string\"},\"origCompanyName\":{\"type\":\"string\"},\"origCountry\":{\"type\":\"string\"},\"origGeoAddress\":{\"type\":\"string\"},\"origDob\":{\"type\":\"string\"},\"origPob\":{\"type\":\"string\"},\"origNationality\":{\"type\":\"string\"},\"brazilClassificationCode\":{\"type\":\"string\"}},\"required\":[\"personType\",\"walletType\"]}},\"required\":[\"depId\",\"questionnaire\"]}"
   }
 ]

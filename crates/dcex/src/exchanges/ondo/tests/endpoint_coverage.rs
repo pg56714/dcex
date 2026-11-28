@@ -684,7 +684,82 @@ fn private_order_routes_match_official_paths() {
             "DELETE",
             "/v1/perps/stop_order?market=AAPL-USD.P&type=takeProfit",
         ),
+        private_body(
+            "amend_order",
+            &[
+                ("orderID", "client:abc123"),
+                ("size", "12.00"),
+                ("price", "228.00"),
+                ("version", "0"),
+                ("postOnly", "true"),
+            ],
+            "PATCH",
+            "/v1/perps/orders/client:abc123",
+            r#"{"size":"12.00","price":"228.00","version":0,"postOnly":true}"#,
+        ),
+        private_body(
+            "amend_stop_order",
+            &[
+                ("orderID", "s1"),
+                ("triggerPrice", "195.00"),
+                ("version", "2"),
+            ],
+            "PATCH",
+            "/v1/perps/stop_order/s1",
+            r#"{"triggerPrice":"195.00","version":2}"#,
+        ),
+        private_body(
+            "amend_spot_order",
+            &[("orderID", "o1"), ("size", "3"), ("version", "1")],
+            "PATCH",
+            "/v1/spot/orders/o1",
+            r#"{"size":"3","version":1}"#,
+        ),
+        private_body(
+            "amend_spot_order_delayed",
+            &[("orderID", "o1"), ("price", "101.5"), ("version", "1")],
+            "PATCH",
+            "/v1/spot/orders/o1/delayed",
+            r#"{"price":"101.5","version":1}"#,
+        ),
     ]);
+}
+
+#[test]
+fn amends_need_a_version_and_a_change() {
+    for name in [
+        "amend_order",
+        "amend_spot_order",
+        "amend_spot_order_delayed",
+    ] {
+        assert_rejected_offline(Kind::Private, name, &[("orderID", "o1"), ("size", "1")]);
+        assert_rejected_offline(Kind::Private, name, &[("orderID", "o1"), ("version", "0")]);
+        assert_rejected_offline(
+            Kind::Private,
+            name,
+            &[("orderID", "o1"), ("version", "-1"), ("size", "1")],
+        );
+        assert_rejected_offline(
+            Kind::Private,
+            name,
+            &[("orderID", "o1"), ("version", "0"), ("side", "buy")],
+        );
+        assert_rejected_offline(
+            Kind::Private,
+            name,
+            &[("orderID", "../o1"), ("version", "0"), ("size", "1")],
+        );
+    }
+    assert_rejected_offline(
+        Kind::Private,
+        "amend_stop_order",
+        &[("orderID", "s1"), ("version", "0"), ("size", "1")],
+    );
+    assert_rejected_offline(
+        Kind::Private,
+        "amend_stop_order",
+        &[("orderID", "s1"), ("version", "0")],
+    );
 }
 
 #[test]
@@ -872,6 +947,23 @@ fn private_wallet_and_key_routes_match_official_paths() {
             r#"{"id":"c1","signature":"0xsig"}"#,
         ),
     ]);
+}
+
+#[test]
+fn csv_exports_ask_for_csv() {
+    // The OpenAPI spec answers every export with text/csv only.
+    for (name, params) in [
+        ("export_orders_csv", &[("startTime", "1")][..]),
+        ("export_spot_fills_csv", &[][..]),
+        ("export_deposits_csv", &[("start_time", "1")][..]),
+        ("get_orders", &[][..]),
+    ] {
+        let (result, requests) = run(Kind::Private, name, params);
+        result.expect(name);
+        let head = requests[0].to_ascii_lowercase();
+        let csv = head.contains("accept: text/csv, application/json");
+        assert_eq!(csv, name != "get_orders", "{name}: {head}");
+    }
 }
 
 #[test]

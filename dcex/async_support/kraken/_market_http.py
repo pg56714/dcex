@@ -40,11 +40,18 @@ class MarketHTTP(HTTPManager):
         asset: str | None = None,
         aclass: str | None = None,
         assetVersion: int | None = None,
+        include_spv: bool | None = None,
     ) -> dict[str, Any]:
-        """Retrieve Kraken spot asset metadata."""
+        """
+        Retrieve Kraken spot asset metadata.
+
+        include_spv=False leaves out the SPV entries of tokenized assets (full listings only).
+        """
         return await self._native_public(
             "get_spot_assets",
-            self._native_params(asset=asset, aclass=aclass, assetVersion=assetVersion),
+            self._native_params(
+                asset=asset, aclass=aclass, assetVersion=assetVersion, include_spv=include_spv
+            ),
         )
 
     async def get_spot_spread(
@@ -73,8 +80,13 @@ class MarketHTTP(HTTPManager):
         aclass_base: str | None = None,
         country_code: str | None = None,
         execution_venue: str | None = None,
+        include_spv: bool | None = None,
     ) -> dict[str, Any]:
-        """Retrieve Kraken spot tradable asset pairs."""
+        """
+        Retrieve Kraken spot tradable asset pairs.
+
+        include_spv=False leaves out the SPV pairs of tokenized assets (full listings only).
+        """
         return await self._native_public(
             "get_spot_asset_pairs",
             self._native_params(
@@ -84,6 +96,7 @@ class MarketHTTP(HTTPManager):
                 aclass_base=aclass_base,
                 country_code=country_code,
                 execution_venue=execution_venue,
+                include_spv=include_spv,
             ),
         )
 

@@ -18,6 +18,41 @@ class MarketHTTP(HTTPManager):
         """Get exchange-wide perpetual fee tiers."""
         return self.public_request("get_fee_tiers")
 
+    def get_market_fee_schedules(self, *, market: str | None = None) -> Any:  # noqa: ANN401
+        """
+        GET /v1/markets/feeSchedules: each market's effective per-tier fee schedule.
+
+        market (display name or numeric market ID) restricts it to one market.
+        Source: https://docs.arcus.xyz/api-reference/public/get-market-fee-schedules
+        """
+        return self.public_request("get_market_fee_schedules", market=market)
+
+    def get_corporate_actions(self, *, limit: int | None = None, cursor: str | None = None) -> Any:  # noqa: ANN401
+        """
+        GET /v1/corporateActions: splits and dividends on every market, latest first.
+
+        limit is 1-1000 (default 1000); pass the previous page's nextCursor as cursor.
+        Source: https://docs.arcus.xyz/api-reference/public/get-corporate-actions
+        """
+        return self.public_request("get_corporate_actions", limit=limit, cursor=cursor)
+
+    def get_market_corporate_actions(self, market: str) -> Any:  # noqa: ANN401
+        """
+        GET /v1/corporateActions/{market_id}: one market's actions, soonest first.
+
+        market is a display name such as BTC-USD or a numeric market ID.
+        Source: https://docs.arcus.xyz/api-reference/public/get-corporate-actions-for-a-market
+        """
+        return self.public_request("get_market_corporate_actions", market=market)
+
+    def get_lending_attributes(self) -> Any:  # noqa: ANN401
+        """
+        GET /v1/lendingAttributes: lending limits and the live borrow cost.
+
+        Source: https://docs.arcus.xyz/api-reference/public/get-global-lending-attributes
+        """
+        return self.public_request("get_lending_attributes")
+
     def get_bbo(self, market: str) -> Any:  # noqa: ANN401
         """Get the best bid and offer for a market such as BTC-USD."""
         return self.public_request("get_bbo", market=market)

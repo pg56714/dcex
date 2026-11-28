@@ -603,6 +603,13 @@
     {
       "method": "WS",
       "path": "/v1/ws",
+      "channel": "marketUpdates",
+      "title": "marketUpdates",
+      "official_source": "https://docs.arcus.xyz/api-reference/market-data/marketupdates"
+    },
+    {
+      "method": "WS",
+      "path": "/v1/ws",
       "channel": "markets",
       "title": "markets",
       "official_source": "https://docs.arcus.xyz/api-reference/market-data/markets"
@@ -634,7 +641,31 @@
       "channel": "orderOperations",
       "title": "orderOperations",
       "official_source": "https://docs.arcus.xyz/api-reference/trading/orderoperations"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/markets/feeSchedules",
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-market-fee-schedules",
+      "title": "Get market fee schedules"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/corporateActions",
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-corporate-actions",
+      "title": "Get corporate actions"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/corporateActions/{market_id}",
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-corporate-actions-for-a-market",
+      "title": "Get corporate actions for a market"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/lendingAttributes",
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-global-lending-attributes",
+      "title": "Get global lending attributes"
     }
   ],
-  "reviewed": "2026-09-28"
+  "reviewed": "2026-11-28"
 }

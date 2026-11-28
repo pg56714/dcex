@@ -209,8 +209,13 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         end_time: int | str | None = None,
         limit: int | None = None,
         cursor: str | None = None,
+        exec_venue: str | None = None,
     ) -> dict[str, Any]:
-        """Retrieve Bitget UTA fills."""
+        """
+        Retrieve Bitget UTA fills.
+
+        exec_venue (internal_market or lit_market) filters Reality (rToken) fills by venue.
+        """
         return self._native_private(
             "get_uta_fills",
             self._native_params(
@@ -220,6 +225,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 endTime=end_time,
                 limit=limit,
                 cursor=cursor,
+                execVenue=exec_venue,
             ),
         )
 
@@ -809,23 +815,34 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         end_time: int | None = None,
         limit: int | None = None,
         cursor: str | None = None,
+        account_type: str | None = None,
     ) -> dict[str, Any]:
-        """Call ``GET /api/v3/convert/small-assets-history``."""
+        """Call ``GET /api/v3/convert/small-assets-history``; account_type is uta or funding."""
         return self._native_private(
             "get_uta_small_assets_history",
             self._native_params(
-                orderId=order_id, startTime=start_time, endTime=end_time, limit=limit, cursor=cursor
+                orderId=order_id,
+                startTime=start_time,
+                endTime=end_time,
+                limit=limit,
+                cursor=cursor,
+                accountType=account_type,
             ),
         )
 
-    def get_uta_small_assets(self) -> dict[str, Any]:
-        """Call ``GET /api/v3/convert/small-assets``."""
-        return self._native_private("get_uta_small_assets", self._native_params())
-
-    def convert_uta_small_assets(self, from_coin_list: list[str]) -> dict[str, Any]:
-        """Call ``POST /api/v3/convert/small-assets-trade``."""
+    def get_uta_small_assets(self, *, account_type: str | None = None) -> dict[str, Any]:
+        """Call ``GET /api/v3/convert/small-assets``; account_type is uta or funding."""
         return self._native_private(
-            "convert_uta_small_assets", self._native_params(fromCoinList=from_coin_list)
+            "get_uta_small_assets", self._native_params(accountType=account_type)
+        )
+
+    def convert_uta_small_assets(
+        self, from_coin_list: list[str], *, account_type: str | None = None
+    ) -> dict[str, Any]:
+        """Call ``POST /api/v3/convert/small-assets-trade``; account_type is uta or funding."""
+        return self._native_private(
+            "convert_uta_small_assets",
+            self._native_params(fromCoinList=from_coin_list, accountType=account_type),
         )
 
     def delete_uta_subaccount(self, sub_uid: str, *, confirm: bool = False) -> dict[str, Any]:

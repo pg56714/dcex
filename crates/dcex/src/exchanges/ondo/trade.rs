@@ -6,7 +6,7 @@ use crate::{DcexError, Result};
 use super::client::OndoClient;
 use super::endpoints::*;
 use super::market::validate_pagination_and_time;
-use super::params::{OndoParams, path_with_id};
+use super::params::{OndoParams, amend_request, path_with_id};
 
 const ORDER_FIELDS: &[&str] = &[
     "market",
@@ -192,6 +192,15 @@ impl OndoClient {
                 params.ensure_allowed(&["market", "type"])?;
                 params.ensure_required(&["market"])?;
                 self.private_delete(STOP_ORDER, params.only(&["market", "type"]))
+                    .await
+            }
+            "amend_order" => {
+                let (id, body) = amend_request(params, &["size", "price"], &["postOnly"])?;
+                self.private_patch(&path_with_id(ORDERS, &id), body).await
+            }
+            "amend_stop_order" => {
+                let (id, body) = amend_request(params, &["triggerPrice", "quantity"], &[])?;
+                self.private_patch(&path_with_id(STOP_ORDER, &id), body)
                     .await
             }
             _ => return Ok(None),

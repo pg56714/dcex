@@ -27,7 +27,8 @@
       "startTime",
       "endTime",
       "limit",
-      "cursor"
+      "cursor",
+      "accountType"
     ],
     "required": [],
     "arrays": [],
@@ -39,7 +40,9 @@
     "path": "/api/v3/convert/small-assets",
     "post": false,
     "public": false,
-    "fields": [],
+    "fields": [
+      "accountType"
+    ],
     "required": [],
     "arrays": [],
     "limit": null,
@@ -51,7 +54,8 @@
     "post": true,
     "public": false,
     "fields": [
-      "fromCoinList"
+      "fromCoinList",
+      "accountType"
     ],
     "required": [
       "fromCoinList"

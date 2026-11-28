@@ -2,7 +2,7 @@
 
 **English** | [繁體中文](endpoint-audit.zh_tw.md)
 
-Reviewed: 2026-09-30. The original report contained 3,180 rows; the reconciled ledger contains 4,483 rows, with official documentation inventories for all 14 exchanges.
+Reviewed: 2026-09-30. The original report contained 3,180 rows; the reconciled ledger contains 4,519 rows, with official documentation inventories for all 14 exchanges.
 
 All documented endpoints are in scope, including withdrawals, address management, market making, RFQ, broker, referral and partner operations. All 111 originally excluded rows have been addressed; there are no scope exclusions. This does not mean every newly discovered endpoint is implemented.
 
@@ -16,9 +16,9 @@ Historical, grouped and overlapping rows prevent converting these counts into an
 
 | Status | Rows | Definition |
 | --- | ---: | --- |
-| `implemented` | 3,187 | Exact offline HTTP route and public Rust/Python wrappers |
-| `protocol` | 352 | Asynchronous WebSocket protocol support with cited offline evidence; no live certification |
-| `superseded` | 843 | Historical or grouped row replaced by explicit current rows |
+| `implemented` | 3,212 | Exact offline HTTP route and public Rust/Python wrappers |
+| `protocol` | 362 | Asynchronous WebSocket protocol support with cited offline evidence; no live certification |
+| `superseded` | 844 | Historical or grouped row replaced by explicit current rows |
 | `unavailable` | 82 | Retired/unavailable operation, or documentation-only section with no endpoint |
 | `unverified` | 9 | Wrapper exists, but part of the official specification is incomplete |
 | `blocked` | 10 | Required signing or authorization specification is missing |
@@ -33,18 +33,18 @@ Method counts include aliases and signing helpers, not endpoints.
 | --- | ---: | ---: | ---: |
 | [binance](official-endpoint-inventory/binance.json) | 750 | 748 | 0 |
 | [bybit](official-endpoint-inventory/bybit.json) | 462 | 448 | 0 |
-| [okx](official-endpoint-inventory/okx.json) | 407 | 393 | 0 |
+| [okx](official-endpoint-inventory/okx.json) | 415 | 401 | 0 |
 | [bitget](official-endpoint-inventory/bitget.json) | 380 | 380 | 0 |
 | [bingx](official-endpoint-inventory/bingx.json) | 209 | 192 | 0 |
 | [kraken](official-endpoint-inventory/kraken.json) | 176 | 160 | 0 |
 | [mexc](official-endpoint-inventory/mexc.json) | 179 | 159 | 0 |
 | [hyperliquid](official-endpoint-inventory/hyperliquid.json) | 145 | 119 | 0 |
-| [lighter](official-endpoint-inventory/lighter.json) | 133 | 110 | 0 |
+| [lighter](official-endpoint-inventory/lighter.json) | 143 | 119 | 0 |
 | [backpack](official-endpoint-inventory/backpack.json) | 80 | 77 | 0 |
 | [aster](official-endpoint-inventory/aster.json) | 173 | 169 | 0 |
 | [extended](official-endpoint-inventory/extended.json) | 76 | 77 | 0 |
-| [ondo](official-endpoint-inventory/ondo.json) | 92 | 90 | 0 |
-| [arcus](official-endpoint-inventory/arcus.json) | 78 | 65 | 0 |
+| [ondo](official-endpoint-inventory/ondo.json) | 96 | 94 | 0 |
+| [arcus](official-endpoint-inventory/arcus.json) | 83 | 69 | 0 |
 
 ## Verification and limits
 

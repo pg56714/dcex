@@ -9,6 +9,30 @@ use crate::{DcexError, Result};
 use super::super::endpoints::WS_URL;
 use super::super::signing::{adjusted_timestamp_ms, server_clock_offset_ms, websocket_signature};
 
+/// Account channels on the shared `/ws` connection (perps and Spot).
+const PRIVATE_CHANNELS: &[&str] = &[
+    "ordersPerps",
+    "orderAmendsPerps",
+    "fillsPerps",
+    "builderFills",
+    "positionsPerps",
+    "balancePerps",
+    "liquidationAnnouncementsPerps",
+    "liquidationPerps",
+    "marginTransfersPerps",
+    "ordersSummariesPerps",
+    "fundingPaymentsPerps",
+    "deposits",
+    "withdrawals",
+    "ordersSpot",
+    "orderAmendsSpot",
+    "fillsSpot",
+    "balanceSpot",
+];
+/// Channels that document no `markets` filter: builder-code fills cover every market and
+/// account trading with the code, and `balanceSpot` is a full balance snapshot.
+const UNFILTERED_CHANNELS: &[&str] = &["builderFills", "balanceSpot"];
+
 pub struct OndoPrivateWebSocket {
     connection: WebSocketConnection,
     api_key_id: Option<String>,
@@ -113,62 +137,88 @@ impl OndoPrivateWebSocket {
     }
 
     pub async fn subscribe(&mut self, channel: &str, markets: Vec<String>) -> Result<()> {
-        if !self.authenticated {
-            return Err(DcexError::InvalidInput(
-                "Ondo private WebSocket is not authenticated; call connect first".to_string(),
-            ));
+        self.subscription("subscribe", channel, markets).await
+    }
+
+    /// Ends a private channel subscription. Unsubscribing `cancelAllOrdersAfterSpot` (with no
+    /// markets) removes the Spot dead man's switch.
+    pub async fn unsubscribe(&mut self, channel: &str, markets: Vec<String>) -> Result<()> {
+        self.subscription("unsubscribe", channel, markets).await
+    }
+
+    fn ensure_authenticated(&self) -> Result<()> {
+        if self.authenticated {
+            return Ok(());
         }
-        if !matches!(
-            channel,
-            "ordersPerps"
-                | "fillsPerps"
-                | "positionsPerps"
-                | "balancePerps"
-                | "liquidationAnnouncementsPerps"
-                | "liquidationPerps"
-                | "marginTransfersPerps"
-                | "ordersSummariesPerps"
-                | "fundingPaymentsPerps"
-                | "deposits"
-                | "withdrawals"
-        ) {
+        Err(DcexError::InvalidInput(
+            "Ondo private WebSocket is not authenticated; call connect first".to_string(),
+        ))
+    }
+
+    async fn subscription(&mut self, op: &str, channel: &str, markets: Vec<String>) -> Result<()> {
+        self.ensure_authenticated()?;
+        let switch = op == "unsubscribe" && channel == "cancelAllOrdersAfterSpot";
+        if !switch && !PRIVATE_CHANNELS.contains(&channel) {
             return Err(DcexError::InvalidInput(format!(
                 "unsupported Ondo private channel: {channel}"
             )));
         }
-        if channel == "ordersSummariesPerps" && markets.is_empty() {
+        if (switch || UNFILTERED_CHANNELS.contains(&channel)) && !markets.is_empty() {
+            return Err(DcexError::InvalidInput(format!(
+                "Ondo {channel} has no markets filter"
+            )));
+        }
+        if op == "subscribe" && channel == "ordersSummariesPerps" && markets.is_empty() {
             return Err(DcexError::InvalidInput(
                 "Ondo ordersSummariesPerps requires at least one market".to_string(),
             ));
         }
-        // Perps channels take the same market names as REST (`BTC-USD-SWAP` or `BTC-USD.P`).
+        // Perps channels take the same market names as REST (`BTC-USD-SWAP` or `BTC-USD.P`);
+        // Spot channels take the native Spot name, so a `-SPOT` suffix is dropped.
         let markets = if channel.ends_with("Perps") {
             markets
                 .iter()
                 .map(|market| super::super::client::perp_symbol_fallback(market))
                 .collect::<Result<Vec<_>>>()?
+        } else if channel.ends_with("Spot") {
+            markets
+                .iter()
+                .map(|market| market.strip_suffix("-SPOT").unwrap_or(market).to_string())
+                .collect()
         } else {
             markets
         };
         if markets.is_empty() {
             self.connection
-                .send_json(&json!({"op": "subscribe", "channel": channel}))
+                .send_json(&json!({"op": op, "channel": channel}))
                 .await
         } else {
             self.connection
-                .send_json(&json!({"op": "subscribe", "channel": channel, "markets": markets}))
+                .send_json(&json!({"op": op, "channel": channel, "markets": markets}))
                 .await
         }
+    }
+
+    /// Arm or refresh Ondo's Spot cancel-all deadline; `0` disarms it. Call again before
+    /// expiry to keep the switch armed.
+    pub async fn subscribe_spot_cancel_all_orders_after(
+        &mut self,
+        timeout_seconds: u64,
+    ) -> Result<()> {
+        self.ensure_authenticated()?;
+        self.connection
+            .send_json(&json!({
+                "op": "subscribe",
+                "channel": "cancelAllOrdersAfterSpot",
+                "timeout_seconds": timeout_seconds,
+            }))
+            .await
     }
 
     /// Arm or refresh Ondo's authenticated perps cancel-all deadline.
     /// Call again before expiry to keep the switch armed.
     pub async fn subscribe_cancel_all_orders_after(&mut self, timeout_seconds: u64) -> Result<()> {
-        if !self.authenticated {
-            return Err(DcexError::InvalidInput(
-                "Ondo private WebSocket is not authenticated; call connect first".to_string(),
-            ));
-        }
+        self.ensure_authenticated()?;
         if timeout_seconds == 0 {
             return Err(DcexError::InvalidInput(
                 "Ondo dead-man timeout_seconds must be positive".to_string(),

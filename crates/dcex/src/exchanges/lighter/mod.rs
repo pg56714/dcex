@@ -5,6 +5,7 @@ mod client;
 mod credentials;
 mod endpoints;
 mod explorer;
+mod key_restrictions;
 mod market;
 mod params;
 mod private;

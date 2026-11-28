@@ -125,6 +125,10 @@
           "quantity": {
             "type": "string",
             "format": "decimal"
+          },
+          "stop_price": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },
@@ -141,6 +145,10 @@
                   "format": "decimal"
                 },
                 "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stop_price": {
                   "type": "string",
                   "format": "decimal"
                 }
@@ -222,6 +230,15 @@
       "submit_internal_transfer": {
         "type": "object",
         "properties": {}
+      },
+      "transfer_between_subaccounts": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
       },
       "get_invite_codes": {
         "type": "object",
@@ -18267,6 +18284,15 @@
             "description": "For sign update account asset config, selects the asset margin mode using the documented integer enumeration."
           }
         }
+      },
+      "get_up_down_candles": {
+        "type": "object",
+        "properties": {
+          "duration": {
+            "type": "string",
+            "description": "For get up down candles, the series window label such as 5m or 15m; a time span, never an amount."
+          }
+        }
       }
     },
     "mexc": {
@@ -18322,6 +18348,10 @@
           "triggerType": {
             "type": "integer",
             "description": "amend_contract_plan_order/triggerType: selects the documented mode, unit, or reference used by this operation."
+          },
+          "vol": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },
@@ -23636,6 +23666,58 @@
           },
           "endTime": {
             "type": "integer"
+          }
+        }
+      },
+      "amend_order": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "amend_stop_order": {
+        "type": "object",
+        "properties": {
+          "triggerPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "amend_spot_order": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "amend_spot_order_delayed": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       }

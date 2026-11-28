@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-09-28",
+  "reviewed": "2026-11-28",
   "source": "https://docs.ondoperps.xyz/api-reference/rest-spec.json",
   "source_sha256": "860a96ca3fa1e0800841446cddc738bc8ab2749feb67c2f10fcdd1e2aae003f1",
   "endpoints": [
@@ -678,34 +678,22 @@
       "method": "WS",
       "path": "/ws",
       "channel": "topOfBooksSpot",
-      "title": "topOfBooksSpot",
-      "official_source": "https://api.ondoperps.xyz/ws",
-      "operation_id": "subscribe_spot_top_of_book",
-      "status": "protocol",
-      "source_status": "observed public channel",
-      "note": "Read-only Rust probe on 2026-09-30 with TLS verification and no login received a subscription acknowledgement for SPY-USDC. A top-of-book update was also received. An unsupported-channel control was rejected. The public channel is observed; no official spot WS specification or private spot contract is inferred."
+      "title": "Subscribe: Spot Top of Book",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-public-channels/subscribe:-spot-top-of-book"
     },
     {
       "method": "WS",
       "path": "/ws",
       "channel": "depthBooksSpot",
-      "title": "depthBooksSpot",
-      "official_source": "https://api.ondoperps.xyz/ws",
-      "operation_id": "subscribe_spot_depth",
-      "status": "protocol",
-      "source_status": "observed public channel",
-      "note": "Read-only Rust probe on 2026-09-30 with TLS verification and no login received a subscription acknowledgement for SPY-USDC. A depth update was also received. An unsupported-channel control was rejected. The public channel is observed; no official spot WS specification or private spot contract is inferred."
+      "title": "Subscribe: Spot Depth Book",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-public-channels/subscribe:-spot-depth-book"
     },
     {
       "method": "WS",
       "path": "/ws",
       "channel": "tradesSpot",
-      "title": "tradesSpot",
-      "official_source": "https://api.ondoperps.xyz/ws",
-      "operation_id": "subscribe_spot_trades",
-      "status": "protocol",
-      "source_status": "observed public channel",
-      "note": "Read-only Rust probe on 2026-09-30 with TLS verification and no login received a subscription acknowledgement for SPY-USDC. No trade event arrived within the 10-second observation window. An unsupported-channel control was rejected. The public channel is observed; no official spot WS specification or private spot contract is inferred."
+      "title": "Subscribe: Spot Trades",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-public-channels/subscribe:-spot-trades"
     },
     {
       "method": "GET",
@@ -797,6 +785,86 @@
       "title": "Get Recent Builder Code Fills",
       "official_source": "https://docs.ondoperps.xyz/api-reference/rest-spec.json",
       "operation_id": "getBuilderCodeFills"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/perps/orders/{orderID}",
+      "title": "Amend Order",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/orders/amend-order"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/perps/stop_order/{orderID}",
+      "title": "Amend Stop Order",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/stop-orders/amend-stop-order"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/spot/orders/{orderID}",
+      "title": "Amend Spot order",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-trading/amend-spot-order"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/spot/orders/{orderID}/delayed",
+      "title": "Amend Spot order (delayed)",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-trading/amend-spot-order-delayed"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "orderAmendsPerps",
+      "title": "Subscribe: Perps Order Amends",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/private-channels/subscribe:-perps-order-amends"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "builderFills",
+      "title": "Subscribe: Builder Code Fills",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/private-channels/subscribe:-builder-code-fills"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "kLineSpot",
+      "title": "Subscribe: Spot Kline / Candlesticks",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-public-channels/subscribe:-spot-kline-candlesticks"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "ordersSpot",
+      "title": "Subscribe: Spot Orders",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-orders"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "orderAmendsSpot",
+      "title": "Subscribe: Spot Order Amends",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-order-amends"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "fillsSpot",
+      "title": "Subscribe: Spot Fills",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-fills"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "cancelAllOrdersAfterSpot",
+      "title": "Subscribe: Spot Dead Man's Switch",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-dead-mans-switch"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "balanceSpot",
+      "title": "Subscribe: Spot Balances",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-balances"
     }
   ],
   "spot_spec_checked": "2026-09-30",

@@ -48,10 +48,11 @@ class PublicClient(AsyncWebSocketMixin):
         """
         Subscribe to a Bitget public channel (a V3 topic on the UTA public socket).
 
-        ``instruments`` and the futures-only ``liquidation`` take ``""`` and use the client's
-        ``inst_type``. ``open-interest-limit``, ``position-tier`` and ``funding-rate`` take a
-        futures product. ``margin-loan`` and ``margin-coins`` take a coin such as ``"BTC"`` and
-        are always sent with ``instType`` ``uta``.
+        ``instruments`` takes ``""``; the futures-only ``liquidation`` takes ``""`` for every
+        market or a futures product for one, and uses the client's ``inst_type``.
+        ``open-interest-limit``, ``position-tier`` and ``funding-rate`` take a futures product.
+        ``margin-loan`` and ``margin-coins`` take a coin such as ``"BTC"`` and are always sent
+        with ``instType`` ``uta``.
         """
         await self._native_client.subscribe_channel(channel, product_symbol)
 

@@ -748,6 +748,36 @@ fn private_call(client: &BingxClient, name: &str, params: &[(&str, &str)]) {
 }
 
 #[test]
+fn signal_entry_order_type_is_sent_and_checked() {
+    // BingX change log 2026-11-23: signalType sets how the entry order executes.
+    let (url, receiver) = recording_server();
+    let client = signed_client(url);
+    let base = [
+        ("product_symbol", "BTC-USDT"),
+        ("side", "long"),
+        ("entryPrice", "100000"),
+    ];
+    let mut params = base.to_vec();
+    params.push(("signalType", "MARKET"));
+    private_call(&client, "create_swap_signal", &params);
+    let recorded = next(&receiver, "create_swap_signal");
+    let sent = recorded
+        .query
+        .iter()
+        .find(|(key, _)| key == "signalType")
+        .map(|(_, value)| value.as_str())
+        .or_else(|| recorded.body["signalType"].as_str());
+    assert_eq!(sent, Some("MARKET"));
+    let mut params = owned(&base);
+    params.push(("signalType".to_string(), "STOP".to_string()));
+    let offline = signed_client("http://127.0.0.1:9".to_string());
+    let error =
+        block_on(async move { offline.private_request("create_swap_signal", params).await })
+            .expect_err("invalid signalType");
+    assert!(error.to_string().contains("signalType"), "{error}");
+}
+
+#[test]
 fn public_dispatch_names_reach_documented_routes() {
     let (url, receiver) = recording_server();
     let client =

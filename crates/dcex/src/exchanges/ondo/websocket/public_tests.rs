@@ -163,6 +163,53 @@ async fn private_channels_and_reads() {
     }
     assert!(ws.subscribe("bogusPerps", vec![]).await.is_err());
     assert!(ws.subscribe("ordersSummariesPerps", vec![]).await.is_err());
+    // Builder-code fills and Spot balances take no markets filter.
+    assert!(
+        ws.subscribe("builderFills", vec!["BTC-USD.P".into()])
+            .await
+            .is_err()
+    );
+    assert!(
+        ws.subscribe("balanceSpot", vec!["SPY-USDC".into()])
+            .await
+            .is_err()
+    );
+    assert!(peer.quiet(Duration::from_millis(200)).await);
+    ws.subscribe("orderAmendsPerps", vec!["BTC-USD-SWAP".into()])
+        .await
+        .unwrap();
+    ws.subscribe("ordersSpot", vec!["SPY-USDC-SPOT".into()])
+        .await
+        .unwrap();
+    ws.subscribe("builderFills", vec![]).await.unwrap();
+    ws.unsubscribe("fillsSpot", vec!["SPY-USDC".into()])
+        .await
+        .unwrap();
+    ws.subscribe_spot_cancel_all_orders_after(0).await.unwrap();
+    ws.unsubscribe("cancelAllOrdersAfterSpot", vec![])
+        .await
+        .unwrap();
+    for frame in [
+        json!({"op": "subscribe", "channel": "orderAmendsPerps", "markets": ["BTC-USD.P"]}),
+        json!({"op": "subscribe", "channel": "ordersSpot", "markets": ["SPY-USDC"]}),
+        json!({"op": "subscribe", "channel": "builderFills"}),
+        json!({"op": "unsubscribe", "channel": "fillsSpot", "markets": ["SPY-USDC"]}),
+        json!({"op": "subscribe", "channel": "cancelAllOrdersAfterSpot", "timeout_seconds": 0}),
+        json!({"op": "unsubscribe", "channel": "cancelAllOrdersAfterSpot"}),
+    ] {
+        assert_eq!(peer.next_json().await, frame);
+    }
+    // Only the Spot switch is ended by unsubscribing; it is armed only by its own method.
+    assert!(
+        ws.subscribe("cancelAllOrdersAfterSpot", vec![])
+            .await
+            .is_err()
+    );
+    assert!(
+        ws.unsubscribe("cancelAllOrdersAfterPerps", vec![])
+            .await
+            .is_err()
+    );
     assert!(peer.quiet(Duration::from_millis(200)).await);
     peer.push(r#"{"channel":"positionsPerps","data":[]}"#);
     assert_eq!(ws.recv().await.unwrap()["channel"], "positionsPerps");
@@ -214,6 +261,22 @@ async fn public_helpers_and_unscoped_channels() {
             .await
             .is_err()
     );
+    ws.subscribe_spot_klines("SPY-USDC-SPOT".into(), "15")
+        .await
+        .unwrap();
+    ws.unsubscribe_klines("BTC-USD-SWAP".into(), "1H")
+        .await
+        .unwrap();
+    ws.unsubscribe_spot_klines("SPY-USDC".into(), "15")
+        .await
+        .unwrap();
+    for frame in [
+        json!({"op": "subscribe", "channel": "kLineSpot", "markets": ["SPY-USDC"], "resolution": "15"}),
+        json!({"op": "unsubscribe", "channel": "kLinePerps", "markets": ["BTC-USD.P"], "resolution": "1H"}),
+        json!({"op": "unsubscribe", "channel": "kLineSpot", "markets": ["SPY-USDC"], "resolution": "15"}),
+    ] {
+        assert_eq!(peer.next_json().await, frame);
+    }
     assert!(ws.subscribe("ordersPerps", vec![]).await.is_err());
     assert!(peer.quiet(Duration::from_millis(200)).await);
     peer.push(r#"{"channel":"markPricesPerps"}"#);

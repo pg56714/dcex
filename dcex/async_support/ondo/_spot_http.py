@@ -114,6 +114,52 @@ class SpotTradeHTTP(HTTPManager):
         """DELETE /v1/spot/orders/{orderID}."""
         return await self._native_private("cancel_spot_order", orderID=orderID)
 
+    async def amend_spot_order(
+        self,
+        orderID: str,
+        version: int,
+        size: str | None = None,
+        price: str | None = None,
+        postOnly: bool | None = None,
+    ) -> Any:
+        """
+        PATCH /v1/spot/orders/{orderID}: change a resting Spot limit order's size or price.
+
+        orderID is the order ID or client:{clientOrderId}; version is the order's amend count
+        from your latest view of it (0 if never amended), and a stale one returns 409
+        amend_version_mismatch with nothing changed. size is the new total size including any
+        filled quantity; an omitted field keeps its value. postOnly=True rejects an amend whose
+        new price would trade instead of filling it.
+        If the server directs a price amend to the delayed route, send it again with
+        amend_spot_order_delayed, which signs that path with a fresh timestamp.
+        """
+        return await self._native_private(
+            "amend_spot_order",
+            orderID=orderID,
+            version=version,
+            size=size,
+            price=price,
+            postOnly=postOnly,
+        )
+
+    async def amend_spot_order_delayed(
+        self,
+        orderID: str,
+        version: int,
+        size: str | None = None,
+        price: str | None = None,
+        postOnly: bool | None = None,
+    ) -> Any:
+        """PATCH /v1/spot/orders/{orderID}/delayed: amend after the account's placement delay."""
+        return await self._native_private(
+            "amend_spot_order_delayed",
+            orderID=orderID,
+            version=version,
+            size=size,
+            price=price,
+            postOnly=postOnly,
+        )
+
     async def get_spot_order_fills(self, orderID: str) -> Any:
         """GET /v1/spot/orders/{orderID}/fills."""
         return await self._native_private("get_spot_order_fills", orderID=orderID)

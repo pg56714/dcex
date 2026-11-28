@@ -555,6 +555,89 @@ async fn required_parameters_fail_before_transport() {
 }
 
 #[tokio::test]
+async fn round_six_change_log_fields_are_sent_and_checked() {
+    let pairs = |items: &[(&str, &str)]| -> Vec<(String, String)> {
+        items
+            .iter()
+            .map(|(key, value)| ((*key).to_string(), (*value).to_string()))
+            .collect()
+    };
+    let (url, receiver) = recording_server();
+    let client = signed_client(url);
+    // 2026-11-17: Reality fills filter by venue.
+    client
+        .private_request(
+            "get_uta_fills",
+            pairs(&[("category", "SPOT"), ("execVenue", "lit_market")]),
+        )
+        .await
+        .expect("fills");
+    let recorded = next(&receiver, "get_uta_fills");
+    assert!(
+        recorded.query.contains("execVenue=lit_market"),
+        "{}",
+        recorded.path
+    );
+    // 2026-11-19: small-asset conversion on the funding account.
+    client
+        .private_request("get_uta_small_assets", pairs(&[("accountType", "funding")]))
+        .await
+        .expect("small assets");
+    let recorded = next(&receiver, "get_uta_small_assets");
+    assert!(
+        recorded.query.contains("accountType=funding"),
+        "{}",
+        recorded.path
+    );
+    // 2026-11-12: institutional loan client type.
+    client
+        .private_request(
+            "institutional_loan_get_product_info",
+            pairs(&[("productId", "1"), ("clientType", "HFT")]),
+        )
+        .await
+        .expect("product info");
+    let recorded = next(&receiver, "institutional_loan_get_product_info");
+    assert!(
+        recorded.query.contains("clientType=HFT"),
+        "{}",
+        recorded.path
+    );
+
+    let offline = signed_client("http://127.0.0.1:9".to_string());
+    let long_oid = "a".repeat(51);
+    for (name, items) in [
+        (
+            "get_uta_fills",
+            vec![("category", "SPOT"), ("execVenue", "dark_pool")],
+        ),
+        ("get_uta_small_assets", vec![("accountType", "spot")]),
+        (
+            "institutional_loan_get_product_info",
+            vec![("productId", "1"), ("clientType", "Retail")],
+        ),
+        // 2026-11-03: sub-transfer clientOid is at most 50 characters.
+        (
+            "transfer_uta_sub_account",
+            vec![
+                ("fromType", "spot"),
+                ("toType", "spot"),
+                ("amount", "1"),
+                ("coin", "USDT"),
+                ("fromUserId", "1"),
+                ("toUserId", "2"),
+                ("clientOid", long_oid.as_str()),
+            ],
+        ),
+    ] {
+        assert!(
+            offline.private_request(name, pairs(&items)).await.is_err(),
+            "{name} {items:?} must be rejected"
+        );
+    }
+}
+
+#[tokio::test]
 async fn signed_requests_require_all_credentials() {
     let client = BitgetClient::public(Duration::from_secs(10)).expect("client");
     let error = client

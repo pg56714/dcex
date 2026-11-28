@@ -21,6 +21,7 @@ ONDO_PUBLIC = [
     "topOfBooksSpot",
     "depthBooksSpot",
     "tradesSpot",
+    "kLineSpot",
 ]
 
 ONDO_PRIVATE = [
@@ -36,6 +37,13 @@ ONDO_PRIVATE = [
     "deposits",
     "withdrawals",
     "cancelAllOrdersAfterPerps",
+    "orderAmendsPerps",
+    "builderFills",
+    "ordersSpot",
+    "orderAmendsSpot",
+    "fillsSpot",
+    "balanceSpot",
+    "cancelAllOrdersAfterSpot",
 ]
 
 
@@ -111,9 +119,15 @@ async def test_ondo_connect_login_ping_and_subscriptions(channel):
             if channel == "cancelAllOrdersAfterPerps":
                 await client.subscribe_cancel_all_orders_after(60)
                 expected["timeout_seconds"] = 60
+            elif channel == "cancelAllOrdersAfterSpot":
+                await client.subscribe_spot_cancel_all_orders_after(0)
+                expected["timeout_seconds"] = 0
             elif channel == "kLinePerps":
                 await client.subscribe_klines("BTC-USD.P", "1H")
                 expected.update(markets=["BTC-USD.P"], resolution="1H")
+            elif channel == "kLineSpot":
+                await client.subscribe_spot_klines("SPY-USDC-SPOT", "15")
+                expected.update(markets=["SPY-USDC"], resolution="15")
             else:
                 market = "SPY-USDC" if channel.endswith("Spot") else "BTC-USD.P"
                 await client.subscribe(
@@ -178,3 +192,31 @@ async def test_ondo_public_perp_helpers_map_unified_symbols(method, channel):
             assert all(event["op"] != "login" for event in received)
         finally:
             await client.close()
+
+
+@pytest.mark.asyncio
+async def test_ondo_private_unsubscribe_and_unfiltered_channels():
+    async with authenticated_peer("ondo") as (url, received):
+        client = ondo.PrivateClient("key", "secret", base_url=url, timeout=10)
+        try:
+            await asyncio.wait_for(client.connect(), 10)
+            await client.unsubscribe("ordersSpot", "SPY-USDC-SPOT")
+            assert await asyncio.wait_for(client.recv(), 10) == {
+                "op": "unsubscribe",
+                "channel": "ordersSpot",
+                "markets": ["SPY-USDC"],
+            }
+            await client.unsubscribe("cancelAllOrdersAfterSpot")
+            assert await asyncio.wait_for(client.recv(), 10) == {
+                "op": "unsubscribe",
+                "channel": "cancelAllOrdersAfterSpot",
+            }
+            for channel in ("builderFills", "balanceSpot"):
+                with pytest.raises(ValueError, match="no markets filter"):
+                    await client.subscribe(channel, "SPY-USDC")
+        finally:
+            await client.close()
+    assert [event["channel"] for event in received if "channel" in event] == [
+        "ordersSpot",
+        "cancelAllOrdersAfterSpot",
+    ]

@@ -113,7 +113,9 @@ impl ArcusClient {
     }
 
     pub(super) fn exchange_symbol(&self, symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        // Arcus takes a numeric market ID wherever it takes a display name.
+        let market_id = !symbol.is_empty() && symbol.bytes().all(|byte| byte.is_ascii_digit());
+        if let Some(table) = self.product_table.as_ref().filter(|_| !market_id) {
             return Ok(table
                 .resolve_symbol("arcus", symbol, Some("swap"), None)?
                 .exchange_symbol

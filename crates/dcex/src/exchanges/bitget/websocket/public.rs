@@ -48,8 +48,8 @@ impl BitgetWebSocketArg {
     }
 
     /// Builds a UTA V3 public topic (`ticker`, `publicTrade`, `books1`/`books5`/`books50`,
-    /// or `kline` with an `interval`). Use an empty symbol for the futures-only `liquidation`
-    /// topic and for `instruments`. `open-interest-limit`, `position-tier` and `funding-rate`
+    /// or `kline` with an `interval`). The futures-only `liquidation` topic takes an empty
+    /// symbol for every market or one futures symbol; `instruments` takes an empty symbol. `open-interest-limit`, `position-tier` and `funding-rate`
     /// take a futures symbol; `margin-loan` and `margin-coins` take a coin and are always sent
     /// with `instType` `uta`.
     pub fn uta(
@@ -72,13 +72,17 @@ impl BitgetWebSocketArg {
             "USDT-FUTURES" | "COIN-FUTURES" | "USDC-FUTURES"
         );
         let inst_id = if topic == "liquidation" {
-            if !futures || !symbol.trim().is_empty() {
+            if !futures {
                 return Err(DcexError::InvalidInput(
-                    "Bitget UTA liquidation requires a futures instrument type and no symbol."
-                        .into(),
+                    "Bitget UTA liquidation requires a futures instrument type.".into(),
                 ));
             }
-            String::new()
+            // Change log 2026-11-03: an optional symbol narrows the push to one market.
+            if symbol.trim().is_empty() {
+                String::new()
+            } else {
+                normalize_inst_id(&symbol)?
+            }
         } else if topic == "instruments" {
             if inst_type == "MARGIN" || !symbol.trim().is_empty() {
                 return Err(DcexError::InvalidInput(
@@ -131,7 +135,8 @@ impl BitgetWebSocketArg {
                 "topic": self.channel,
             });
             match self.channel.as_str() {
-                "liquidation" | "instruments" => {}
+                "instruments" => {}
+                "liquidation" if self.inst_id.is_empty() => {}
                 "margin-loan" | "margin-coins" => {
                     arg["coin"] = Value::String(self.inst_id.clone());
                 }
@@ -259,12 +264,15 @@ impl BitgetPublicWebSocket {
         product_symbol: &str,
         interval: Option<String>,
     ) -> Result<BitgetWebSocketArg> {
-        // These topics take no product symbol (or take a coin), so skip symbol resolution.
+        // These topics take no product symbol (or take a coin), so skip symbol resolution;
+        // liquidation takes one only to narrow the stream.
+        let all_markets = channel.trim() == "liquidation" && product_symbol.trim().is_empty();
         if self.uta_v3
-            && matches!(
-                channel.trim(),
-                "liquidation" | "instruments" | "margin-loan" | "margin-coins"
-            )
+            && (all_markets
+                || matches!(
+                    channel.trim(),
+                    "instruments" | "margin-loan" | "margin-coins"
+                ))
         {
             return BitgetWebSocketArg::uta(
                 &self.default_inst_type,
@@ -636,7 +644,7 @@ mod tests {
     }
 
     #[test]
-    fn liquidation_uses_futures_scope_without_symbol() {
+    fn liquidation_uses_futures_scope_with_an_optional_symbol() {
         for inst_type in ["usdt-futures", "coin-futures", "usdc-futures"] {
             let client =
                 BitgetPublicWebSocket::new(inst_type, Duration::from_secs(1)).expect("client");
@@ -647,7 +655,13 @@ mod tests {
                     json!({"op":op,"args":[{"instType":inst_type,"topic":"liquidation"}]})
                 );
             }
-            assert!(client.arg("liquidation", "BTCUSDT", None).is_err());
+            let one = client
+                .arg("liquidation", "BTCUSDT", None)
+                .expect("one market");
+            assert_eq!(
+                subscription_payload("subscribe", true, std::slice::from_ref(&one)).expect("frame"),
+                json!({"op":"subscribe","args":[{"instType":inst_type,"topic":"liquidation","symbol":"BTCUSDT"}]})
+            );
         }
         for inst_type in ["spot", "margin"] {
             assert!(BitgetWebSocketArg::uta(inst_type, "liquidation", "", None).is_err());

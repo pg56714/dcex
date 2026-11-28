@@ -264,6 +264,33 @@ pub(super) fn validate(name: &str, p: &OkxParams) -> Result<()> {
         "get_corporate_actions" if p.get("ticker").is_some() && p.get("instId").is_some() => {
             return Err(invalid("ticker and instId are mutually exclusive"));
         }
+        "get_glp_c_minute_assessment" | "get_glp_c_hourly_instrument_assessment"
+            if p.get("instId").is_none() && p.get("instIdCode").is_none() =>
+        {
+            return Err(invalid("GLP-C assessments require instId or instIdCode"));
+        }
+        "get_glp_c_minute_assessment"
+        | "get_glp_c_hourly_instrument_assessment"
+        | "get_glp_c_hourly_assessment_summary"
+            if p.get("beginTs")
+                .zip(p.get("endTs"))
+                .is_some_and(|(begin, end)| {
+                    begin.parse::<u64>().ok() > end.parse::<u64>().ok()
+                }) =>
+        {
+            return Err(invalid("beginTs must not exceed endTs"));
+        }
+        "unlock_travel_rule_deposit" => {
+            let questionnaire: Value = serde_json::from_str(p.required("questionnaire")?)
+                .map_err(|_| invalid("questionnaire must be a JSON object"))?;
+            let text = |key: &str| questionnaire[key].as_str().filter(|v| !v.trim().is_empty());
+            if questionnaire["walletType"] == "exchange" && text("exchId").is_none() {
+                return Err(invalid("an exchange wallet needs the source exchId"));
+            }
+            if questionnaire["exchId"] == "0" && text("exchName").is_none() {
+                return Err(invalid("exchId 0 needs the source exchName"));
+            }
+        }
         "set_fee_type" => enumeration(p, "feeType", &["0", "1"])?,
         "set_risk_offset_amount" => {
             if !p

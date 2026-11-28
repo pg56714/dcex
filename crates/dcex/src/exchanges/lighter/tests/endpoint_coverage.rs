@@ -345,6 +345,64 @@ fn public_routes_follow_official_paths_and_query_names() {
             "/api/v1/apikeys",
             vec![("account_index", "12"), ("api_key_index", "3")],
         ),
+        (
+            "get_price_oracle_info",
+            vec![("symbol", "ETH")],
+            "/api/v1/priceOracleInfo",
+            vec![("symbol", "ETH")],
+        ),
+        (
+            "get_binary_options_events",
+            vec![
+                ("market_ids", "101,102"),
+                ("active", "true"),
+                ("limit", "20"),
+                ("event_kind", "recurrent"),
+                ("sort", "start_at"),
+                ("order", "asc"),
+            ],
+            "/api/v1/events",
+            vec![
+                ("market_ids", "101,102"),
+                ("active", "true"),
+                ("limit", "20"),
+                ("event_kind", "recurrent"),
+                ("sort", "start_at"),
+                ("order", "asc"),
+            ],
+        ),
+        (
+            "get_fee_tiers",
+            vec![("filter", "bo")],
+            "/api/v1/feeTiers",
+            vec![("filter", "bo")],
+        ),
+        (
+            "get_up_down_candles",
+            vec![
+                ("symbol", "btc"),
+                ("duration", "5m"),
+                ("resolution", "30s"),
+                ("start_timestamp", "1700000000"),
+                ("end_timestamp", "1700003600"),
+                ("limit", "120"),
+            ],
+            "/api/v1/upDownCandles",
+            vec![
+                ("symbol", "btc"),
+                ("duration", "5m"),
+                ("resolution", "30s"),
+                ("start_timestamp", "1700000000"),
+                ("end_timestamp", "1700003600"),
+                ("limit", "120"),
+            ],
+        ),
+        (
+            "get_points_leaderboard",
+            vec![("type", "weekly")],
+            "/api/v1/leaderboard",
+            vec![("type", "weekly")],
+        ),
     ];
     for (method, params, path, expected_query) in cases {
         let recorded = record_public(method, &params);
@@ -398,6 +456,20 @@ fn public_routes_forward_optional_authorization_header() {
             "/api/v1/tokens",
         ),
         (
+            "get_api_keys",
+            vec![("account_index", "12"), ("authorization", TOKEN)],
+            "/api/v1/apikeys",
+        ),
+        (
+            "get_points_leaderboard",
+            vec![
+                ("type", "competition"),
+                ("competition_id", "c1"),
+                ("authorization", TOKEN),
+            ],
+            "/api/v1/leaderboard",
+        ),
+        (
             "get_trades",
             vec![
                 ("sort_by", "trade_id"),
@@ -433,6 +505,18 @@ fn private_routes_follow_official_paths_and_attach_auth() {
             vec![auth],
             "/api/v1/accountLimits",
             vec![("account_index", "12")],
+        ),
+        (
+            "get_live_points_total",
+            vec![auth],
+            "/api/v1/livePoints/total",
+            vec![("account_index", "12")],
+        ),
+        (
+            "get_binary_options_pnl",
+            vec![("event_id", "5"), ("limit", "10"), auth],
+            "/api/v1/portfolio/boPnl",
+            vec![("account_index", "12"), ("event_id", "5"), ("limit", "10")],
         ),
         (
             "get_account_active_orders",
@@ -1620,6 +1704,19 @@ fn additional_account_and_deposit_routes_preserve_form_and_authorization() {
             )],
         ),
         (
+            "set_account_metadata",
+            false,
+            "POST",
+            "/api/v1/setAccountMetadata",
+            &[
+                ("master_account_index", "12"),
+                ("target_account_index", "13"),
+                ("api_key_index", "3"),
+                ("metadata", r#"{"name":"bot","description":"market maker"}"#),
+                ("authorization", "test-token"),
+            ],
+        ),
+        (
             "acknowledge_notification",
             false,
             "POST",
@@ -1679,6 +1776,145 @@ fn additional_account_and_deposit_routes_preserve_form_and_authorization() {
             if *public { None } else { Some(TOKEN) }
         );
     }
+}
+
+#[test]
+fn api_key_restrictions_send_the_signed_strings_without_an_auth_token() {
+    let signature = format!("0x{}1b", "11".repeat(64));
+    let key = format!("0x{}", "AB".repeat(40));
+    let params = [
+        ("api_key_index", "3"),
+        ("public_key", key.as_str()),
+        ("market_ids", "[0, 1]"),
+        (
+            "series",
+            r#"[{"creator_account_index":3,"tag":"btc-updown-5m"}]"#,
+        ),
+        ("allowed_ips", r#"["203.0.113.7"]"#),
+        ("valid_until", "0"),
+        ("timestamp", "1700000000"),
+        ("signature", signature.as_str()),
+    ];
+    let (url, server) = serve(vec!["{\"code\":200}"]);
+    let client = account_client(url);
+    let owned_params = pairs(&params);
+    block_on(async move {
+        client
+            .private_request("set_api_key_restrictions", owned_params)
+            .await
+    })
+    .expect("restrictions");
+    let request = server.join().expect("server").pop().expect("request");
+    assert_eq!(request.method, "POST");
+    assert_eq!(request.path, "/api/v1/setApiKeyRestrictions");
+    assert!(!request.headers.contains_key("authorization"));
+    let form = request.form();
+    let field = |name: &str| {
+        form.iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.clone())
+    };
+    assert_eq!(field("account_index").as_deref(), Some("12"));
+    assert_eq!(field("public_key"), Some("ab".repeat(40)));
+    // The lists are signed byte for byte, so they are sent exactly as given.
+    assert_eq!(field("market_ids").as_deref(), Some("[0, 1]"));
+    assert_eq!(field("signature"), Some(signature.clone()));
+
+    let far = (std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs()
+        + 181 * 86_400)
+        .to_string();
+    let base = |replace: (&'static str, String)| {
+        params
+            .iter()
+            .map(|(key, value)| {
+                if *key == replace.0 {
+                    ((*key).to_string(), replace.1.clone())
+                } else {
+                    ((*key).to_string(), (*value).to_string())
+                }
+            })
+            .collect::<Vec<_>>()
+    };
+    for bad in [
+        ("allowed_ips", r#"["203.0.113.0/24"]"#.to_string()),
+        ("market_ids", "[0,1".to_string()),
+        ("valid_until", far),
+        ("signature", "11".repeat(65)),
+        ("public_key", "0xabc".to_string()),
+        ("api_key_index", "255".to_string()),
+    ] {
+        let client = account_client("http://127.0.0.1:9".to_string());
+        let name = bad.0;
+        let request = base(bad);
+        let error = block_on(async move {
+            client
+                .private_request("set_api_key_restrictions", request)
+                .await
+        })
+        .expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
+        );
+    }
+}
+
+#[test]
+fn round_six_reads_reject_documented_misuse_before_sending() {
+    let client = public_client("http://127.0.0.1:9".to_string());
+    #[allow(clippy::type_complexity)]
+    let public: &[(&str, &[(&str, &str)])] = &[
+        (
+            "get_binary_options_events",
+            &[("event_ids", "1"), ("market_ids", "2")],
+        ),
+        ("get_binary_options_events", &[("event_ids", "0")]),
+        ("get_binary_options_events", &[("limit", "101")]),
+        ("get_fee_tiers", &[("filter", "options")]),
+        (
+            "get_up_down_candles",
+            &[
+                ("symbol", "btc"),
+                ("duration", "5m"),
+                ("start_timestamp", "1700003600"),
+                ("end_timestamp", "1700000000"),
+            ],
+        ),
+        ("get_points_leaderboard", &[("type", "monthly")]),
+    ];
+    for (name, params) in public {
+        let client = client.clone();
+        let params = pairs(params);
+        let error =
+            block_on(async move { client.public_request(name, params).await }).expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
+        );
+    }
+    let client = account_client("http://127.0.0.1:9".to_string());
+    let error = block_on(async move {
+        client
+            .private_request(
+                "set_account_metadata",
+                pairs(&[
+                    ("master_account_index", "12"),
+                    ("target_account_index", "13"),
+                    ("api_key_index", "3"),
+                    ("metadata", "[\"bot\"]"),
+                    ("authorization", "test-token"),
+                ]),
+            )
+            .await
+    })
+    .expect_err("metadata must be an object");
+    assert!(
+        matches!(error, crate::DcexError::InvalidInput(_)),
+        "{error}"
+    );
 }
 
 #[test]

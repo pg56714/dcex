@@ -44,8 +44,8 @@ _ENDPOINTS: dict[Network, tuple[str, str, int]] = {
         304,
     ),
     Network.TESTNET: (
-        "https://testnet.zklighter.elliot.ai",
-        "wss://testnet.zklighter.elliot.ai/stream",
+        "https://api.testnet.lighter.xyz",
+        "wss://api.testnet.lighter.xyz/stream",
         300,
     ),
     Network.ROBINHOOD: (

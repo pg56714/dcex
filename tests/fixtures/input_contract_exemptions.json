@@ -11,6 +11,8 @@
   "kraken": {},
   "lighter": {},
   "mexc": {},
-  "okx": {},
+  "okx": {
+    "get_glp_c_instruments/page_size": "get_glp_c_instruments/page_size: how many GLP-C eligible instruments one page lists, an integer of at most 100"
+  },
   "ondo": {}
 }

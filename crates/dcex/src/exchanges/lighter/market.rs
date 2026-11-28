@@ -172,10 +172,28 @@ impl LighterClient {
                 params.query(&["by", "value", "cursor"]),
                 auth_header_from_params(&params, self.auto_auth(&params)?)?,
             ),
+            // Auth for the account adds each key's restrictions to the response.
             "get_api_keys" => (
                 API_KEYS,
                 params.query(&["account_index", "api_key_index"]),
+                auth_header_from_params(&params, self.auto_auth(&params)?)?,
+            ),
+            "get_price_oracle_info" => (
+                PRICE_ORACLE_INFO,
+                params.query(&["symbol"]),
                 BTreeMap::new(),
+            ),
+            "get_binary_options_events" => (EVENTS, params.query(EVENT_FILTERS), BTreeMap::new()),
+            "get_fee_tiers" => (FEE_TIERS, params.query(&["filter"]), BTreeMap::new()),
+            "get_up_down_candles" => (
+                UP_DOWN_CANDLES,
+                params.query(UP_DOWN_CANDLE_KEYS),
+                BTreeMap::new(),
+            ),
+            "get_points_leaderboard" => (
+                POINTS_LEADERBOARD,
+                params.query(&["type", "l1_address", "competition_id"]),
+                auth_header_from_params(&params, self.auto_auth(&params)?)?,
             ),
             "get_public_pools_metadata" => (
                 PUBLIC_POOLS_METADATA,
@@ -456,10 +474,80 @@ impl LighterClient {
                 validate_optional_nonempty(params, &["cursor", "authorization"])
             }
             "get_api_keys" => {
-                params.ensure_allowed(&["account_index", "api_key_index"])?;
+                params.ensure_allowed(&["account_index", "api_key_index", "authorization"])?;
                 params.required_i64("account_index")?;
                 params.optional_u64_range("api_key_index", 0, 255)?;
+                validate_optional_nonempty(params, &["authorization"])
+            }
+            "get_price_oracle_info" => {
+                params.ensure_allowed(&["symbol"])?;
+                validate_optional_nonempty(params, &["symbol"])
+            }
+            "get_binary_options_events" => {
+                params.ensure_allowed(EVENT_FILTERS)?;
+                if params.get("event_ids").is_some() && params.get("market_ids").is_some() {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter event_ids and market_ids are mutually exclusive".into(),
+                    ));
+                }
+                for key in ["event_ids", "market_ids"] {
+                    if let Some(ids) = params.get(key) {
+                        let ids = ids.split(',').collect::<Vec<_>>();
+                        if ids.len() > 50
+                            || ids
+                                .iter()
+                                .any(|id| id.parse::<u64>().is_err() || *id == "0")
+                        {
+                            return Err(DcexError::InvalidInput(format!(
+                                "Lighter {key} takes up to 50 comma-separated positive IDs"
+                            )));
+                        }
+                    }
+                }
+                validate_optional_i64(
+                    params,
+                    &[
+                        "creator_account_index",
+                        "cursor",
+                        "start_from",
+                        "start_before",
+                    ],
+                )?;
+                params.optional_bool("active")?;
+                params.optional_u64_range("limit", 1, 100)?;
+                params.optional_one_of("event_kind", &["one_off", "recurrent"])?;
+                params.optional_one_of("sort", &["id", "start_at"])?;
+                params.optional_one_of("order", &["asc", "desc"])?;
+                validate_optional_nonempty(params, &["tag"])
+            }
+            "get_fee_tiers" => {
+                params.ensure_allowed(&["filter"])?;
+                params.optional_one_of("filter", &["all", "bo", "perps", "spot"])?;
                 Ok(())
+            }
+            "get_up_down_candles" => {
+                params.ensure_allowed(UP_DOWN_CANDLE_KEYS)?;
+                params.required("symbol")?;
+                params.required("duration")?;
+                params.optional_one_of("resolution", &["1s", "30s"])?;
+                params.required_u64_range("start_timestamp", 0, 5_000_000_000)?;
+                params.required_u64_range("end_timestamp", 0, 5_000_000_000)?;
+                params.ensure_time_order("start_timestamp", "end_timestamp")?;
+                params.optional_u64_range("limit", 1, 3600)?;
+                Ok(())
+            }
+            "get_points_leaderboard" => {
+                params.ensure_allowed(&[
+                    "type",
+                    "l1_address",
+                    "competition_id",
+                    "authorization",
+                ])?;
+                params.required_one_of("type", &["weekly", "all", "competition"])?;
+                validate_optional_nonempty(
+                    params,
+                    &["l1_address", "competition_id", "authorization"],
+                )
             }
             "get_public_pools_metadata" => {
                 params.ensure_allowed(&[
@@ -509,6 +597,30 @@ impl LighterClient {
         }
     }
 }
+
+/// `GET /api/v1/events` filters; event_ids and market_ids are mutually exclusive.
+const EVENT_FILTERS: &[&str] = &[
+    "event_ids",
+    "market_ids",
+    "creator_account_index",
+    "cursor",
+    "active",
+    "limit",
+    "tag",
+    "event_kind",
+    "start_from",
+    "start_before",
+    "sort",
+    "order",
+];
+const UP_DOWN_CANDLE_KEYS: &[&str] = &[
+    "symbol",
+    "duration",
+    "resolution",
+    "start_timestamp",
+    "end_timestamp",
+    "limit",
+];
 
 pub(super) fn auth_header_from_params(
     params: &LighterParams,

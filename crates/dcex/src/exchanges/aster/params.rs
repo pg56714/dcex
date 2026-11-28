@@ -310,13 +310,14 @@ impl AsterParams {
     }
 }
 
+/// The value is sent as given, so surrounding whitespace is invalid rather than trimmed: a
+/// trimmed check let " -1" pass the non-negative test.
 fn validate_decimal(key: &str, value: &str) -> Result<()> {
-    let value = value.trim();
-    let value = value
+    let unsigned = value
         .strip_prefix('+')
         .or_else(|| value.strip_prefix('-'))
         .unwrap_or(value);
-    let mut parts = value.split('.');
+    let mut parts = unsigned.split('.');
     let integer = parts.next().unwrap_or_default();
     let fraction = parts.next();
     let valid = parts.next().is_none()

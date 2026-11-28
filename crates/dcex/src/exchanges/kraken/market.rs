@@ -119,7 +119,7 @@ impl KrakenClient {
 
         let allowed_params: &[&str] = match method_name {
             "get_server_time" | "get_spot_system_status" => &[],
-            "get_spot_assets" => &["asset", "aclass", "assetVersion"],
+            "get_spot_assets" => &["asset", "aclass", "assetVersion", "include_spv"],
             "get_spot_asset_pairs" => &[
                 "assetVersion",
                 "pair",
@@ -127,6 +127,7 @@ impl KrakenClient {
                 "info",
                 "country_code",
                 "execution_venue",
+                "include_spv",
             ],
             "get_spot_spread" => &["pair", "assetVersion", "since", "asset_class"],
             "get_spot_ticker" => &["pair", "assetVersion", "asset_class"],
@@ -219,8 +220,11 @@ fn validate_public_params(method_name: &str, params: &[(String, String)]) -> Res
     match method_name {
         "get_spot_assets" => {
             validate_optional_values(params, "aclass", &["currency", "tokenized_asset"])?;
+            // Change log 2026-11-26: include_spv=false leaves out tokenized SPV entries.
+            validate_optional_values(params, "include_spv", &["true", "false"])?;
         }
         "get_spot_asset_pairs" => {
+            validate_optional_values(params, "include_spv", &["true", "false"])?;
             validate_optional_values(params, "aclass_base", &["currency", "tokenized_asset"])?;
             validate_optional_values(params, "info", &["info", "leverage", "fees", "margin"])?;
             validate_optional_values(

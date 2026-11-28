@@ -80155,6 +80155,23 @@
           "explode": null,
           "allowReserved": null,
           "examples": []
+        },
+        {
+          "name": "clientType",
+          "in": "query",
+          "description": "Client type: Hedge/HFT",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "Hedge",
+              "HFT"
+            ]
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
         }
       ],
       "security": null,

@@ -131,7 +131,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         tradeQuoteCcy: str | None = None,
         slippagePct: str | None = None,
         stpMode: str | None = None,
-        isElpTakerAccess: bool | str | None = None,
+        *,
         rpiTakerAccess: bool | str | None = None,
         rpiPxRound: bool | str | None = None,
         attachAlgoOrds: list[dict[str, Any]] | None = None,
@@ -183,7 +183,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 tradeQuoteCcy=tradeQuoteCcy,
                 slippagePct=slippagePct,
                 stpMode=stpMode,
-                isElpTakerAccess=isElpTakerAccess,
                 rpiTakerAccess=rpiTakerAccess,
                 rpiPxRound=rpiPxRound,
                 attachAlgoOrds=attachAlgoOrds,
@@ -3750,6 +3749,132 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         return self._native_private(
             "get_glp_v2_performance_history",
             self._native_params(**{"bizId": biz_id}),
+        )
+
+    def get_glp_c_instruments(
+        self,
+        *,
+        inst_type: str,
+        page: int,
+        page_size: int,
+        filter_type: int,
+        inst_id: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/users/glp-c/instruments.
+
+        GLP-C eligible instruments. inst_type is SPOT or PERP; filter_type 1 lists all
+        eligible instruments, 2 registered ones and 3 those open for registration;
+        page_size is at most 100.
+        Source: https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-eligible-instruments
+        """
+        return self._native_private(
+            "get_glp_c_instruments",
+            self._native_params(
+                **{
+                    "instType": inst_type,
+                    "page": page,
+                    "pageSize": page_size,
+                    "filterType": filter_type,
+                    "instId": inst_id,
+                }
+            ),
+        )
+
+    def enroll_glp_c_instruments(self, *, insts_to_enroll: list[dict[str, Any]]) -> Any:  # noqa: ANN401
+        """
+        POST /api/v5/users/glp-c/enroll-instruments.
+
+        Enroll instruments in GLP-C; each item has instType (SPOT or PERP) and instId.
+        Source: https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-post-enroll-glp-c-instruments
+        """
+        return self._native_private(
+            "enroll_glp_c_instruments",
+            self._native_params(**{"instsToEnroll": insts_to_enroll}),
+        )
+
+    def get_glp_c_enrollment_stats(self, *, inst_type: str) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/users/glp-c/enroll/stats.
+
+        GLP-C enrollment statistics for SPOT or PERP.
+        Source: https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-enrollment-statistics
+        """
+        return self._native_private(
+            "get_glp_c_enrollment_stats", self._native_params(**{"instType": inst_type})
+        )
+
+    def get_glp_c_minute_assessment(
+        self,
+        *,
+        begin_ts: int,
+        end_ts: int,
+        inst_id: str | None = None,
+        inst_id_code: str | None = None,
+        inst_type: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/users/glp-c/quote-assessment/minute.
+
+        Either inst_id or inst_id_code is required (inst_id_code wins when both are given);
+        begin_ts and end_ts are Unix ms within the last 72 hours.
+        Source: https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-minute-assessment
+        """
+        return self._native_private(
+            "get_glp_c_minute_assessment",
+            self._native_params(
+                **{
+                    "instType": inst_type,
+                    "instId": inst_id,
+                    "instIdCode": inst_id_code,
+                    "beginTs": begin_ts,
+                    "endTs": end_ts,
+                }
+            ),
+        )
+
+    def get_glp_c_hourly_instrument_assessment(
+        self,
+        *,
+        begin_ts: int,
+        end_ts: int,
+        inst_id: str | None = None,
+        inst_id_code: str | None = None,
+        inst_type: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/users/glp-c/quote-assessment/hour/instrument.
+
+        Either inst_id or inst_id_code is required (inst_id_code wins when both are given);
+        begin_ts and end_ts are Unix ms within the last 72 hours.
+        Source: https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-hourly-instrument-assessment
+        """
+        return self._native_private(
+            "get_glp_c_hourly_instrument_assessment",
+            self._native_params(
+                **{
+                    "instType": inst_type,
+                    "instId": inst_id,
+                    "instIdCode": inst_id_code,
+                    "beginTs": begin_ts,
+                    "endTs": end_ts,
+                }
+            ),
+        )
+
+    def get_glp_c_hourly_assessment_summary(
+        self, *, begin_ts: int, end_ts: int, inst_type: str | None = None
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/users/glp-c/quote-assessment/hour/summary.
+
+        Hourly GLP-C summary; both SPOT and PERP when inst_type is omitted. begin_ts and
+        end_ts are Unix ms within the last 72 hours, and the current hour can be included.
+        Source: https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-hourly-assessment-summary
+        """
+        return self._native_private(
+            "get_glp_c_hourly_assessment_summary",
+            self._native_params(**{"instType": inst_type, "beginTs": begin_ts, "endTs": end_ts}),
         )
 
     def mass_cancel_options_orders(

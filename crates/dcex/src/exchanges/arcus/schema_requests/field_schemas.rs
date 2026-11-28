@@ -96,6 +96,9 @@ impl ArcusClient {
         if endpoint.path == "/v1/withdraw" {
             self.validate_withdrawal(&value, endpoint.signed)?;
         }
+        if endpoint.path == "/v1/transfer" {
+            self.validate_key_signed_transfer(&value)?;
+        }
         let method = if endpoint.method == "GET" {
             HttpMethod::Get
         } else {
@@ -130,6 +133,8 @@ impl ArcusClient {
                 format!("{timestamp}{action}").into_bytes()
             } else if endpoint.path == "/v1/withdraw" {
                 super::super::withdrawals::withdrawal_message(&value, timestamp)?
+            } else if endpoint.path == "/v1/transfer" {
+                super::super::transfers::transfer_message(&value, timestamp)?
             } else {
                 legacy_signing_message(timestamp, action, &body)?
             };
@@ -149,6 +154,7 @@ fn validate(value: &Value, schema: &Value, field: &str) -> Result<()> {
 fn load_schemas() -> Vec<Endpoint> {
     [
         include_str!("../schemas/withdrawals.json"),
+        include_str!("../schemas/transfers.json"),
         include_str!("../schemas/account.json"),
         include_str!("../schemas/affiliate.json"),
     ]

@@ -1557,6 +1557,62 @@ const CASES: &[Case] = &[
         path: "/api/v5/users/glp/v2/history/performance",
         expect: &["bizId=19"],
     },
+    get(
+        "get_glp_c_instruments",
+        &[
+            ("instType", "SPOT"),
+            ("page", "1"),
+            ("pageSize", "50"),
+            ("filterType", "2"),
+        ],
+        "/api/v5/users/glp-c/instruments",
+        &["instType=SPOT", "page=1", "pageSize=50", "filterType=2"],
+    ),
+    post(
+        "enroll_glp_c_instruments",
+        &[(
+            "instsToEnroll",
+            r#"[{"instType":"SPOT","instId":"BTC-USDT"}]"#,
+        )],
+        "/api/v5/users/glp-c/enroll-instruments",
+        &[r#""instsToEnroll":[{"#, r#""instId":"BTC-USDT""#],
+    ),
+    get(
+        "get_glp_c_enrollment_stats",
+        &[("instType", "PERP")],
+        "/api/v5/users/glp-c/enroll/stats",
+        &["instType=PERP"],
+    ),
+    get(
+        "get_glp_c_minute_assessment",
+        &[
+            ("instId", "BTC-USDT-SWAP"),
+            ("beginTs", "1700000000000"),
+            ("endTs", "1700000060000"),
+        ],
+        "/api/v5/users/glp-c/quote-assessment/minute",
+        &[
+            "instId=BTC-USDT-SWAP",
+            "beginTs=1700000000000",
+            "endTs=1700000060000",
+        ],
+    ),
+    get(
+        "get_glp_c_hourly_instrument_assessment",
+        &[
+            ("instIdCode", "10459"),
+            ("beginTs", "1700000000000"),
+            ("endTs", "1700003600000"),
+        ],
+        "/api/v5/users/glp-c/quote-assessment/hour/instrument",
+        &["instIdCode=10459", "beginTs=1700000000000"],
+    ),
+    get(
+        "get_glp_c_hourly_assessment_summary",
+        &[("beginTs", "1700000000000"), ("endTs", "1700003600000")],
+        "/api/v5/users/glp-c/quote-assessment/hour/summary",
+        &["beginTs=1700000000000", "endTs=1700003600000"],
+    ),
     Case {
         name: "get_corporate_actions",
         public: true,
@@ -2581,6 +2637,24 @@ const CASES: &[Case] = &[
         &["wdId=1"],
     ),
     get("get_exchange_list", &[], "/api/v5/asset/exchange-list", &[]),
+    get(
+        "get_travel_rule_locked_deposits",
+        &[],
+        "/api/v5/asset/travel-rule/get-locked",
+        &[],
+    ),
+    post(
+        "unlock_travel_rule_deposit",
+        &[
+            ("depId", "1234567890"),
+            (
+                "questionnaire",
+                r#"{"personType":"2","walletType":"exchange","exchId":"0","exchName":"Example Exchange","origFirstName":"Alex","origLastName":"Chen"}"#,
+            ),
+        ],
+        "/api/v5/asset/travel-rule/unlock",
+        &[r#""depId":"1234567890""#, r#""personType":"2""#],
+    ),
     post(
         "post_monthly_statement",
         &[("month", "Jan")],
@@ -3156,6 +3230,95 @@ async fn trading_validations_fail_before_network() {
         assert!(
             error.to_string().contains(fragment),
             "{name}: unexpected error {error}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn glp_c_and_travel_rule_inputs_fail_before_network() {
+    let client = client("http://127.0.0.1:9".to_string());
+    let listing = |extra: (&'static str, &'static str)| {
+        let mut params = vec![
+            ("instType", "SPOT"),
+            ("page", "1"),
+            ("pageSize", "50"),
+            ("filterType", "1"),
+        ];
+        params.retain(|(key, _)| *key != extra.0);
+        params.push(extra);
+        params
+    };
+    let window = [("beginTs", "1700000000000"), ("endTs", "1700000060000")];
+    #[allow(clippy::type_complexity)]
+    let cases: Vec<(&str, Vec<(&str, &str)>)> = vec![
+        ("get_glp_c_instruments", listing(("pageSize", "101"))),
+        ("get_glp_c_instruments", listing(("filterType", "4"))),
+        ("get_glp_c_instruments", listing(("instType", "FUTURES"))),
+        ("get_glp_c_instruments", listing(("page", "0"))),
+        ("get_glp_c_minute_assessment", window.to_vec()),
+        (
+            "get_glp_c_hourly_instrument_assessment",
+            vec![
+                ("instId", "BTC-USDT-SWAP"),
+                ("beginTs", "1700000060000"),
+                ("endTs", "1700000000000"),
+            ],
+        ),
+        ("enroll_glp_c_instruments", vec![("instsToEnroll", "[]")]),
+        (
+            "enroll_glp_c_instruments",
+            vec![("instsToEnroll", r#"[{"instType":"SPOT"}]"#)],
+        ),
+        (
+            "enroll_glp_c_instruments",
+            vec![(
+                "instsToEnroll",
+                r#"[{"instType":"SPOT","instId":"BTC-USDT","sz":"1"}]"#,
+            )],
+        ),
+        (
+            "unlock_travel_rule_deposit",
+            vec![
+                ("depId", "1"),
+                (
+                    "questionnaire",
+                    r#"{"personType":"1","walletType":"exchange"}"#,
+                ),
+            ],
+        ),
+        (
+            "unlock_travel_rule_deposit",
+            vec![
+                ("depId", "1"),
+                (
+                    "questionnaire",
+                    r#"{"personType":"1","walletType":"exchange","exchId":"0"}"#,
+                ),
+            ],
+        ),
+        (
+            "unlock_travel_rule_deposit",
+            vec![
+                ("depId", "1"),
+                (
+                    "questionnaire",
+                    r#"{"personType":"3","walletType":"private"}"#,
+                ),
+            ],
+        ),
+        (
+            "unlock_travel_rule_deposit",
+            vec![("depId", "1"), ("questionnaire", r#"["personType"]"#)],
+        ),
+    ];
+    for (name, params) in cases {
+        let error = client
+            .private_request(name, owned(&params))
+            .await
+            .expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name} {params:?}: {error}"
         );
     }
 }

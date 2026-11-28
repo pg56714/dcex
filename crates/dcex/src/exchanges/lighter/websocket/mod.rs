@@ -48,11 +48,25 @@ pub(crate) fn normalize_channel(channel: &str) -> Result<String> {
     let parts = channel.split('/').collect::<Vec<_>>();
     let valid = match parts.as_slice() {
         ["height"] | ["rfq"] => true,
-        ["market_stats", "all"] | ["spot_market_stats", "all"] => true,
+        ["market_stats", "all"] | ["spot_market_stats", "all"] | ["bo_market_stats", "all"] => true,
         [
-            "order_book" | "ticker" | "market_stats" | "trade" | "spot_market_stats",
+            "order_book" | "ticker" | "market_stats" | "trade" | "spot_market_stats"
+            | "bo_market_stats",
             market_id,
         ] => validate_ws_market(market_id).is_ok(),
+        // Binary options series: underlying symbol, market duration and 1s or 30s candles.
+        ["up_down_candle", symbol, duration, "1s" | "30s"] => {
+            !symbol.is_empty()
+                && symbol.bytes().all(|byte| byte.is_ascii_alphanumeric())
+                && duration.len() > 1
+                && duration[..duration.len() - 1]
+                    .bytes()
+                    .all(|byte| byte.is_ascii_digit())
+                && matches!(
+                    duration.as_bytes()[duration.len() - 1],
+                    b's' | b'm' | b'h' | b'd'
+                )
+        }
         [prefix, account_id]
             if matches!(
                 *prefix,
@@ -220,10 +234,18 @@ mod tests {
             "spot_market_stats/2048",
             "account_all_assets/1",
             "account_spot_avg_entry_prices/1",
+            "bo_market_stats/all",
+            "bo_market_stats/4096",
+            "up_down_candle/btc/15m/1s",
+            "up_down_candle/eth/30s/30s",
         ] {
             assert_eq!(normalize_channel(channel).expect(channel), channel);
         }
         for channel in [
+            "up_down_candle/btc/15m/1m",
+            "up_down_candle/btc/m/1s",
+            "up_down_candle/b-c/5m/1s",
+            "bo_market_stats/255",
             "order_book/255",
             "trade/32768",
             "account_market/255/1",

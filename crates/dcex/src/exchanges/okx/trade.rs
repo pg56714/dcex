@@ -309,7 +309,6 @@ const PLACE_ORDER_KEYS: &[&str] = &[
     "slippagePct",
     "stpMode",
     "rpiTakerAccess",
-    "isElpTakerAccess",
     "rpiPxRound",
     "attachAlgoOrds",
 ];
@@ -354,8 +353,8 @@ fn ensure_okx_keys(params: &OkxParams, allowed: &[&str], label: &str) -> Result<
     Ok(())
 }
 
-/// Documented `POST /api/v5/trade/batch-orders` element fields (`isElpTakerAccess` is the
-/// documented alias of `rpiTakerAccess`).
+/// Documented `POST /api/v5/trade/batch-orders` element fields. OKX retired the ELP
+/// names (`isElpTakerAccess`, ordType `elp`) after 2026-10-31; use the RPI ones.
 const BATCH_ORDER_KEYS: &[&str] = &[
     "instId",
     "tdMode",
@@ -379,7 +378,6 @@ const BATCH_ORDER_KEYS: &[&str] = &[
     "slippagePct",
     "stpMode",
     "rpiTakerAccess",
-    "isElpTakerAccess",
     "rpiPxRound",
     "attachAlgoOrds",
 ];
@@ -406,7 +404,6 @@ const ORDER_BOOL_KEYS: &[&str] = &[
     "reduceOnly",
     "banAmend",
     "rpiTakerAccess",
-    "isElpTakerAccess",
     "rpiPxRound",
     "cxlOnFail",
 ];
@@ -466,7 +463,6 @@ fn validate_order_enums(params: &OkxParams, pre_check: bool) -> Result<()> {
         "ioc",
         "optimal_limit_ioc",
         "rpi",
-        "elp",
     ];
     if !pre_check {
         order_types.extend(["mmp", "mmp_and_post_only"]);
@@ -584,11 +580,6 @@ impl OkxClient {
         insert_optional_bool(&mut body, "reduceOnly", params.get("reduceOnly"))?;
         if !pre_check {
             insert_optional_bool(&mut body, "banAmend", params.get("banAmend"))?;
-            insert_optional_bool(
-                &mut body,
-                "isElpTakerAccess",
-                params.get("isElpTakerAccess"),
-            )?;
             insert_optional_bool(&mut body, "rpiTakerAccess", params.get("rpiTakerAccess"))?;
             insert_optional_bool(&mut body, "rpiPxRound", params.get("rpiPxRound"))?;
         }
@@ -928,7 +919,6 @@ mod tests {
             ("sz".to_string(), "1".to_string()),
             ("reduceOnly".to_string(), "true".to_string()),
             ("banAmend".to_string(), "false".to_string()),
-            ("isElpTakerAccess".to_string(), "true".to_string()),
             ("rpiTakerAccess".to_string(), "true".to_string()),
             ("rpiPxRound".to_string(), "true".to_string()),
             (
@@ -942,7 +932,6 @@ mod tests {
             .expect("body");
         assert_eq!(body["reduceOnly"], Value::Bool(true));
         assert_eq!(body["banAmend"], Value::Bool(false));
-        assert_eq!(body["isElpTakerAccess"], Value::Bool(true));
         assert_eq!(body["rpiTakerAccess"], Value::Bool(true));
         assert_eq!(body["rpiPxRound"], Value::Bool(true));
         assert_eq!(
@@ -1072,9 +1061,13 @@ mod tests {
             json!([{"instId": "BTC-USDT", "reduceOnly": "yes"}]),
             json!([{"instId": "BTC-USDT", "ordType": "limit"}, {"product_symbol": "x"}]),
             json!(["not-an-object"]),
+            // OKX retired the ELP names after 2026-10-31.
+            json!([{"instId": "BTC-USDT", "ordType": "elp"}]),
+            json!([{"instId": "BTC-USDT", "isElpTakerAccess": true}]),
         ] {
             assert!(validate_batch_orders(&bad).is_err(), "{bad}");
         }
+        assert!(!PLACE_ORDER_KEYS.contains(&"isElpTakerAccess"));
     }
 
     #[tokio::test]

@@ -229,3 +229,38 @@ impl OndoParams {
 pub(super) fn path_with_id(base: &str, id: &str) -> String {
     format!("{}/{}", base.trim_end_matches('/'), id)
 }
+
+/// An amend's path ID and body: the order's `version` (its amend count, 0 if never amended)
+/// and at least one of `changes`; any other field is rejected, as Ondo rejects it.
+pub(super) fn amend_request(
+    params: &OndoParams,
+    changes: &[&str],
+    bools: &[&str],
+) -> Result<(String, Value)> {
+    let fields: Vec<&str> = ["version"]
+        .into_iter()
+        .chain(changes.iter().copied())
+        .chain(bools.iter().copied())
+        .collect();
+    let allowed: Vec<&str> = ["orderID"]
+        .into_iter()
+        .chain(fields.iter().copied())
+        .collect();
+    params.ensure_allowed(&allowed)?;
+    params.ensure_required(&["orderID", "version"])?;
+    if !changes.iter().any(|key| params.get(key).is_some()) {
+        return Err(DcexError::InvalidInput(format!(
+            "Ondo amend requires at least one of {}",
+            changes.join(", ")
+        )));
+    }
+    let id = params.path_segment("orderID")?.to_string();
+    let body = OndoParams::from_pairs(params.only(&fields)).body(
+        &fields,
+        &["version"],
+        bools,
+        &["version"],
+        &[],
+    )?;
+    Ok((id, body))
+}

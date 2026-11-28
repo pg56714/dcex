@@ -209,9 +209,9 @@ class HTTPManager(BaseHTTPManager):
         body: dict[str, Any] | None = None,
         signed: bool = False,
         headers: dict[str, str] | None = None,
-        content_type: Literal["json", "form"] = "json",
+        content_type: Literal["json", "form"] = "form",
     ) -> dict[str, Any] | list[Any]:
-        """Make a raw HTTP request to Lighter REST APIs."""
+        """Make a raw HTTP request to Lighter REST APIs; request bodies are form-encoded."""
         if signed:
             raise ValueError("Signed raw Lighter requests are not implemented; use native methods.")
         if self._native_client is None:

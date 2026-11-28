@@ -81,6 +81,16 @@ class PublicClient(AsyncWebSocketMixin):
     async def subscribe_klines(self, market: str, resolution: str) -> None:
         await self._native_client.subscribe_klines(market, resolution)
 
+    async def unsubscribe_klines(self, market: str, resolution: str) -> None:
+        await self._native_client.unsubscribe_klines(market, resolution)
+
+    async def subscribe_spot_klines(self, market: str, resolution: str) -> None:
+        """Subscribe to kLineSpot for one Spot market (resolution 1, 5, 15, 1H, 4H, 1D or 1W)."""
+        await self._native_client.subscribe_spot_klines(market, resolution)
+
+    async def unsubscribe_spot_klines(self, market: str, resolution: str) -> None:
+        await self._native_client.unsubscribe_spot_klines(market, resolution)
+
     async def recv(self) -> dict[str, Any] | list[Any]:
         return _decode_event(await self._native_client.recv())
 
@@ -115,7 +125,19 @@ class PrivateClient(AsyncWebSocketMixin):
         await self._native_client.ping()
 
     async def subscribe(self, channel: str, markets: str | list[str] | None = None) -> None:
+        """
+        Subscribe to a perps or Spot account channel on the shared connection.
+
+        Perps channels take REST market names, Spot channels native Spot names (a -SPOT
+        suffix is dropped). orderAmendsPerps and orderAmendsSpot carry each amend's previous
+        size and price; builderFills (accounts that own a builder code) and balanceSpot take
+        no markets.
+        """
         await self._native_client.subscribe(channel, _markets(markets))
+
+    async def unsubscribe(self, channel: str, markets: str | list[str] | None = None) -> None:
+        """End a private channel subscription; cancelAllOrdersAfterSpot removes the Spot switch."""
+        await self._native_client.unsubscribe(channel, _markets(markets))
 
     async def subscribe_orders(self, markets: str | list[str] | None = None) -> None:
         await self.subscribe("ordersPerps", markets)
@@ -132,6 +154,10 @@ class PrivateClient(AsyncWebSocketMixin):
     async def subscribe_cancel_all_orders_after(self, timeout_seconds: int) -> None:
         """Arm or refresh the perps cancel-all deadline in seconds."""
         await self._native_client.subscribe_cancel_all_orders_after(timeout_seconds)
+
+    async def subscribe_spot_cancel_all_orders_after(self, timeout_seconds: int) -> None:
+        """Arm or refresh the Spot cancel-all deadline in seconds; 0 disarms it."""
+        await self._native_client.subscribe_spot_cancel_all_orders_after(timeout_seconds)
 
     async def recv(self) -> dict[str, Any] | list[Any]:
         return _decode_event(await self._native_client.recv())

@@ -170,6 +170,28 @@ impl LighterPublicWebSocket {
         self.subscribe("spot_market_stats/all").await
     }
 
+    /// Binary options market statistics for one market (`market_stats` excludes them).
+    pub async fn subscribe_bo_market_stats(&mut self, market_id: impl ToString) -> Result<()> {
+        let market_id = market_id.to_string();
+        self.subscribe(&format!("bo_market_stats/{market_id}"))
+            .await
+    }
+
+    pub async fn subscribe_all_bo_market_stats(&mut self) -> Result<()> {
+        self.subscribe("bo_market_stats/all").await
+    }
+
+    /// Live underlying-price candles of an Up/Down series, e.g. `btc`, `15m`, `1s`.
+    pub async fn subscribe_up_down_candles(
+        &mut self,
+        symbol: &str,
+        duration: &str,
+        resolution: &str,
+    ) -> Result<()> {
+        self.subscribe(&format!("up_down_candle/{symbol}/{duration}/{resolution}"))
+            .await
+    }
+
     pub async fn subscribe_height(&mut self) -> Result<()> {
         self.subscribe("height").await
     }

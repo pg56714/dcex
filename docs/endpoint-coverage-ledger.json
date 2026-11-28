@@ -2,12 +2,12 @@
   "reviewed": "2026-09-30",
   "source_file": "dcex 端點覆蓋表.html",
   "source_sha256": "6479d7c578f35b2bd9b6a243c37b239dbea399f17054dbecd1edfe98ffd92e07",
-  "row_count": 4483,
+  "row_count": 4519,
   "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; no pending rows remain. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
   "counts": {
-    "protocol": 352,
-    "implemented": 3187,
-    "superseded": 843,
+    "protocol": 362,
+    "implemented": 3212,
+    "superseded": 844,
     "unavailable": 82,
     "unverified": 9,
     "blocked": 10
@@ -57094,7 +57094,7 @@
       "methods": [
         "get_api_keys"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "An auth token for account_index (configured or passed as authorization) adds each key's restrictions. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_lighter_endpoint_coverage.py"
       ],
@@ -68119,9 +68119,10 @@
       "python_sync": true,
       "python_async": true,
       "methods": [
-        "submit_internal_transfer"
+        "submit_internal_transfer",
+        "transfer_between_subaccounts"
       ],
-      "note": "Caller-signed transfer constrained to the configured account family.",
+      "note": "submit_internal_transfer sends a caller's EIP-712 wallet-signed body; transfer_between_subaccounts signs the TransferV1 payload (op 6) with the API key (2026-11-12). Both are constrained to the configured wallet.",
       "evidence": [
         "tests/unit/test_arcus_endpoint_coverage.py"
       ],
@@ -68413,7 +68414,7 @@
       "exchange": "arcus",
       "kind": "WS",
       "category": "WS",
-      "endpoint": "public: l2Orderbook, l2OrderbookUpdates, trades, markets, oraclePrices, bbo, lendingRates, predictedFunding, exchangeAttributeUpdates, marketAttributes, candles",
+      "endpoint": "public: l2Orderbook, l2OrderbookUpdates, trades, markets, oraclePrices, bbo, lendingRates, predictedFunding, exchangeAttributeUpdates, marketAttributes, marketUpdates, candles",
       "source_status": "supported",
       "status": "protocol",
       "rust": true,
@@ -68435,6 +68436,7 @@
         "https://docs.arcus.xyz/api-reference/market-data/lendingrates",
         "https://docs.arcus.xyz/api-reference/market-data/marketattributes",
         "https://docs.arcus.xyz/api-reference/market-data/markets",
+        "https://docs.arcus.xyz/api-reference/market-data/marketupdates",
         "https://docs.arcus.xyz/api-reference/market-data/oracleprices",
         "https://docs.arcus.xyz/api-reference/market-data/predictedfunding",
         "https://docs.arcus.xyz/api-reference/market-data/trades"
@@ -68447,6 +68449,7 @@
         "l2OrderbookUpdates",
         "lendingRates",
         "marketAttributes",
+        "marketUpdates",
         "markets",
         "oraclePrices",
         "predictedFunding",
@@ -103200,17 +103203,17 @@
       "kind": "WS",
       "category": "Spot public market data",
       "endpoint": "WS /ws (channel=topOfBooksSpot)",
-      "source_status": "observed public channel",
+      "source_status": "official inventory",
       "status": "protocol",
       "rust": true,
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Read-only Rust probe on 2026-09-30 with TLS verification and no login received a subscription acknowledgement for SPY-USDC. A top-of-book update was also received. An unsupported-channel control was rejected. The public channel is observed; no official spot WS specification or private spot contract is inferred.",
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
       "evidence": [
         "tests/unit/test_ws_ondo.py::test_ondo_public_spot_helpers_send_no_authentication"
       ],
-      "official_source": "https://api.ondoperps.xyz/ws",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-public-channels/subscribe:-spot-top-of-book",
       "http_method": "WS",
       "path": "/ws",
       "channel": "topOfBooksSpot"
@@ -103222,17 +103225,17 @@
       "kind": "WS",
       "category": "Spot public market data",
       "endpoint": "WS /ws (channel=depthBooksSpot)",
-      "source_status": "observed public channel",
+      "source_status": "official inventory",
       "status": "protocol",
       "rust": true,
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Read-only Rust probe on 2026-09-30 with TLS verification and no login received a subscription acknowledgement for SPY-USDC. A depth update was also received. An unsupported-channel control was rejected. The public channel is observed; no official spot WS specification or private spot contract is inferred.",
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
       "evidence": [
         "tests/unit/test_ws_ondo.py::test_ondo_public_spot_helpers_send_no_authentication"
       ],
-      "official_source": "https://api.ondoperps.xyz/ws",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-public-channels/subscribe:-spot-depth-book",
       "http_method": "WS",
       "path": "/ws",
       "channel": "depthBooksSpot"
@@ -103244,17 +103247,17 @@
       "kind": "WS",
       "category": "Spot public market data",
       "endpoint": "WS /ws (channel=tradesSpot)",
-      "source_status": "observed public channel",
+      "source_status": "official inventory",
       "status": "protocol",
       "rust": true,
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "Read-only Rust probe on 2026-09-30 with TLS verification and no login received a subscription acknowledgement for SPY-USDC. No trade event arrived within the 10-second observation window. An unsupported-channel control was rejected. The public channel is observed; no official spot WS specification or private spot contract is inferred.",
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
       "evidence": [
         "tests/unit/test_ws_ondo.py::test_ondo_public_spot_helpers_send_no_authentication"
       ],
-      "official_source": "https://api.ondoperps.xyz/ws",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-public-channels/subscribe:-spot-trades",
       "http_method": "WS",
       "path": "/ws",
       "channel": "tradesSpot"
@@ -107344,6 +107347,848 @@
       "official_source": "https://api.docs.extended.exchange/#export-referral-rebates",
       "path": "/api/v1/referrals/rebates/link/csv",
       "http_method": "GET"
+    },
+    {
+      "row": 5155,
+      "source_index": null,
+      "exchange": "arcus",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS /v1/ws (channel=marketUpdates)",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Duplicate of row 3177; the existing operation covers this official inventory entry.",
+      "evidence": [
+        "crates/dcex/src/ws/arcus.rs",
+        "dcex/ws/arcus.py"
+      ],
+      "official_source": "https://docs.arcus.xyz/api-reference/market-data/marketupdates",
+      "http_method": "WS",
+      "path": "/v1/ws",
+      "channel": "marketUpdates",
+      "superseded_by": 3177
+    },
+    {
+      "row": 5156,
+      "source_index": null,
+      "exchange": "arcus",
+      "kind": "REST",
+      "category": "Read",
+      "endpoint": "GET /v1/markets/feeSchedules",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_market_fee_schedules"
+      ],
+      "note": "Each market's effective per-tier fee schedule; market filters one market. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_arcus_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-market-fee-schedules",
+      "path": "/v1/markets/feeSchedules",
+      "http_method": "GET"
+    },
+    {
+      "row": 5157,
+      "source_index": null,
+      "exchange": "arcus",
+      "kind": "REST",
+      "category": "Read",
+      "endpoint": "GET /v1/corporateActions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_corporate_actions"
+      ],
+      "note": "Splits and dividends on every market, latest first (2026-11-12, one array paged by limit 1-1000 and cursor since 2026-11-20). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_arcus_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-corporate-actions",
+      "path": "/v1/corporateActions",
+      "http_method": "GET"
+    },
+    {
+      "row": 5158,
+      "source_index": null,
+      "exchange": "arcus",
+      "kind": "REST",
+      "category": "Read",
+      "endpoint": "GET /v1/corporateActions/{market_id}",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_market_corporate_actions"
+      ],
+      "note": "One market's corporate actions; the path takes a display name or numeric market ID. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_arcus_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-corporate-actions-for-a-market",
+      "path": "/v1/corporateActions/{market_id}",
+      "http_method": "GET"
+    },
+    {
+      "row": 5159,
+      "source_index": null,
+      "exchange": "arcus",
+      "kind": "REST",
+      "category": "Read",
+      "endpoint": "GET /v1/lendingAttributes",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_lending_attributes"
+      ],
+      "note": "Lending limits and the live borrow cost. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_arcus_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-global-lending-attributes",
+      "path": "/v1/lendingAttributes",
+      "http_method": "GET"
+    },
+    {
+      "row": 5160,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "Order",
+      "endpoint": "PATCH /v1/perps/orders/{orderID}",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "amend_order"
+      ],
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/orders/amend-order",
+      "path": "/v1/perps/orders/{orderID}",
+      "http_method": "PATCH"
+    },
+    {
+      "row": 5161,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "Order",
+      "endpoint": "PATCH /v1/perps/stop_order/{orderID}",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "amend_stop_order"
+      ],
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/stop-orders/amend-stop-order",
+      "path": "/v1/perps/stop_order/{orderID}",
+      "http_method": "PATCH"
+    },
+    {
+      "row": 5162,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "Spot",
+      "endpoint": "PATCH /v1/spot/orders/{orderID}",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "amend_spot_order"
+      ],
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-trading/amend-spot-order",
+      "path": "/v1/spot/orders/{orderID}",
+      "http_method": "PATCH"
+    },
+    {
+      "row": 5163,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "Spot",
+      "endpoint": "PATCH /v1/spot/orders/{orderID}/delayed",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "amend_spot_order_delayed"
+      ],
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-trading/amend-spot-order-delayed",
+      "path": "/v1/spot/orders/{orderID}/delayed",
+      "http_method": "PATCH"
+    },
+    {
+      "row": 5164,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "WS",
+      "category": "Private account data",
+      "endpoint": "WS /ws (channel=orderAmendsPerps)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
+      "evidence": [
+        "tests/unit/test_ws_ondo.py::test_ondo_connect_login_ping_and_subscriptions"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/private-channels/subscribe:-perps-order-amends",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "orderAmendsPerps"
+    },
+    {
+      "row": 5165,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "WS",
+      "category": "Private account data",
+      "endpoint": "WS /ws (channel=builderFills)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
+      "evidence": [
+        "tests/unit/test_ws_ondo.py::test_ondo_connect_login_ping_and_subscriptions"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/private-channels/subscribe:-builder-code-fills",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "builderFills"
+    },
+    {
+      "row": 5166,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "WS",
+      "category": "Spot public market data",
+      "endpoint": "WS /ws (channel=kLineSpot)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
+      "evidence": [
+        "tests/unit/test_ws_ondo.py::test_ondo_connect_login_ping_and_subscriptions"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-public-channels/subscribe:-spot-kline-candlesticks",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "kLineSpot"
+    },
+    {
+      "row": 5167,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "WS",
+      "category": "Spot private account data",
+      "endpoint": "WS /ws (channel=ordersSpot)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
+      "evidence": [
+        "tests/unit/test_ws_ondo.py::test_ondo_connect_login_ping_and_subscriptions"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-orders",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "ordersSpot"
+    },
+    {
+      "row": 5168,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "WS",
+      "category": "Spot private account data",
+      "endpoint": "WS /ws (channel=orderAmendsSpot)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
+      "evidence": [
+        "tests/unit/test_ws_ondo.py::test_ondo_connect_login_ping_and_subscriptions"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-order-amends",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "orderAmendsSpot"
+    },
+    {
+      "row": 5169,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "WS",
+      "category": "Spot private account data",
+      "endpoint": "WS /ws (channel=fillsSpot)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
+      "evidence": [
+        "tests/unit/test_ws_ondo.py::test_ondo_connect_login_ping_and_subscriptions"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-fills",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "fillsSpot"
+    },
+    {
+      "row": 5170,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "WS",
+      "category": "Spot private account data",
+      "endpoint": "WS /ws (channel=cancelAllOrdersAfterSpot)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
+      "evidence": [
+        "tests/unit/test_ws_ondo.py::test_ondo_connect_login_ping_and_subscriptions"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-dead-mans-switch",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "cancelAllOrdersAfterSpot"
+    },
+    {
+      "row": 5171,
+      "source_index": null,
+      "exchange": "ondo",
+      "kind": "WS",
+      "category": "Spot private account data",
+      "endpoint": "WS /ws (channel=balanceSpot)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Sent on the shared /ws connection as the official WebSocket spec documents (reviewed 2026-11-28); offline frame tests only, no live subscription is claimed.",
+      "evidence": [
+        "tests/unit/test_ws_ondo.py::test_ondo_connect_login_ping_and_subscriptions"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-balances",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "balanceSpot"
+    },
+    {
+      "row": 5172,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Market Maker Program",
+      "endpoint": "GET /api/v5/users/glp-c/instruments",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_glp_c_instruments"
+      ],
+      "note": "Added 2026-11-26 (GLP-C market maker API, Beta; whitelisted accounts). Rust and Python sync/async; verb, path, HMAC signature and the documented parameters verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-eligible-instruments",
+      "http_method": "GET",
+      "path": "/api/v5/users/glp-c/instruments"
+    },
+    {
+      "row": 5173,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Market Maker Program",
+      "endpoint": "POST /api/v5/users/glp-c/enroll-instruments",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "enroll_glp_c_instruments"
+      ],
+      "note": "Added 2026-11-26 (GLP-C market maker API, Beta; whitelisted accounts). Rust and Python sync/async; verb, path, HMAC signature and the documented parameters verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-post-enroll-glp-c-instruments",
+      "http_method": "POST",
+      "path": "/api/v5/users/glp-c/enroll-instruments"
+    },
+    {
+      "row": 5174,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Market Maker Program",
+      "endpoint": "GET /api/v5/users/glp-c/enroll/stats",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_glp_c_enrollment_stats"
+      ],
+      "note": "Added 2026-11-26 (GLP-C market maker API, Beta; whitelisted accounts). Rust and Python sync/async; verb, path, HMAC signature and the documented parameters verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-enrollment-statistics",
+      "http_method": "GET",
+      "path": "/api/v5/users/glp-c/enroll/stats"
+    },
+    {
+      "row": 5175,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Market Maker Program",
+      "endpoint": "GET /api/v5/users/glp-c/quote-assessment/minute",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_glp_c_minute_assessment"
+      ],
+      "note": "Added 2026-11-26 (GLP-C market maker API, Beta; whitelisted accounts). Rust and Python sync/async; verb, path, HMAC signature and the documented parameters verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-minute-assessment",
+      "http_method": "GET",
+      "path": "/api/v5/users/glp-c/quote-assessment/minute"
+    },
+    {
+      "row": 5176,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Market Maker Program",
+      "endpoint": "GET /api/v5/users/glp-c/quote-assessment/hour/instrument",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_glp_c_hourly_instrument_assessment"
+      ],
+      "note": "Added 2026-11-26 (GLP-C market maker API, Beta; whitelisted accounts). Rust and Python sync/async; verb, path, HMAC signature and the documented parameters verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-hourly-instrument-assessment",
+      "http_method": "GET",
+      "path": "/api/v5/users/glp-c/quote-assessment/hour/instrument"
+    },
+    {
+      "row": 5177,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Market Maker Program",
+      "endpoint": "GET /api/v5/users/glp-c/quote-assessment/hour/summary",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_glp_c_hourly_assessment_summary"
+      ],
+      "note": "Added 2026-11-26 (GLP-C market maker API, Beta; whitelisted accounts). Rust and Python sync/async; verb, path, HMAC signature and the documented parameters verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-hourly-assessment-summary",
+      "http_method": "GET",
+      "path": "/api/v5/users/glp-c/quote-assessment/hour/summary"
+    },
+    {
+      "row": 5178,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Funding Account",
+      "endpoint": "GET /api/v5/asset/travel-rule/get-locked",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_travel_rule_locked_deposits"
+      ],
+      "note": "Added 2026-11-19 (Travel Rule deposit APIs). Rust and Python sync/async; verb, path, HMAC signature and the documented parameters verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#funding-account-rest-api-get-locked-travel-rule-deposits",
+      "http_method": "GET",
+      "path": "/api/v5/asset/travel-rule/get-locked"
+    },
+    {
+      "row": 5179,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Funding Account",
+      "endpoint": "POST /api/v5/asset/travel-rule/unlock",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "unlock_travel_rule_deposit"
+      ],
+      "note": "Added 2026-11-19 (Travel Rule deposit APIs). Rust and Python sync/async; verb, path, HMAC signature and the documented parameters verified offline.",
+      "evidence": [
+        "tests/unit/test_okx_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#funding-account-rest-api-unlock-travel-rule-deposit",
+      "http_method": "POST",
+      "path": "/api/v5/asset/travel-rule/unlock"
+    },
+    {
+      "row": 5180,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "GET /api/v1/events",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_binary_options_events"
+      ],
+      "note": "Lighter only. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/binary-options/events",
+      "path": "/api/v1/events",
+      "http_method": "GET"
+    },
+    {
+      "row": 5181,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "GET /api/v1/feeTiers",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_fee_tiers"
+      ],
+      "note": "Lighter only. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/binary-options/feetiers",
+      "path": "/api/v1/feeTiers",
+      "http_method": "GET"
+    },
+    {
+      "row": 5182,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "GET /api/v1/portfolio/boPnl",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_binary_options_pnl"
+      ],
+      "note": "Lighter only; auth token required. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/binary-options/portfolio_bopnl",
+      "path": "/api/v1/portfolio/boPnl",
+      "http_method": "GET"
+    },
+    {
+      "row": 5183,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "GET /api/v1/upDownCandles",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_up_down_candles"
+      ],
+      "note": "Lighter only. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/binary-options/updowncandles",
+      "path": "/api/v1/upDownCandles",
+      "http_method": "GET"
+    },
+    {
+      "row": 5184,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Account",
+      "endpoint": "POST /api/v1/setAccountMetadata",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "set_account_metadata"
+      ],
+      "note": "Form data with an auth token from any account under the L1 address. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/transactions/setaccountmetadata",
+      "path": "/api/v1/setAccountMetadata",
+      "http_method": "POST"
+    },
+    {
+      "row": 5185,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Api keys",
+      "endpoint": "POST /api/v1/setApiKeyRestrictions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "set_api_key_restrictions"
+      ],
+      "note": "Form data authenticated by the L1 personal_sign signature; api_key_restrictions_message builds the signed text. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/api-keys/set-api-key-restrictions",
+      "path": "/api/v1/setApiKeyRestrictions",
+      "http_method": "POST"
+    },
+    {
+      "row": 5186,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Info",
+      "endpoint": "GET /api/v1/priceOracleInfo",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_price_oracle_info"
+      ],
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/info/priceoracleinfo",
+      "path": "/api/v1/priceOracleInfo",
+      "http_method": "GET"
+    },
+    {
+      "row": 5187,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Points",
+      "endpoint": "GET /api/v1/livePoints/total",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_live_points_total"
+      ],
+      "note": "Lighter on Robinhood Chain only; auth token required. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/points/livepoints_total",
+      "path": "/api/v1/livePoints/total",
+      "http_method": "GET"
+    },
+    {
+      "row": 5188,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Points",
+      "endpoint": "GET /api/v1/leaderboard",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_points_leaderboard"
+      ],
+      "note": "Lighter on Robinhood Chain only. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/points/leaderboard",
+      "path": "/api/v1/leaderboard",
+      "http_method": "GET"
+    },
+    {
+      "row": 5189,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "WS",
+      "category": "Binary options",
+      "endpoint": "bo_market_stats/{market_id}, bo_market_stats/all",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Binary options channel (Lighter only), validated before sending and reachable through subscribe and the Rust and Python helpers; offline frame tests only.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/websocket",
+        "dcex/ws/lighter.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/developers/binary-options/websocket",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "bo_market_stats"
+    },
+    {
+      "row": 5190,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "WS",
+      "category": "Binary options",
+      "endpoint": "up_down_candle/{symbol}/{duration}/{resolution}",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Binary options channel (Lighter only), validated before sending and reachable through subscribe and the Rust and Python helpers; offline frame tests only.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/websocket",
+        "dcex/ws/lighter.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/developers/binary-options/websocket",
+      "http_method": "WS",
+      "path": "/ws",
+      "channel": "up_down_candle"
     }
   ],
   "verification": {

@@ -516,6 +516,7 @@ impl MexcClient {
                     "triggerType",
                     "trend",
                     "from",
+                    "vol",
                 ])?;
                 for key in [
                     "orderId",
@@ -528,17 +529,37 @@ impl MexcClient {
                 ] {
                     params.required(key)?;
                 }
+                // Change log 2026-11-19: `vol` (quantity) is required and above zero when
+                // `from` is 2 (modified in the order list).
+                let vol = if params.get("from") == Some("2") {
+                    Some(params.required("vol")?)
+                } else {
+                    params.get("vol")
+                };
+                if vol.is_some_and(|vol| !crate::common::is_positive_plain_decimal(vol)) {
+                    return Err(DcexError::InvalidInput(
+                        "MEXC vol must be a positive decimal".into(),
+                    ));
+                }
                 let mut body = params.body(
                     &[
                         "orderId",
                         "triggerPrice",
                         "price",
+                        "vol",
                         "orderType",
                         "triggerType",
                         "trend",
                         "from",
                     ],
-                    &["orderId", "orderType", "triggerType", "trend", "from"],
+                    &[
+                        "orderId",
+                        "vol",
+                        "orderType",
+                        "triggerType",
+                        "trend",
+                        "from",
+                    ],
                     &[],
                 )?;
                 self.insert_required_product_symbol(&mut body, params, "_")?;

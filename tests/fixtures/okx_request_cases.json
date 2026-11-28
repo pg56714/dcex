@@ -551,5 +551,151 @@
     },
     "public": true,
     "official_source": "https://www.okx.com/docs-v5/en/#public-data-rest-api-get-corporate-actions"
+  },
+  {
+    "name": "get_glp_c_instruments",
+    "method": "GET",
+    "path": "/api/v5/users/glp-c/instruments",
+    "kwargs": {
+      "inst_type": "SPOT",
+      "page": 1,
+      "page_size": 50,
+      "filter_type": 2,
+      "inst_id": "BTC-USDT"
+    },
+    "wire": {
+      "instType": "SPOT",
+      "page": "1",
+      "pageSize": "50",
+      "filterType": "2",
+      "instId": "BTC-USDT"
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-eligible-instruments"
+  },
+  {
+    "name": "enroll_glp_c_instruments",
+    "method": "POST",
+    "path": "/api/v5/users/glp-c/enroll-instruments",
+    "kwargs": {
+      "insts_to_enroll": [
+        {
+          "instType": "PERP",
+          "instId": "BTC-USDT-SWAP"
+        }
+      ]
+    },
+    "wire": {
+      "instsToEnroll": [
+        {
+          "instType": "PERP",
+          "instId": "BTC-USDT-SWAP"
+        }
+      ]
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-post-enroll-glp-c-instruments"
+  },
+  {
+    "name": "get_glp_c_enrollment_stats",
+    "method": "GET",
+    "path": "/api/v5/users/glp-c/enroll/stats",
+    "kwargs": {
+      "inst_type": "PERP"
+    },
+    "wire": {
+      "instType": "PERP"
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-enrollment-statistics"
+  },
+  {
+    "name": "get_glp_c_minute_assessment",
+    "method": "GET",
+    "path": "/api/v5/users/glp-c/quote-assessment/minute",
+    "kwargs": {
+      "begin_ts": 1700000000000,
+      "end_ts": 1700000060000,
+      "inst_id": "BTC-USDT-SWAP",
+      "inst_type": "PERP"
+    },
+    "wire": {
+      "instType": "PERP",
+      "instId": "BTC-USDT-SWAP",
+      "beginTs": "1700000000000",
+      "endTs": "1700000060000"
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-minute-assessment"
+  },
+  {
+    "name": "get_glp_c_hourly_instrument_assessment",
+    "method": "GET",
+    "path": "/api/v5/users/glp-c/quote-assessment/hour/instrument",
+    "kwargs": {
+      "begin_ts": 1700000000000,
+      "end_ts": 1700003600000,
+      "inst_id_code": "10459"
+    },
+    "wire": {
+      "instIdCode": "10459",
+      "beginTs": "1700000000000",
+      "endTs": "1700003600000"
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-hourly-instrument-assessment"
+  },
+  {
+    "name": "get_glp_c_hourly_assessment_summary",
+    "method": "GET",
+    "path": "/api/v5/users/glp-c/quote-assessment/hour/summary",
+    "kwargs": {
+      "begin_ts": 1700000000000,
+      "end_ts": 1700003600000
+    },
+    "wire": {
+      "beginTs": "1700000000000",
+      "endTs": "1700003600000"
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-hourly-assessment-summary"
+  },
+  {
+    "name": "get_travel_rule_locked_deposits",
+    "method": "GET",
+    "path": "/api/v5/asset/travel-rule/get-locked",
+    "kwargs": {},
+    "wire": {},
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#funding-account-rest-api-get-locked-travel-rule-deposits"
+  },
+  {
+    "name": "unlock_travel_rule_deposit",
+    "method": "POST",
+    "path": "/api/v5/asset/travel-rule/unlock",
+    "kwargs": {
+      "dep_id": "1234567890",
+      "questionnaire": {
+        "personType": "2",
+        "walletType": "exchange",
+        "exchId": "0",
+        "exchName": "Example Exchange",
+        "origFirstName": "Alex",
+        "origLastName": "Chen"
+      }
+    },
+    "wire": {
+      "depId": "1234567890",
+      "questionnaire": {
+        "personType": "2",
+        "walletType": "exchange",
+        "exchId": "0",
+        "exchName": "Example Exchange",
+        "origFirstName": "Alex",
+        "origLastName": "Chen"
+      }
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#funding-account-rest-api-unlock-travel-rule-deposit"
   }
 ]

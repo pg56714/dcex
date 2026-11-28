@@ -71,3 +71,21 @@ async def test_async_lighter_manager_uses_native_transport() -> None:
     assert result == {"code": 0, "status": "ok"}
     assert manager.last_response_headers["x-response"] == "native"
     assert received.get_nowait()["path"] == "/api/v1/status?source=native"
+
+
+def test_lighter_raw_request_bodies_are_form_encoded() -> None:
+    """Every documented Lighter POST body is form-encoded; JSON-labelled bodies are refused."""
+    from dcex.lighter._http_manager import HTTPManager
+
+    native = pytest.importorskip("dcex._native")
+    with _http_server({"code": 0}) as (base_url, received):
+        manager = HTTPManager(base_url=base_url, preload_product_table=False)
+        assert manager._request("POST", "/api/v1/referral/use", body={"code": "ABC"}) == {"code": 0}
+        manager.close()
+        client = native.LighterHttpClient(timeout=10, base_url=base_url)
+        with pytest.raises((RuntimeError, ValueError), match="form-encoded"):
+            client.request_raw_json(
+                "POST", "/api/v1/referral/use", [], [("code", "ABC")], False, {}, "json"
+            )
+        assert received.get_nowait()["body"] == "code=ABC"
+        assert received.empty()

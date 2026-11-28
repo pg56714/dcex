@@ -1103,6 +1103,24 @@ fn transaction_and_income_types_follow_the_official_lists() {
 }
 
 #[test]
+fn padded_decimals_are_rejected_before_any_request() {
+    // Decimals are sent as given; a trimmed check let " -1" pass as non-negative.
+    for chase_offset in [" -1", " 1", "1 "] {
+        assert_rejected_offline(
+            Kind::Private,
+            "place_futures_chase_order",
+            &[
+                ("product_symbol", SWAP),
+                ("side", "BUY"),
+                ("quantityUnit", "BASE"),
+                ("quantity", "0.001"),
+                ("chaseOffset", chase_offset),
+            ],
+        );
+    }
+}
+
+#[test]
 fn unsafe_orders_are_rejected_before_any_request() {
     // closePosition=true cannot be combined with quantity.
     assert_rejected_offline(

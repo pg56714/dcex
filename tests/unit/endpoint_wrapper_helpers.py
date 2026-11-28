@@ -31,6 +31,7 @@ ENDPOINT_FILE_SUFFIXES = (
     "_batch_http.py",
 )
 NO_REQUEST_METHODS = {
+    "api_key_restrictions_message",
     "check_client",
     "create_auth_token",
     "get_listen_key",
@@ -136,6 +137,10 @@ class FakeSyncNativePublicClient(FakeArcusSigning):
         self.calls = calls
 
     @staticmethod
+    def chain_id() -> int:
+        return 304  # Lighter mainnet, for api_key_restrictions_message
+
+    @staticmethod
     def _body(method_name: str) -> object:
         if "listen_key" in method_name:
             return {"listenKey": "test-listen-key"}
@@ -203,6 +208,10 @@ class FakeAsyncNativePublicClient(FakeArcusSigning):
 
     def __init__(self, calls: list[dict[str, Any]]) -> None:
         self.calls = calls
+
+    @staticmethod
+    def chain_id() -> int:
+        return 304  # Lighter mainnet, for api_key_restrictions_message
 
     @staticmethod
     def _body(method_name: str) -> object:
@@ -876,6 +885,15 @@ def _case_kwargs(case: EndpointCase, method: Any) -> dict[str, Any]:
         kwargs["body"] = {"id": "signed-order", "market": "BTC-USD"}
     if case.exchange == "extended" and case.method_name == "get_candles":
         kwargs["limit"] = 50
+    if case.exchange == "lighter" and case.method_name == "api_key_restrictions_message":
+        kwargs.update(
+            api_key_index=3,
+            public_key="0x" + "ab" * 40,
+            market_ids=[0],
+            valid_until=1_800_000_000,
+            timestamp=1_700_000_000,
+        )
+        return kwargs
     object_samples = {
         ("binance", "place_coin_futures_algo_order"): "fields",
         ("extended", "create_withdrawal_signed"): "body",

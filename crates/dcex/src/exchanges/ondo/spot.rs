@@ -8,7 +8,7 @@ use crate::{DcexError, Result};
 use super::client::OndoClient;
 use super::endpoints::*;
 use super::market::validate_pagination_and_time;
-use super::params::{OndoParams, path_with_id};
+use super::params::{OndoParams, amend_request, path_with_id};
 
 /// Documented Spot order fields; Spot orders take a base `size` and no `quoteSize`.
 const SPOT_ORDER_FIELDS: &[&str] = &[
@@ -94,6 +94,16 @@ impl OndoClient {
                 params.ensure_allowed(&["market"])?;
                 self.spot_query(HttpMethod::Delete, SPOT_ORDERS, params.only(&["market"]))
                     .await
+            }
+            "amend_spot_order" | "amend_spot_order_delayed" => {
+                let (id, body) = amend_request(params, &["size", "price"], &["postOnly"])?;
+                let path = path_with_id(SPOT_ORDERS, &id);
+                let path = if method_name == "amend_spot_order" {
+                    path
+                } else {
+                    format!("{path}/delayed")
+                };
+                self.spot_patch(&path, body).await
             }
             "get_spot_order" | "cancel_spot_order" | "get_spot_order_fills" => {
                 params.ensure_allowed(&["orderID"])?;

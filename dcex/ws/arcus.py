@@ -55,17 +55,34 @@ class PublicClient(AsyncWebSocketMixin):
         snapshot: bool | None = None,
         n_recent_closed: int | None = None,
         n_fills: int | None = None,
+        n_levels: int | None = None,
+        sig_figs: int | None = None,
+        round_step: int | None = None,
+        throttle_ms: int | None = None,
     ) -> None:
         """
         Subscribe to a market/global or address-scoped channel.
 
-        Address-scoped channels take account_index (subaccount 0-9, default 0) and, except
-        settleLoanResults, snapshot; positions, orders and userFills take a market filter;
-        orders takes n_recent_closed and userFills n_fills (1-500). Unsubscribe with the same
-        account_index and market.
+        Address-scoped channels take account_index (subaccount 0-9, default 0); positions,
+        orders and userFills take a market filter (ticker or numeric market ID); orders takes
+        n_recent_closed and userFills n_fills (1-500). snapshot=False skips the initial
+        snapshot. l2Orderbook and l2OrderbookUpdates take n_levels (1-100); l2Orderbook
+        takes sig_figs (2-5) and, with sig_figs=5, round_step (1, 2 or 5); bbo and
+        oraclePrices take throttle_ms (100, 250, 500, 1000 or 2000). Unsubscribe with the
+        same account_index, market, sig_figs and round_step.
         """
         await self._native_client.subscribe(
-            channel, id, account_index, market, snapshot, n_recent_closed, n_fills
+            channel,
+            id,
+            account_index,
+            market,
+            snapshot,
+            n_recent_closed,
+            n_fills,
+            n_levels,
+            sig_figs,
+            round_step,
+            throttle_ms,
         )
 
     async def unsubscribe(
@@ -75,9 +92,13 @@ class PublicClient(AsyncWebSocketMixin):
         *,
         account_index: int | None = None,
         market: str | None = None,
+        sig_figs: int | None = None,
+        round_step: int | None = None,
     ) -> None:
-        """Remove a channel subscription; repeat the subscription's account_index and market."""
-        await self._native_client.unsubscribe(channel, id, account_index, market)
+        """Remove a subscription; repeat its account_index, market, sig_figs and round_step."""
+        await self._native_client.unsubscribe(
+            channel, id, account_index, market, sig_figs, round_step
+        )
 
     async def subscribe_bbo(self, market: str) -> None:
         """Subscribe to best-bid/offer updates for a display-name market."""

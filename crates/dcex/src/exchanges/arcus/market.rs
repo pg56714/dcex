@@ -43,7 +43,10 @@ impl ArcusClient {
         }
         super::query_validation::validate(method_name, &params)?;
         let path = public_path(method_name)?;
-        let path = if matches!(method_name, "get_bbo" | "get_l2_orderbook") {
+        let path = if matches!(
+            method_name,
+            "get_bbo" | "get_l2_orderbook" | "get_market_corporate_actions"
+        ) {
             let market = required(&params, "market")?;
             if market.is_empty()
                 || !market
@@ -78,7 +81,10 @@ impl ArcusClient {
         } else {
             path.to_string()
         };
-        if matches!(method_name, "get_bbo" | "get_l2_orderbook") {
+        if matches!(
+            method_name,
+            "get_bbo" | "get_l2_orderbook" | "get_market_corporate_actions"
+        ) {
             params.remove("market");
         } else if method_name == "get_order_status" {
             params.remove("order_id");

@@ -38,7 +38,6 @@ CURRENT_FIELDS = {
     "get_orders_history": {"after", "before"},
     "get_fills": {"after", "before"},
     "place_order": {
-        "isElpTakerAccess",
         "rpiTakerAccess",
         "rpiPxRound",
     },

@@ -27,9 +27,10 @@ const ACCOUNT_CHANNELS: &[&str] = &[
     "settleLoanResults",
 ];
 
-/// Optional fields of an Arcus subscription. `account_index` and `market` are part of the
-/// subscription's identity, so an unsubscribe repeats them; `snapshot`, `n_recent_closed`
-/// (orders) and `n_fills` (userFills, 1-500) apply to subscribing only.
+/// Optional fields of an Arcus subscription. `account_index`, `market`, `sig_figs` and
+/// `round_step` are part of the subscription's identity, so an unsubscribe repeats them;
+/// `snapshot`, `n_levels`, `n_recent_closed`, `n_fills` and `throttle_ms` apply to
+/// subscribing only.
 #[derive(Clone, Debug, Default)]
 pub struct ArcusSubscription {
     pub account_index: Option<u8>,
@@ -37,6 +38,14 @@ pub struct ArcusSubscription {
     pub snapshot: Option<bool>,
     pub n_recent_closed: Option<u32>,
     pub n_fills: Option<u32>,
+    /// Price levels per side on `l2Orderbook` / `l2OrderbookUpdates`, 1-100.
+    pub n_levels: Option<u32>,
+    /// `l2Orderbook` aggregation to 2-5 significant figures.
+    pub sig_figs: Option<u32>,
+    /// `l2Orderbook` finest bucket, 1, 2 or 5; applies only with `sig_figs` 5.
+    pub round_step: Option<u32>,
+    /// `bbo` / `oraclePrices` cadence: 100, 250, 500, 1000 or 2000 ms.
+    pub throttle_ms: Option<u32>,
 }
 
 impl ArcusWebSocket {
@@ -127,9 +136,11 @@ impl ArcusWebSocket {
             .await
     }
 
-    /// Subscribe with optional fields: `account_index` and `snapshot` on account channels,
-    /// `market` on positions, orders and userFills, `n_recent_closed` on orders and
-    /// `n_fills` on userFills.
+    /// Subscribe with optional fields: `account_index` on account channels, `snapshot` on
+    /// any channel (Arcus ignores it where there is no initial snapshot), `market` on
+    /// positions, orders and userFills, `n_recent_closed` on orders, `n_fills` on userFills,
+    /// `n_levels` on the order-book channels, `sig_figs` / `round_step` on l2Orderbook and
+    /// `throttle_ms` on bbo and oraclePrices.
     pub async fn subscribe_with(
         &mut self,
         channel: &str,
@@ -140,8 +151,8 @@ impl ArcusWebSocket {
             .await
     }
 
-    /// Unsubscribe; repeat the `account_index` and `market` the subscription used, or Arcus
-    /// drops only the subaccount-0 (or unfiltered) subscription.
+    /// Unsubscribe; repeat the `account_index`, `market`, `sig_figs` and `round_step` the
+    /// subscription used, or Arcus drops only the subaccount-0 (or unfiltered) subscription.
     pub async fn unsubscribe_with(
         &mut self,
         channel: &str,
@@ -180,6 +191,7 @@ impl ArcusWebSocket {
             | "oraclePrices"
             | "exchangeAttributeUpdates"
             | "marketAttributes"
+            | "marketUpdates"
             | "lendingRates" => false,
             _ => {
                 return Err(DcexError::InvalidInput(format!(
@@ -197,10 +209,21 @@ impl ArcusWebSocket {
                 "Arcus {channel} does not use an id"
             )));
         }
-        let resolved = if matches!(channel, "l2Orderbook" | "bbo" | "trades") {
-            id.map(|symbol| self.market_symbol(symbol)).transpose()?
-        } else {
-            id.map(str::to_string)
+        let resolved = match channel {
+            "l2Orderbook" | "l2OrderbookUpdates" | "bbo" | "trades" | "predictedFunding"
+            | "oraclePrices" => id.map(|symbol| self.market_symbol(symbol)).transpose()?,
+            // `<market>/<timeframe>`: only the market part is a product symbol.
+            "candles" => id
+                .map(|id| match id.rsplit_once('/') {
+                    Some((market, timeframe)) => {
+                        Ok(format!("{}/{timeframe}", self.market_symbol(market)?))
+                    }
+                    None => Err(DcexError::InvalidInput(
+                        "Arcus candles id is <market>/<timeframe>".into(),
+                    )),
+                })
+                .transpose()?,
+            _ => id.map(str::to_string),
         };
         let id = resolved.as_deref();
         let mut payload = json!({"type": action, "channel": channel});
@@ -249,13 +272,65 @@ impl ArcusWebSocket {
             if !matches!(channel, "positions" | "orders" | "userFills") {
                 return Err(unsupported("market"));
             }
-            payload["market"] = self.market_symbol(market)?.into();
+            // A ticker or a numeric market ID; only a ticker is a product symbol.
+            payload["market"] = if !market.is_empty() && market.bytes().all(|b| b.is_ascii_digit())
+            {
+                market.clone()
+            } else {
+                self.market_symbol(market)?
+            }
+            .into();
         }
         if let Some(snapshot) = options.snapshot {
-            if !subscribing || !account || channel == "settleLoanResults" {
+            // Arcus ignores it on channels without an initial snapshot.
+            if !subscribing {
                 return Err(unsupported("snapshot"));
             }
             payload["snapshot"] = snapshot.into();
+        }
+        if let Some(levels) = options.n_levels {
+            if !subscribing || !matches!(channel, "l2Orderbook" | "l2OrderbookUpdates") {
+                return Err(unsupported("nLevels"));
+            }
+            if !(1..=100).contains(&levels) {
+                return Err(DcexError::InvalidInput(
+                    "Arcus nLevels must be 1 to 100".into(),
+                ));
+            }
+            payload["nLevels"] = levels.into();
+        }
+        if let Some(figures) = options.sig_figs {
+            if channel != "l2Orderbook" {
+                return Err(unsupported("sigFigs"));
+            }
+            if !(2..=5).contains(&figures) {
+                return Err(DcexError::InvalidInput(
+                    "Arcus sigFigs must be 2 to 5".into(),
+                ));
+            }
+            payload["sigFigs"] = figures.into();
+        }
+        if let Some(step) = options.round_step {
+            if channel != "l2Orderbook" {
+                return Err(unsupported("roundStep"));
+            }
+            if ![1, 2, 5].contains(&step) || options.sig_figs != Some(5) {
+                return Err(DcexError::InvalidInput(
+                    "Arcus roundStep is 1, 2 or 5 and applies only with sigFigs 5".into(),
+                ));
+            }
+            payload["roundStep"] = step.into();
+        }
+        if let Some(window) = options.throttle_ms {
+            if !subscribing || !matches!(channel, "bbo" | "oraclePrices") {
+                return Err(unsupported("throttleMs"));
+            }
+            if ![100, 250, 500, 1000, 2000].contains(&window) {
+                return Err(DcexError::InvalidInput(
+                    "Arcus throttleMs must be 100, 250, 500, 1000 or 2000".into(),
+                ));
+            }
+            payload["throttleMs"] = window.into();
         }
         if let Some(count) = options.n_recent_closed {
             if !subscribing || channel != "orders" || count == 0 {
@@ -420,14 +495,6 @@ mod tests {
                 },
             ),
             (
-                "subscribe",
-                "settleLoanResults",
-                ArcusSubscription {
-                    snapshot: Some(false),
-                    ..Default::default()
-                },
-            ),
-            (
                 "unsubscribe",
                 "orders",
                 ArcusSubscription {
@@ -460,6 +527,68 @@ mod tests {
                 },
             ),
         ];
+        let book = |options: ArcusSubscription| ("subscribe", "l2Orderbook", options);
+        let rejected = rejected.into_iter().chain([
+            book(ArcusSubscription {
+                n_levels: Some(0),
+                ..Default::default()
+            }),
+            book(ArcusSubscription {
+                n_levels: Some(101),
+                ..Default::default()
+            }),
+            book(ArcusSubscription {
+                sig_figs: Some(6),
+                ..Default::default()
+            }),
+            // roundStep refines only the five-significant-figure view.
+            book(ArcusSubscription {
+                sig_figs: Some(4),
+                round_step: Some(2),
+                ..Default::default()
+            }),
+            book(ArcusSubscription {
+                sig_figs: Some(5),
+                round_step: Some(3),
+                ..Default::default()
+            }),
+            book(ArcusSubscription {
+                throttle_ms: Some(250),
+                ..Default::default()
+            }),
+            (
+                "subscribe",
+                "bbo",
+                ArcusSubscription {
+                    throttle_ms: Some(300),
+                    ..Default::default()
+                },
+            ),
+            (
+                "unsubscribe",
+                "bbo",
+                ArcusSubscription {
+                    throttle_ms: Some(250),
+                    ..Default::default()
+                },
+            ),
+            (
+                "subscribe",
+                "bbo",
+                ArcusSubscription {
+                    n_levels: Some(5),
+                    ..Default::default()
+                },
+            ),
+            (
+                "subscribe",
+                "l2OrderbookUpdates",
+                ArcusSubscription {
+                    sig_figs: Some(3),
+                    ..Default::default()
+                },
+            ),
+        ]);
         for (action, channel, options) in rejected {
             let result = if action == "subscribe" {
                 client
@@ -472,6 +601,104 @@ mod tests {
             };
             assert!(result.is_err(), "{action} {channel} {options:?}");
         }
+        assert!(client.subscribe("candles", Some("BTC-USD")).await.is_err());
+        assert!(
+            client
+                .subscribe("marketUpdates", Some("BTC-USD"))
+                .await
+                .is_err()
+        );
+    }
+
+    #[tokio::test]
+    async fn market_subscriptions_carry_book_views_and_throttle() {
+        let mut peer = crate::ws::test_peer::TestPeer::start().await;
+        let mut client =
+            ArcusWebSocket::with_url(peer.url.clone(), Duration::from_secs(5)).unwrap();
+        client.connect().await.unwrap();
+        let view = ArcusSubscription {
+            snapshot: Some(false),
+            n_levels: Some(50),
+            sig_figs: Some(5),
+            round_step: Some(2),
+            ..Default::default()
+        };
+        client
+            .subscribe_with("l2Orderbook", Some("BTC-USD"), &view)
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "subscribe", "channel": "l2Orderbook", "id": "BTC-USD",
+                   "snapshot": false, "nLevels": 50, "sigFigs": 5, "roundStep": 2})
+        );
+        let deltas = ArcusSubscription {
+            snapshot: Some(false),
+            n_levels: Some(100),
+            ..Default::default()
+        };
+        client
+            .subscribe_with("l2OrderbookUpdates", Some("BTC-USD"), &deltas)
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "subscribe", "channel": "l2OrderbookUpdates", "id": "BTC-USD",
+                   "snapshot": false, "nLevels": 100})
+        );
+        let throttled = ArcusSubscription {
+            throttle_ms: Some(500),
+            ..Default::default()
+        };
+        client
+            .subscribe_with("oraclePrices", None, &throttled)
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "subscribe", "channel": "oraclePrices", "throttleMs": 500})
+        );
+        client.subscribe("marketUpdates", None).await.unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "subscribe", "channel": "marketUpdates"})
+        );
+        client
+            .subscribe("candles", Some("BTC-USD/1m"))
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "subscribe", "channel": "candles", "id": "BTC-USD/1m"})
+        );
+        // sigFigs and roundStep identify the view; the unsubscribe repeats them.
+        let identity = ArcusSubscription {
+            sig_figs: Some(5),
+            round_step: Some(2),
+            ..Default::default()
+        };
+        client
+            .unsubscribe_with("l2Orderbook", Some("BTC-USD"), &identity)
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "unsubscribe", "channel": "l2Orderbook", "id": "BTC-USD",
+                   "sigFigs": 5, "roundStep": 2})
+        );
+        // A numeric market ID is sent as given.
+        let by_id = ArcusSubscription {
+            market: Some("7".into()),
+            ..Default::default()
+        };
+        client
+            .subscribe_with("positions", Some("0xabc"), &by_id)
+            .await
+            .unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"type": "subscribe", "channel": "positions", "id": "0xabc", "market": "7"})
+        );
     }
 
     #[tokio::test]
@@ -485,7 +712,7 @@ mod tests {
             market: Some("BTC-USD".into()),
             snapshot: Some(false),
             n_recent_closed: Some(10),
-            n_fills: None,
+            ..Default::default()
         };
         client
             .subscribe_with("orders", Some("0xabc"), &orders)

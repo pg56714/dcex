@@ -181,7 +181,9 @@ class GeneratedInstitutionalLoanHTTP(MarketHTTP):
             ),
         )
 
-    async def institutional_loan_get_product_info(self, *, product_id: str) -> dict[str, Any]:
+    async def institutional_loan_get_product_info(
+        self, *, product_id: str, client_type: str | None = None
+    ) -> dict[str, Any]:
         """
         Get Product Info.
 
@@ -189,7 +191,8 @@ class GeneratedInstitutionalLoanHTTP(MarketHTTP):
         Source: https://www.bitget.com/docs/catalog/institutional-loan/loan#get-product-info
         """
         return await self._native_private(
-            "institutional_loan_get_product_info", self._native_params(**{"productId": product_id})
+            "institutional_loan_get_product_info",
+            self._native_params(**{"productId": product_id, "clientType": client_type}),
         )
 
     async def institutional_loan_get_repayment_orders(

@@ -107,7 +107,28 @@ impl OndoPublicWebSocket {
     }
 
     pub async fn subscribe_klines(&mut self, market: String, resolution: &str) -> Result<()> {
-        let market = self.exchange_symbol(&market, false)?;
+        self.kline("subscribe", false, &market, resolution).await
+    }
+
+    pub async fn unsubscribe_klines(&mut self, market: String, resolution: &str) -> Result<()> {
+        self.kline("unsubscribe", false, &market, resolution).await
+    }
+
+    pub async fn subscribe_spot_klines(&mut self, market: String, resolution: &str) -> Result<()> {
+        self.kline("subscribe", true, &market, resolution).await
+    }
+
+    pub async fn unsubscribe_spot_klines(
+        &mut self,
+        market: String,
+        resolution: &str,
+    ) -> Result<()> {
+        self.kline("unsubscribe", true, &market, resolution).await
+    }
+
+    /// `kLinePerps` / `kLineSpot`: exactly one market and a documented resolution.
+    async fn kline(&mut self, op: &str, spot: bool, market: &str, resolution: &str) -> Result<()> {
+        let market = self.exchange_symbol(market, spot)?;
         if !matches!(resolution, "1" | "5" | "15" | "1H" | "4H" | "1D" | "1W") {
             return Err(DcexError::InvalidInput(format!(
                 "unsupported Ondo kline resolution: {resolution}"
@@ -115,8 +136,8 @@ impl OndoPublicWebSocket {
         }
         self.connection
             .send_json(&json!({
-                "op": "subscribe",
-                "channel": "kLinePerps",
+                "op": op,
+                "channel": if spot { "kLineSpot" } else { "kLinePerps" },
                 "markets": [market],
                 "resolution": resolution,
             }))

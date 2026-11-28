@@ -24984,6 +24984,74 @@
       "channel": "request-for-quote-rfq",
       "title": "Request for Quote (RFQ)",
       "official_source": "https://apidocs.lighter.xyz/docs/websocket-reference#request-for-quote-rfq"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events",
+      "title": "events",
+      "official_source": "https://docs.lighter.xyz/api/binary-options/events"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/feeTiers",
+      "title": "feeTiers",
+      "official_source": "https://docs.lighter.xyz/api/binary-options/feetiers"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/portfolio/boPnl",
+      "title": "portfolio_boPnl",
+      "official_source": "https://docs.lighter.xyz/api/binary-options/portfolio_bopnl"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/upDownCandles",
+      "title": "upDownCandles",
+      "official_source": "https://docs.lighter.xyz/api/binary-options/updowncandles"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/setAccountMetadata",
+      "title": "setAccountMetadata",
+      "official_source": "https://docs.lighter.xyz/api/transactions/setaccountmetadata"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/setApiKeyRestrictions",
+      "title": "Set API key restrictions",
+      "official_source": "https://docs.lighter.xyz/api/api-keys/set-api-key-restrictions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/priceOracleInfo",
+      "title": "priceOracleInfo",
+      "official_source": "https://docs.lighter.xyz/api/info/priceoracleinfo"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/livePoints/total",
+      "title": "livePoints_total",
+      "official_source": "https://docs.lighter.xyz/api/points/livepoints_total"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/leaderboard",
+      "title": "leaderboard",
+      "official_source": "https://docs.lighter.xyz/api/points/leaderboard"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "bo_market_stats",
+      "title": "Binary options market stats",
+      "official_source": "https://docs.lighter.xyz/developers/binary-options/websocket"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "up_down_candle",
+      "title": "Up/Down candlesticks",
+      "official_source": "https://docs.lighter.xyz/developers/binary-options/websocket"
     }
   ],
   "reviewed": "2026-09-28"

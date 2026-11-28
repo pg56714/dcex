@@ -5,7 +5,9 @@ mod trade_operations {
     use crate::exchanges::arcus::client::ArcusClient;
     use crate::exchanges::arcus::params::required;
     use crate::exchanges::arcus::signing::timestamp_ns;
-    use crate::exchanges::arcus::trade::{CANCEL_ORDER_KEYS, MODIFY_ORDER_KEYS, PLACE_ORDER_KEYS};
+    use crate::exchanges::arcus::trade::{
+        CANCEL_ORDER_KEYS, MODIFY_ORDER_KEYS, OrderLeg, PLACE_ORDER_KEYS,
+    };
 
     use crate::http::{HttpMethod, HttpRequest};
     use crate::{DcexError, Result};
@@ -47,7 +49,8 @@ mod trade_operations {
                 )));
             }
             let grouping = values.get("grouping").map(String::as_str);
-            if let Some(grouping) = grouping {
+            // `na` names a plain batch, the same as leaving grouping out.
+            if let Some(grouping) = grouping.filter(|grouping| *grouping != "na") {
                 if !["partialTpsl", "positionTpsl", "entryTpsl"].contains(&grouping) {
                     return Err(DcexError::InvalidInput("unsupported Arcus grouping".into()));
                 }
@@ -99,10 +102,7 @@ mod trade_operations {
                 let mut order = BTreeMap::new();
                 for (key, value) in object {
                     let known = match single_method {
-                        "place_order" => {
-                            PLACE_ORDER_KEYS.contains(&key.as_str())
-                                || matches!(key.as_str(), "tpsl_type" | "stop_price")
-                        }
+                        "place_order" => PLACE_ORDER_KEYS.contains(&key.as_str()),
                         "modify_order" => MODIFY_ORDER_KEYS.contains(&key.as_str()),
                         _ => CANCEL_ORDER_KEYS.contains(&key.as_str()),
                     };
@@ -123,13 +123,13 @@ mod trade_operations {
                     };
                     order.insert(key.clone(), scalar);
                 }
+                let leg = if grouping == Some("positionTpsl") {
+                    OrderLeg::PositionTpsl
+                } else {
+                    OrderLeg::Batch
+                };
                 let (_, mut body, signature) = self
-                    .signed_order_payload(
-                        single_method,
-                        &order,
-                        timestamp,
-                        grouping == Some("positionTpsl"),
-                    )
+                    .signed_order_payload(single_method, &order, timestamp, leg)
                     .await?;
                 body["signature"] = json!(signature);
                 if first_signature.is_none() {

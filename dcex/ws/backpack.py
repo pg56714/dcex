@@ -102,14 +102,22 @@ class PrivateClient(AsyncWebSocketMixin):
         window: int = 5000,
         timeout: float = 10.0,
         base_url: str | None = None,
+        include_verifying_key: bool = False,
     ) -> None:
-        """Create a Backpack private WebSocket client."""
+        """
+        Create a Backpack private WebSocket client.
+
+        include_verifying_key=True connects with includeVerifyingKey=true: each account message
+        then carries the verifyingKey of the API key that subscribed it, so one connection can
+        tell subaccounts apart.
+        """
         self._native_client = _native.BackpackPrivateWebSocketClient(
             api_key=api_key,
             api_secret=api_secret,
             window=window,
             timeout=timeout,
             base_url=base_url,
+            include_verifying_key=include_verifying_key,
         )
 
     async def connect(self) -> None:
@@ -164,6 +172,7 @@ def private(
     window: int = 5000,
     timeout: float = 10.0,
     base_url: str | None = None,
+    include_verifying_key: bool = False,
 ) -> PrivateClient:
     """Create an async Backpack private user WebSocket client."""
     return PrivateClient(
@@ -172,6 +181,7 @@ def private(
         window=window,
         timeout=timeout,
         base_url=base_url,
+        include_verifying_key=include_verifying_key,
     )
 
 

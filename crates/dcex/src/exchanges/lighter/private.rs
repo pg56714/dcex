@@ -14,6 +14,9 @@ impl LighterClient {
     ) -> Result<ValidatedResponse> {
         crate::exchanges::input_contracts::pairs("lighter", method_name, &params)?;
         let params = LighterParams::from_pairs(params);
+        if method_name == "set_api_key_restrictions" {
+            return self.api_key_restrictions_request(&params).await;
+        }
         if let Some(response) = self.field_schema_request(method_name, &params).await? {
             return Ok(response);
         }
@@ -52,6 +55,16 @@ impl LighterClient {
             "get_account_limits" => (
                 ACCOUNT_LIMITS,
                 self.account_query(&params, &["account_index"])?,
+                auth_header_required(self, &params)?,
+            ),
+            "get_live_points_total" => (
+                LIVE_POINTS_TOTAL,
+                self.account_query(&params, &["account_index"])?,
+                auth_header_required(self, &params)?,
+            ),
+            "get_binary_options_pnl" => (
+                BO_PNL,
+                self.account_query(&params, &["account_index", "event_id", "cursor", "limit"])?,
                 auth_header_required(self, &params)?,
             ),
             "get_account_active_orders" => (

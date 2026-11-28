@@ -38,6 +38,20 @@ impl BackpackPrivateWebSocket {
         })
     }
 
+    /// Connects with `includeVerifyingKey=true` (to `url`, or the default endpoint), so each
+    /// account message carries the `verifyingKey` of the API key that made its subscription
+    /// and one connection can tell subaccounts apart.
+    pub fn with_verifying_key(
+        api_key: String,
+        api_secret: String,
+        window: u64,
+        url: Option<String>,
+        timeout: Duration,
+    ) -> Result<Self> {
+        let url = verifying_key_url(url.as_deref().unwrap_or(WS_URL))?;
+        Self::with_url(api_key, api_secret, window, url, timeout)
+    }
+
     pub fn set_product_table(&mut self, product_table: impl Into<std::sync::Arc<ProductTable>>) {
         self.client.set_product_table(product_table);
     }
@@ -120,5 +134,41 @@ impl BackpackPrivateWebSocket {
             format!("account.{suffix}")
         };
         self.subscribe(vec![stream]).await
+    }
+}
+
+/// `url` with `includeVerifyingKey=true`; any other value for it is replaced, since only
+/// `true` turns it on.
+fn verifying_key_url(url: &str) -> Result<String> {
+    let mut url = url::Url::parse(url).map_err(|_| {
+        crate::DcexError::InvalidInput("invalid Backpack WebSocket URL".to_string())
+    })?;
+    let pairs: Vec<(String, String)> = url
+        .query_pairs()
+        .filter(|(key, _)| key != "includeVerifyingKey")
+        .map(|(key, value)| (key.into_owned(), value.into_owned()))
+        .collect();
+    url.query_pairs_mut()
+        .clear()
+        .extend_pairs(pairs)
+        .append_pair("includeVerifyingKey", "true");
+    Ok(url.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::verifying_key_url;
+
+    #[test]
+    fn verifying_key_option_is_added_to_the_connect_url() {
+        assert_eq!(
+            verifying_key_url("wss://ws.backpack.exchange").unwrap(),
+            "wss://ws.backpack.exchange/?includeVerifyingKey=true"
+        );
+        assert_eq!(
+            verifying_key_url("wss://example.test/ws?a=1&includeVerifyingKey=false").unwrap(),
+            "wss://example.test/ws?a=1&includeVerifyingKey=true"
+        );
+        assert!(verifying_key_url("not a url").is_err());
     }
 }

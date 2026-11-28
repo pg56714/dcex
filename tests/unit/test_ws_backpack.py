@@ -76,12 +76,14 @@ class _FakeNativeBackpackPrivateWebSocketClient:
         window: int = 5000,
         timeout: float = 10.0,
         base_url: str | None = None,
+        include_verifying_key: bool = False,
     ) -> None:
         self.api_key = api_key
         self.api_secret = api_secret
         self.window = window
         self.timeout = timeout
         self.base_url = base_url
+        self.include_verifying_key = include_verifying_key
         self.connected = False
         self.closed = False
         self.pings = 0
@@ -182,6 +184,7 @@ async def test_backpack_private_ws_wrapper(monkeypatch: pytest.MonkeyPatch) -> N
         assert native_client.window == 6000
         assert native_client.timeout == 2
         assert native_client.base_url == "wss://example.test"
+        assert native_client.include_verifying_key is False
 
         await ws.ping()
         await ws.subscribe_orders()
@@ -195,6 +198,17 @@ async def test_backpack_private_ws_wrapper(monkeypatch: pytest.MonkeyPatch) -> N
     ]
     assert event == {"stream": "account.orderUpdate", "data": {"e": "orderAccepted"}}
     assert native_client.closed is True
+
+
+def test_backpack_private_ws_can_tag_messages_with_the_verifying_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pytest.importorskip("dcex._native")
+    from dcex.ws import backpack
+
+    monkeypatch.setattr(backpack, "_native", _FakeNative)
+    ws = backpack.private(api_key="api-key", api_secret="api-secret", include_verifying_key=True)
+    assert ws._native_client.include_verifying_key is True
 
 
 @pytest.mark.asyncio

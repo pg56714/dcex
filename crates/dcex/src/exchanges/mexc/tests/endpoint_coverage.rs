@@ -1612,6 +1612,50 @@ fn unknown_dispatch_names_are_rejected_before_transport() {
 }
 
 #[test]
+fn plan_order_amendment_from_the_order_list_needs_vol() {
+    // Change log 2026-11-19: vol is required and positive when from is 2.
+    let base = [
+        ("product_symbol", "BTC_USDT"),
+        ("orderId", "1"),
+        ("triggerPrice", "100"),
+        ("price", "99"),
+        ("orderType", "1"),
+        ("triggerType", "1"),
+        ("trend", "1"),
+        ("from", "2"),
+    ];
+    let client = MexcClient::public(Duration::from_secs(10)).expect("client");
+    for vol in [None, Some("0"), Some("-1")] {
+        let mut params: Vec<(String, String)> = base
+            .iter()
+            .map(|(key, value)| ((*key).to_string(), (*value).to_string()))
+            .collect();
+        if let Some(vol) = vol {
+            params.push(("vol".to_string(), vol.to_string()));
+        }
+        let client = client.clone();
+        let error = crate::http::block_on(async move {
+            client
+                .private_request("amend_contract_plan_order", params)
+                .await
+        })
+        .expect_err("rejected before transport");
+        assert!(error.to_string().contains("vol"), "{vol:?}: {error}");
+    }
+    let mut params = base.to_vec();
+    params.push(("vol", "2.5"));
+    let captured = run_case(
+        false,
+        "amend_contract_plan_order",
+        &params,
+        "/api/v1/private/planorder/change_price",
+    );
+    let body: serde_json::Value = serde_json::from_str(&captured.body).expect("JSON body");
+    assert_eq!(body["vol"], serde_json::json!(2.5));
+    assert_eq!(body["from"], serde_json::json!(2));
+}
+
+#[test]
 fn trailing_order_states_are_sent_comma_separated() {
     for states in ["[0,1]", "0,1"] {
         let captured = run_case(

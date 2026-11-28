@@ -1829,11 +1829,13 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         size_pct: int | None = None,
         order_type: str | None = None,
         recv_window: int | None = None,
+        signal_type: str | None = None,
     ) -> dict[str, Any]:
         """Publish a perpetual futures signal; ``side`` is ``long`` or ``short``.
 
-        ``order_type`` (``LIMIT``, the default, or ``MARKET``) sets how the take-profit and
-        stop-loss orders execute, so it needs ``tp_price`` or ``sl_price``.
+        ``signal_type`` (``LIMIT``, the default, or ``MARKET``) sets how the entry order
+        executes. ``order_type`` (``LIMIT``, the default, or ``MARKET``) sets how the
+        take-profit and stop-loss orders execute, so it needs ``tp_price`` or ``sl_price``.
 
         POST /openApi/social/v1/swap/signal.
 
@@ -1851,6 +1853,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 slPrice=sl_price,
                 leverage=leverage,
                 sizePct=size_pct,
+                signalType=signal_type,
                 orderType=order_type,
                 recvWindow=recv_window,
             ),

@@ -188,6 +188,15 @@ impl OndoClient {
         self.body_request(HttpMethod::Put, path, body, true).await
     }
 
+    pub(super) async fn private_patch(&self, path: &str, body: Value) -> Result<ValidatedResponse> {
+        self.body_request(HttpMethod::Patch, path, body, true).await
+    }
+
+    pub(super) async fn spot_patch(&self, path: &str, body: Value) -> Result<ValidatedResponse> {
+        self.json_request(HttpMethod::Patch, path, &body, true)
+            .await
+    }
+
     pub(super) async fn private_delete(
         &self,
         path: &str,
@@ -271,6 +280,12 @@ impl OndoClient {
         timestamp: &str,
     ) -> Result<HttpRequest> {
         let path = path.into();
+        // The exports answer text/csv; JSON stays acceptable for error bodies.
+        let accept = if path.ends_with("/csv") {
+            "text/csv, application/json"
+        } else {
+            "application/json"
+        };
         let query = encode_params(&params);
         let request_path = if query.is_empty() {
             path
@@ -279,7 +294,7 @@ impl OndoClient {
         };
         let body = body.unwrap_or_default();
         let mut request = HttpRequest::new(method, &self.base_url, request_path.clone())
-            .header("Accept", "application/json")
+            .header("Accept", accept)
             .header("Content-Type", "application/json");
         request.headers.extend(extra_headers);
         if !body.is_empty() {

@@ -129,6 +129,57 @@ impl PythonOndoPublicWebSocketClient {
         })
     }
 
+    fn unsubscribe_klines<'py>(
+        &self,
+        py: Python<'py>,
+        market: String,
+        resolution: String,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .unsubscribe_klines(market, &resolution)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn subscribe_spot_klines<'py>(
+        &self,
+        py: Python<'py>,
+        market: String,
+        resolution: String,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .subscribe_spot_klines(market, &resolution)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn unsubscribe_spot_klines<'py>(
+        &self,
+        py: Python<'py>,
+        market: String,
+        resolution: String,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .unsubscribe_spot_klines(market, &resolution)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
         future_into_py(py, async move {
@@ -224,6 +275,24 @@ impl PythonOndoPrivateWebSocketClient {
         })
     }
 
+    #[pyo3(signature = (channel, markets=None))]
+    fn unsubscribe<'py>(
+        &self,
+        py: Python<'py>,
+        channel: String,
+        markets: Option<Vec<String>>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .unsubscribe(&channel, markets.unwrap_or_default())
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
     fn subscribe_cancel_all_orders_after<'py>(
         &self,
         py: Python<'py>,
@@ -235,6 +304,22 @@ impl PythonOndoPrivateWebSocketClient {
                 .lock()
                 .await
                 .subscribe_cancel_all_orders_after(timeout_seconds)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn subscribe_spot_cancel_all_orders_after<'py>(
+        &self,
+        py: Python<'py>,
+        timeout_seconds: u64,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .subscribe_spot_cancel_all_orders_after(timeout_seconds)
                 .await
                 .map_err(to_py_runtime_error)
         })

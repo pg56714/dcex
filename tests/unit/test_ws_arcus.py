@@ -78,10 +78,35 @@ def test_arcus_subaccount_streams_and_filters(monkeypatch: pytest.MonkeyPatch) -
         )
         await account.unsubscribe("orders", "0x1234", account_index=3)
         native = account._native_client
-        assert native.options == [(3, None, None, None, None), (3, "BTC-USD", False, None, 50)]
-        assert native.unsubscriptions == [("orders", "0x1234", 3, None)]
+        unset = (None,) * 4
+        assert native.options == [
+            (3, None, None, None, None, *unset),
+            (3, "BTC-USD", False, None, 50, *unset),
+        ]
+        assert native.unsubscriptions == [("orders", "0x1234", 3, None, None, None)]
         default = arcus.private("0x1234")
         await default.subscribe_account()
-        assert default._native_client.options == [(None, None, None, None, None)]
+        assert default._native_client.options == [(None,) * 9]
+
+    asyncio.run(check())
+
+
+def test_arcus_book_views_and_throttle(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Order-book view fields and the throttle reach the native subscription in order."""
+    monkeypatch.setattr(arcus, "load_native", lambda: SimpleNamespace(ArcusWebSocketClient=_Native))
+
+    async def check() -> None:
+        public = arcus.public()
+        await public.subscribe(
+            "l2Orderbook", "BTC-USD", snapshot=False, n_levels=50, sig_figs=5, round_step=2
+        )
+        await public.subscribe("bbo", "BTC-USD", throttle_ms=250)
+        await public.unsubscribe("l2Orderbook", "BTC-USD", sig_figs=5, round_step=2)
+        native = public._native_client
+        assert native.options == [
+            (None, None, False, None, None, 50, 5, 2, None),
+            (None, None, None, None, None, None, None, None, 250),
+        ]
+        assert native.unsubscriptions == [("l2Orderbook", "BTC-USD", None, None, 5, 2)]
 
     asyncio.run(check())

@@ -60,8 +60,16 @@ class TradeHTTP(HTTPManager):
         good_til_time: int | None = None,
         reduce_only: bool = False,
         client_order_id: str | None = None,
+        tpsl_type: str | None = None,
+        stop_price: str | None = None,
     ) -> Any:  # noqa: ANN401
-        """Submit an order; REST 200/202 is acknowledgement, not a confirmed fill."""
+        """
+        Submit an order; REST 200/202 is acknowledgement, not a confirmed fill.
+
+        tpsl_type (STOP_LOSS or TAKE_PROFIT) with stop_price places one standalone trigger
+        order; a LIMIT trigger must be GTT. TAKE_PROFIT needs reduce_only=True; a STOP_LOSS
+        with reduce_only=False opens a position when it fires.
+        """
         return self.private_request(
             "place_order",
             product_symbol=product_symbol,
@@ -73,6 +81,8 @@ class TradeHTTP(HTTPManager):
             good_til_time=good_til_time,
             reduce_only=reduce_only,
             client_order_id=client_order_id,
+            tpsl_type=tpsl_type,
+            stop_price=stop_price,
         )
 
     def modify_order(

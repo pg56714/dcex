@@ -9,6 +9,7 @@ REST path (or, for signed transactions, the official ``sendTx`` tx_type).
 
 from __future__ import annotations
 
+import asyncio
 import inspect
 import json
 from dataclasses import dataclass
@@ -728,6 +729,50 @@ WRAPPER_CASES = [
     _case("public", "get_api_keys", (12,), [("account_index", "12")], "/api/v1/apikeys"),
     _case(
         "public",
+        "get_api_keys",
+        (12,),
+        [("account_index", "12"), ("authorization", "test-token")],
+        "/api/v1/apikeys",
+        authorization="test-token",
+    ),
+    _case(
+        "public",
+        "get_price_oracle_info",
+        (),
+        [("symbol", "ETH")],
+        "/api/v1/priceOracleInfo",
+        symbol="ETH",
+    ),
+    _case(
+        "public",
+        "get_binary_options_events",
+        (),
+        [("market_ids", "101,102"), ("active", "true"), ("limit", "20")],
+        "/api/v1/events",
+        market_ids=[101, 102],
+        active=True,
+        limit=20,
+    ),
+    _case("public", "get_fee_tiers", (), [("filter", "bo")], "/api/v1/feeTiers", filter="bo"),
+    _case(
+        "public",
+        "get_up_down_candles",
+        ("btc", "5m", 1700000000, 1700003600),
+        [
+            ("symbol", "btc"),
+            ("duration", "5m"),
+            ("start_timestamp", "1700000000"),
+            ("end_timestamp", "1700003600"),
+            ("resolution", "30s"),
+        ],
+        "/api/v1/upDownCandles",
+        resolution="30s",
+    ),
+    _case(
+        "public", "get_points_leaderboard", ("weekly",), [("type", "weekly")], "/api/v1/leaderboard"
+    ),
+    _case(
+        "public",
         "get_public_pools_metadata",
         (0, 10),
         [("index", "0"), ("limit", "10")],
@@ -754,6 +799,56 @@ WRAPPER_CASES = [
     _case("public", "get_token_list", (), [], "/api/v1/tokenlist"),
     # Authenticated account data.
     _case("private", "get_account_limits", (), [], "/api/v1/accountLimits"),
+    _case("private", "get_live_points_total", (), [], "/api/v1/livePoints/total"),
+    _case(
+        "private",
+        "get_binary_options_pnl",
+        (),
+        [("event_id", "5"), ("limit", "10")],
+        "/api/v1/portfolio/boPnl",
+        event_id=5,
+        limit=10,
+    ),
+    _case(
+        "private",
+        "set_account_metadata",
+        (),
+        [
+            ("master_account_index", "12"),
+            ("target_account_index", "13"),
+            ("api_key_index", "3"),
+            ("metadata", '{"name":"bot"}'),
+            ("authorization", "test-token"),
+        ],
+        "/api/v1/setAccountMetadata",
+        master_account_index=12,
+        target_account_index=13,
+        api_key_index=3,
+        metadata={"name": "bot"},
+        authorization="test-token",
+    ),
+    _case(
+        "private",
+        "set_api_key_restrictions",
+        (),
+        [
+            ("api_key_index", "3"),
+            ("public_key", "abababababababababababababababababababababababababababababababababababababababab"),
+            ("market_ids", "[0,1]"),
+            ("allowed_ips", '["203.0.113.7"]'),
+            ("valid_until", "0"),
+            ("timestamp", "1700000000"),
+            ("signature", "0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b"),
+        ],
+        "/api/v1/setApiKeyRestrictions",
+        api_key_index=3,
+        public_key="abababababababababababababababababababababababababababababababababababababababab",
+        market_ids=[0, 1],
+        allowed_ips=["203.0.113.7"],
+        valid_until=0,
+        timestamp=1700000000,
+        signature="0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b",
+    ),
     _case(
         "private",
         "get_account_active_orders",
@@ -990,7 +1085,14 @@ WRAPPER_CASES = [
 ]
 
 # Wrappers that do not map to a single REST endpoint or signed transaction.
-NON_ENDPOINT_METHODS = {"async_init", "check_client", "close", "create_auth_token", "from_env"}
+NON_ENDPOINT_METHODS = {
+    "api_key_restrictions_message",
+    "async_init",
+    "check_client",
+    "close",
+    "create_auth_token",
+    "from_env",
+}
 
 
 def _public_methods(cls: type) -> set[str]:
@@ -1153,3 +1255,36 @@ def test_native_market_and_ioc_orders_default_to_zero_expiry(
     )
     assert (tx_type, error) == (14, None)
     assert json.loads(tx_info)["OrderExpiry"] == 0
+
+
+@pytest.mark.parametrize("client_type", [Client, AsyncClient])
+def test_api_key_restrictions_message_matches_the_documented_template(client_type: type) -> None:
+    """Both clients build the personal_sign message from the documented template."""
+    client = client_type(account_index=123, preload_product_table=False)
+    message = client.api_key_restrictions_message(
+        api_key_index=3,
+        public_key="0x" + "abababababababababababababababababababababababababababababababababababababababab".upper(),
+        market_ids=[0, 1],
+        allowed_ips=["203.0.113.7"],
+        valid_until=1_800_000_000,
+        timestamp=1_700_000_000,
+    )
+    if client_type is AsyncClient:
+        assert inspect.iscoroutine(message)
+        message = asyncio.run(message)
+    assert message == "\n".join(
+        [
+            "Set API Key Restrictions",
+            "",
+            "account index: 0x000000000000007b",
+            "api key index: 0x0000000000000003",
+            "pubkey: 0xabababababababababababababababababababababababababababababababababababababababab",
+            "market ids: [0,1]",
+            "series: []",
+            'allowed ips: ["203.0.113.7"]',
+            "valid until: 0x000000006b49d200",
+            "timestamp: 0x000000006553f100",
+            "chainId: 0x0000000000000130",
+            "Only sign this message for a trusted client!",
+        ]
+    )

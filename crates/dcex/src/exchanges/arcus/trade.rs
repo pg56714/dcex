@@ -12,6 +12,7 @@ pub(in crate::exchanges::arcus) use crate::http::{HttpMethod, HttpRequest, Reque
 pub(in crate::exchanges::arcus) use crate::{DcexError, Result};
 
 /// Fields the signed placeOrder payload is built from; anything else is rejected, not dropped.
+/// `tpsl_type` and `stop_price` make the order a trigger (TP/SL) order.
 pub(in crate::exchanges::arcus) const PLACE_ORDER_KEYS: &[&str] = &[
     "product_symbol",
     "side",
@@ -22,7 +23,20 @@ pub(in crate::exchanges::arcus) const PLACE_ORDER_KEYS: &[&str] = &[
     "good_til_time",
     "reduce_only",
     "client_order_id",
+    "tpsl_type",
+    "stop_price",
 ];
+
+/// How a signed order is sent; the TP/SL and sizing rules differ between the two.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::exchanges::arcus) enum OrderLeg {
+    /// A standalone placeOrder, modifyOrder or cancelOrder.
+    Single,
+    /// An element of a batch request.
+    Batch,
+    /// A `positionTpsl` batch leg: quantity zero, resized to the open position at trigger.
+    PositionTpsl,
+}
 /// Fields of a signed cancelOrder: exactly one of order_id or client_order_id.
 pub(in crate::exchanges::arcus) const CANCEL_ORDER_KEYS: &[&str] = &[
     "product_symbol",
@@ -75,15 +89,6 @@ impl ArcusClient {
         method_name: &str,
         params: Vec<(String, String)>,
     ) -> Result<HttpRequest> {
-        if method_name == "place_order"
-            && params
-                .iter()
-                .any(|(key, _)| matches!(key.as_str(), "tpsl_type" | "stop_price"))
-        {
-            return Err(DcexError::InvalidInput(
-                "Arcus TP/SL orders require batch_place_orders and its grouping field".into(),
-            ));
-        }
         let allowed: &[&str] = match method_name {
             "place_order" => PLACE_ORDER_KEYS,
             "modify_order" => MODIFY_ORDER_KEYS,
@@ -121,7 +126,7 @@ impl ArcusClient {
         let timestamp = timestamp_ns()?;
         let values: BTreeMap<_, _> = params.into_iter().collect();
         let (path, body, signature) = self
-            .signed_order_payload(method_name, &values, timestamp, false)
+            .signed_order_payload(method_name, &values, timestamp, OrderLeg::Single)
             .await?;
         let mut request = HttpRequest::new(HttpMethod::Post, &self.base_url, path)
             .query("address", address)
@@ -141,8 +146,9 @@ impl ArcusClient {
         method_name: &str,
         values: &BTreeMap<String, String>,
         timestamp: u64,
-        position_tpsl: bool,
+        leg: OrderLeg,
     ) -> Result<(&'static str, Value, String)> {
+        let position_tpsl = leg == OrderLeg::PositionTpsl;
         let address = self.address.as_deref().ok_or_else(|| {
             DcexError::InvalidInput("Arcus wallet address is required for trading".into())
         })?;
@@ -217,6 +223,34 @@ impl ArcusClient {
                         "Arcus MARKET orders require IOC".into(),
                     ));
                 }
+                let reduce_only = match values.get("reduce_only").map(String::as_str) {
+                    None if is_modify => {
+                        return Err(DcexError::InvalidInput(
+                            "Arcus modify_order requires reduce_only".into(),
+                        ));
+                    }
+                    None | Some("false") => false,
+                    Some("true") => true,
+                    _ => {
+                        return Err(DcexError::InvalidInput(
+                            "Arcus reduce_only must be true or false".into(),
+                        ));
+                    }
+                };
+                if let Some(kind) = tpsl {
+                    // A standalone STOP_LOSS may open a position; every other TPSL reduces one.
+                    if !reduce_only && (leg != OrderLeg::Single || kind == "TAKE_PROFIT") {
+                        return Err(DcexError::InvalidInput(
+                            "Arcus TAKE_PROFIT orders and batch TPSL legs require reduce_only=true"
+                                .into(),
+                        ));
+                    }
+                    if order_type == "LIMIT" && tif != 0 {
+                        return Err(DcexError::InvalidInput(
+                            "Arcus TPSL LIMIT orders must be GTT".into(),
+                        ));
+                    }
+                }
                 let price = required(values, "price")?;
                 let quantity = required(values, "quantity")?;
                 let tick = market_info["tickSize"]
@@ -251,8 +285,10 @@ impl ArcusClient {
                         "Arcus quantity exceeds maxOrderSize".into(),
                     ));
                 }
+                // The minimum notional applies to position-opening orders, a STOP_LOSS with
+                // reduce_only false included; reduce-only orders and TPSL legs are exempt.
                 if let Some(min_notional) = market_info["minOrderNotional"].as_str()
-                    && !position_tpsl
+                    && !reduce_only
                     && decimal_product_below(price, quantity, min_notional)?
                 {
                     return Err(DcexError::InvalidInput(
@@ -276,20 +312,6 @@ impl ArcusClient {
                         "Arcus good_til_time must be at least one month ahead".into(),
                     ));
                 }
-                let reduce_only = match values.get("reduce_only").map(String::as_str) {
-                    None if is_modify => {
-                        return Err(DcexError::InvalidInput(
-                            "Arcus modify_order requires reduce_only".into(),
-                        ));
-                    }
-                    None | Some("false") => false,
-                    Some("true") => true,
-                    _ => {
-                        return Err(DcexError::InvalidInput(
-                            "Arcus reduce_only must be true or false".into(),
-                        ));
-                    }
-                };
                 let good_til_ns = good_til_time.checked_mul(1_000).ok_or_else(|| {
                     DcexError::InvalidInput("Arcus good_til_time overflow".into())
                 })?;
@@ -326,11 +348,6 @@ impl ArcusClient {
                     })
                 };
                 if let Some(kind) = tpsl {
-                    if !reduce_only {
-                        return Err(DcexError::InvalidInput(
-                            "Arcus TPSL legs require reduce_only=true".into(),
-                        ));
-                    }
                     let stop = required(values, "stop_price")?;
                     exact_units(stop, tick)?;
                     body["tpslType"] = json!(kind);

@@ -201,11 +201,8 @@ impl LighterClient {
         Ok(Self {
             transport: AsyncHttpClient::new(timeout)?,
             base_url,
-            // No documented explorer origin for the other networks: require an override.
-            explorer_base_url: match network {
-                Some(LighterNetwork::Mainnet) => Some("https://explorer.elliot.ai/api".into()),
-                _ => None,
-            },
+            // A custom base URL has no known explorer: require an override for it.
+            explorer_base_url: network.map(|network| network.profile().explorer_url.into()),
             network,
             chain_id,
             account_index,
@@ -530,6 +527,13 @@ impl LighterClient {
             )));
         }
 
+        // Lighter's OpenAPI reference takes every POST body form-encoded; a JSON label on a
+        // form-encoded body would only misreport it.
+        if matches!(content_type, LighterContentType::Json) && !body.is_empty() {
+            return Err(DcexError::InvalidInput(
+                "Lighter request bodies are form-encoded; use the form content type".to_string(),
+            ));
+        }
         let path = path.into();
         let query = encode_params(&params);
         let request_path = if query.is_empty() {
@@ -578,6 +582,7 @@ mod explorer_product_tests {
 
     #[test]
     fn explorer_default_does_not_cross_networks() {
+        // Each network uses its own documented explorer; a custom base URL has none.
         for network in LighterNetwork::ALL {
             let client = LighterClient::with_network_and_credentials(
                 Duration::from_secs(10),
@@ -588,20 +593,9 @@ mod explorer_product_tests {
             )
             .unwrap();
             assert_eq!(
-                client.explorer_base_url.is_some(),
-                network == LighterNetwork::Mainnet
+                client.explorer_base_url.as_deref(),
+                Some(network.profile().explorer_url)
             );
-            if network != LighterNetwork::Mainnet {
-                let error = crate::http::block_on(async move {
-                    client.public_request("get_explorer_batches", vec![]).await
-                })
-                .unwrap_err();
-                assert!(
-                    error
-                        .to_string()
-                        .contains("explorer_base_url must be configured")
-                );
-            }
         }
         let custom = LighterClient::with_base_url_and_credentials(
             Duration::from_secs(10),

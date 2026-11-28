@@ -23,6 +23,8 @@ class ClientBatchHTTP(BaseHTTPManager):
         """
         Place orders, optionally grouped as partialTpsl, positionTpsl, or entryTpsl.
 
+        A plain batch omits grouping or passes "na"; it carries no TPSL legs.
+
         TPSL legs use tpsl_type, stop_price, and reduce_only=True.
         positionTpsl legs require quantity="0"; entryTpsl starts with the entry.
         """

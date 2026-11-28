@@ -300,6 +300,13 @@ fn validate(name: &str, params: &BitgetParams, endpoint: &Endpoint) -> Result<()
             return Err(invalid("quota must be a positive integer"));
         }
     }
+    // Change log 2026-11-19: the small-asset conversion runs on the uta or funding account.
+    if matches!(
+        name,
+        "get_uta_small_assets" | "convert_uta_small_assets" | "get_uta_small_assets_history"
+    ) {
+        choices(params, "accountType", &["uta", "funding"])?;
+    }
     if name == "move_uta_positions" {
         choices(params, "category", &["USDT-FUTURES", "USDC-FUTURES"])?;
         if params.get("fromUid") == params.get("toUid") {
@@ -511,11 +518,19 @@ fn validate(name: &str, params: &BitgetParams, endpoint: &Endpoint) -> Result<()
                 symbol(params)?;
             }
         }
+        // Change log 2026-11-03: sub-transfer takes at most 50 characters, the others 64.
+        let max = if name == "transfer_uta_sub_account" {
+            50
+        } else {
+            64
+        };
         if params
             .get("clientOid")
-            .is_some_and(|value| value.len() > 64)
+            .is_some_and(|value| value.len() > max)
         {
-            return Err(invalid("clientOid allows at most 64 characters"));
+            return Err(invalid(format!(
+                "clientOid allows at most {max} characters"
+            )));
         }
     }
     if name.contains("_margin_") {

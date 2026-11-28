@@ -666,6 +666,111 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
             ),
         )
 
+    def set_account_metadata(
+        self,
+        *,
+        master_account_index: int,
+        target_account_index: int,
+        api_key_index: int,
+        metadata: dict[str, Any] | str,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Set JSON metadata (name, description, color) on an account under the same L1 address.
+
+        name and description are at most 256 characters each.
+        """
+        return self._native_private(
+            "set_account_metadata",
+            self._native_params(
+                master_account_index=master_account_index,
+                target_account_index=target_account_index,
+                api_key_index=api_key_index,
+                metadata=_json_text(metadata),
+                authorization=authorization,
+            ),
+        )
+
+    def api_key_restrictions_message(
+        self,
+        *,
+        api_key_index: int,
+        public_key: str,
+        market_ids: list[int] | str,
+        valid_until: int,
+        timestamp: int,
+        series: list[dict[str, Any]] | str | None = None,
+        allowed_ips: list[str] | str | None = None,
+        account_index: int | None = None,
+    ) -> str:
+        """
+        Return the message the account's L1 wallet signs with personal_sign (EIP-191).
+
+        Pass the same values to set_api_key_restrictions: lists are signed exactly as that
+        method sends them. valid_until and timestamp are Unix seconds.
+        """
+        native = self._native_client
+        if native is None:
+            raise RuntimeError("The dcex native extension is required.")
+        chain_id = native.chain_id()
+        account = self.account_index if account_index is None else account_index
+        if chain_id is None or account is None:
+            raise ValueError("Lighter API key restrictions need an account index and chain ID")
+        key = public_key.removeprefix("0x").removeprefix("0X").lower()
+        if len(key) != 80 or any(digit not in "0123456789abcdef" for digit in key):
+            raise ValueError("Lighter public_key must be the key's 40-byte public key in hex")
+        return "\n".join(
+            [
+                "Set API Key Restrictions",
+                "",
+                f"account index: {_hex16(account)}",
+                f"api key index: {_hex16(api_key_index)}",
+                f"pubkey: 0x{key}",
+                f"market ids: {_json_text(market_ids)}",
+                f"series: {_json_text(series if series is not None else [])}",
+                f"allowed ips: {_json_text(allowed_ips if allowed_ips is not None else [])}",
+                f"valid until: {_hex16(valid_until)}",
+                f"timestamp: {_hex16(timestamp)}",
+                f"chainId: {_hex16(chain_id)}",
+                "Only sign this message for a trusted client!",
+            ]
+        )
+
+    def set_api_key_restrictions(
+        self,
+        *,
+        api_key_index: int,
+        public_key: str,
+        market_ids: list[int] | str,
+        valid_until: int,
+        timestamp: int,
+        signature: str,
+        series: list[dict[str, Any]] | str | None = None,
+        allowed_ips: list[str] | str | None = None,
+        account_index: int | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Replace every restriction on one API key: market whitelist, IP whitelist and expiry.
+
+        signature is the L1 wallet's 0x-prefixed personal_sign of api_key_restrictions_message
+        for the same values; it authenticates the request, so no auth token is sent. Up to 16
+        market ids, series and IPs (no CIDR ranges); valid_until is 0 or at most 180 days ahead.
+        """
+        return self._native_private(
+            "set_api_key_restrictions",
+            self._native_params(
+                account_index=account_index,
+                api_key_index=api_key_index,
+                public_key=public_key,
+                market_ids=_json_text(market_ids),
+                series=None if series is None else _json_text(series),
+                allowed_ips=None if allowed_ips is None else _json_text(allowed_ips),
+                valid_until=valid_until,
+                timestamp=timestamp,
+                signature=signature,
+            ),
+        )
+
     def set_maker_only_api_keys(
         self, *, account_index: int, api_key_indexes: list[int], authorization: str | None = None
     ) -> dict[str, Any] | list[Any]:
@@ -835,3 +940,13 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         https://github.com/elliottech/lighter-go/blob/main/types/txtypes/approve_integrator.go
         """
         return self._native_sign("sign_approve_integrator", self._native_params(**locals()))
+
+
+def _json_text(value: object) -> str:
+    """Compact JSON text; a string is taken as already encoded and sent as given."""
+    return value if isinstance(value, str) else json.dumps(value, separators=(",", ":"))
+
+
+def _hex16(value: int) -> str:
+    """0x and 16 lowercase hex digits, as the restriction message spells numbers."""
+    return f"0x{value:016x}"

@@ -192,6 +192,22 @@ const PUBLIC_CASES: &[(&str, &[(&str, &str)], &str)] = &[
     ("health", &[], "/health"),
     ("get_time", &[], "/v1/time"),
     ("get_markets", &[], "/v1/markets"),
+    (
+        "get_market_fee_schedules",
+        &[("market", "BTC-USD")],
+        "/v1/markets/feeSchedules?market=BTC-USD",
+    ),
+    (
+        "get_corporate_actions",
+        &[("limit", "10"), ("cursor", "c-1")],
+        "/v1/corporateActions?cursor=c-1&limit=10",
+    ),
+    (
+        "get_market_corporate_actions",
+        &[("market", "7")],
+        "/v1/corporateActions/7",
+    ),
+    ("get_lending_attributes", &[], "/v1/lendingAttributes"),
     ("get_fee_tiers", &[], "/v1/feetiers"),
     ("get_commission_rates", &[], "/v1/commissionrates"),
     ("get_bbo", &[("market", "BTC-USD")], "/v1/bbo/BTC-USD"),
@@ -455,6 +471,17 @@ fn batch_place_and_modify_sign_every_item() {
             .as_str()
             .is_some_and(|value| value.len() == 128)
     }));
+    // `na` is the documented name of a plain batch and is sent as given.
+    let (result, requests) = run(
+        Kind::Private,
+        "batch_place_orders",
+        vec![
+            ("orders".to_string(), orders.to_string()),
+            ("grouping".to_string(), "na".to_string()),
+        ],
+    );
+    result.expect("plain batch named na");
+    assert_eq!(body(requests.last().expect("post"))["grouping"], "na");
 
     let modifies = json!([{
         "product_symbol": "BTC-USD", "side": "BUY", "price": "101", "quantity": "0.02",
@@ -495,6 +522,62 @@ fn internal_transfer_posts_wallet_signed_body_without_api_headers() {
     assert_eq!(line(request), "POST /v1/transfer HTTP/1.1");
     assert!(header(request, "x-signature").is_none());
     assert_eq!(body(request), transfer);
+}
+
+#[test]
+fn key_signed_transfer_signs_the_transfer_payload() {
+    let params = |from: &str, to: &str, amount: &str| {
+        pairs(&[
+            ("ethereumAddress", ADDRESS),
+            ("fromAccountIndex", from),
+            ("toAccountIndex", to),
+            ("amount", amount),
+            ("nonce", "1718644999000"),
+        ])
+    };
+    let (result, requests) = run(
+        Kind::Private,
+        "transfer_between_subaccounts",
+        params("0", "1", "100000000000"),
+    );
+    result.expect("key-signed transfer");
+    let [request] = requests.as_slice() else {
+        panic!("expected one request, got {requests:?}");
+    };
+    assert_eq!(line(request), "POST /v1/transfer HTTP/1.1");
+    let sent = body(request);
+    assert_eq!(
+        sent,
+        json!({"ethereumAddress": ADDRESS, "fromAccountIndex": 0, "toAccountIndex": 1,
+               "amount": "100000000000", "nonce": "1718644999000"})
+    );
+    let timestamp: u64 = header(request, "x-timestamp").unwrap().parse().unwrap();
+    let canonical = format!(
+        r#"{{"ad":"{ADDRESS}","af":0,"at":1,"ct":{timestamp},"n":"1718644999000","op":6,"q":100000000000,"v":1}}"#
+    );
+    let signature = ed25519_dalek::Signature::from_slice(
+        &hex::decode(header(request, "x-signature").unwrap()).unwrap(),
+    )
+    .unwrap();
+    let key = SigningKey::from_bytes(&[5; 32]).verifying_key();
+    assert_eq!(
+        header(request, "x-api-key"),
+        Some(hex::encode(key.to_bytes()).as_str())
+    );
+    key.verify_strict(canonical.as_bytes(), &signature)
+        .expect("TransferV1 signature");
+    // The same index, a zero amount or another wallet never reaches the wire.
+    for params in [
+        params("1", "1", "100"),
+        params("0", "1", "0"),
+        params("0", "10", "100"),
+        params("0", "1", "1.5"),
+    ] {
+        assert_rejected_offline(Kind::Private, "transfer_between_subaccounts", params);
+    }
+    let mut other = params("0", "1", "100");
+    other[0].1 = format!("0x{}", "55".repeat(20));
+    assert_rejected_offline(Kind::Private, "transfer_between_subaccounts", other);
 }
 
 #[test]
@@ -742,8 +825,9 @@ fn tpsl_groupings_sign_each_leg_with_the_documented_operation() {
 }
 
 #[test]
-fn invalid_tpsl_groups_never_submit_orders() {
-    assert_rejected_offline(
+fn single_tpsl_orders_sign_the_trigger_operation() {
+    // A standalone STOP_LOSS may open a position (reduce_only false); it signs op 4.
+    let (result, requests) = run(
         Kind::Private,
         "place_order",
         pairs(&[
@@ -755,7 +839,95 @@ fn invalid_tpsl_groups_never_submit_orders() {
             ("stop_price", "90"),
         ]),
     );
+    result.expect("standalone stop loss");
+    let request = requests.last().unwrap();
+    let sent = assert_signed_post(request, "/v1/placeOrder");
+    assert_eq!(sent["tpslType"], "STOP_LOSS");
+    assert_eq!(sent["stopPrice"], "90");
+    assert_eq!(sent["reduceOnly"], false);
+    let canonical = json!({"ad":ADDRESS,"ai":0,"ct":sent["timestamp"],
+        "g":sent["goodTilTime"].as_str().unwrap().parse::<u64>().unwrap()*1000,
+        "m":7,"op":4,"p":1000,"q":10,"r":0,"s":1,"t":0,"v":1});
+    let signature = ed25519_dalek::Signature::from_slice(
+        &hex::decode(header(request, "x-signature").unwrap()).unwrap(),
+    )
+    .unwrap();
+    SigningKey::from_bytes(&[5; 32])
+        .verifying_key()
+        .verify_strict(&serde_json::to_vec(&canonical).unwrap(), &signature)
+        .expect("trigger signature");
+    // Reduce-only orders, TPSLs included, are exempt from minOrderNotional.
+    for extra in [
+        [("reduce_only", "true"), ("order_type", "LIMIT")],
+        [("tpsl_type", "TAKE_PROFIT"), ("reduce_only", "true")],
+    ] {
+        let mut params = vec![
+            ("product_symbol", "BTC-USD"),
+            ("side", "SELL"),
+            ("price", "100"),
+            ("quantity", "0.001"),
+        ];
+        params.extend(extra);
+        if extra[0].0 == "tpsl_type" {
+            params.push(("stop_price", "110"));
+        }
+        let (result, requests) = run(Kind::Private, "place_order", pairs(&params));
+        result.expect("reduce-only order below minOrderNotional");
+        assert_signed_post(requests.last().unwrap(), "/v1/placeOrder");
+    }
+    // A STOP_LOSS that opens a position is held to the floor like any opening order.
+    assert_rejected_offline(
+        Kind::Private,
+        "place_order",
+        pairs(&[
+            ("product_symbol", "BTC-USD"),
+            ("side", "SELL"),
+            ("price", "100"),
+            ("quantity", "0.001"),
+            ("tpsl_type", "STOP_LOSS"),
+            ("stop_price", "90"),
+        ]),
+    );
+}
+
+#[test]
+fn invalid_tpsl_groups_never_submit_orders() {
+    let single = |extra: &[(&str, &str)]| {
+        let mut params = vec![
+            ("product_symbol", "BTC-USD"),
+            ("side", "SELL"),
+            ("price", "100"),
+            ("quantity", "0.01"),
+            ("stop_price", "110"),
+        ];
+        params.extend_from_slice(extra);
+        pairs(&params)
+    };
+    // TAKE_PROFIT must reduce only, and a TPSL LIMIT order must be GTT.
+    assert_rejected_offline(
+        Kind::Private,
+        "place_order",
+        single(&[("tpsl_type", "TAKE_PROFIT")]),
+    );
+    assert_rejected_offline(
+        Kind::Private,
+        "place_order",
+        single(&[
+            ("tpsl_type", "TAKE_PROFIT"),
+            ("reduce_only", "true"),
+            ("time_in_force", "IOC"),
+        ]),
+    );
     let leg = json!({"product_symbol":"BTC-USD","side":"SELL","price":"100","quantity":"0.01","tpsl_type":"STOP_LOSS","stop_price":"90","reduce_only":true});
+    // A plain batch, grouping omitted or `na`, carries no TPSL legs.
+    assert_rejected_offline(
+        Kind::Private,
+        "batch_place_orders",
+        vec![
+            ("orders".into(), json!([leg.clone()]).to_string()),
+            ("grouping".into(), "na".into()),
+        ],
+    );
     for (group, orders) in [
         ("positionTpsl", json!([leg.clone()])),
         ("partialTpsl", json!([leg.clone(), leg.clone()])),
@@ -1000,7 +1172,7 @@ fn order_fields_are_validated_before_signing() {
         params.extend_from_slice(extra);
         order(&params)
     };
-    // TP/SL legs only travel through a grouped batch.
+    // A batch carries TP/SL legs only under a TPSL grouping.
     let leg = |extra: Value| {
         let mut leg = json!({"product_symbol":"BTC-USD","side":"SELL","price":"100",
             "quantity":"0.01","tpsl_type":"STOP_LOSS","stop_price":"90","reduce_only":true});

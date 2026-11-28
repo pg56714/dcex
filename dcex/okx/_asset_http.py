@@ -167,6 +167,30 @@ class AssetHTTP(AssetHTTPTransfersHTTP, AssetHTTPWithdrawalsHTTP, HTTPManager):
         """
         return self._native_private("get_exchange_list", [])
 
+    def get_travel_rule_locked_deposits(self) -> dict[str, Any]:
+        """
+        GET /api/v5/asset/travel-rule/get-locked: deposits locked under the Travel Rule.
+
+        Source: https://www.okx.com/docs-v5/en/#funding-account-rest-api-get-locked-travel-rule-deposits
+        """
+        return self._native_private("get_travel_rule_locked_deposits", [])
+
+    def unlock_travel_rule_deposit(
+        self, *, dep_id: str, questionnaire: dict[str, Any]
+    ) -> dict[str, Any]:
+        """
+        POST /api/v5/asset/travel-rule/unlock: submit originator information for a deposit.
+
+        questionnaire needs personType (1 self, 2 third party) and walletType (exchange or
+        private); an exchange wallet adds exchId from get_exchange_list, and exchId "0"
+        adds exchName. The other keys depend on the user's entity. Needs Withdraw permission.
+        Source: https://www.okx.com/docs-v5/en/#funding-account-rest-api-unlock-travel-rule-deposit
+        """
+        return self._native_private(
+            "unlock_travel_rule_deposit",
+            self._native_params(depId=dep_id, questionnaire=questionnaire),
+        )
+
     def post_monthly_statement(
         self,
         month: str | None = None,

@@ -2851,6 +2851,54 @@
       "path": "/api/v5/public/corporate-actions",
       "title": "Get corporate actions",
       "official_source": "https://www.okx.com/docs-v5/en/#public-data-rest-api-get-corporate-actions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/users/glp-c/instruments",
+      "title": "GET / Get GLP-C eligible instruments",
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-eligible-instruments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v5/users/glp-c/enroll-instruments",
+      "title": "POST / Enroll GLP-C instruments",
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-post-enroll-glp-c-instruments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/users/glp-c/enroll/stats",
+      "title": "GET / Get GLP-C enrollment statistics",
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-enrollment-statistics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/users/glp-c/quote-assessment/minute",
+      "title": "GET / Get GLP-C minute assessment",
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-minute-assessment"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/users/glp-c/quote-assessment/hour/instrument",
+      "title": "GET / Get GLP-C hourly instrument assessment",
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-hourly-instrument-assessment"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/users/glp-c/quote-assessment/hour/summary",
+      "title": "GET / Get GLP-C hourly assessment summary",
+      "official_source": "https://www.okx.com/docs-v5/en/#global-liquidity-program-glp-c-get-glp-c-hourly-assessment-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/asset/travel-rule/get-locked",
+      "title": "GET / Get locked Travel Rule deposits",
+      "official_source": "https://www.okx.com/docs-v5/en/#funding-account-rest-api-get-locked-travel-rule-deposits"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v5/asset/travel-rule/unlock",
+      "title": "POST / Unlock Travel Rule deposit",
+      "official_source": "https://www.okx.com/docs-v5/en/#funding-account-rest-api-unlock-travel-rule-deposit"
     }
   ]
 }

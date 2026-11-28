@@ -275,16 +275,23 @@ impl PythonBackpackPublicWebSocketClient {
 #[pymethods]
 impl PythonBackpackPrivateWebSocketClient {
     #[new]
-    #[pyo3(signature = (api_key, api_secret, window=5000, timeout=10.0, base_url=None))]
+    #[pyo3(signature = (
+        api_key, api_secret, window=5000, timeout=10.0, base_url=None, include_verifying_key=false
+    ))]
     fn new(
         api_key: String,
         api_secret: String,
         window: u64,
         timeout: f64,
         base_url: Option<String>,
+        include_verifying_key: bool,
     ) -> PyResult<Self> {
         let timeout = websocket_timeout(timeout)?;
-        let client = if let Some(base_url) = base_url {
+        let client = if include_verifying_key {
+            BackpackPrivateWebSocket::with_verifying_key(
+                api_key, api_secret, window, base_url, timeout,
+            )
+        } else if let Some(base_url) = base_url {
             BackpackPrivateWebSocket::with_url(api_key, api_secret, window, base_url, timeout)
         } else {
             BackpackPrivateWebSocket::new(api_key, api_secret, window, timeout)

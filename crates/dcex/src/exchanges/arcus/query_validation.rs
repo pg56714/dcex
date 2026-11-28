@@ -15,8 +15,10 @@ pub(super) fn validate(name: &str, params: &BTreeMap<String, String>) -> Result<
     // Official query and path fields for routes without range constraints; path segments
     // use the library names `market` and `order_id`.
     let names_only: Option<&[&str]> = match name {
-        "get_markets" => Some(&["market"]),
-        "get_fee_tiers" => Some(&[]),
+        "get_markets" | "get_market_fee_schedules" => Some(&["market"]),
+        // The path segment: a market display name or numeric market ID.
+        "get_market_corporate_actions" => Some(&["market"]),
+        "get_fee_tiers" | "get_lending_attributes" => Some(&[]),
         "get_account" => Some(&["address", "accountIndex"]),
         "get_bbo" => Some(&["market"]),
         "get_l2_orderbook" => Some(&["market", "nLevels", "sigFigs", "roundStep"]),
@@ -130,6 +132,26 @@ pub(super) fn validate(name: &str, params: &BTreeMap<String, String>) -> Result<
             },
         ],
         "get_time" => &[],
+        "get_corporate_actions" => &[
+            Field {
+                name: "limit",
+                required: false,
+                integer: true,
+                minimum: 1,
+                maximum: 1000,
+                choices: &[],
+                csv: false,
+            },
+            Field {
+                name: "cursor",
+                required: false,
+                integer: false,
+                minimum: 0,
+                maximum: 9223372036854775807,
+                choices: &[],
+                csv: false,
+            },
+        ],
         "get_fill" => &[
             Field {
                 name: "trade_id",

@@ -114,6 +114,21 @@ CASES = [
         "revoke_api_key_signed", {"body": WALLET_KEY_BODY}, "/v1/revokeApiKey", {}, WALLET_KEY_BODY
     ),
     read("get_markets", "/v1/markets"),
+    read(
+        "get_market_fee_schedules",
+        "/v1/markets/feeSchedules",
+        {"market": "BTC-USD"},
+        market="BTC-USD",
+    ),
+    read(
+        "get_corporate_actions",
+        "/v1/corporateActions",
+        {"limit": "10", "cursor": "c-1"},
+        limit=10,
+        cursor="c-1",
+    ),
+    read("get_market_corporate_actions", "/v1/corporateActions/7", market="7"),
+    read("get_lending_attributes", "/v1/lendingAttributes"),
     read("get_fee_tiers", "/v1/feetiers"),
     read("get_bbo", "/v1/bbo/BTC-USD", market="BTC-USD"),
     read(
@@ -397,6 +412,18 @@ def _assert_wire(wire: WireCase, requests: list[dict[str, Any]]) -> dict[str, An
                     "v": 1,
                 }
                 message = json.dumps(typed, sort_keys=True, separators=(",", ":")).encode()
+            elif wire.method == "transfer_between_subaccounts":
+                typed = {
+                    "ad": ADDRESS,
+                    "af": wire.body["fromAccountIndex"],
+                    "at": wire.body["toAccountIndex"],
+                    "ct": int(timestamp),
+                    "n": wire.body["nonce"],
+                    "op": 6,
+                    "q": int(wire.body["amount"]),
+                    "v": 1,
+                }
+                message = json.dumps(typed, sort_keys=True, separators=(",", ":")).encode()
             elif sent is None:
                 message = (timestamp + action).encode()
             else:
@@ -635,3 +662,35 @@ async def test_tpsl_grouping_preserves_zero_size_and_triggers(
     assert [leg["stopPrice"] for leg in children] == ["110", "90"]
     assert all(leg["quantity"] == quantity and leg["reduceOnly"] for leg in children)
     assert all(len(leg["signature"]) == 128 for leg in payload["orders"])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+async def test_single_stop_loss_may_open_a_position(
+    asynchronous: bool, server: tuple[str, queue.Queue[dict[str, Any]]]
+) -> None:
+    import inspect
+
+    base, received = server
+    _drain(received)
+    client = AsyncClient(**_client_kwargs(base)) if asynchronous else Client(**_client_kwargs(base))
+    try:
+        if asynchronous:
+            await client.async_init()
+        result = client.place_order(
+            "BTC-USD", "SELL", "100", "0.01", tpsl_type="STOP_LOSS", stop_price="90"
+        )
+        if inspect.isawaitable(result):
+            await result
+    finally:
+        result = client.close()
+        if inspect.isawaitable(result):
+            await result
+    requests = [request for request in _drain(received) if request["method"] == "POST"]
+    assert len(requests) == 1
+    payload = json.loads(requests[0]["body"])
+    assert (payload["tpslType"], payload["stopPrice"], payload["reduceOnly"]) == (
+        "STOP_LOSS",
+        "90",
+        False,
+    )

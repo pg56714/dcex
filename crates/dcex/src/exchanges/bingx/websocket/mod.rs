@@ -31,15 +31,32 @@ pub(super) fn decode_event_bytes(payload: Vec<u8>) -> Result<Vec<u8>> {
     }
 }
 
+/// BingX's heartbeat: Swap sends the text `Ping`, Spot sends `{"ping": "<id>", "time":
+/// "<time>"}`. The official demos answer either with the text `Pong`.
 pub(super) fn is_application_ping(value: &Value) -> bool {
-    value
-        .as_str()
-        .map(|text| text.eq_ignore_ascii_case("ping"))
-        .unwrap_or(false)
+    match value {
+        Value::String(text) => text.eq_ignore_ascii_case("ping"),
+        Value::Object(object) => is_json_ping(object),
+        _ => false,
+    }
 }
 
 pub(super) fn is_application_ping_text(text: &str) -> bool {
-    text.trim().eq_ignore_ascii_case("ping")
+    let text = text.trim();
+    text.eq_ignore_ascii_case("ping")
+        || (text.starts_with('{')
+            && text.contains("\"ping\"")
+            && serde_json::from_str::<Value>(text)
+                .ok()
+                .and_then(|value| value.as_object().map(is_json_ping))
+                .unwrap_or(false))
+}
+
+fn is_json_ping(object: &serde_json::Map<String, Value>) -> bool {
+    object.get("ping").is_some_and(Value::is_string)
+        && object
+            .keys()
+            .all(|key| matches!(key.as_str(), "ping" | "time"))
 }
 
 fn decode_event_text(payload: &[u8]) -> Result<String> {
@@ -137,6 +154,25 @@ mod tests {
             decode_event(compressed).expect("gzip"),
             json!({"code": 0, "dataType": "BTC-USDT@kline_1m"})
         );
+    }
+
+    #[test]
+    fn recognizes_text_and_spot_json_heartbeats() {
+        let spot =
+            r#"{"ping":"6003cd65d1db4b959f750f1e7bef0ef7","time":"2026-11-24T21:52:44.378+0800"}"#;
+        assert!(is_application_ping_text(spot));
+        assert!(is_application_ping(&serde_json::from_str(spot).unwrap()));
+        assert!(is_application_ping_text(" Ping "));
+        assert!(is_application_ping(&json!("ping")));
+        // Events that merely mention ping stay events.
+        for event in [
+            json!({"ping": "abc", "data": {}}),
+            json!({"ping": 1, "time": "t"}),
+            json!({"dataType": "BTC-USDT@trade", "data": {"ping": "x"}}),
+        ] {
+            assert!(!is_application_ping(&event), "{event}");
+            assert!(!is_application_ping_text(&event.to_string()), "{event}");
+        }
     }
 
     #[test]
