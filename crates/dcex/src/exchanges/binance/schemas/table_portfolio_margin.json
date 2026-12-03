@@ -404,6 +404,44 @@
     }
   },
   {
+    "name": "get_pm_download_id_for_cm_futures_order_history",
+    "market": "BinanceMarket::PortfolioMargin",
+    "symbol_market": "BinanceMarket::CoinFutures",
+    "method": "HttpMethod::Get",
+    "path": "/papi/v1/cm/order/asyn",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "startTime",
+      "endTime",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
     "name": "get_pm_download_id_for_um_futures_trade_history",
     "market": "BinanceMarket::PortfolioMargin",
     "symbol_market": "BinanceMarket::Futures",
@@ -438,11 +476,79 @@
     ]
   },
   {
+    "name": "get_pm_download_id_for_cm_futures_trade_history",
+    "market": "BinanceMarket::PortfolioMargin",
+    "symbol_market": "BinanceMarket::CoinFutures",
+    "method": "HttpMethod::Get",
+    "path": "/papi/v1/cm/trade/asyn",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "startTime",
+      "endTime",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
     "name": "get_pm_download_id_for_um_futures_transaction_history",
     "market": "BinanceMarket::PortfolioMargin",
     "symbol_market": "BinanceMarket::Futures",
     "method": "HttpMethod::Get",
     "path": "/papi/v1/um/income/asyn",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "startTime",
+      "endTime",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_pm_download_id_for_cm_futures_transaction_history",
+    "market": "BinanceMarket::PortfolioMargin",
+    "symbol_market": "BinanceMarket::CoinFutures",
+    "method": "HttpMethod::Get",
+    "path": "/papi/v1/cm/income/asyn",
     "public": false,
     "api_key": false,
     "allowed": [
@@ -523,6 +629,37 @@
     }
   },
   {
+    "name": "get_pm_cm_futures_order_download_link_by_id",
+    "market": "BinanceMarket::PortfolioMargin",
+    "symbol_market": "BinanceMarket::CoinFutures",
+    "method": "HttpMethod::Get",
+    "path": "/papi/v1/cm/order/asyn/id",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "downloadId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "downloadId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
     "name": "get_pm_um_futures_trade_download_link_by_id",
     "market": "BinanceMarket::PortfolioMargin",
     "symbol_market": "BinanceMarket::Futures",
@@ -550,11 +687,65 @@
     ]
   },
   {
+    "name": "get_pm_cm_futures_trade_download_link_by_id",
+    "market": "BinanceMarket::PortfolioMargin",
+    "symbol_market": "BinanceMarket::CoinFutures",
+    "method": "HttpMethod::Get",
+    "path": "/papi/v1/cm/trade/asyn/id",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "downloadId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "downloadId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
     "name": "get_pm_um_futures_transaction_download_link_by_id",
     "market": "BinanceMarket::PortfolioMargin",
     "symbol_market": "BinanceMarket::Futures",
     "method": "HttpMethod::Get",
     "path": "/papi/v1/um/income/asyn/id",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "downloadId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "downloadId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_pm_cm_futures_transaction_download_link_by_id",
+    "market": "BinanceMarket::PortfolioMargin",
+    "symbol_market": "BinanceMarket::CoinFutures",
+    "method": "HttpMethod::Get",
+    "path": "/papi/v1/cm/income/asyn/id",
     "public": false,
     "api_key": false,
     "allowed": [

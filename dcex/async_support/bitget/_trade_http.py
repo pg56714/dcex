@@ -569,8 +569,9 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         price: str | None = None,
         size: str | None = None,
         auto_borrow: str | None = None,
+        margin_mode: str | None = None,
     ) -> dict[str, Any]:
-        """Call ``POST /api/v3/account/max-open-available``."""
+        """Call ``POST /api/v3/account/max-open-available``; margin_mode is crossed or isolated."""
         return await self._native_private(
             "get_uta_max_open_available",
             self._native_params(
@@ -581,6 +582,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 price=price,
                 size=size,
                 autoBorrow=auto_borrow,
+                marginMode=margin_mode,
             ),
         )
 

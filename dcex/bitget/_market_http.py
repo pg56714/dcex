@@ -470,11 +470,11 @@ class MarketHTTP(HTTPManager):
         return self._native_public("get_uta_proof_of_reserves", self._native_params())
 
     def get_uta_score_weights(self, *, category: str | None = None) -> dict[str, Any]:
-        """Call ``GET /api/v3/market/score-weights``."""
+        """Call ``GET /api/v3/market/score-weights``; category is SPOT or FUTURES."""
         return self._native_public("get_uta_score_weights", self._native_params(category=category))
 
     def get_uta_fee_group(self, category: str, *, group: str | None = None) -> dict[str, Any]:
-        """Call ``GET /api/v3/market/fee-group``."""
+        """Call ``GET /api/v3/market/fee-group``; category is SPOT or FUTURES."""
         return self._native_public(
             "get_uta_fee_group", self._native_params(category=category, group=group)
         )

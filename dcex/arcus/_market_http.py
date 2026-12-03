@@ -10,9 +10,9 @@ from ._request_params import _params
 class MarketHTTP(HTTPManager):
     """Arcus perpetual market methods."""
 
-    def get_markets(self) -> Any:  # noqa: ANN401
-        """Get all perpetual markets."""
-        return self.public_request("get_markets")
+    def get_markets(self, *, market: str | None = None) -> Any:  # noqa: ANN401
+        """Get all perpetual markets, or one (display name or numeric market ID)."""
+        return self.public_request("get_markets", market=market)
 
     def get_fee_tiers(self) -> Any:  # noqa: ANN401
         """Get exchange-wide perpetual fee tiers."""
@@ -57,9 +57,26 @@ class MarketHTTP(HTTPManager):
         """Get the best bid and offer for a market such as BTC-USD."""
         return self.public_request("get_bbo", market=market)
 
-    def get_l2_orderbook(self, market: str, depth: int | None = None) -> Any:  # noqa: ANN401
-        """Get an L2 orderbook snapshot."""
-        return self.public_request("get_l2_orderbook", market=market, nLevels=depth)
+    def get_l2_orderbook(
+        self,
+        market: str,
+        depth: int | None = None,
+        *,
+        sig_figs: int | None = None,
+        round_step: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Get an L2 orderbook snapshot.
+
+        sig_figs (2..5) aggregates price levels; round_step (1, 2 or 5) refines sig_figs=5.
+        """
+        return self.public_request(
+            "get_l2_orderbook",
+            market=market,
+            nLevels=depth,
+            sigFigs=sig_figs,
+            roundStep=round_step,
+        )
 
     def get_trade(self, *, trade_id: str, market: str) -> Any:  # noqa: ANN401
         """
@@ -340,16 +357,24 @@ class MarketHTTP(HTTPManager):
         to: int | None = None,
         limit: int | None = None,
         cursor: str | None = None,
+        parent: str | None = None,
     ) -> Any:  # noqa: ANN401
         """
-        GET /v1/affiliate/referees.
+        GET /v1/affiliate/referees; parent pages one referee's downline.
 
         Signed affiliate access is scoped to the configured master address.
         Source: https://docs.arcus.xyz/api-reference/referral/get-referees
         """
         return self.private_request(
             "get_referees",
-            **{"address": address, "from": from_, "to": to, "limit": limit, "cursor": cursor},
+            **{
+                "address": address,
+                "from": from_,
+                "to": to,
+                "limit": limit,
+                "cursor": cursor,
+                "parent": parent,
+            },
         )
 
     def get_referral_code(self, *, address: str) -> Any:  # noqa: ANN401

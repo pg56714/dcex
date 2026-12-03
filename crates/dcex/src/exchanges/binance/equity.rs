@@ -167,6 +167,30 @@ impl BinanceClient {
         )
     }
 
+    /// Corporate action balance changes; `limit` is 1-100, page with `lastTime` and `lastId`.
+    pub fn get_equity_corp_action_history(
+        &self,
+        limit: u32,
+    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
+        crate::exchanges::ExchangeMethodRequest::private(
+            self,
+            "get_equity_corp_action_history",
+            vec![("limit".to_string(), limit.to_string())],
+        )
+    }
+
+    /// bStocks corporate action balance changes; same paging as the equity records.
+    pub fn get_bstocks_corp_action_history(
+        &self,
+        limit: u32,
+    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
+        crate::exchanges::ExchangeMethodRequest::private(
+            self,
+            "get_bstocks_corp_action_history",
+            vec![("limit".to_string(), limit.to_string())],
+        )
+    }
+
     pub fn sign_equity_disclaimer(&self) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
         crate::exchanges::ExchangeMethodRequest::private(self, "sign_equity_disclaimer", Vec::new())
     }
@@ -288,9 +312,11 @@ impl BinanceClient {
                     "underlyingAsset",
                     "underlyingAssetAmount",
                     "clientOrderId",
+                    "tokenizedAssetSettleWalletType",
                     "recvWindow",
                 ])?;
                 params.required("underlyingAsset")?;
+                params.optional_one_of("tokenizedAssetSettleWalletType", &["MAIN", "CARD"])?;
                 validate_positive_decimal(params, "underlyingAssetAmount")?;
                 self.equity_signed_request(HttpMethod::Post, EQUITY_TOKENIZED_MINT, params, &[])
                     .await
@@ -300,9 +326,11 @@ impl BinanceClient {
                     "tokenizedAsset",
                     "tokenizedAssetAmount",
                     "clientOrderId",
+                    "tokenizedAssetSettleWalletType",
                     "recvWindow",
                 ])?;
                 params.required("tokenizedAsset")?;
+                params.optional_one_of("tokenizedAssetSettleWalletType", &["MAIN", "CARD"])?;
                 validate_positive_decimal(params, "tokenizedAssetAmount")?;
                 self.equity_signed_request(HttpMethod::Post, EQUITY_TOKENIZED_REDEEM, params, &[])
                     .await
@@ -324,6 +352,21 @@ impl BinanceClient {
                 params.ensure_time_order("startTime", "endTime")?;
                 params.optional_u64_range("size", 1, 100)?;
                 self.equity_signed_request(HttpMethod::Get, EQUITY_TOKENIZED_HISTORY, params, &[])
+                    .await
+            }
+            // Balance changes from corporate actions (splits, cash dividends), cursor-paged.
+            "get_equity_corp_action_history" | "get_bstocks_corp_action_history" => {
+                params.ensure_allowed(&["limit", "lastTime", "lastId", "recvWindow"])?;
+                params.required("limit")?;
+                params.optional_u64_range("limit", 1, 100)?;
+                params.optional_u64_range("lastTime", 0, u64::MAX)?;
+                params.optional_u64_range("lastId", 1, u64::MAX)?;
+                let path = if method_name == "get_equity_corp_action_history" {
+                    EQUITY_CORP_ACTION_HISTORY
+                } else {
+                    BSTOCKS_CORP_ACTION_HISTORY
+                };
+                self.equity_signed_request(HttpMethod::Get, path, params, &[])
                     .await
             }
             "sign_equity_disclaimer" => {
@@ -430,6 +473,7 @@ fn validate_equity_order(params: &PublicParams) -> Result<()> {
         "walletType",
         "clientOrderId",
         "tokenize",
+        "tokenizedAssetSettleWalletType",
         "recvWindow",
     ])?;
     params.required("product_symbol")?;
@@ -444,6 +488,7 @@ fn validate_equity_order(params: &PublicParams) -> Result<()> {
     params.optional_one_of("tradingSession", &["RTH", "EXTENDED", "24H"])?;
     params.optional_one_of("walletType", &["CARD", "MAIN"])?;
     params.optional_bool("tokenize")?;
+    params.optional_one_of("tokenizedAssetSettleWalletType", &["MAIN", "CARD"])?;
 
     if order_type == "LIMIT" {
         validate_positive_decimal(params, "price")?;

@@ -84,11 +84,16 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
         self,
         rebase_multiplier: str | None = None,
         account_id: str | None = None,
+        assetVersion: int | None = None,
     ) -> dict[str, Any]:
-        """Retrieve Kraken spot account balances."""
+        """Retrieve Kraken spot account balances; assetVersion=1 keys them by display names."""
         return await self._native_private(
             "get_spot_account_balance",
-            self._native_params(rebase_multiplier=rebase_multiplier, account_id=account_id),
+            self._native_params(
+                rebase_multiplier=rebase_multiplier,
+                account_id=account_id,
+                assetVersion=assetVersion,
+            ),
         )
 
     async def get_spot_trade_balance(

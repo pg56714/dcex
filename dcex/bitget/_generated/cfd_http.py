@@ -233,6 +233,7 @@ class GeneratedCfdHTTP(MarketHTTP):
         end_time: str | None = None,
         limit: str | None = None,
         page_no: str | None = None,
+        cursor: str | None = None,
     ) -> dict[str, Any]:
         """
         Get CFD Order History.
@@ -250,6 +251,7 @@ class GeneratedCfdHTTP(MarketHTTP):
                     "endTime": end_time,
                     "limit": limit,
                     "pageNo": page_no,
+                    "cursor": cursor,
                 }
             ),
         )

@@ -112,6 +112,11 @@ const PUBLIC_CASES: &[Case] = &[
         "GET /api/v1/stockIndicativeQuote",
     ),
     public("get_market_holidays", &[], "GET /api/v1/stockHolidays"),
+    public(
+        "get_stock_corporate_action_schedule",
+        &[("symbol", "AAPL")],
+        "GET /api/v1/stocks/corporateActions?symbol=AAPL",
+    ),
     public("get_securities", &[], "GET /api/v1/securities"),
     public(
         "get_mark_prices",
@@ -917,12 +922,12 @@ async fn update_account_patches_documented_settings() {
         vec![("autoLend".to_string(), "maybe".to_string())],
         vec![("autoRepay".to_string(), "true".to_string())],
     ] {
+        let result = client
+            .private_request("update_account", params.clone())
+            .await;
         assert!(
-            client
-                .private_request("update_account", params.clone())
-                .await
-                .is_err(),
-            "{params:?} should be rejected before network"
+            matches!(result, Err(crate::DcexError::InvalidInput(_))),
+            "{params:?} should be rejected before network: {result:?}"
         );
     }
 }

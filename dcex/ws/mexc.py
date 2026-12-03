@@ -51,11 +51,11 @@ class PublicClient(AsyncWebSocketMixin):
         await self._native_client.unsubscribe(channels)
 
     async def subscribe_trades(self, product_symbol: str, speed: str = "100ms") -> None:
-        """Subscribe to trade events for a product."""
+        """Subscribe to trade events for a product; speed is 100ms, 50ms or 10ms."""
         await self._native_client.subscribe_trades(product_symbol, speed)
 
     async def subscribe_orderbook(self, product_symbol: str, speed: str = "100ms") -> None:
-        """Subscribe to incremental order book events for a product."""
+        """Subscribe to incremental order book events; speed is 100ms, 50ms or 10ms."""
         await self._native_client.subscribe_orderbook(product_symbol, speed)
 
     async def subscribe_partial_orderbook(self, product_symbol: str, levels: int = 5) -> None:
@@ -63,7 +63,7 @@ class PublicClient(AsyncWebSocketMixin):
         await self._native_client.subscribe_partial_orderbook(product_symbol, levels)
 
     async def subscribe_book_ticker(self, product_symbol: str, speed: str = "100ms") -> None:
-        """Subscribe to book ticker events for a product."""
+        """Subscribe to book ticker events for a product; speed is 100ms, 50ms or 10ms."""
         await self._native_client.subscribe_book_ticker(product_symbol, speed)
 
     async def subscribe_klines(self, product_symbol: str, interval: str) -> None:

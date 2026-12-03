@@ -468,44 +468,6 @@
     ]
   },
   {
-    "name": "change_auto_compound_status",
-    "market": "BinanceMarket::Spot",
-    "symbol_market": "BinanceMarket::Spot",
-    "method": "HttpMethod::Post",
-    "path": "/sapi/v1/dci/product/auto_compound/edit-status",
-    "public": false,
-    "api_key": false,
-    "allowed": [
-      "positionId",
-      "autoCompoundPlan",
-      "recvWindow"
-    ],
-    "fields": [
-      {
-        "key": "positionId",
-        "kind": "s",
-        "required": true,
-        "choices": []
-      },
-      {
-        "key": "autoCompoundPlan",
-        "kind": "s",
-        "required": true,
-        "choices": [
-          "NONE",
-          "STANDARD",
-          "ADVANCED"
-        ]
-      },
-      {
-        "key": "recvWindow",
-        "kind": "i",
-        "required": false,
-        "choices": []
-      }
-    ]
-  },
-  {
     "name": "check_dual_investment_accounts",
     "market": "BinanceMarket::Spot",
     "symbol_market": "BinanceMarket::Spot",
@@ -537,7 +499,6 @@
       "id",
       "orderId",
       "depositAmount",
-      "autoCompoundPlan",
       "recvWindow"
     ],
     "fields": [
@@ -558,16 +519,6 @@
         "kind": "d",
         "required": true,
         "choices": []
-      },
-      {
-        "key": "autoCompoundPlan",
-        "kind": "s",
-        "required": true,
-        "choices": [
-          "NONE",
-          "STANDARD",
-          "ADVANCED"
-        ]
       },
       {
         "key": "recvWindow",

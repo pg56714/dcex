@@ -55,10 +55,12 @@ impl KrakenClient {
                     .await
             }
             "get_spot_open_orders" => {
+                // Change log 2026-12-01 documents the aclass filter.
                 const FIELDS: &[&str] = &[
                     "trades",
                     "userref",
                     "cl_ord_id",
+                    "aclass",
                     "consolidate_taker",
                     "with_cursor",
                     "cursor",

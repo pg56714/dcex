@@ -79,10 +79,7 @@ impl BingxClient {
         for key in e.integers {
             validate_u64_range(params, key, 0, u64::MAX)?;
         }
-        validate_u64_range(params, "recvWindow", 1, 5000)?;
-        validate_time_range(params, "startTime", "endTime", None)?;
-        validate_u64_range(params, "pageIndex", 1, u64::MAX)?;
-        validate_u64_range(params, "pageSize", 1, 1000)?;
+        validate_common(params)?;
         let limit = if name == "get_coin_swap_kline" {
             1440
         } else if name == "get_spot_historical_kline" {

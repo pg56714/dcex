@@ -222,7 +222,7 @@ impl OkxClient {
                 .await
             }
             "get_flexible_loan_max_loan" => {
-                params.ensure_allowed(&["borrowCcy", "supCollateral"])?;
+                params.ensure_allowed(&["borrowCcy", "supCollateral", "ordId"])?;
                 params.required("borrowCcy")?;
                 let supported_collateral = params.json_required("supCollateral")?;
                 if !supported_collateral.is_array() {
@@ -236,6 +236,10 @@ impl OkxClient {
                     Value::String(params.required("borrowCcy")?.to_string()),
                 );
                 body.insert("supCollateral".to_string(), supported_collateral);
+                // Docs: without ordId the estimate uses the loan order that started first.
+                if let Some(order_id) = params.get("ordId") {
+                    body.insert("ordId".to_string(), Value::String(order_id.to_string()));
+                }
                 self.post_request(FLEXIBLE_LOAN_MAX_LOAN, Value::Object(body))
                     .await
             }

@@ -977,6 +977,84 @@ fn wallet_key_administration_preserves_scope_and_caller_signature() {
     assert!(requests.is_empty());
 }
 
+#[test]
+fn documented_paging_filters_min_size_and_spot_withdrawals_reach_the_wire() {
+    // Change log: GET /v1/apiKeys pages with limit (1..=1000) and from/to in epoch ms.
+    let (result, requests) = run(
+        Kind::Public,
+        "get_api_keys",
+        pairs(&[
+            ("limit", "50"),
+            ("from", "1700000000000"),
+            ("to", "1700000100000"),
+        ]),
+    );
+    assert!(result.is_ok(), "{result:?}");
+    let first = line(&requests[0]);
+    for part in ["limit=50", "from=1700000000000", "to=1700000100000"] {
+        assert!(first.contains(part), "{first}");
+    }
+    for (key, value) in [("limit", "0"), ("from", "-1"), ("verbose", "1")] {
+        let (result, requests) = run(Kind::Public, "get_api_keys", pairs(&[(key, value)]));
+        assert!(requests.is_empty(), "{key}");
+        let message = result.expect_err(key);
+        assert!(message.contains(key), "{message}");
+    }
+    // GET /v1/affiliate/referees: `parent` pages one referee's downline.
+    let parent = "0x5555555555555555555555555555555555555555";
+    let (result, requests) = run(
+        Kind::Private,
+        "get_referees",
+        pairs(&[("address", ADDRESS), ("parent", parent)]),
+    );
+    assert!(result.is_ok(), "{result:?}");
+    assert!(line(&requests[0]).contains(&format!("parent={parent}")));
+    // placeOrder schema: minSize is a body field outside the signed payload.
+    let (result, requests) = run(
+        Kind::Private,
+        "place_order",
+        pairs(&[
+            ("product_symbol", "BTC-USD-SWAP"),
+            ("side", "buy"),
+            ("price", "50000.5"),
+            ("quantity", "0.002"),
+            ("min_size", "0.001"),
+        ]),
+    );
+    result.expect("place order");
+    let sent = assert_signed_post(&requests[1], "/v1/placeOrder");
+    assert_eq!(sent["minSize"], "0.001");
+    // POST /v1/withdraw (API-key mode): spotAssetId > 0 adds `sa` to the WithdrawV1 payload.
+    let (result, requests) = run(
+        Kind::Private,
+        "create_withdrawal",
+        pairs(&[
+            ("ethereumAddress", ADDRESS),
+            ("amount", "70000000"),
+            ("nonce", "1718644999000"),
+            ("spotAssetId", "1"),
+        ]),
+    );
+    assert!(result.is_ok(), "{result:?}");
+    let [request] = requests.as_slice() else {
+        panic!("expected one request, got {requests:?}");
+    };
+    assert_eq!(line(request), "POST /v1/withdraw HTTP/1.1");
+    assert_eq!(body(request)["spotAssetId"], 1);
+    let timestamp: u64 = header(request, "x-timestamp").unwrap().parse().unwrap();
+    let canonical = format!(
+        r#"{{"ad":"{ADDRESS}","ai":0,"ct":{timestamp},"n":"1718644999000","op":5,"q":70000000,"sa":1,"v":1}}"#
+    );
+    let signature = ed25519_dalek::Signature::from_slice(
+        &hex::decode(header(request, "x-signature").unwrap()).unwrap(),
+    )
+    .unwrap();
+    SigningKey::from_bytes(&[5; 32])
+        .verifying_key()
+        .verify_strict(canonical.as_bytes(), &signature)
+        .expect("WithdrawV1 spot signature");
+}
+
 #[tokio::test]
 async fn every_typed_wrapper_reaches_dispatch() {
     // The typed Rust methods must reach the same dispatch Python calls by name.

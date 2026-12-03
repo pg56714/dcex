@@ -64,8 +64,10 @@ impl BinancePrivateWebSocket {
 
     /// Use an existing HTTP client, preserving its market-specific base URLs.
     /// `margin` is the dedicated margin user data stream (V2 listen key at
-    /// `wss://fstream.binance.com/private`): account, balance and order updates plus
-    /// marginLevelChange and liabilityChange. Binance migrates accounts to it gradually, and
+    /// `wss://fstream.binance.com/private`): account, balance and order updates for cross and
+    /// isolated margin (isolated since 2026-11-24, in the cross format, with no separate
+    /// listen key), plus marginLevelChange and liabilityChange, which Binance pushes for cross
+    /// margin only. Binance migrates accounts to it gradually, and
     /// migrated accounts get -3086 from the V1 listen key behind `margin_risk`, which streams
     /// only cross-margin liability and margin call events from margin-stream.binance.com.
     pub fn with_profile(

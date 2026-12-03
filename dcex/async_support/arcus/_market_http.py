@@ -10,9 +10,9 @@ from ._http_manager import HTTPManager, SpotHTTPManager
 class MarketHTTP(HTTPManager):
     """Arcus perpetual market methods."""
 
-    async def get_markets(self) -> Any:  # noqa: ANN401
-        """Get all perpetual markets."""
-        return await self.public_request("get_markets")
+    async def get_markets(self, *, market: str | None = None) -> Any:  # noqa: ANN401
+        """Get all perpetual markets, or one (display name or numeric market ID)."""
+        return await self.public_request("get_markets", market=market)
 
     async def get_fee_tiers(self) -> Any:  # noqa: ANN401
         """Get exchange-wide perpetual fee tiers."""
@@ -59,9 +59,26 @@ class MarketHTTP(HTTPManager):
         """Get the best bid and offer for a market such as BTC-USD."""
         return await self.public_request("get_bbo", market=market)
 
-    async def get_l2_orderbook(self, market: str, depth: int | None = None) -> Any:  # noqa: ANN401
-        """Get an L2 orderbook snapshot."""
-        return await self.public_request("get_l2_orderbook", market=market, nLevels=depth)
+    async def get_l2_orderbook(
+        self,
+        market: str,
+        depth: int | None = None,
+        *,
+        sig_figs: int | None = None,
+        round_step: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Get an L2 orderbook snapshot.
+
+        sig_figs (2..5) aggregates price levels; round_step (1, 2 or 5) refines sig_figs=5.
+        """
+        return await self.public_request(
+            "get_l2_orderbook",
+            market=market,
+            nLevels=depth,
+            sigFigs=sig_figs,
+            roundStep=round_step,
+        )
 
     async def get_trade(self, *, trade_id: str, market: str) -> Any:  # noqa: ANN401
         """
@@ -342,16 +359,24 @@ class MarketHTTP(HTTPManager):
         to: int | None = None,
         limit: int | None = None,
         cursor: str | None = None,
+        parent: str | None = None,
     ) -> Any:  # noqa: ANN401
         """
-        GET /v1/affiliate/referees.
+        GET /v1/affiliate/referees; parent pages one referee's downline.
 
         Signed affiliate access is scoped to the configured master address.
         Source: https://docs.arcus.xyz/api-reference/referral/get-referees
         """
         return await self.private_request(
             "get_referees",
-            **{"address": address, "from": from_, "to": to, "limit": limit, "cursor": cursor},
+            **{
+                "address": address,
+                "from": from_,
+                "to": to,
+                "limit": limit,
+                "cursor": cursor,
+                "parent": parent,
+            },
         )
 
     async def get_referral_code(self, *, address: str) -> Any:  # noqa: ANN401

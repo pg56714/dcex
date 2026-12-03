@@ -270,14 +270,17 @@ impl BinanceClient {
                 .await
             }
             "create_oco_order" => {
+                super::order_lists::validate(SPOT_ORDER_LIST_OCO, &params)?;
                 self.spot_signed_request(HttpMethod::Post, SPOT_ORDER_LIST_OCO, params, true)
                     .await
             }
             "create_oto_order" => {
+                super::order_lists::validate(SPOT_ORDER_LIST_OTO, &params)?;
                 self.spot_signed_request(HttpMethod::Post, SPOT_ORDER_LIST_OTO, params, true)
                     .await
             }
             "create_otoco_order" => {
+                super::order_lists::validate(SPOT_ORDER_LIST_OTOCO, &params)?;
                 self.spot_signed_request(HttpMethod::Post, SPOT_ORDER_LIST_OTOCO, params, true)
                     .await
             }

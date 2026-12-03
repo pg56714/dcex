@@ -224,8 +224,9 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         price: str,
         orderId: int | None = None,
         origClientOrderId: str | None = None,
+        side: str | OrderSide | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Modify an open Aster futures order."""
+        """Modify an open Aster futures order; a given side is checked against the order's."""
         if orderId is None and origClientOrderId is None:
             raise ValueError("Specify orderId or origClientOrderId.")
         return await self._native_private(
@@ -234,6 +235,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 product_symbol=product_symbol,
                 orderId=orderId,
                 origClientOrderId=origClientOrderId,
+                side=side,
                 quantity=quantity,
                 price=price,
             ),

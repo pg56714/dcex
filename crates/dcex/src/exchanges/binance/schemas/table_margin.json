@@ -279,6 +279,93 @@
     ]
   },
   {
+    "name": "get_margin_capital_flow_v2",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v2/margin/capital-flow",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "asset",
+      "symbol",
+      "type",
+      "startTime",
+      "endTime",
+      "fromId",
+      "limit",
+      "recvWindow",
+      "product_symbol"
+    ],
+    "fields": [
+      {
+        "key": "asset",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "type",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "TRANSFER",
+          "BORROW",
+          "REPAY",
+          "BUY_INCOME",
+          "BUY_EXPENSE",
+          "SELL_INCOME",
+          "SELL_EXPENSE",
+          "TRADING_COMMISSION",
+          "BUY_LIQUIDATION",
+          "SELL_LIQUIDATION",
+          "REPAY_LIQUIDATION",
+          "OTHER_LIQUIDATION",
+          "LIQUIDATION_FEE",
+          "SMALL_BALANCE_CONVERT",
+          "COMMISSION_RETURN",
+          "SMALL_CONVERT"
+        ]
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "fromId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
     "name": "get_margin_delist_schedule",
     "market": "BinanceMarket::Spot",
     "symbol_market": "BinanceMarket::Spot",

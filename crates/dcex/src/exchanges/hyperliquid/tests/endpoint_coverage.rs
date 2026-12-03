@@ -820,7 +820,10 @@ fn signed_actions_require_credentials() {
             )
             .await
     });
-    assert!(result.is_err());
+    assert!(
+        matches!(result, Err(crate::DcexError::InvalidInput(_))),
+        "a signed action without credentials must fail locally: {result:?}"
+    );
 }
 
 /// Serves one response per request, in order, and returns the parsed requests.

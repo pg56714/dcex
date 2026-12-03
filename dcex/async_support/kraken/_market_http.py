@@ -214,11 +214,19 @@ class MarketHTTP(HTTPManager):
         self,
         product_symbol: str,
         lastTime: str | None = None,
+        *,
+        include_mtf_data: bool | None = None,
     ) -> dict[str, Any]:
-        """Retrieve Kraken Futures recent public trade history."""
+        """
+        Retrieve Kraken Futures recent public trade history.
+
+        ``include_mtf_data`` maps to ``includeMTFData`` (Kraken's default is true).
+        """
         return await self._native_public(
             "get_futures_public_trades",
-            self._native_params(product_symbol=product_symbol, lastTime=lastTime),
+            self._native_params(
+                product_symbol=product_symbol, lastTime=lastTime, includeMTFData=include_mtf_data
+            ),
         )
 
     async def get_futures_kline(

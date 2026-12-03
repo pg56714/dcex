@@ -6240,6 +6240,174 @@
       "official_source": "https://www.bitget.com/docs/catalog/account/margin-borrow#set-repay-mode"
     },
     {
+      "slug": "get-custody-binding-info",
+      "summary": "Get Custody Binding Info",
+      "method": "get",
+      "description": "Rate limit: 10/sec/UID\n\nQuery the binding details of custody channels.\n\n- Main account configuration: returns the binding status and binding time of the currently bound channel\n- Sub-account configuration: returns, per channel, the binding status, binding time and member list of the custody sub-account group\n- When called with the API Key of a custody management sub-account, only the information of its own channel is returned\n- Returns the channels that have been configured and not unbound (including unbound-yet channels)\n\nUnified account management read permissions are required\n\n- Caller accounts:\n  - Main account: can query all configured channels\n  - Custody management sub-account: can only query the channel of its own sub-account group\n  - Other sub-accounts in the custody group, non-custody sub-accounts, and main accounts without custody identity: an error is returned\n- Data update: real-time",
+      "operationId": "custodyGetBindingInfo",
+      "contentTypes": [],
+      "path": "/api/v3/custody/binding-info",
+      "deprecated": null,
+      "extensions": {
+        "x-sidebar-position": 1,
+        "x-slug": "Get Custody Binding Info",
+        "x-zudoku-playground-enabled": false
+      },
+      "servers": [
+        {
+          "url": "https://api.bitget.com",
+          "description": null
+        }
+      ],
+      "parameters": [
+        {
+          "name": "custodyChannel",
+          "in": "query",
+          "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`fireblocks` Fireblocks\n\n`osl` OSL",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        }
+      ],
+      "security": null,
+      "requestBody": {
+        "content": [],
+        "description": null,
+        "required": null
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "links": null,
+          "description": "Successful response",
+          "content": [
+            {
+              "examples": [
+                {
+                  "name": "default",
+                  "description": null,
+                  "externalValue": null,
+                  "value": {
+                    "code": "00000",
+                    "msg": "success",
+                    "requestTime": 1761980000000,
+                    "data": {
+                      "configType": "sub",
+                      "channelList": [
+                        {
+                          "custodyChannel": "copper",
+                          "bindStatus": "bound",
+                          "subAccountList": [
+                            {
+                              "subUid": "19845521",
+                              "accountType": "virtual",
+                              "isCustodyManaged": "yes"
+                            },
+                            {
+                              "subUid": "19845530",
+                              "accountType": "virtual",
+                              "isCustodyManaged": "no"
+                            }
+                          ],
+                          "bindTime": "1736908200000"
+                        },
+                        {
+                          "custodyChannel": "oasis",
+                          "bindStatus": "unbound",
+                          "subAccountList": [],
+                          "bindTime": ""
+                        }
+                      ]
+                    }
+                  },
+                  "summary": null
+                }
+              ],
+              "mediaType": "application/json",
+              "encoding": null,
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "examples": [
+                      "00000"
+                    ]
+                  },
+                  "msg": {
+                    "type": "string",
+                    "examples": [
+                      "success"
+                    ]
+                  },
+                  "requestTime": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "configType": {
+                        "type": "string",
+                        "description": "Custody configuration type\n\n`master` Main account configuration\n\n`sub` Sub-account configuration"
+                      },
+                      "channelList": {
+                        "type": "array",
+                        "description": "Channel list",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "custodyChannel": {
+                              "type": "string",
+                              "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`fireblocks` Fireblocks\n\n`osl` OSL"
+                            },
+                            "bindStatus": {
+                              "type": "string",
+                              "description": "Binding status\n\n`unbound` Not bound\n\n`bound` Bound"
+                            },
+                            "subAccountList": {
+                              "type": "array",
+                              "description": "Member list of the custody sub-account group. Returned only for sub-account configuration",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "subUid": {
+                                    "type": "string",
+                                    "description": "Sub-account UID"
+                                  },
+                                  "accountType": {
+                                    "type": "string",
+                                    "description": "Account type\n\n`normal` Regular sub-account\n\n`virtual` Virtual sub-account\n\n`custodian` Custodial trading sub-account"
+                                  },
+                                  "isCustodyManaged": {
+                                    "type": "string",
+                                    "description": "Whether it is the management sub-account\n\n`yes` / `no`\n\nThe management sub-account is also included in the list"
+                                  }
+                                }
+                              }
+                            },
+                            "bindTime": {
+                              "type": "string",
+                              "description": "Binding time, Unix millisecond timestamp\n\nThe time of the current successful binding; if bound multiple times, the latest binding time is returned"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-custody-binding-info"
+    },
+    {
       "slug": "get-ratelimit-quota",
       "summary": "Get RateLimit Quota",
       "method": "get",
@@ -6417,6 +6585,959 @@
         }
       ],
       "official_source": "https://www.bitget.com/docs/catalog/institutional-rate-limit/uta-user-rate-limit#get-ratelimit-quota"
+    },
+    {
+      "slug": "get-delegated-records",
+      "summary": "Get Delegated Deposit/Withdrawal Records",
+      "method": "get",
+      "description": "Rate limit: 10/sec/UID\n\nQuery the delegated deposit and delegated withdrawal records initiated by the custody platform. Only successfully processed records are returned.\n\n- `startTime` and `endTime` must be set together or both omitted; if both are omitted, the last 30 days are returned by default\n- Data within the last 6 months can be queried; the span of a single query is up to 90 days\n- Returned in descending order of completion time\n\nUnified account management read permissions are required\n\n- Caller accounts:\n  - Main account: can query all configured channels\n  - Custody management sub-account: can only query the channel of its own sub-account group\n  - Sub-accounts in the custody group and other sub-accounts: no data\n- Accounts without custody identity get no data",
+      "operationId": "custodyGetDelegatedRecords",
+      "contentTypes": [],
+      "path": "/api/v3/custody/delegated-records",
+      "deprecated": null,
+      "extensions": {
+        "x-sidebar-position": 2,
+        "x-slug": "Get Delegated Records",
+        "x-zudoku-playground-enabled": false
+      },
+      "servers": [
+        {
+          "url": "https://api.bitget.com",
+          "description": null
+        }
+      ],
+      "parameters": [
+        {
+          "name": "custodyChannel",
+          "in": "query",
+          "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`fireblocks` Fireblocks\n\n`osl` OSL",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "type",
+          "in": "query",
+          "description": "Type. If not passed, all types are returned\n\n`in` Delegated deposit\n\n`out` Delegated withdrawal",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "coin",
+          "in": "query",
+          "description": "Coin, e.g. `USDT`",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "startTime",
+          "in": "query",
+          "description": "Start time, Unix millisecond timestamp\n\n`startTime` and `endTime` must be passed together or both omitted; if both are omitted, the last 30 days are queried by default\n\nData within the last 6 months can be queried, and the span of a single query cannot exceed 90 days",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "endTime",
+          "in": "query",
+          "description": "End time, Unix millisecond timestamp. Same rules as `startTime`",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "description": "Items per page\n\nThe default value is 100, and the maximum value is 100",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "description": "Cursor ID\n\nUsed for pagination. Do not pass it for the first query; for subsequent queries, pass the `cursor` returned by the previous query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        }
+      ],
+      "security": null,
+      "requestBody": {
+        "content": [],
+        "description": null,
+        "required": null
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "links": null,
+          "description": "Successful response",
+          "content": [
+            {
+              "examples": [
+                {
+                  "name": "default",
+                  "description": null,
+                  "externalValue": null,
+                  "value": {
+                    "code": "00000",
+                    "msg": "success",
+                    "requestTime": 1761980000000,
+                    "data": {
+                      "list": [
+                        {
+                          "custodyChannel": "copper",
+                          "uid": "19845521",
+                          "type": "in",
+                          "coin": "USDT",
+                          "amount": "200000",
+                          "ts": "1761959553000"
+                        }
+                      ],
+                      "hasNext": false,
+                      "cursor": "1029384"
+                    }
+                  },
+                  "summary": null
+                }
+              ],
+              "mediaType": "application/json",
+              "encoding": null,
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "examples": [
+                      "00000"
+                    ]
+                  },
+                  "msg": {
+                    "type": "string",
+                    "examples": [
+                      "success"
+                    ]
+                  },
+                  "requestTime": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "list": {
+                        "type": "array",
+                        "description": "Record list",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "custodyChannel": {
+                              "type": "string",
+                              "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`fireblocks` Fireblocks\n\n`osl` OSL"
+                            },
+                            "uid": {
+                              "type": "string",
+                              "description": "Corresponding account UID\n\nMain account configuration: main account UID\n\nSub-account configuration: management sub-account UID"
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Type\n\n`in` Delegated deposit\n\n`out` Delegated withdrawal"
+                            },
+                            "coin": {
+                              "type": "string",
+                              "description": "Coin"
+                            },
+                            "amount": {
+                              "type": "string",
+                              "description": "Amount"
+                            },
+                            "ts": {
+                              "type": "string",
+                              "description": "Completion time, Unix millisecond timestamp"
+                            }
+                          }
+                        }
+                      },
+                      "hasNext": {
+                        "type": "boolean",
+                        "description": "Whether there is more data on the next page"
+                      },
+                      "cursor": {
+                        "type": "string",
+                        "description": "Cursor ID"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-delegated-records"
+    },
+    {
+      "slug": "get-settlement-records",
+      "summary": "Get Settlement Records",
+      "method": "get",
+      "description": "Rate limit: 10/sec/UID\n\nQuery settlement records. The settlement list and details are returned together, each settlement carrying its per-coin details. Only successfully settled records are returned.\n\n- Settlement scope: main account configuration is settled at the main account level; sub-account configuration is settled at the sub-account group level, so a main account may have settlements under multiple channels\n- `startTime` and `endTime` filter by settlement time and must be set together or both omitted; if both are omitted, the last 30 days are returned by default\n- Data within the last 6 months can be queried; the span of a single query is up to 90 days. Returned in descending order of settlement time\n\nUnified account management read permissions are required\n\n- Caller accounts:\n  - Main account: can query all configured channels\n  - Custody management sub-account: can only query the channel of its own sub-account group\n  - Sub-accounts in the custody group and other sub-accounts: not allowed to call\n- Accounts without custody identity get an error\n- Data update: real-time",
+      "operationId": "custodyGetSettlementRecords",
+      "contentTypes": [],
+      "path": "/api/v3/custody/settlement-records",
+      "deprecated": null,
+      "extensions": {
+        "x-sidebar-position": 3,
+        "x-slug": "Get Settlement Records",
+        "x-zudoku-playground-enabled": false
+      },
+      "servers": [
+        {
+          "url": "https://api.bitget.com",
+          "description": null
+        }
+      ],
+      "parameters": [
+        {
+          "name": "custodyChannel",
+          "in": "query",
+          "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`fireblocks` Fireblocks\n\n`osl` OSL",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "startTime",
+          "in": "query",
+          "description": "Start time, Unix millisecond timestamp\n\n`startTime` and `endTime` must be passed together or both omitted; if both are omitted, the last 30 days are queried by default\n\nData within the last 6 months can be queried, and the span of a single query cannot exceed 90 days",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "endTime",
+          "in": "query",
+          "description": "End time, Unix millisecond timestamp. Same rules as `startTime`",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "description": "Items per page\n\nThe default value is 20, and the maximum value is 20",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "description": "Cursor ID\n\nUsed for pagination. Do not pass it for the first query; for subsequent queries, pass the `cursor` returned by the previous query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        }
+      ],
+      "security": null,
+      "requestBody": {
+        "content": [],
+        "description": null,
+        "required": null
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "links": null,
+          "description": "Successful response",
+          "content": [
+            {
+              "examples": [
+                {
+                  "name": "default",
+                  "description": null,
+                  "externalValue": null,
+                  "value": {
+                    "code": "00000",
+                    "msg": "success",
+                    "requestTime": 1761980000000,
+                    "data": {
+                      "list": [
+                        {
+                          "settlementId": "STL20261027001",
+                          "custodyChannel": "copper",
+                          "assetList": [
+                            {
+                              "coin": "USDT",
+                              "amount": "500",
+                              "direction": "custody_to_exchange",
+                              "exchangeBalance": "99500",
+                              "custodyBalance": "100000"
+                            },
+                            {
+                              "coin": "BTC",
+                              "amount": "0.005",
+                              "direction": "exchange_to_custody",
+                              "exchangeBalance": "0.02",
+                              "custodyBalance": "0.02"
+                            }
+                          ],
+                          "periodStartTime": "1761444000000",
+                          "periodEndTime": "1761530400000",
+                          "ts": "1761530483000"
+                        }
+                      ],
+                      "hasNext": false,
+                      "cursor": "88213"
+                    }
+                  },
+                  "summary": null
+                }
+              ],
+              "mediaType": "application/json",
+              "encoding": null,
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "examples": [
+                      "00000"
+                    ]
+                  },
+                  "msg": {
+                    "type": "string",
+                    "examples": [
+                      "success"
+                    ]
+                  },
+                  "requestTime": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "list": {
+                        "type": "array",
+                        "description": "Settlement list",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "settlementId": {
+                              "type": "string",
+                              "description": "Settlement ID"
+                            },
+                            "custodyChannel": {
+                              "type": "string",
+                              "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`fireblocks` Fireblocks\n\n`osl` OSL"
+                            },
+                            "assetList": {
+                              "type": "array",
+                              "description": "Per-coin details",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "coin": {
+                                    "type": "string",
+                                    "description": "Settlement coin"
+                                  },
+                                  "amount": {
+                                    "type": "string",
+                                    "description": "Settlement amount (absolute value)"
+                                  },
+                                  "direction": {
+                                    "type": "string",
+                                    "description": "Settlement direction\n\n`exchange_to_custody` Exchange settles to the custodian (user profit)\n\n`custody_to_exchange` Custodian settles to the exchange (user loss)"
+                                  },
+                                  "exchangeBalance": {
+                                    "type": "string",
+                                    "description": "Exchange assets\n\nBalance of this coin within the mapped account scope at settlement time"
+                                  },
+                                  "custodyBalance": {
+                                    "type": "string",
+                                    "description": "Custodian assets\n\nBalance of this coin locked by the custodian at settlement time"
+                                  }
+                                }
+                              }
+                            },
+                            "periodStartTime": {
+                              "type": "string",
+                              "description": "Settlement period start time, Unix millisecond timestamp"
+                            },
+                            "periodEndTime": {
+                              "type": "string",
+                              "description": "Settlement period end time, Unix millisecond timestamp"
+                            },
+                            "ts": {
+                              "type": "string",
+                              "description": "Settlement time, Unix millisecond timestamp"
+                            }
+                          }
+                        }
+                      },
+                      "hasNext": {
+                        "type": "boolean",
+                        "description": "Whether there is more data on the next page"
+                      },
+                      "cursor": {
+                        "type": "string",
+                        "description": "Cursor ID"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-settlement-records"
+    },
+    {
+      "slug": "get-custody-assets",
+      "summary": "Get Mapped and Collateral Assets",
+      "method": "get",
+      "description": "Rate limit: 10/sec/UID\n\nQuery, per channel, the total mapped assets and total collateral assets (in USDT), per-coin details, and the data update time.\n\n- Unbound channel: amount fields return `null`, and the coin detail list is empty\n- Coins whose mapped amount or collateral amount is non-zero are returned\n\nUnified account management read permissions are required\n\n- Caller accounts:\n  - Main account: can query all configured channels\n  - Custody management sub-account: can only query the channel of its own sub-account group\n  - Sub-accounts in the custody group and other sub-accounts: not allowed to call\n- Accounts without custody identity get an error\n- Data: the latest snapshot is returned; snapshots are taken hourly",
+      "operationId": "custodyGetAssets",
+      "contentTypes": [],
+      "path": "/api/v3/custody/assets",
+      "deprecated": null,
+      "extensions": {
+        "x-sidebar-position": 4,
+        "x-slug": "Get Custody Assets",
+        "x-zudoku-playground-enabled": false
+      },
+      "servers": [
+        {
+          "url": "https://api.bitget.com",
+          "description": null
+        }
+      ],
+      "parameters": [
+        {
+          "name": "custodyChannel",
+          "in": "query",
+          "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`fireblocks` Fireblocks\n\n`osl` OSL",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        }
+      ],
+      "security": null,
+      "requestBody": {
+        "content": [],
+        "description": null,
+        "required": null
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "links": null,
+          "description": "Successful response",
+          "content": [
+            {
+              "examples": [
+                {
+                  "name": "default",
+                  "description": null,
+                  "externalValue": null,
+                  "value": {
+                    "code": "00000",
+                    "msg": "success",
+                    "requestTime": 1761980000000,
+                    "data": {
+                      "list": [
+                        {
+                          "custodyChannel": "copper",
+                          "mappedTotalUsdt": "101500",
+                          "collateralTotalUsdt": "101500",
+                          "assetList": [
+                            {
+                              "coin": "USDT",
+                              "mappedAmount": "100000",
+                              "collateralAmount": "100000",
+                              "usdtValue": "100000"
+                            },
+                            {
+                              "coin": "BTC",
+                              "mappedAmount": "0.02",
+                              "collateralAmount": "0.02",
+                              "usdtValue": "1500"
+                            }
+                          ],
+                          "updateTime": "1761976800000"
+                        },
+                        {
+                          "custodyChannel": "oasis",
+                          "mappedTotalUsdt": null,
+                          "collateralTotalUsdt": null,
+                          "assetList": [],
+                          "updateTime": null
+                        }
+                      ]
+                    }
+                  },
+                  "summary": null
+                }
+              ],
+              "mediaType": "application/json",
+              "encoding": null,
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "examples": [
+                      "00000"
+                    ]
+                  },
+                  "msg": {
+                    "type": "string",
+                    "examples": [
+                      "success"
+                    ]
+                  },
+                  "requestTime": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "list": {
+                        "type": "array",
+                        "description": "Channel list",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "custodyChannel": {
+                              "type": "string",
+                              "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`fireblocks` Fireblocks\n\n`osl` OSL"
+                            },
+                            "mappedTotalUsdt": {
+                              "type": "string",
+                              "description": "Total mapped assets, in USDT; `null` if not bound"
+                            },
+                            "collateralTotalUsdt": {
+                              "type": "string",
+                              "description": "Total collateral assets, in USDT; `null` if not bound"
+                            },
+                            "assetList": {
+                              "type": "array",
+                              "description": "Per-coin details",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "coin": {
+                                    "type": "string",
+                                    "description": "Coin"
+                                  },
+                                  "mappedAmount": {
+                                    "type": "string",
+                                    "description": "Mapped amount"
+                                  },
+                                  "collateralAmount": {
+                                    "type": "string",
+                                    "description": "Collateral amount"
+                                  },
+                                  "usdtValue": {
+                                    "type": "string",
+                                    "description": "Mapped amount converted to USDT"
+                                  }
+                                }
+                              }
+                            },
+                            "updateTime": {
+                              "type": "string",
+                              "description": "Data update time (snapshot time), Unix millisecond timestamp; `null` if not bound"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-custody-assets"
+    },
+    {
+      "slug": "create-custody-sub-account",
+      "summary": "Create Custody Sub-account",
+      "method": "post",
+      "description": "Rate limit: 1/sec/UID\n\nThe main account creates a **virtual sub-account** in the custody sub-account group of the specified channel. Creating management sub-accounts, regular sub-accounts or custodial trading sub-accounts is not supported.\n\n- The account mode is fixed to unified account; the `accountMode` parameter is not available\n- After creation, the sub-account is tagged as a custody sub-account of the corresponding channel, and its permissions follow the rules for in-group sub-accounts of that channel (e.g. Copper/Oasis/SINOHOPE sub-accounts cannot deposit, withdraw or use Earn)\n- Fireblocks only supports main account configuration and does not apply to this API\n\nUnified account management read and write permissions are required\n\nOnly the main account can call this API\n\nRestrictions:\n\n- The main account's custody configuration type must be sub-account configuration\n- `custodyChannel` must be a channel configured for this main account\n- A custody management sub-account must already exist for this channel, **and the management sub-account must be bound to the custody platform**\n- The number of sub-accounts shares the main account's sub-account limit with regular and virtual sub-accounts",
+      "operationId": "custodyCreateCustodySub",
+      "contentTypes": [
+        "application/json"
+      ],
+      "path": "/api/v3/user/create-custody-sub",
+      "deprecated": null,
+      "extensions": {
+        "x-sidebar-position": 5,
+        "x-slug": "Create Custody Sub Account",
+        "x-zudoku-playground-enabled": false
+      },
+      "servers": [
+        {
+          "url": "https://api.bitget.com",
+          "description": null
+        }
+      ],
+      "parameters": [],
+      "security": null,
+      "requestBody": {
+        "content": [
+          {
+            "mediaType": "application/json",
+            "encoding": [],
+            "examples": [],
+            "schema": {
+              "type": "object",
+              "required": [
+                "custodyChannel",
+                "username"
+              ],
+              "properties": {
+                "custodyChannel": {
+                  "type": "string",
+                  "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`osl` OSL"
+                },
+                "username": {
+                  "type": "string",
+                  "description": "Username used to generate the virtual email address. Lowercase letters only, no more than 20 characters"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Note, no more than 50 characters"
+                }
+              }
+            }
+          }
+        ],
+        "description": null,
+        "required": true
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "links": null,
+          "description": "Successful response",
+          "content": [
+            {
+              "examples": [
+                {
+                  "name": "default",
+                  "description": null,
+                  "externalValue": null,
+                  "value": {
+                    "code": "00000",
+                    "msg": "success",
+                    "requestTime": 1761980000000,
+                    "data": {
+                      "subUid": "19845530",
+                      "username": "abc****@virtual-bitget.com",
+                      "custodyChannel": "copper",
+                      "status": "normal",
+                      "note": "trading-01",
+                      "createdTime": "1761980000123"
+                    }
+                  },
+                  "summary": null
+                }
+              ],
+              "mediaType": "application/json",
+              "encoding": null,
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "examples": [
+                      "00000"
+                    ]
+                  },
+                  "msg": {
+                    "type": "string",
+                    "examples": [
+                      "success"
+                    ]
+                  },
+                  "requestTime": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "subUid": {
+                        "type": "string",
+                        "description": "Sub-account UID"
+                      },
+                      "username": {
+                        "type": "string",
+                        "description": "Virtual email address"
+                      },
+                      "custodyChannel": {
+                        "type": "string",
+                        "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`osl` OSL"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "Account status\n\n`normal` Normal"
+                      },
+                      "note": {
+                        "type": "string",
+                        "description": "Note"
+                      },
+                      "createdTime": {
+                        "type": "string",
+                        "description": "Creation time, Unix millisecond timestamp"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#create-custody-sub-account"
+    },
+    {
+      "slug": "create-custody-sub-account-api-key",
+      "summary": "Create Custody Sub-account API Key",
+      "method": "post",
+      "description": "Rate limit: 1/sec/UID\n\nThe main account creates an API Key for a virtual sub-account in the custody sub-account group of the specified channel, used by the sub-account to call unified account APIs.\n\n- Permission values are still `uta_mgt` / `uta_trade`, and the signature method is the same as existing sub-account API Keys\n- Apart from the restrictions below, the behavior is the same as the existing Create Sub-account API Key API. Fireblocks only supports main account configuration and does not apply to this API\n\nUnified account management read and write permissions are required\n\nOnly the main account can call this API\n\nRestrictions:\n\n- Only supports creating API Keys for **virtual sub-accounts** in the custody sub-account group; creating for the custody management sub-account is not supported (the fund management API Key of the management sub-account is still created on the Web; calling returns an error)\n- The channel must be configured for this main account, a custody management sub-account must already exist for this channel and be bound to the custody platform\n- The maximum number of valid API Keys per sub-account is the same as the existing Create Sub-account API Key API\n\n<div style=\"background:#fffbeb;border-left:4px solid #f59e0b;padding:10px 14px;margin:12px 0;border-radius:4px;\"><b>Note:</b> <code>secretKey</code> is returned only once upon successful creation and is not stored by the system. Keep it safe; if lost, the key can only be revoked and recreated.</div>",
+      "operationId": "custodyCreateCustodySubApi",
+      "contentTypes": [
+        "application/json"
+      ],
+      "path": "/api/v3/user/create-custody-sub-api",
+      "deprecated": null,
+      "extensions": {
+        "x-sidebar-position": 6,
+        "x-slug": "Create Custody Sub Account Api Key",
+        "x-zudoku-playground-enabled": false
+      },
+      "servers": [
+        {
+          "url": "https://api.bitget.com",
+          "description": null
+        }
+      ],
+      "parameters": [],
+      "security": null,
+      "requestBody": {
+        "content": [
+          {
+            "mediaType": "application/json",
+            "encoding": [],
+            "examples": [],
+            "schema": {
+              "type": "object",
+              "required": [
+                "subUid",
+                "permissions",
+                "permissionType",
+                "passphrase"
+              ],
+              "properties": {
+                "subUid": {
+                  "type": "string",
+                  "description": "UID of the virtual sub-account in the custody sub-account group"
+                },
+                "permissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Permissions\n\n`uta_mgt` Unified account management\n\n`uta_trade` Unified account trading\n\nMultiple permissions are separated by commas"
+                },
+                "permissionType": {
+                  "type": "string",
+                  "description": "Permission type\n\n`read_only` Read-only\n\n`read_write` Read/Write"
+                },
+                "passphrase": {
+                  "type": "string",
+                  "description": "Passphrase\n\nSame rules as the existing Create Sub-account API Key API"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Note, no more than 50 characters"
+                }
+              }
+            }
+          }
+        ],
+        "description": null,
+        "required": true
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "links": null,
+          "description": "Successful response",
+          "content": [
+            {
+              "examples": [
+                {
+                  "name": "default",
+                  "description": null,
+                  "externalValue": null,
+                  "value": {
+                    "code": "00000",
+                    "msg": "success",
+                    "requestTime": 1761980000000,
+                    "data": {
+                      "subUid": "19845530",
+                      "custodyChannel": "copper",
+                      "apiKey": "***********************************",
+                      "secretKey": "*****************************************",
+                      "passphrase": "***************",
+                      "permissions": [
+                        "uta_trade"
+                      ],
+                      "permissionType": "read_write",
+                      "createdTime": "1761980000123"
+                    }
+                  },
+                  "summary": null
+                }
+              ],
+              "mediaType": "application/json",
+              "encoding": null,
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "examples": [
+                      "00000"
+                    ]
+                  },
+                  "msg": {
+                    "type": "string",
+                    "examples": [
+                      "success"
+                    ]
+                  },
+                  "requestTime": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "subUid": {
+                        "type": "string",
+                        "description": "Sub-account UID"
+                      },
+                      "custodyChannel": {
+                        "type": "string",
+                        "description": "Custody channel\n\n`copper` Copper\n\n`oasis` Oasis\n\n`sinohope` SINOHOPE\n\n`osl` OSL"
+                      },
+                      "apiKey": {
+                        "type": "string",
+                        "description": "API Key"
+                      },
+                      "secretKey": {
+                        "type": "string",
+                        "description": "Secret key\n\nReturned only once upon creation"
+                      },
+                      "passphrase": {
+                        "type": "string",
+                        "description": "Passphrase"
+                      },
+                      "permissions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Permission list"
+                      },
+                      "permissionType": {
+                        "type": "string",
+                        "description": "Permission type\n\n`read_only` Read-only\n\n`read_write` Read/Write"
+                      },
+                      "createdTime": {
+                        "type": "string",
+                        "description": "Creation time, Unix millisecond timestamp"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#create-custody-sub-account-api-key"
     },
     {
       "slug": "set-ratelimit-quota",
@@ -13660,7 +14781,7 @@
         {
           "name": "limit",
           "in": "query",
-          "description": "Number of entries per page<br/>Default: 10, range [1, 50]",
+          "description": "Number of entries per page<br/>Default: 10, range [1, 50]<br/>For the first page, the number of entries returned may be greater than the specified `limit`",
           "required": false,
           "schema": {
             "type": "string",
@@ -13677,6 +14798,19 @@
           "name": "pageNo",
           "in": "query",
           "description": "Page number",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "description": "Cursor<br/>Not required for the first page<br/>Required from the second page onward: pass the `orderId` of the last record from the previous page's response",
           "required": false,
           "schema": {
             "type": "string"
@@ -80889,6 +82023,157 @@
         }
       ],
       "official_source": "https://www.bitget.com/docs/catalog/institutional-loan/loan#get-transferred-quantity"
+    },
+    {
+      "slug": "get-max-transferable-quantity",
+      "summary": "Get Max Transferable Quantity",
+      "method": "get",
+      "description": "Rate limit: 3/sec/UID\n\nGet the maximum transferable quantity out of a UTA account in a risk unit. Only the parent account of the transfer-out account, or a UID within the risk unit, can call this endpoint.\n\nThe result only reflects the institutional loan limit. Transfers out of / into a custody sub-account may be subject to additional limits from the custody channel, which must be applied on top of this result.\n\n- Rate limit: 3/sec/UID\n\n- Permission: UTA mgt. (read)",
+      "operationId": "institutionalLoanGetMaxTransferable",
+      "contentTypes": [],
+      "path": "/api/v3/ins-loan/max-transferable",
+      "deprecated": null,
+      "extensions": {
+        "x-sidebar-position": 50,
+        "x-slug": "Get Max Transferable Quantity",
+        "x-zudoku-playground-enabled": false
+      },
+      "servers": [
+        {
+          "url": "https://api.bitget.com",
+          "description": null
+        }
+      ],
+      "parameters": [
+        {
+          "name": "fromUserId",
+          "in": "query",
+          "description": "Transfer-out UID\n\nRequired when called by the parent account; not required when called by a sub-account UID (only its own quantity can be queried)\n\nOnly supports querying the transfer-out quantity of UTA accounts within a risk unit",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "toUserId",
+          "in": "query",
+          "description": "Transfer-in UID",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "inAccountType",
+          "in": "query",
+          "description": "Transfer-in account type\n\n`spot` Funding account\n\n`uta` Unified account\n\n`p2p` OTC account",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        },
+        {
+          "name": "coin",
+          "in": "query",
+          "description": "Coin name, e.g. USDT",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "style": null,
+          "explode": null,
+          "allowReserved": null,
+          "examples": []
+        }
+      ],
+      "security": null,
+      "requestBody": {
+        "content": [],
+        "description": null,
+        "required": null
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "links": null,
+          "description": "Successful response",
+          "content": [
+            {
+              "examples": [
+                {
+                  "name": "default",
+                  "description": null,
+                  "externalValue": null,
+                  "value": {
+                    "code": "00000",
+                    "msg": "success",
+                    "requestTime": 1764662400000,
+                    "data": {
+                      "coin": "USDT",
+                      "maxTransfer": "15000000",
+                      "borrowMaxTransfer": "0"
+                    }
+                  },
+                  "summary": null
+                }
+              ],
+              "mediaType": "application/json",
+              "encoding": null,
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "examples": [
+                      "00000"
+                    ]
+                  },
+                  "msg": {
+                    "type": "string",
+                    "examples": [
+                      "success"
+                    ]
+                  },
+                  "requestTime": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "coin": {
+                        "type": "string",
+                        "description": "Coin name"
+                      },
+                      "maxTransfer": {
+                        "type": "string",
+                        "description": "Max transferable quantity (without UTA borrowing)\n\nWithin the same risk unit, from the loan group to a custody sub-account: institutional loan net-value transferable quantity"
+                      },
+                      "borrowMaxTransfer": {
+                        "type": "string",
+                        "description": "Max transferable quantity with UTA borrowing\n\nWithin the same risk unit, from the loan group to a custody sub-account: always `0` (borrowing transfer not supported)"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/institutional-loan/loan#get-max-transferable-quantity"
     },
     {
       "slug": "get-open-interest-oi",

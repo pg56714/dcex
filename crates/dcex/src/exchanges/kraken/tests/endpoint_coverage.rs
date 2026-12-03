@@ -1373,6 +1373,205 @@ fn history_csv_preserves_text_and_uses_futures_authentication() {
     assert!(head.to_ascii_lowercase().contains("authent:"));
 }
 
+#[test]
+fn display_name_balances_and_asset_class_open_orders_reach_the_wire() {
+    // Change log 2026-12-01: Balance takes assetVersion=1; OpenOrders documents aclass.
+    for (name, params, expected) in [
+        (
+            "get_spot_account_balance",
+            vec![("assetVersion", "1")],
+            "assetVersion=1",
+        ),
+        (
+            "get_spot_open_orders",
+            vec![("aclass", "tokenized_asset")],
+            "aclass=tokenized_asset",
+        ),
+    ] {
+        let (url, server) = serve_one(r#"{"error":[],"result":{}}"#, "{}");
+        let client = client_for(url);
+        crate::http::block_on(async move { client.private_request(name, pairs(&params)).await })
+            .expect(name);
+        let (_, body) = server.join().expect("server");
+        assert!(body.contains(expected), "{name}: {body}");
+    }
+    let client = client_for("http://127.0.0.1:9".to_string());
+    let error = crate::http::block_on(async move {
+        client
+            .private_request("get_spot_account_balance", pairs(&[("assetVersion", "2")]))
+            .await
+    })
+    .expect_err("assetVersion is 1 only");
+    assert!(
+        matches!(error, crate::DcexError::InvalidInput(_)),
+        "{error}"
+    );
+}
+
+#[test]
+fn partner_broker_and_trade_filters_reach_the_wire() {
+    // Change log 2026-05-07: AddOrderBatch takes `broker`; the Futures OpenAPI lists `broker`
+    // on batchorder and the boolean `includeMTFData` on the public trade history.
+    let orders = r#"[{"ordertype":"limit","type":"buy","volume":"1","price":"10"},{"ordertype":"limit","type":"sell","volume":"1","price":"20"}]"#;
+    let (url, server) = serve_one(r#"{"error":[],"result":{}}"#, "{}");
+    let client = client_for(url);
+    crate::http::block_on(async move {
+        client
+            .private_request(
+                "place_spot_batch_orders",
+                pairs(&[
+                    ("product_symbol", "BTC-USD-SPOT"),
+                    ("orders", orders),
+                    ("broker", "IIBAN-1"),
+                ]),
+            )
+            .await
+    })
+    .expect("spot batch");
+    let (_, body) = server.join().expect("server");
+    let body: serde_json::Value = serde_json::from_str(&body).expect("json body");
+    assert_eq!(body["broker"], "IIBAN-1");
+
+    let (url, server) = serve_one("{}", r#"{"result":"success"}"#);
+    let client = client_for(url);
+    let instruction = r#"[{"order":"cancel","order_id":"abc"}]"#;
+    crate::http::block_on(async move {
+        client
+            .private_request(
+                "manage_futures_batch_orders",
+                pairs(&[("orders", instruction), ("broker", "IIBAN-1")]),
+            )
+            .await
+    })
+    .expect("futures batch");
+    let (head, body) = server.join().expect("server");
+    assert!(
+        format!("{head}\n{body}").contains("broker=IIBAN-1"),
+        "{head}\n{body}"
+    );
+
+    let (url, server) = serve_one("{}", r#"{"result":"success","history":[]}"#);
+    let client = client_for(url);
+    crate::http::block_on(async move {
+        client
+            .public_request(
+                "get_futures_public_trades",
+                pairs(&[
+                    ("product_symbol", "BTC-USD-SWAP"),
+                    ("includeMTFData", "false"),
+                ]),
+            )
+            .await
+    })
+    .expect("trades");
+    let (head, _) = server.join().expect("server");
+    assert!(
+        head.lines()
+            .next()
+            .unwrap_or_default()
+            .contains("includeMTFData=false")
+    );
+
+    let client = client_for("http://127.0.0.1:9".to_string());
+    let error = crate::http::block_on(async move {
+        client
+            .public_request(
+                "get_futures_public_trades",
+                pairs(&[
+                    ("product_symbol", "BTC-USD-SWAP"),
+                    ("includeMTFData", "yes"),
+                ]),
+            )
+            .await
+    })
+    .expect_err("non-boolean includeMTFData");
+    assert!(
+        matches!(error, crate::DcexError::InvalidInput(_)),
+        "{error}"
+    );
+}
+
+#[test]
+fn leverage_preference_sends_the_documented_margin_mode() {
+    // Futures OpenAPI: maxLeverage with marginMode=cross caps a cross position; without
+    // marginMode the contract is isolated at maxLeverage; without maxLeverage it is plain cross.
+    #[allow(clippy::type_complexity)]
+    let cases: [(&str, Option<&str>, &[&str], &[&str]); 3] = [
+        (
+            "cross",
+            Some("3"),
+            &["marginMode=cross", "maxLeverage=3"],
+            &[],
+        ),
+        ("isolated", Some("3"), &["maxLeverage=3"], &["marginMode"]),
+        (
+            "cross",
+            None,
+            &["symbol=PF_XBTUSD"],
+            &["marginMode", "maxLeverage"],
+        ),
+    ];
+    for (mode, leverage, expected, unexpected) in cases {
+        let (url, server) = serve_one("{}", r#"{"result":"success"}"#);
+        let client = client_for(url);
+        let mut params = vec![("product_symbol", "BTC-USD-SWAP"), ("margin_mode", mode)];
+        if let Some(leverage) = leverage {
+            params.push(("maxLeverage", leverage));
+        }
+        let params = pairs(&params);
+        crate::http::block_on(async move {
+            client
+                .private_request("set_futures_leverage_preference", params)
+                .await
+        })
+        .expect("leverage preference");
+        let (head, _) = server.join().expect("server");
+        let line = head.lines().next().unwrap_or_default().to_string();
+        assert!(line.starts_with("PUT "), "{line}");
+        for part in expected {
+            assert!(line.contains(part), "{mode}: {line}");
+        }
+        for part in unexpected {
+            assert!(!line.contains(part), "{mode}: {line}");
+        }
+    }
+    let client = client_for("http://127.0.0.1:9".to_string());
+    let error = crate::http::block_on(async move {
+        client
+            .private_request(
+                "set_futures_leverage_preference",
+                pairs(&[
+                    ("product_symbol", "BTC-USD-SWAP"),
+                    ("margin_mode", "isolated"),
+                ]),
+            )
+            .await
+    })
+    .expect_err("isolated without maxLeverage");
+    assert!(
+        matches!(error, crate::DcexError::InvalidInput(_)),
+        "{error}"
+    );
+}
+
+#[test]
+fn closed_strategies_limit_follows_the_documented_range() {
+    // Docs: GetClosedStrategies `limit` is 1..=100.
+    for limit in ["0", "101"] {
+        let client = client_for("http://127.0.0.1:9".to_string());
+        let error = crate::http::block_on(async move {
+            client
+                .private_request("get_spot_closed_strategies", pairs(&[("limit", limit)]))
+                .await
+        })
+        .expect_err(limit);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{limit}: {error}"
+        );
+    }
+}
+
 #[tokio::test]
 async fn every_typed_wrapper_reaches_dispatch() {
     // The typed Rust methods must reach the same dispatch Python calls by name.

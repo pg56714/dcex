@@ -121,6 +121,33 @@ pub(super) fn schema_invalid(message: impl std::fmt::Display) -> DcexError {
     DcexError::InvalidInput(format!("Bitget: {message}"))
 }
 
+/// Rules every Bitget REST query shares, checked before any network call: positive integer
+/// `limit`, `pageSize` and `pageNum`, and `startTime` not after `endTime` when both are
+/// millisecond timestamps. The schema routes add each endpoint's maximum and time span on top.
+pub(super) fn validate_common(params: &[(String, String)]) -> Result<()> {
+    let get = |key: &str| {
+        params
+            .iter()
+            .find(|(candidate, _)| candidate == key)
+            .map(|(_, value)| value.as_str())
+    };
+    for key in ["limit", "pageSize", "pageNum"] {
+        if let Some(value) = get(key)
+            && !value.parse::<u64>().is_ok_and(|n| n > 0)
+        {
+            return Err(schema_invalid(format!("{key} must be a positive integer")));
+        }
+    }
+    if let (Some(Ok(start)), Some(Ok(end))) = (
+        get("startTime").map(str::parse::<u64>),
+        get("endTime").map(str::parse::<u64>),
+    ) && start > end
+    {
+        return Err(schema_invalid("startTime must not be after endTime"));
+    }
+    Ok(())
+}
+
 pub(super) fn schema_required<'a>(params: &'a BitgetParams, key: &str) -> Result<&'a str> {
     params
         .get(key)

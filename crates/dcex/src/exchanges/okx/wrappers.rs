@@ -419,6 +419,8 @@ mod business_methods {
             get_glp_c_hourly_instrument_assessment(begin_ts => "beginTs", end_ts => "endTs"),
             get_glp_c_hourly_assessment_summary(begin_ts => "beginTs", end_ts => "endTs"),
             get_travel_rule_locked_deposits(),
+            get_auto_earn_info(),
+            get_liquidity_booster_budget(),
             unlock_travel_rule_deposit(dep_id => "depId", questionnaire => "questionnaire"),
             mass_cancel_options_orders(inst_type => "instType", inst_family => "instFamily"),
             create_rfq_quote(rfq_id => "rfqId", quote_side => "quoteSide", legs => "legs"),

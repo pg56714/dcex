@@ -178,8 +178,9 @@ class MarketHTTP(HTTPManager):
         start_time: int | None = None,
         end_time: int | None = None,
         limit: int | None = None,
+        time_zone: int | None = None,
     ) -> dict:
-        """Get swap mark price kline data."""
+        """Get swap mark price kline data; time_zone is 0 (UTC, default) or 8 (UTC+8)."""
         return self._native_public(
             "get_mark_price_kline",
             self._native_params(
@@ -188,6 +189,7 @@ class MarketHTTP(HTTPManager):
                 startTime=start_time,
                 endTime=end_time,
                 limit=limit,
+                timeZone=time_zone,
             ),
         )
 

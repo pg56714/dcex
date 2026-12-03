@@ -68,6 +68,19 @@ class FinanceHTTP(HTTPManager):
             self._native_params(ccy=ccy, action=action, earnType=earnType),
         )
 
+    def get_auto_earn_info(
+        self, *, ccy: str | None = None, earnType: str | None = None
+    ) -> dict[str, Any]:
+        """
+        GET /api/v5/account/auto-earn-info: auto earn currencies with their APR and quota.
+
+        earnType is 0 (auto lend and staking, the default) or 1 (USDG earn). Source:
+        https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-auto-earn-info
+        """
+        return self._native_private(
+            "get_auto_earn_info", self._native_params(ccy=ccy, earnType=earnType)
+        )
+
     def get_staking_offers(
         self,
         productId: str | None = None,
@@ -225,11 +238,15 @@ class FinanceHTTP(HTTPManager):
         )
 
     def get_flexible_loan_max_loan(
-        self, borrowCcy: str, supCollateral: list[dict[str, Any]]
+        self,
+        borrowCcy: str,
+        supCollateral: list[dict[str, Any]],
+        ordId: str | None = None,
     ) -> dict[str, Any]:
+        """Estimate the maximum loan; ordId targets one loan order (default: the earliest)."""
         return self._native_private(
             "get_flexible_loan_max_loan",
-            self._native_params(borrowCcy=borrowCcy, supCollateral=supCollateral),
+            self._native_params(borrowCcy=borrowCcy, supCollateral=supCollateral, ordId=ordId),
         )
 
     def get_flexible_loan_max_collateral_redeem(

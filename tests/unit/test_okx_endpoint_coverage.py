@@ -1906,8 +1906,22 @@ CASES: tuple[Case, ...] = (
         "get_spread_books", "/api/v5/sprd/books", SPRD, depth="5", query={"sprdId": SPRD, "sz": "5"}
     ),
     pub("get_spread_ticker", "/api/v5/market/sprd-ticker", SPRD),
-    pub("get_spread_candles", "/api/v5/market/sprd-candles", SPRD, bar="1m"),
-    pub("get_spread_history_candles", "/api/v5/market/sprd-history-candles", SPRD, bar="1m"),
+    pub(
+        "get_spread_candles",
+        "/api/v5/market/sprd-candles",
+        SPRD,
+        bar="1m",
+        after="1700000100000",
+        query={"after": "1700000100000"},
+    ),
+    pub(
+        "get_spread_history_candles",
+        "/api/v5/market/sprd-history-candles",
+        SPRD,
+        bar="1m",
+        before="1700000000000",
+        query={"before": "1700000000000"},
+    ),
     pub("get_spread_public_trades", "/api/v5/sprd/public-trades", SPRD),
     # Trade.
     post(
@@ -2097,12 +2111,32 @@ CASES: tuple[Case, ...] = (
     post("cancel_spread_order", "/api/v5/sprd/cancel-order", order_id="1", body={"ordId": "1"}),
     post("cancel_all_spread_orders", "/api/v5/sprd/mass-cancel", SPRD),
     get("get_spread_order", "/api/v5/sprd/order", order_id="1", query={"ordId": "1"}),
-    get("get_spread_orders_pending", "/api/v5/sprd/orders-pending"),
-    get("get_spread_orders_history", "/api/v5/sprd/orders-history"),
+    get(
+        "get_spread_orders_pending",
+        "/api/v5/sprd/orders-pending",
+        ord_type="limit",
+        state="live",
+        end_id="9",
+        query={"ordType": "limit", "state": "live", "endId": "9"},
+    ),
+    get(
+        "get_spread_orders_history",
+        "/api/v5/sprd/orders-history",
+        begin="1700000000000",
+        end="1700000100000",
+        query={"begin": "1700000000000", "end": "1700000100000"},
+    ),
     post(
         "set_spread_cancel_all_after", "/api/v5/sprd/cancel-all-after", "10", body={"timeOut": "10"}
     ),
-    get("get_spread_trades", "/api/v5/sprd/trades"),
+    get(
+        "get_spread_trades",
+        "/api/v5/sprd/trades",
+        trade_id="t1",
+        ord_id="o1",
+        begin_id="b1",
+        query={"tradeId": "t1", "ordId": "o1", "beginId": "b1"},
+    ),
     # Trading account.
     get("get_account_instruments", "/api/v5/account/instruments", "SWAP"),
     get("get_account_balance", "/api/v5/account/balance", "BTC", query={"ccy": "BTC"}),
@@ -2263,6 +2297,8 @@ CASES: tuple[Case, ...] = (
         "/api/v5/finance/flexible-loan/max-loan",
         "USDT",
         [{"ccy": "BTC", "amt": "1"}],
+        "o1",
+        body={"ordId": "o1"},
     ),
     get(
         "get_flexible_loan_max_collateral_redeem",
@@ -2402,6 +2438,7 @@ def _drain(received: queue.Queue[dict[str, Any]]) -> None:
 
 def _assert_request(case: Case, request: dict[str, Any]) -> None:
     from tests.unit.wire_contracts import assert_wire_contract
+
     assert_wire_contract("okx", case.name, request)
     split = urlsplit(request["path"])
     assert request["method"] == case.method, case.name

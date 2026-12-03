@@ -217,24 +217,7 @@ impl BinanceClient {
 
 fn validate(endpoint: &Endpoint, p: &PublicParams) -> Result<()> {
     super::order_lists::validate(endpoint.path, p)?;
-    p.ensure_time_order("startTime", "endTime")?;
-    for key in ["limit", "size", "current", "page"] {
-        if p.u64(key)? == Some(0) {
-            return Err(invalid(format!("{key} must be positive")));
-        }
-    }
-    if let Some(value) = p.get("recvWindow")
-        && (!value
-            .parse::<f64>()
-            .is_ok_and(|n| n.is_finite() && n > 0.0 && n <= 60_000.0)
-            || value
-                .split_once('.')
-                .is_some_and(|(_, fraction)| fraction.len() > 3))
-    {
-        return Err(invalid(
-            "recvWindow must be at most 60000 milliseconds with up to three decimals",
-        ));
-    }
+    super::params::validate_common(p)?;
     if endpoint.name == "set_options_cancel_countdown" {
         let countdown = p
             .u64("countdownTime")?
@@ -300,6 +283,12 @@ fn validate(endpoint: &Endpoint, p: &PublicParams) -> Result<()> {
             && !(300..=86_400).contains(&duration)
         {
             return Err(invalid("futures TWAP duration must be 300..86400 seconds"));
+        }
+        // Spot VP: the order runs at most vpTimeLimit seconds (300..86400, default 86400).
+        if let Some(limit) = p.u64("vpTimeLimit")?
+            && !(300..=86_400).contains(&limit)
+        {
+            return Err(invalid("vpTimeLimit must be 300..86400 seconds"));
         }
         if p.get("positionSide")
             .is_some_and(|s| matches!(s, "LONG" | "SHORT"))
@@ -424,7 +413,7 @@ fn validate(endpoint: &Endpoint, p: &PublicParams) -> Result<()> {
         "/papi/v1/margin/marginInterestHistory"
         | "/papi/v1/margin/marginLoan"
         | "/papi/v1/margin/repayLoan" => Some(30),
-        "/sapi/v1/margin/capital-flow" => Some(7),
+        "/sapi/v1/margin/capital-flow" | "/sapi/v2/margin/capital-flow" => Some(7),
         _ => None,
     };
     if let (Some(days), Some(start), Some(end)) = (max_days, p.u64("startTime")?, p.u64("endTime")?)

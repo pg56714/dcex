@@ -402,5 +402,28 @@
     ],
     "bools": [],
     "schema": "{\"type\":\"object\",\"properties\":{\"depId\":{\"type\":\"string\"},\"questionnaire\":{\"type\":\"object\",\"properties\":{\"personType\":{\"type\":\"string\",\"enum\":[\"1\",\"2\"]},\"walletType\":{\"type\":\"string\",\"enum\":[\"exchange\",\"private\"]},\"exchId\":{\"type\":\"string\"},\"exchName\":{\"type\":\"string\"},\"origFirstName\":{\"type\":\"string\"},\"origLastName\":{\"type\":\"string\"},\"origCompanyName\":{\"type\":\"string\"},\"origCountry\":{\"type\":\"string\"},\"origGeoAddress\":{\"type\":\"string\"},\"origDob\":{\"type\":\"string\"},\"origPob\":{\"type\":\"string\"},\"origNationality\":{\"type\":\"string\"},\"brazilClassificationCode\":{\"type\":\"string\"}},\"required\":[\"personType\",\"walletType\"]}},\"required\":[\"depId\",\"questionnaire\"]}"
+  },
+  {
+    "name": "get_auto_earn_info",
+    "path": "/api/v5/account/auto-earn-info",
+    "post": false,
+    "public": false,
+    "keys": [
+      "ccy",
+      "earnType"
+    ],
+    "required": [],
+    "bools": [],
+    "schema": "{\"type\":\"object\",\"properties\":{\"ccy\":{\"type\":\"string\"},\"earnType\":{\"type\":\"string\",\"enum\":[\"0\",\"1\"]}},\"required\":[]}"
+  },
+  {
+    "name": "get_liquidity_booster_budget",
+    "path": "/api/v5/account/liquidity-booster-budget",
+    "post": false,
+    "public": false,
+    "keys": [],
+    "required": [],
+    "bools": [],
+    "schema": "{\"type\":\"object\",\"properties\":{},\"required\":[]}"
   }
 ]

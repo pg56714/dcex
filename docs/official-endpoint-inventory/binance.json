@@ -17667,6 +17667,11 @@
           "required": false
         },
         {
+          "name": "tokenized_asset_settle_wallet_type",
+          "type": "Optional[str]",
+          "required": false
+        },
+        {
           "name": "recv_window",
           "type": "Optional[int]",
           "required": false
@@ -17692,6 +17697,11 @@
         },
         {
           "name": "client_order_id",
+          "type": "Optional[str]",
+          "required": false
+        },
+        {
+          "name": "tokenized_asset_settle_wallet_type",
           "type": "Optional[str]",
           "required": false
         },
@@ -17941,6 +17951,11 @@
         {
           "name": "tokenize",
           "type": "Optional[bool]",
+          "required": false
+        },
+        {
+          "name": "tokenized_asset_settle_wallet_type",
+          "type": "Optional[str]",
           "required": false
         },
         {
@@ -23846,6 +23861,378 @@
       "channel": "order_report_stream",
       "title": "Order Report Stream",
       "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stocks-trading/api/ws-streams/user-streams#order-report-stream"
+    },
+    {
+      "method": "POST",
+      "path": "/dapi/v1/algoOrder",
+      "title": "New Algo Order (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#new-algo-order",
+      "parameters": [
+        {
+          "name": "algoType"
+        },
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "positionSide"
+        },
+        {
+          "name": "type"
+        },
+        {
+          "name": "timeInForce"
+        },
+        {
+          "name": "quantity"
+        },
+        {
+          "name": "price"
+        },
+        {
+          "name": "triggerPrice"
+        },
+        {
+          "name": "workingType"
+        },
+        {
+          "name": "priceMatch"
+        },
+        {
+          "name": "closePosition"
+        },
+        {
+          "name": "priceProtect"
+        },
+        {
+          "name": "reduceOnly"
+        },
+        {
+          "name": "activatePrice"
+        },
+        {
+          "name": "callbackRate"
+        },
+        {
+          "name": "clientAlgoId"
+        },
+        {
+          "name": "newOrderRespType"
+        },
+        {
+          "name": "selfTradePreventionMode"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/dapi/v1/algoOrder",
+      "title": "Cancel Algo Order (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#cancel-algo-order",
+      "parameters": [
+        {
+          "name": "algoId"
+        },
+        {
+          "name": "clientAlgoId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/dapi/v1/algoOrder",
+      "title": "Query Algo Order (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#query-algo-order",
+      "parameters": [
+        {
+          "name": "algoId"
+        },
+        {
+          "name": "clientAlgoId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/dapi/v1/algoOpenOrders",
+      "title": "Cancel All Algo Open Orders (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#cancel-all-algo-open-orders",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/dapi/v1/openAlgoOrders",
+      "title": "Current All Algo Open Orders (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#current-all-algo-open-orders",
+      "parameters": [
+        {
+          "name": "algoType"
+        },
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "algoId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/dapi/v1/allAlgoOrders",
+      "title": "Query All Algo Orders (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#query-all-algo-orders",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "algoId"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "WS",
+      "path": "/algoOrder.place",
+      "host": "derivatives_trading_coin_futures",
+      "channel": "new_algo_order",
+      "title": "New Algo Order (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#new-algo-order"
+    },
+    {
+      "method": "WS",
+      "path": "/algoOrder.cancel",
+      "host": "derivatives_trading_coin_futures",
+      "channel": "cancel_algo_order",
+      "title": "Cancel Algo Order (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#cancel-algo-order"
+    },
+    {
+      "method": "GET",
+      "path": "/papi/v1/cm/order/asyn",
+      "title": "Get Download Id For CM Futures Order History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-download-id-for-cm-futures-order-history",
+      "parameters": [
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/papi/v1/cm/order/asyn/id",
+      "title": "Get CM Futures Order Download Link By Id (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-cm-futures-order-download-link-by-id",
+      "parameters": [
+        {
+          "name": "downloadId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/papi/v1/cm/trade/asyn",
+      "title": "Get Download Id For CM Futures Trade History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-download-id-for-cm-futures-trade-history",
+      "parameters": [
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/papi/v1/cm/trade/asyn/id",
+      "title": "Get CM Futures Trade Download Link By Id (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-cm-futures-trade-download-link-by-id",
+      "parameters": [
+        {
+          "name": "downloadId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/papi/v1/cm/income/asyn",
+      "title": "Get Download Id For CM Futures Transaction History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-download-id-for-cm-futures-transaction-history",
+      "parameters": [
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/papi/v1/cm/income/asyn/id",
+      "title": "Get CM Futures Transaction Download Link By Id (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-cm-futures-transaction-download-link-by-id",
+      "parameters": [
+        {
+          "name": "downloadId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/corp-action/history",
+      "title": "Corporate Action Records (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stocks-trading/api/rest-api/tokenized#corporate-action-records",
+      "parameters": [
+        {
+          "name": "limit"
+        },
+        {
+          "name": "lastTime"
+        },
+        {
+          "name": "lastId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/bstocks/corp-action/history",
+      "title": "Bstocks Corporate Action Records (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stocks-trading/api/rest-api/tokenized#bstocks-corporate-action-records",
+      "parameters": [
+        {
+          "name": "limit"
+        },
+        {
+          "name": "lastTime"
+        },
+        {
+          "name": "lastId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/algo/spot/newOrderVp",
+      "title": "Volume Participation (VP) New Order (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-algo-trading/api/rest-api/spot-algo#volume-participation",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "quantity"
+        },
+        {
+          "name": "urgency"
+        },
+        {
+          "name": "clientAlgoId"
+        },
+        {
+          "name": "vpTimeLimit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v2/margin/capital-flow",
+      "title": "Query Cross Isolated Margin Capital Flow V2 (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/account#query-cross-isolated-margin-capital-flow-v2",
+      "parameters": [
+        {
+          "name": "asset"
+        },
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "type"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "fromId"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
     }
   ],
   "reviewed": "2026-09-28"

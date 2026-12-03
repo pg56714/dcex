@@ -279,7 +279,8 @@
       "pendingPegOffsetType",
       "pendingPegOffsetValue",
       "recvWindow",
-      "product_symbol"
+      "product_symbol",
+      "workingQuoteNotionalLimit"
     ],
     "fields": [
       {
@@ -507,6 +508,12 @@
         "kind": "d",
         "required": false,
         "choices": []
+      },
+      {
+        "key": "workingQuoteNotionalLimit",
+        "kind": "d",
+        "required": false,
+        "choices": []
       }
     ],
     "input_schema": {
@@ -655,6 +662,10 @@
         "pendingStrategyType": {
           "type": "integer",
           "description": "For place spot opo, selects the strategy category of the pending leg rather than specifying its price or quantity."
+        },
+        "workingQuoteNotionalLimit": {
+          "type": "string",
+          "format": "decimal"
         }
       }
     }
@@ -2084,6 +2095,84 @@
         "duration": {
           "type": "integer",
           "description": "For algo time weighted average price spot algo, specifies a scheduling duration or timestamp in the endpoint time unit."
+        }
+      }
+    }
+  },
+  {
+    "name": "algo_volume_participation_spot_algo",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/algo/spot/newOrderVp",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "symbol",
+      "side",
+      "quantity",
+      "urgency",
+      "clientAlgoId",
+      "vpTimeLimit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "side",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      {
+        "key": "quantity",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "urgency",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "LOW",
+          "MEDIUM",
+          "HIGH"
+        ]
+      },
+      {
+        "key": "clientAlgoId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "vpTimeLimit",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": "string",
+          "format": "decimal"
         }
       }
     }

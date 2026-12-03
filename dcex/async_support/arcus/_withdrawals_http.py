@@ -47,13 +47,21 @@ class ClientWithdrawalsHTTP(BaseHTTPManager):
         )
 
     async def create_withdrawal(
-        self, *, ethereum_address: str, amount: str, nonce: str, account_index: int | None = None
+        self,
+        *,
+        ethereum_address: str,
+        amount: str,
+        nonce: str,
+        account_index: int | None = None,
+        spot_asset_id: int | None = None,
     ) -> Any:  # noqa: ANN401
         """
         POST /v1/withdraw.
 
         API withdrawals have no second confirmation; they execute on submit. Amount is an integer
-        quantum string. USDG only; the API key must carry operator-provisioned withdraw permission.
+        quantum string: USDG quote quantums by default, or with spot_asset_id > 0 (from
+        GET /v1/spotAssets) that asset's base quantums. The API key must carry the
+        operator-provisioned withdraw permission.
         Source: https://docs.arcus.xyz/api-reference/exchange/submit-withdrawal
         """
         return await self.private_request(
@@ -63,5 +71,6 @@ class ClientWithdrawalsHTTP(BaseHTTPManager):
                 "accountIndex": account_index,
                 "amount": amount,
                 "nonce": nonce,
+                "spotAssetId": spot_asset_id,
             },
         )

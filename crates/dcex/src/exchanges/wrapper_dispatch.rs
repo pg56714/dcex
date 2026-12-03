@@ -209,10 +209,7 @@ where
         {
             let lower = message.to_ascii_lowercase();
             let unknown_method = lower.starts_with("unsupported") && lower.contains(" method");
-            let rejected_key = wrapper
-                .keys
-                .iter()
-                .any(|key| lower.contains("unsupported") && message.ends_with(&format!(": {key}")));
+            let rejected_key = wrapper.keys.iter().any(|key| rejects_key(&message, key));
             if unknown_method || rejected_key {
                 let side = if wrapper.public { "public" } else { "private" };
                 failures.push(format!("{side} {}: {message}", wrapper.name));
@@ -267,20 +264,39 @@ where
             .iter()
             .map(|key| (key.clone(), placeholder(key)))
             .collect();
-        if let Err(DcexError::InvalidInput(message) | DcexError::Runtime(message)) =
-            call(name, side == "public", params).await
-        {
-            let lower = message.to_ascii_lowercase();
-            if lower.contains("unsupported")
-                && keys
-                    .iter()
-                    .any(|key| message.ends_with(&format!(": {key}")))
+        let message = match call(name, side == "public", params).await {
+            Err(DcexError::InvalidInput(message) | DcexError::Runtime(message)) => message,
+            _ => continue,
+        };
+        if keys.iter().any(|key| rejects_key(&message, key)) {
+            rejected.push(format!("{entry}: {message}"));
+            continue;
+        }
+        // Another check (a required field, mutually exclusive placeholders) can answer before
+        // the key check does; send each key alone so a rejected key cannot hide behind it.
+        for key in &keys {
+            if let Err(DcexError::InvalidInput(message) | DcexError::Runtime(message)) = call(
+                name,
+                side == "public",
+                vec![(key.clone(), placeholder(key))],
+            )
+            .await
+                && rejects_key(&message, key)
             {
                 rejected.push(format!("{entry}: {message}"));
             }
         }
     }
     rejected
+}
+
+/// Whether `message` is a dispatch rejecting `key` as undocumented: "unsupported ... : key",
+/// "unknown ... : key", or the schema catalogs' "key: unknown parameter".
+fn rejects_key(message: &str, key: &str) -> bool {
+    let lower = message.to_ascii_lowercase();
+    (lower.contains("unsupported") || lower.contains("unknown"))
+        && (message.ends_with(&format!(": {key}"))
+            || message.starts_with(&format!("{key}: unknown")))
 }
 
 /// Hand-written methods returning `ExchangeMethodRequest` (outside the wrapper macro)

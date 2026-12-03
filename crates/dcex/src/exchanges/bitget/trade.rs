@@ -380,16 +380,31 @@ impl BitgetClient {
                         "product_symbol",
                         "symbol",
                         "productType",
+                        "marginMode",
                     ],
                     false,
                 )?;
-                params.required("category")?;
+                let category = params.required("category")?;
                 require_uta_symbol(params)?;
+                // Strategy docs: marginMode is crossed (default) or isolated, for futures only.
+                if let Some(mode) = params.get("marginMode") {
+                    if !matches!(mode, "crossed" | "isolated") {
+                        return Err(crate::DcexError::InvalidInput(
+                            "marginMode must be crossed or isolated".into(),
+                        ));
+                    }
+                    if matches!(category.to_ascii_uppercase().as_str(), "SPOT" | "MARGIN") {
+                        return Err(crate::DcexError::InvalidInput(
+                            "marginMode applies to futures strategy orders only".into(),
+                        ));
+                    }
+                }
                 let mut body = params.body(&[
                     "category",
                     "clientOid",
                     "type",
                     "tpslMode",
+                    "marginMode",
                     "qty",
                     "side",
                     "posSide",

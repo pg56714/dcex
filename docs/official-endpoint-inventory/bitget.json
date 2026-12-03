@@ -2362,12 +2362,60 @@
       "official_source": "https://www.bitget.com/docs/catalog/classic-tax-tax-records/classic-tax#p2p-transaction-records"
     },
     {
+      "summary": "Get Custody Binding Info",
+      "slug": "get-custody-binding-info",
+      "method": "GET",
+      "operationId": "custodyGetBindingInfo",
+      "path": "/api/v3/custody/binding-info",
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-custody-binding-info"
+    },
+    {
       "summary": "Earn Account",
       "slug": "earn-account-assets",
       "method": "GET",
       "operationId": "classicEarnAccountGetAssets",
       "path": "/api/v2/earn/account/assets",
       "official_source": "https://www.bitget.com/docs/catalog/earn-classic-account/classic-earn-account#earn-account-assets"
+    },
+    {
+      "summary": "Get Delegated Deposit/Withdrawal Records",
+      "slug": "get-delegated-records",
+      "method": "GET",
+      "operationId": "custodyGetDelegatedRecords",
+      "path": "/api/v3/custody/delegated-records",
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-delegated-records"
+    },
+    {
+      "summary": "Get Settlement Records",
+      "slug": "get-settlement-records",
+      "method": "GET",
+      "operationId": "custodyGetSettlementRecords",
+      "path": "/api/v3/custody/settlement-records",
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-settlement-records"
+    },
+    {
+      "summary": "Get Mapped and Collateral Assets",
+      "slug": "get-custody-assets",
+      "method": "GET",
+      "operationId": "custodyGetAssets",
+      "path": "/api/v3/custody/assets",
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-custody-assets"
+    },
+    {
+      "summary": "Create Custody Sub-account",
+      "slug": "create-custody-sub-account",
+      "method": "POST",
+      "operationId": "custodyCreateCustodySub",
+      "path": "/api/v3/user/create-custody-sub",
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#create-custody-sub-account"
+    },
+    {
+      "summary": "Create Custody Sub-account API Key",
+      "slug": "create-custody-sub-account-api-key",
+      "method": "POST",
+      "operationId": "custodyCreateCustodySubApi",
+      "path": "/api/v3/user/create-custody-sub-api",
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#create-custody-sub-account-api-key"
     },
     {
       "summary": "Get Elite Product",
@@ -3808,6 +3856,14 @@
       "operationId": "institutionalLoanGetTransferredQuantity",
       "path": "/api/v3/ins-loan/transfered",
       "official_source": "https://www.bitget.com/docs/catalog/institutional-loan/loan#get-transferred-quantity"
+    },
+    {
+      "summary": "Get Max Transferable Quantity",
+      "slug": "get-max-transferable-quantity",
+      "method": "GET",
+      "operationId": "institutionalLoanGetMaxTransferable",
+      "path": "/api/v3/ins-loan/max-transferable",
+      "official_source": "https://www.bitget.com/docs/catalog/institutional-loan/loan#get-max-transferable-quantity"
     },
     {
       "summary": "Get RateLimit Quota",

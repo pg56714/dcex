@@ -83,9 +83,10 @@ class PrivateClient(AsyncWebSocketMixin):
     Async Binance private user data WebSocket client.
 
     profile selects the stream: futures (default), coin_futures, options, portfolio_margin,
-    margin (the V2 margin stream: account, balance and order updates, marginLevelChange and
-    liabilityChange) or margin_risk (the V1 margin risk stream, for accounts Binance has not
-    migrated yet; migrated accounts get -3086 from its listen key).
+    margin (the V2 margin stream: account, balance and order updates for cross and isolated
+    margin, plus the cross-margin-only marginLevelChange and liabilityChange; isolated margin
+    needs no listen key of its own) or margin_risk (the V1 margin risk stream, for accounts
+    Binance has not migrated yet; migrated accounts get -3086 from its listen key).
     """
 
     def __init__(
@@ -717,6 +718,14 @@ class CoinFuturesApiClient(ApiClient):
     async def get_order(self, params: dict[str, Any] | None = None) -> int:
         """Send ``order.status``; return the request ID and read the result with ``recv``."""
         return await self.request("order.status", params)
+
+    async def place_algo_order(self, params: dict[str, Any] | None = None) -> int:
+        """Send ``algoOrder.place``; return the request ID and read the result with ``recv``."""
+        return await self.request("algoOrder.place", params)
+
+    async def cancel_algo_order(self, params: dict[str, Any] | None = None) -> int:
+        """Send ``algoOrder.cancel``; return the request ID and read the result with ``recv``."""
+        return await self.request("algoOrder.cancel", params)
 
     async def get_account(self, params: dict[str, Any] | None = None) -> int:
         """Send ``account.status``; return the request ID and read the result with ``recv``."""

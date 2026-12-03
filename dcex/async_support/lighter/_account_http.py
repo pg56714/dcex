@@ -60,6 +60,55 @@ class AccountHTTP(AccountHTTPWithdrawalsHTTP, AccountHTTPTransfersHTTP, HTTPMana
             self._native_params(**locals()),
         )
 
+    async def get_notification_history(
+        self,
+        account_index: int | None = None,
+        kind: list[str] | str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Get an account's notifications (read and unread), newest first.
+
+        GET /api/v1/notification/history. kind takes liquidation, deleverage, announcement,
+        cash_flow or price_alert (several allowed); limit is 1..100 (default 20); read-only
+        auth tokens work. Source:
+        https://docs.lighter.xyz/api/notifications/notification_history
+
+        """
+        return await self._native_private(
+            "get_notification_history",
+            self._native_params(
+                account_index=account_index,
+                kind=kind if kind is None or isinstance(kind, str) else ",".join(kind),
+                cursor=cursor,
+                limit=limit,
+                authorization=authorization,
+            ),
+        )
+
+    async def get_account_order_fills(
+        self,
+        market_id: int,
+        between_timestamps: str,
+        limit: int,
+        account_index: int | None = None,
+        cursor: str | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Retrieve an account's fills in one market and time range, newest first.
+
+        GET /api/v1/accountOrderFills. between_timestamps is "start-end" in Unix seconds
+        (start before end); limit (1..1000) pages the filled orders. Source:
+        https://docs.lighter.xyz/api/orders/accountorderfills
+
+        """
+        return await self._native_private(
+            "get_account_order_fills", self._native_params(**locals())
+        )
+
     async def get_account_orders(
         self,
         client_order_indexes: str,

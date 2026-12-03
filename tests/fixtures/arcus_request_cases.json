@@ -206,6 +206,42 @@
     "signed": true
   },
   {
+    "method": "create_withdrawal",
+    "kwargs": {
+      "ethereum_address": "0x4444444444444444444444444444444444444444",
+      "account_index": 0,
+      "amount": "70000000",
+      "nonce": "1730000000000000001",
+      "spot_asset_id": 1
+    },
+    "http_method": "POST",
+    "path": "/v1/withdraw",
+    "query": {},
+    "body": {
+      "ethereumAddress": "0x4444444444444444444444444444444444444444",
+      "accountIndex": 0,
+      "amount": "70000000",
+      "nonce": "1730000000000000001",
+      "spotAssetId": 1
+    },
+    "signed": true
+  },
+  {
+    "method": "get_referees",
+    "kwargs": {
+      "address": "0x4444444444444444444444444444444444444444",
+      "parent": "0x5555555555555555555555555555555555555555"
+    },
+    "http_method": "GET",
+    "path": "/v1/affiliate/referees",
+    "query": {
+      "address": "0x4444444444444444444444444444444444444444",
+      "parent": "0x5555555555555555555555555555555555555555"
+    },
+    "body": null,
+    "signed": true
+  },
+  {
     "method": "get_referral_code",
     "kwargs": {
       "address": "0x4444444444444444444444444444444444444444"

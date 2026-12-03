@@ -433,20 +433,27 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         )
 
     async def acknowledge_notification(
-        self, *, notif_id: str, account_index: int, authorization: str | None = None
+        self,
+        *,
+        account_index: int,
+        notif_id: str | None = None,
+        ack_all: bool | None = None,
+        authorization: str | None = None,
     ) -> dict[str, Any] | list[Any]:
         """
+        Acknowledge one notification (notif_id) or every one (ack_all=True).
 
-        POST /api/v1/notification/ack.
-
-        Source:
-        https://github.com/elliottech/lighter-python/blob/main/lighter/api/notification_api.py
+        POST /api/v1/notification/ack. Source:
+        https://docs.lighter.xyz/api/notifications/notification_ack
 
         """
         return await self._native_private(
             "acknowledge_notification",
             self._native_params(
-                notif_id=notif_id, account_index=account_index, authorization=authorization
+                notif_id=notif_id,
+                account_index=account_index,
+                ack_all=ack_all,
+                authorization=authorization,
             ),
         )
 
@@ -660,6 +667,126 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
     ) -> dict[str, Any] | list[Any]:
         """Submit caller-signed JSON. Lease amounts use raw LIT units (1 LIT = 100000000)."""
         return await self._native_private("submit_lit_lease", self._native_params(**locals()))
+
+    async def buy_volume_quota(
+        self,
+        *,
+        quota: int,
+        tx_info: str | None = None,
+        tx_hash: str | None = None,
+        destination_l1_address: str | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Buy volume quota with USDC, or claim a pending purchase.
+
+        POST /api/v1/buyVolumeQuota. Pass exactly one of tx_info (a signed L2Transfer of
+        quota x 500 USDC base units to the volume quota payment account) or tx_hash (from a
+        status=pending answer). quota is at most 15,000,000 per request. Source:
+        https://docs.lighter.xyz/api/account/buyvolumequota
+
+        """
+        return await self._native_private("buy_volume_quota", self._native_params(**locals()))
+
+    async def create_binary_options_event(
+        self,
+        *,
+        account_index: int,
+        title: str,
+        start_at: int,
+        end_at: int,
+        description: str | None = None,
+        tag: str | None = None,
+        event_kind: str | None = None,
+        recurrence_period_seconds: int | None = None,
+        metadata: dict[str, Any] | str | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Create a binary options event as a slot operator (Lighter only).
+
+        POST /api/v1/event/create. title is 1..100 characters, description up to 500, tag up
+        to 100 (required for recurrent events); event_kind is one_off or recurrent with
+        recurrence_period_seconds 0 or positive; start_at < end_at in Unix ms (the observed
+        period, not the trading window); metadata is a JSON object of at most 16 KiB.
+        Sources: https://docs.lighter.xyz/api/binary-options/event-create and
+        https://docs.lighter.xyz/developers/binary-options/deploy-events
+
+        """
+        return await self._native_private(
+            "create_binary_options_event",
+            self._native_params(
+                account_index=account_index,
+                title=title,
+                description=description,
+                tag=tag,
+                event_kind=event_kind,
+                recurrence_period_seconds=recurrence_period_seconds,
+                start_at=start_at,
+                end_at=end_at,
+                metadata=None if metadata is None else _json_text(metadata),
+                authorization=authorization,
+            ),
+        )
+
+    async def update_binary_options_event(
+        self,
+        *,
+        event_id: int,
+        account_index: int,
+        title: str,
+        start_at: int,
+        end_at: int,
+        description: str | None = None,
+        tag: str | None = None,
+        event_kind: str | None = None,
+        recurrence_period_seconds: int | None = None,
+        metadata: dict[str, Any] | str | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Replace every detail of a binary options event (Lighter only).
+
+        POST /api/v1/event/update takes the event/create fields plus event_id; send the full
+        metadata, not a patch. Refused while an attached market is in its trading window.
+        Source: https://docs.lighter.xyz/api/binary-options/event-update
+
+        """
+        return await self._native_private(
+            "update_binary_options_event",
+            self._native_params(
+                event_id=event_id,
+                account_index=account_index,
+                title=title,
+                description=description,
+                tag=tag,
+                event_kind=event_kind,
+                recurrence_period_seconds=recurrence_period_seconds,
+                start_at=start_at,
+                end_at=end_at,
+                metadata=None if metadata is None else _json_text(metadata),
+                authorization=authorization,
+            ),
+        )
+
+    async def register_binary_options_event_order_book(
+        self,
+        *,
+        account_index: int,
+        event_id: int,
+        market_index: int,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Attach a binary options market (market_index) to an event (Lighter only).
+
+        POST /api/v1/event/registerOrderBook. The account must be the event creator and the
+        market's operator. Source: https://docs.lighter.xyz/api/binary-options/event-registerorderbook
+
+        """
+        return await self._native_private(
+            "register_binary_options_event_order_book", self._native_params(**locals())
+        )
 
     async def export_historical_trades(
         self, *, l1_address: str, date: str, authorization: str | None = None

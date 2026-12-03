@@ -15,6 +15,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_market_sessions(),
         get_market_holidays(),
         get_stock_indicative_quote(symbol => "symbol", side => "side", quantity => "quantity"),
+        get_stock_corporate_action_schedule(),
         get_securities(),
         get_rfq_constraints(product_symbol => "product_symbol", session_name => "sessionName"),
         get_mark_prices(),

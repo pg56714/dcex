@@ -58,6 +58,9 @@ impl BitgetClient {
             }
         }
         p.ensure_allowed(&allowed, false)?;
+        // POST bodies skip the query check in `request`, so apply the shared rules here.
+        crate::exchanges::bitget::params::validate_common(&p.only(&allowed))?;
+        documented_rules(name, p)?;
         let mut query = Vec::new();
         let mut body = Map::new();
         for field in &endpoint.fields {
@@ -102,6 +105,63 @@ impl BitgetClient {
     }
 }
 
+/// Rules a catalog operation's docs state in prose, which its field schemas cannot carry.
+fn documented_rules(name: &str, p: &BitgetParams) -> Result<()> {
+    let one_of = |key: &str, values: &[&str]| match p.get(key) {
+        Some(value) if !values.contains(&value) => Err(invalid(format!(
+            "{key} must be one of {}",
+            values.join(", ")
+        ))),
+        _ => Ok(()),
+    };
+    if name == "institutional_loan_get_max_transferable" {
+        one_of("inAccountType", &["spot", "uta", "p2p"])?;
+    }
+    if !name.starts_with("custody_") {
+        return Ok(());
+    }
+    // Custody (2026-12-02): virtual sub-accounts cannot be created on Fireblocks.
+    if name == "custody_create_custody_sub" {
+        one_of("custodyChannel", &["copper", "oasis", "sinohope", "osl"])?;
+        let username = p.get("username").unwrap_or_default();
+        if username.len() > 20 || !username.bytes().all(|b| b.is_ascii_lowercase()) {
+            return Err(invalid("username must contain 1..20 lowercase letters"));
+        }
+    } else {
+        one_of(
+            "custodyChannel",
+            &["copper", "oasis", "sinohope", "fireblocks", "osl"],
+        )?;
+    }
+    one_of("type", &["in", "out"])?;
+    one_of("permissionType", &["read_only", "read_write"])?;
+    let max = if name == "custody_get_settlement_records" {
+        20
+    } else {
+        100
+    };
+    if p.get("limit")
+        .and_then(|value| value.parse::<u64>().ok())
+        .is_some_and(|limit| limit > max)
+    {
+        return Err(invalid(format!("limit must be at most {max}")));
+    }
+    if p.get("startTime").is_some() != p.get("endTime").is_some() {
+        return Err(invalid("startTime and endTime go together"));
+    }
+    if p.get("note").is_some_and(|note| note.chars().count() > 50) {
+        return Err(invalid("note must not exceed 50 characters"));
+    }
+    if let Some(value) = p.get("passphrase") {
+        super::validate_passphrase(value)?;
+    }
+    if let Some(value) = p.get("permissions") {
+        let value: Value = serde_json::from_str(value).map_err(|_| invalid("invalid list JSON"))?;
+        super::validate_string_list(&value, "permissions", 2, &["uta_mgt", "uta_trade"])?;
+    }
+    Ok(())
+}
+
 fn load_schemas() -> Vec<Endpoint> {
     [
         include_str!("../schemas/broker.json"),
@@ -118,6 +178,7 @@ fn load_schemas() -> Vec<Endpoint> {
         include_str!("../schemas/affiliate.json"),
         include_str!("../schemas/earn.json"),
         include_str!("../schemas/stp.json"),
+        include_str!("../schemas/custody.json"),
     ]
     .into_iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Endpoint>>(raw).expect("checked endpoint schemas"))

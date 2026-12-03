@@ -114,6 +114,7 @@ impl BybitClient {
         body: Option<Vec<u8>>,
         signed: bool,
     ) -> Result<ValidatedResponse> {
+        super::params::validate_common(&params)?;
         let response = self.request_raw(method, path, params, body, signed).await?;
         let data = validate_response(&response)?;
         Ok(ValidatedResponse {

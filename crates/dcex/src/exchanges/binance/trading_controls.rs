@@ -16,6 +16,9 @@ crate::exchanges::impl_exchange_method_wrappers! {
         cancel_coin_futures_algo_order(fields => "fields"),
         /// Query a COIN-M algo order using caller-provided exchange fields; not verified live.
         get_coin_futures_algo_order(fields => "fields"),
+        cancel_all_coin_futures_algo_open_orders(fields => "fields"),
+        get_coin_futures_open_algo_orders(),
+        get_all_coin_futures_algo_orders(fields => "fields"),
         create_coin_futures_listen_key(),
         keep_alive_coin_futures_listen_key(),
         close_coin_futures_listen_key(),
@@ -59,29 +62,78 @@ impl BinanceClient {
         name: &str,
         params: &PublicParams,
     ) -> Result<Option<ValidatedResponse>> {
-        if matches!(
-            name,
-            "place_coin_futures_algo_order"
-                | "cancel_coin_futures_algo_order"
-                | "get_coin_futures_algo_order"
-        ) {
+        if let Some((verb, path, allowed, required)) = coin_algo_route(name) {
             params.ensure_allowed(&["fields"])?;
-            let fields: serde_json::Map<String, serde_json::Value> =
-                serde_json::from_str(params.required("fields")?)
-                    .map_err(|e| DcexError::InvalidInput(e.to_string()))?;
+            let fields: serde_json::Map<String, serde_json::Value> = match params.get("fields") {
+                Some(raw) => {
+                    serde_json::from_str(raw).map_err(|e| DcexError::InvalidInput(e.to_string()))?
+                }
+                None => serde_json::Map::new(),
+            };
             crate::exchanges::input_contracts::validate(
                 &serde_json::Value::Object(fields.clone()),
                 &crate::exchanges::input_contracts::endpoint("binance", name, false)["properties"]
                     ["fields"],
                 "fields",
             )?;
-            if fields.is_empty()
-                || fields
-                    .keys()
-                    .any(|key| matches!(key.as_str(), "timestamp" | "signature" | "apiKey"))
+            if fields
+                .keys()
+                .any(|key| matches!(key.as_str(), "timestamp" | "signature" | "apiKey"))
             {
                 return Err(DcexError::InvalidInput(
-                    "provide nonempty algo fields without authentication fields".into(),
+                    "provide algo fields without authentication fields".into(),
+                ));
+            }
+            if let Some(key) = fields.keys().find(|key| !allowed.contains(&key.as_str())) {
+                return Err(DcexError::InvalidInput(format!(
+                    "unsupported COIN-M algo field: {key}"
+                )));
+            }
+            if let Some(key) = required.iter().find(|key| !fields.contains_key(**key)) {
+                return Err(DcexError::InvalidInput(format!(
+                    "COIN-M algo field {key} is required"
+                )));
+            }
+            if matches!(
+                name,
+                "cancel_coin_futures_algo_order" | "get_coin_futures_algo_order"
+            ) && !fields.contains_key("algoId")
+                && !fields.contains_key("clientAlgoId")
+            {
+                return Err(DcexError::InvalidInput(
+                    "send algoId or clientAlgoId".into(),
+                ));
+            }
+            let text = |key: &str| fields.get(key).and_then(serde_json::Value::as_str);
+            if fields.contains_key("algoType") && text("algoType") != Some("CONDITIONAL") {
+                return Err(DcexError::InvalidInput(
+                    "COIN-M algoType must be CONDITIONAL".into(),
+                ));
+            }
+            if name == "place_coin_futures_algo_order"
+                && !matches!(
+                    text("type"),
+                    Some(
+                        "STOP"
+                            | "TAKE_PROFIT"
+                            | "STOP_MARKET"
+                            | "TAKE_PROFIT_MARKET"
+                            | "TRAILING_STOP_MARKET"
+                    )
+                )
+            {
+                return Err(DcexError::InvalidInput(
+                    "COIN-M algo orders are STOP, TAKE_PROFIT, STOP_MARKET, TAKE_PROFIT_MARKET or TRAILING_STOP_MARKET".into(),
+                ));
+            }
+            if let Some(limit) = fields.get("limit")
+                && !limit
+                    .as_u64()
+                    .or_else(|| limit.as_str().and_then(|v| v.parse().ok()))
+                    .is_some_and(|v| (1..=1000).contains(&v))
+            {
+                return Err(DcexError::InvalidInput(
+                    "COIN-M algo order limit is 1 to 1000".into(),
                 ));
             }
             if let Some(symbol) = fields.get("symbol") {
@@ -103,19 +155,8 @@ impl BinanceClient {
                     Ok((key, value))
                 })
                 .collect::<Result<Vec<_>>>()?;
-            let verb = match name {
-                "place_coin_futures_algo_order" => HttpMethod::Post,
-                "cancel_coin_futures_algo_order" => HttpMethod::Delete,
-                _ => HttpMethod::Get,
-            };
             return self
-                .request(
-                    verb,
-                    BinanceMarket::CoinFutures,
-                    "/dapi/v1/algoOrder",
-                    pairs,
-                    true,
-                )
+                .request(verb, BinanceMarket::CoinFutures, path, pairs, true)
                 .await
                 .map(Some);
         }
@@ -168,6 +209,7 @@ impl BinanceClient {
                     "timeInForce",
                     "quantity",
                     "quoteOrderQty",
+                    "quoteNotionalLimit",
                     "price",
                     "cancelNewClientOrderId",
                     "cancelOrigClientOrderId",
@@ -635,6 +677,7 @@ fn positive(params: &PublicParams, key: &str) -> Result<()> {
 }
 
 fn validate_cancel_replace(params: &PublicParams) -> Result<()> {
+    super::trade::validate_quote_notional_limits(&params.0)?;
     require_identifier(params, "cancelOrderId", "cancelOrigClientOrderId")?;
     params.u64("cancelOrderId")?;
     params.optional_one_of("side", &["BUY", "SELL"])?;
@@ -727,4 +770,76 @@ fn validate_cancel_replace(params: &PublicParams) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+/// Fields of a COIN-M algo (conditional) order route, from the official COIN-M REST schema
+/// (change log 2026-11-27): verb, path, allowed fields and required fields.
+#[allow(clippy::type_complexity)]
+fn coin_algo_route(
+    name: &str,
+) -> Option<(
+    HttpMethod,
+    &'static str,
+    &'static [&'static str],
+    &'static [&'static str],
+)> {
+    const ORDER: &str = "/dapi/v1/algoOrder";
+    const IDENTIFIERS: &[&str] = &["algoId", "clientAlgoId", "recvWindow"];
+    Some(match name {
+        "place_coin_futures_algo_order" => (
+            HttpMethod::Post,
+            ORDER,
+            &[
+                "algoType",
+                "symbol",
+                "side",
+                "positionSide",
+                "type",
+                "timeInForce",
+                "quantity",
+                "price",
+                "triggerPrice",
+                "workingType",
+                "priceMatch",
+                "closePosition",
+                "priceProtect",
+                "reduceOnly",
+                "activatePrice",
+                "callbackRate",
+                "clientAlgoId",
+                "newOrderRespType",
+                "selfTradePreventionMode",
+                "recvWindow",
+            ],
+            &["algoType", "symbol", "side", "type"],
+        ),
+        "cancel_coin_futures_algo_order" => (HttpMethod::Delete, ORDER, IDENTIFIERS, &[]),
+        "get_coin_futures_algo_order" => (HttpMethod::Get, ORDER, IDENTIFIERS, &[]),
+        "cancel_all_coin_futures_algo_open_orders" => (
+            HttpMethod::Delete,
+            "/dapi/v1/algoOpenOrders",
+            &["symbol", "recvWindow"],
+            &["symbol"],
+        ),
+        "get_coin_futures_open_algo_orders" => (
+            HttpMethod::Get,
+            "/dapi/v1/openAlgoOrders",
+            &["algoType", "symbol", "algoId", "recvWindow"],
+            &[],
+        ),
+        "get_all_coin_futures_algo_orders" => (
+            HttpMethod::Get,
+            "/dapi/v1/allAlgoOrders",
+            &[
+                "symbol",
+                "algoId",
+                "startTime",
+                "endTime",
+                "limit",
+                "recvWindow",
+            ],
+            &["symbol"],
+        ),
+        _ => return None,
+    })
 }

@@ -39,8 +39,16 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         price: str | None = None,
         client_id: int | None = None,
         order_expiry_time: int | None = None,
+        auto_lend: bool | None = None,
+        auto_lend_redeem: bool | None = None,
+        auto_borrow: bool | None = None,
+        auto_borrow_repay: bool | None = None,
     ) -> dict[str, Any] | list[Any] | str:
-        """Submit an RFQ. Stock RFQs require quantity, not quote_quantity."""
+        """
+        Submit an RFQ. Stock RFQs require quantity, not quote_quantity.
+
+        The auto_* flags let the fill lend proceeds, redeem lends, borrow or repay borrows.
+        """
         return self._native_private(
             "submit_rfq",
             self._native_params(
@@ -52,6 +60,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
                 price=price,
                 clientId=client_id,
                 orderExpiryTime=order_expiry_time,
+                autoLend=auto_lend,
+                autoLendRedeem=auto_lend_redeem,
+                autoBorrow=auto_borrow,
+                autoBorrowRepay=auto_borrow_repay,
             ),
         )
 

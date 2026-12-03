@@ -8,20 +8,23 @@ fn rejects_partial_api_credentials() {
 #[tokio::test]
 async fn invalid_order_is_rejected_before_transport() {
     let client = OndoClient::public(Duration::from_secs(5)).expect("client");
+    let error = client
+        .private_request(
+            "place_order",
+            vec![
+                ("market".to_string(), "AAPL-USD.P".to_string()),
+                ("side".to_string(), "buy".to_string()),
+                ("type".to_string(), "market".to_string()),
+                ("price".to_string(), "200".to_string()),
+                ("size".to_string(), "1".to_string()),
+            ],
+        )
+        .await
+        .expect_err("a priced market order");
+    // The order rule must fire, not the missing credentials of this public client.
     assert!(
-        client
-            .private_request(
-                "place_order",
-                vec![
-                    ("market".to_string(), "AAPL-USD.P".to_string()),
-                    ("side".to_string(), "buy".to_string()),
-                    ("type".to_string(), "market".to_string()),
-                    ("price".to_string(), "200".to_string()),
-                    ("size".to_string(), "1".to_string()),
-                ]
-            )
-            .await
-            .is_err()
+        matches!(error, crate::DcexError::InvalidInput(_)) && error.to_string().contains("price"),
+        "{error}"
     );
 }
 

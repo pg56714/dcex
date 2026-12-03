@@ -25,6 +25,7 @@ pub(in crate::exchanges::arcus) const PLACE_ORDER_KEYS: &[&str] = &[
     "client_order_id",
     "tpsl_type",
     "stop_price",
+    "min_size",
 ];
 
 /// How a signed order is sent; the TP/SL and sizing rules differ between the two.
@@ -352,6 +353,16 @@ impl ArcusClient {
                     exact_units(stop, tick)?;
                     body["tpslType"] = json!(kind);
                     body["stopPrice"] = json!(stop);
+                }
+                // placeOrder schema: minSize, the minimum fill size in base-asset units. It is
+                // a body field only; the signed ordersign payload does not cover it.
+                if let Some(min_size) = values.get("min_size") {
+                    if is_modify || !crate::common::is_positive_plain_decimal(min_size) {
+                        return Err(DcexError::InvalidInput(
+                            "Arcus min_size must be a positive decimal on a placed order".into(),
+                        ));
+                    }
+                    body["minSize"] = json!(min_size);
                 }
                 if let Some(client_id) = values.get("client_order_id") {
                     validate_client_id(client_id)?;

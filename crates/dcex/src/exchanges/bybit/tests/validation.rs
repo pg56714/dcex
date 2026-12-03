@@ -534,3 +534,36 @@ fn an_html_error_page_reports_its_http_status() {
         "{error}"
     );
 }
+
+#[tokio::test]
+async fn shared_limit_and_time_rules_cover_hand_written_and_body_routes() {
+    // Hand-written GET methods and the JSON-body catalog routes reject what the schema routes
+    // reject, before any network call.
+    let client = client("http://127.0.0.1:9".to_string());
+    let zero_limit = [("limit", "0")];
+    let reversed = [("startTime", "2000000000000"), ("endTime", "1000000000000")];
+    // A `public ` prefix sends the case through public_request.
+    for (name, params) in [
+        ("public get_kline", &zero_limit[..]),
+        ("get_transaction_log", &zero_limit),
+        ("get_order_history", &reversed),
+        ("get_alpha_lp_order_list", &zero_limit),
+        ("get_card_reward_points_records", &reversed),
+    ] {
+        let params: Vec<(String, String)> = params
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect();
+        let result = match name.strip_prefix("public ") {
+            Some(public) => client.public_request(public, params).await,
+            None => client.private_request(name, params).await,
+        };
+        let error = result.expect_err(name);
+        let message = error.to_string();
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_))
+                && (message.contains("limit") || message.contains("startTime")),
+            "{name}: {message}"
+        );
+    }
+}

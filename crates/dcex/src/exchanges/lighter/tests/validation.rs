@@ -149,20 +149,23 @@ fn rfq_routes_validate_requests_and_keep_maker_response_out_of_scope() {
         block_on(async move { client.private_request(method, params).await }).expect(method);
         assert_eq!(server.join().expect("server"), Some(route.to_string()));
     }
-    let client = LighterClient::new(Duration::from_secs(10)).expect("client");
+    let client =
+        LighterClient::with_base_url(Duration::from_secs(10), "http://127.0.0.1:9".to_string())
+            .expect("client");
+    let result = block_on(async move {
+        client
+            .private_request(
+                "create_rfq",
+                vec![
+                    ("market_index".into(), "1".into()),
+                    ("direction".into(), "0".into()),
+                    ("authorization".into(), "token".into()),
+                ],
+            )
+            .await
+    });
     assert!(
-        block_on(async move {
-            client
-                .private_request(
-                    "create_rfq",
-                    vec![
-                        ("market_index".into(), "1".into()),
-                        ("direction".into(), "0".into()),
-                        ("authorization".into(), "token".into()),
-                    ],
-                )
-                .await
-        })
-        .is_err()
+        matches!(result, Err(crate::DcexError::InvalidInput(_))),
+        "create_rfq without base_amount must fail locally: {result:?}"
     );
 }

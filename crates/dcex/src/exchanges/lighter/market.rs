@@ -59,7 +59,7 @@ impl LighterClient {
             ),
             "get_order_book_orders" => (
                 ORDER_BOOK_ORDERS,
-                self.market_query(&params, &["market_id", "limit"])?,
+                self.market_query(&params, &["market_id", "limit", "n_sig_figs", "mantissa"])?,
                 BTreeMap::new(),
             ),
             "get_recent_trades" => (
@@ -87,9 +87,21 @@ impl LighterClient {
                         ("aggregate", "aggregate"),
                         ("skip_ask_order_id", "skip_ask_order_id"),
                         ("skip_bid_order_id", "skip_bid_order_id"),
+                        ("integrator_account_index", "integrator_account_index"),
+                        ("order_index_str", "order_index_str"),
                     ],
                 )?,
                 auth_header_from_params(&params, self.auto_auth(&params)?)?,
+            ),
+            "get_binary_options_operator_markets" => (
+                OPERATOR_MARKETS,
+                params.query(&["operator_account_index", "cursor", "limit"]),
+                BTreeMap::new(),
+            ),
+            "get_aggregated_trades" => (
+                AGGREGATED_TRADES,
+                self.market_query(&params, AGGREGATED_TRADE_KEYS)?,
+                BTreeMap::new(),
             ),
             "get_candles" => (
                 CANDLES,
@@ -102,6 +114,7 @@ impl LighterClient {
                         "end_timestamp",
                         "count_back",
                         "set_timestamp_to_end",
+                        "merge_mark_price",
                     ],
                 )?,
                 BTreeMap::new(),
@@ -116,6 +129,7 @@ impl LighterClient {
                         "start_timestamp",
                         "end_timestamp",
                         "count_back",
+                        "connect_opens",
                     ],
                 )?,
                 BTreeMap::new(),
@@ -312,9 +326,23 @@ impl LighterClient {
                 Ok(())
             }
             "get_order_book_orders" => {
-                params.ensure_allowed(&["market_id", "product_symbol", "limit"])?;
+                params.ensure_allowed(&[
+                    "market_id",
+                    "product_symbol",
+                    "limit",
+                    "n_sig_figs",
+                    "mantissa",
+                ])?;
                 validate_market_selector(params, true)?;
                 params.required_u64_range("limit", 1, 250)?;
+                // Price grouping: n_sig_figs 2..6; the mantissa (1, 2 or 5) only with 5 or 6.
+                let sig_figs = params.optional_u64_range("n_sig_figs", 2, 6)?;
+                params.optional_one_of("mantissa", &["1", "2", "5"])?;
+                if params.get("mantissa").is_some() && !matches!(sig_figs, Some(5 | 6)) {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter mantissa is only allowed when n_sig_figs is 5 or 6".into(),
+                    ));
+                }
                 Ok(())
             }
             "get_recent_trades" => {
@@ -341,10 +369,12 @@ impl LighterClient {
                     "aggregate",
                     "skip_ask_order_id",
                     "skip_bid_order_id",
+                    "integrator_account_index",
+                    "order_index_str",
                     "authorization",
                 ])?;
                 validate_market_selector(params, false)?;
-                params.optional_one_of("market_type", &["all", "spot", "perp"])?;
+                validate_market_types(params, &["perp", "spot", "bo"], true)?;
                 params.required_one_of("sort_by", &["block_height", "timestamp", "trade_id"])?;
                 params.optional_one_of("sort_dir", &["desc"])?;
                 params.optional_one_of("role", &["all", "maker", "taker"])?;
@@ -361,8 +391,16 @@ impl LighterClient {
                 params.required_u64_range("limit", 1, 100)?;
                 validate_optional_i64(
                     params,
-                    &["account_index", "order_index", "from", "ask_filter"],
+                    &[
+                        "account_index",
+                        "order_index",
+                        "from",
+                        "ask_filter",
+                        "integrator_account_index",
+                    ],
                 )?;
+                // The string form of order_index, for clients without exact 64-bit integers.
+                params.optional_u64("order_index_str")?;
                 params.optional_bool("aggregate")?;
                 validate_optional_nonempty(
                     params,
@@ -374,6 +412,54 @@ impl LighterClient {
                     ],
                 )
             }
+            // Slots an operator account runs, paged by slot (limit 1..200).
+            "get_binary_options_operator_markets" => {
+                params.ensure_allowed(&["operator_account_index", "cursor", "limit"])?;
+                params.required_u64("operator_account_index")?;
+                params.optional_i64("cursor")?;
+                params.optional_u64_range("limit", 1, 200)?;
+                Ok(())
+            }
+            "get_aggregated_trades" => {
+                let mut allowed = AGGREGATED_TRADE_KEYS.to_vec();
+                allowed.push("product_symbol");
+                params.ensure_allowed(&allowed)?;
+                params.required_u64("account_index")?;
+                validate_market_selector(params, false)?;
+                validate_market_types(params, &["spot", "perps", "bo"], false)?;
+                if let Some(order) = params.get("order_index_str")
+                    && !order.parse::<i64>().is_ok_and(|index| index > 0)
+                {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter order_index_str must be a positive 64-bit integer".into(),
+                    ));
+                }
+                if params
+                    .optional_i64("ask_filter")?
+                    .is_some_and(|side| !(-1..=1).contains(&side))
+                {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter ask_filter must be -1, 0 or 1".into(),
+                    ));
+                }
+                params.optional_one_of("role", &["maker", "taker"])?;
+                params.optional_one_of(
+                    "type",
+                    &["trade", "liquidation", "deleverage", "market_settlement"],
+                )?;
+                // Both bounds are ms on or after the exchange start; start must precede end.
+                let start =
+                    params.optional_u64_range("start_timestamp", 1_737_072_000_000, u64::MAX)?;
+                let end =
+                    params.optional_u64_range("end_timestamp", 1_737_072_000_000, u64::MAX)?;
+                if matches!((start, end), (Some(start), Some(end)) if start >= end) {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter start_timestamp must be less than end_timestamp".into(),
+                    ));
+                }
+                params.optional_u64_range("limit", 1, 1000)?;
+                validate_optional_nonempty(params, &["cursor"])
+            }
             "get_candles" => {
                 params.ensure_allowed(&[
                     "market_id",
@@ -383,6 +469,7 @@ impl LighterClient {
                     "end_timestamp",
                     "count_back",
                     "set_timestamp_to_end",
+                    "merge_mark_price",
                 ])?;
                 validate_market_selector(params, true)?;
                 params.required_one_of(
@@ -391,6 +478,7 @@ impl LighterClient {
                 )?;
                 validate_time_series(params)?;
                 params.optional_bool("set_timestamp_to_end")?;
+                params.optional_bool("merge_mark_price")?;
                 Ok(())
             }
             "get_mark_price_candles" => {
@@ -401,13 +489,16 @@ impl LighterClient {
                     "start_timestamp",
                     "end_timestamp",
                     "count_back",
+                    "connect_opens",
                 ])?;
                 validate_market_selector(params, true)?;
                 params.required_one_of(
                     "resolution",
                     &["1m", "5m", "15m", "30m", "1h", "4h", "12h", "1d"],
                 )?;
-                validate_time_series(params)
+                validate_time_series(params)?;
+                params.optional_bool("connect_opens")?;
+                Ok(())
             }
             "get_fundings" => {
                 params.ensure_allowed(&[
@@ -450,6 +541,8 @@ impl LighterClient {
                         "tps",
                         "buyback",
                         "buyback_usdc",
+                        "attribution_maker_fee",
+                        "attribution_taker_fee",
                     ],
                 )?;
                 params.optional_one_of("filter", &["byMarket"])?;
@@ -598,6 +691,21 @@ impl LighterClient {
     }
 }
 
+/// `GET /api/v1/aggregatedTrades` query keys (per-order fill groups of one account).
+const AGGREGATED_TRADE_KEYS: &[&str] = &[
+    "account_index",
+    "market_id",
+    "market_type",
+    "order_index_str",
+    "cursor",
+    "ask_filter",
+    "role",
+    "type",
+    "start_timestamp",
+    "end_timestamp",
+    "limit",
+];
+
 /// `GET /api/v1/events` filters; event_ids and market_ids are mutually exclusive.
 const EVENT_FILTERS: &[&str] = &[
     "event_ids",
@@ -680,6 +788,28 @@ fn validate_market_selector(params: &LighterParams, required: bool) -> Result<()
         params.required("product_symbol")?;
     }
     Ok(())
+}
+
+/// A market type filter: `all` (when allowed) or comma-separated documented types.
+pub(super) fn validate_market_types(
+    params: &LighterParams,
+    types: &[&str],
+    all: bool,
+) -> Result<()> {
+    let Some(value) = params.get("market_type") else {
+        return Ok(());
+    };
+    if all && value == "all" {
+        return Ok(());
+    }
+    if value.split(',').all(|kind| types.contains(&kind)) {
+        return Ok(());
+    }
+    Err(DcexError::InvalidInput(format!(
+        "invalid Lighter market_type: {value}; expected {}comma-separated {}",
+        if all { "all or " } else { "" },
+        types.join(", ")
+    )))
 }
 
 fn validate_time_series(params: &LighterParams) -> Result<()> {

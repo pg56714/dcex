@@ -28,6 +28,19 @@ DOCUMENTED_EXTRAS = {
         "canFixApiTrading",
         "canFixApiReading",
     ],
+    # https://developers.binance.com/docs/binance-spot-api-docs/faqs/quoteNotionalLimit
+    ("POST", "/api/v3/order"): ["quoteNotionalLimit"],
+    ("POST", "/api/v3/order/test"): ["quoteNotionalLimit"],
+    ("POST", "/api/v3/order/cancelReplace"): ["quoteNotionalLimit"],
+    ("POST", "/api/v3/orderList/oco"): ["aboveQuoteNotionalLimit", "belowQuoteNotionalLimit"],
+    ("POST", "/api/v3/orderList/oto"): ["workingQuoteNotionalLimit", "pendingQuoteNotionalLimit"],
+    ("POST", "/api/v3/orderList/otoco"): [
+        "workingQuoteNotionalLimit",
+        "pendingAboveQuoteNotionalLimit",
+        "pendingBelowQuoteNotionalLimit",
+    ],
+    ("POST", "/api/v3/orderList/opo"): ["workingQuoteNotionalLimit"],
+    ("POST", "/api/v3/orderList/opoco"): ["workingQuoteNotionalLimit"],
 }
 # Fields the SDK inventory still lists but Binance no longer supports.
 RETIRED_FIELDS = {
@@ -36,6 +49,11 @@ RETIRED_FIELDS = {
     ("GET", "/dapi/v1/income"): ["page"],
     ("GET", "/papi/v1/um/income"): ["page"],
     ("GET", "/papi/v1/cm/income"): ["page"],
+    # Advanced Earn change log 2026-08-31: auto-compound is no longer set through the API.
+    ("POST", "/sapi/v1/dci/product/subscribe"): ["autoCompoundPlan"],
+    # PM Pro docs (SDK 9.0.0 / 10.0.0): both repays take only timestamp and recvWindow.
+    ("POST", "/sapi/v1/portfolio/repay"): ["from"],
+    ("POST", "/sapi/v1/portfolio/repay-futures-negative-balance"): ["from"],
 }
 
 

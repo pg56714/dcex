@@ -19,10 +19,28 @@ class ClientTransfersHTTP(BaseHTTPManager):
     address: str | None
     account_index: int | None
 
-    async def get_transfer_updates(self, address: str | None = None) -> Any:  # noqa: ANN401
-        """Get deposits and internal-transfer updates for an address."""
+    async def get_transfer_updates(
+        self,
+        address: str | None = None,
+        *,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Get deposits and internal-transfer updates for an address.
+
+        start_time/end_time filter createdAt in epoch microseconds; limit is 1..1000.
+        """
         return await self.public_request(
-            "get_transfer_updates", address=address or self.address, accountIndex=self.account_index
+            "get_transfer_updates",
+            **{
+                "address": address or self.address,
+                "accountIndex": self.account_index,
+                "limit": limit,
+                "from": start_time,
+                "to": end_time,
+            },
         )
 
     async def submit_internal_transfer(self, signed_transfer: Mapping[str, Any]) -> Any:  # noqa: ANN401

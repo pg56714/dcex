@@ -494,5 +494,52 @@
       "type": "object",
       "properties": {}
     }
+  },
+  {
+    "name": "institutional_loan_get_max_transferable",
+    "method": "GET",
+    "path": "/api/v3/ins-loan/max-transferable",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "fromUserId",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "toUserId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "inAccountType",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "coin",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan#get-max-transferable-quantity",
+    "summary": "Get Max Transferable Quantity",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
   }
 ]

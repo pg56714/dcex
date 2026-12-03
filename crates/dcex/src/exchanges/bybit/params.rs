@@ -211,6 +211,33 @@ pub(in crate::exchanges::bybit) fn invalid(message: impl std::fmt::Display) -> c
     crate::DcexError::InvalidInput(format!("Bybit: {message}"))
 }
 
+/// Rules every Bybit REST query shares, checked before any network call: a positive integer
+/// `limit`, and `startTime` not after `endTime` when both are millisecond timestamps. The
+/// schema routes add each endpoint's documented `limit` maximum on top.
+pub(in crate::exchanges::bybit) fn validate_common(
+    params: &[(String, String)],
+) -> crate::Result<()> {
+    let get = |key: &str| {
+        params
+            .iter()
+            .find(|(candidate, _)| candidate == key)
+            .map(|(_, value)| value.as_str())
+    };
+    if let Some(limit) = get("limit")
+        && !limit.parse::<u64>().is_ok_and(|n| n > 0)
+    {
+        return Err(invalid("limit must be a positive integer"));
+    }
+    if let (Some(Ok(start)), Some(Ok(end))) = (
+        get("startTime").map(str::parse::<u64>),
+        get("endTime").map(str::parse::<u64>),
+    ) && start > end
+    {
+        return Err(invalid("startTime must not be after endTime"));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -67,6 +67,13 @@ KNOWN: dict[tuple[str, str], tuple[set[str], set[str]]] = {
     ("bybit", "create_strategy"): ({"category", "product_symbol", "side", "strategyType"}, set()),
     # The typed wrapper names the symbol; the exchange also accepts category-wide queries.
     ("bybit", "get_public_trade_history"): ({"product_symbol"}, set()),
+    # The typed wrapper takes every leaderboard option; the docs default each one.
+    ("lighter", "get_pnl_leaderboard"): (
+        {"time_window", "sort_by", "sort_dir", "limit", "offset"},
+        set(),
+    ),
+    # The typed wrapper acks one notification; Python can also ack all of them.
+    ("lighter", "acknowledge_notification"): ({"notif_id"}, set()),
 }
 
 

@@ -107,6 +107,14 @@ CASES = [
     ),
     read("get_api_keys", "/v1/apiKeys", {"address": ADDRESS}),
     read("get_api_keys", "/v1/apiKeys", {"address": ADDRESS, "accountIndex": "2"}, account_index=2),
+    read(
+        "get_api_keys",
+        "/v1/apiKeys",
+        {"address": ADDRESS, "limit": "50", "from": "1700000000000", "to": "1700000100000"},
+        limit=50,
+        start_time=1700000000000,
+        end_time=1700000100000,
+    ),
     WireCase(
         "create_api_key_signed", {"body": WALLET_KEY_BODY}, "/v1/createApiKey", {}, WALLET_KEY_BODY
     ),
@@ -114,6 +122,7 @@ CASES = [
         "revoke_api_key_signed", {"body": WALLET_KEY_BODY}, "/v1/revokeApiKey", {}, WALLET_KEY_BODY
     ),
     read("get_markets", "/v1/markets"),
+    read("get_markets", "/v1/markets", {"market": "BTC-USD"}, market="BTC-USD"),
     read(
         "get_market_fee_schedules",
         "/v1/markets/feeSchedules",
@@ -134,13 +143,55 @@ CASES = [
     read(
         "get_l2_orderbook", "/v1/l2OrderBook/ETH-USD", {"nLevels": "5"}, market="ETH-USD", depth=5
     ),
+    read(
+        "get_l2_orderbook",
+        "/v1/l2OrderBook/ETH-USD",
+        {"sigFigs": "5", "roundStep": "2"},
+        market="ETH-USD",
+        sig_figs=5,
+        round_step=2,
+    ),
     read("get_account", "/v1/account", ACCOUNT),
     read("get_positions", "/v1/positions", ACCOUNT),
+    read("get_positions", "/v1/positions", {**ACCOUNT, "market": "BTC-USD"}, market="BTC-USD"),
     read("get_open_orders", "/v1/openOrders", ACCOUNT),
+    read(
+        "get_open_orders",
+        "/v1/openOrders",
+        {
+            **ACCOUNT,
+            "market": "BTC-USD",
+            "status": "OPEN,UNTRIGGERED",
+            "limit": "10",
+            "from": "1785801600123456",
+            "to": "1785801699001200",
+        },
+        market="BTC-USD",
+        status=["OPEN", "UNTRIGGERED"],
+        limit=10,
+        start_time=1785801600123456,
+        end_time=1785801699001200,
+    ),
     read("get_order_status", "/v1/order/ord-1", ACCOUNT, order_id="ord-1"),
     read("get_fills", "/v1/fills", ACCOUNT),
+    read(
+        "get_fills",
+        "/v1/fills",
+        {**ACCOUNT, "role": "TAKER", "side": "BUY", "limit": "5"},
+        role="TAKER",
+        side="BUY",
+        limit=5,
+    ),
     read("get_transfer_updates", "/v1/accountTransferUpdates", ACCOUNT),
+    read(
+        "get_transfer_updates",
+        "/v1/accountTransferUpdates",
+        {**ACCOUNT, "limit": "5", "from": "1785801600123456"},
+        limit=5,
+        start_time=1785801600123456,
+    ),
     read("get_leverages", "/v1/leverages", ACCOUNT),
+    read("get_leverages", "/v1/leverages", {**ACCOUNT, "market": "BTC-USD"}, market="BTC-USD"),
     signed(
         "place_order",
         "/v1/placeOrder",
@@ -383,6 +434,7 @@ def _assert_wire(wire: WireCase, requests: list[dict[str, Any]]) -> dict[str, An
     assert all(request["method"] == "GET" for request in requests[:lookups])
     final = requests[-1]
     from tests.unit.wire_contracts import assert_wire_contract
+
     assert_wire_contract("arcus", wire.method, final)
     assert final["method"] == EXPECTED_VERBS[wire.method]
     target = urlsplit(final["path"])
@@ -411,6 +463,9 @@ def _assert_wire(wire: WireCase, requests: list[dict[str, Any]]) -> dict[str, An
                     "q": int(wire.body["amount"]),
                     "v": 1,
                 }
+                # WithdrawV1 binds a spot asset with `sa`; USDG payloads omit the key.
+                if wire.body.get("spotAssetId", 0) > 0:
+                    typed["sa"] = wire.body["spotAssetId"]
                 message = json.dumps(typed, sort_keys=True, separators=(",", ":")).encode()
             elif wire.method == "transfer_between_subaccounts":
                 typed = {

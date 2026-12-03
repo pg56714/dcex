@@ -1317,7 +1317,11 @@ const CASES: &[Case] = &[
     Case {
         name: "get_insurance_fund",
         public: true,
-        params: &[("instType", "SWAP"), ("instFamily", "BTC-USDT")],
+        params: &[
+            ("instType", "SWAP"),
+            ("instFamily", "BTC-USDT"),
+            ("type", "rebalance"),
+        ],
         method: "GET",
         path: "/api/v5/public/insurance-fund",
         expect: &[],
@@ -2643,6 +2647,18 @@ const CASES: &[Case] = &[
         "/api/v5/asset/travel-rule/get-locked",
         &[],
     ),
+    get(
+        "get_auto_earn_info",
+        &[("ccy", "USDG"), ("earnType", "1")],
+        "/api/v5/account/auto-earn-info",
+        &["ccy=USDG", "earnType=1"],
+    ),
+    get(
+        "get_liquidity_booster_budget",
+        &[],
+        "/api/v5/account/liquidity-booster-budget",
+        &[],
+    ),
     post(
         "unlock_travel_rule_deposit",
         &[
@@ -2874,9 +2890,10 @@ const CASES: &[Case] = &[
         &[
             ("borrowCcy", "USDT"),
             ("supCollateral", r#"[{"ccy":"BTC","amt":"1"}]"#),
+            ("ordId", "o1"),
         ],
         "/api/v5/finance/flexible-loan/max-loan",
-        &[r#""borrowCcy":"USDT""#],
+        &[r#""borrowCcy":"USDT""#, r#""ordId":"o1""#],
     ),
     get(
         "get_flexible_loan_max_collateral_redeem",
@@ -3324,6 +3341,37 @@ async fn glp_c_and_travel_rule_inputs_fail_before_network() {
 }
 
 #[tokio::test]
+async fn auto_earn_info_and_security_fund_types_follow_the_docs() {
+    // Auto earn info takes earnType 0 or 1; the security fund added rebalance and dropped
+    // platform_revenue and adl. Valid values pass local checks and fail only on the network.
+    let client = client("http://127.0.0.1:9".to_string());
+    let local = |result: crate::Result<_>| matches!(result, Err(crate::DcexError::InvalidInput(_)));
+    for (earn_type, rejected) in [("0", false), ("1", false), ("2", true)] {
+        let result = client
+            .private_request("get_auto_earn_info", owned(&[("earnType", earn_type)]))
+            .await;
+        assert_eq!(local(result), rejected, "earnType {earn_type}");
+    }
+    for (kind, rejected) in [
+        ("rebalance", false),
+        ("adl", true),
+        ("platform_revenue", true),
+    ] {
+        let result = client
+            .public_request(
+                "get_insurance_fund",
+                owned(&[
+                    ("instType", "SWAP"),
+                    ("instFamily", "BTC-USDT"),
+                    ("type", kind),
+                ]),
+            )
+            .await;
+        assert_eq!(local(result), rejected, "type {kind}");
+    }
+}
+
+#[tokio::test]
 async fn corporate_actions_reject_ticker_with_inst_id_before_network() {
     let client = OkxClient::public(Duration::from_secs(10)).expect("client");
     let error = client
@@ -3393,4 +3441,31 @@ async fn every_typed_wrapper_reaches_dispatch() {
         },
     )
     .await;
+}
+
+#[tokio::test]
+async fn shared_limit_and_time_rules_cover_hand_written_routes() {
+    // Hand-written list methods reject what the schema routes reject, before any network call.
+    let client = client("http://127.0.0.1:9".to_string());
+    let zero_limit = [("limit", "0")];
+    let reversed = [("begin", "2000000000000"), ("end", "1000000000000")];
+    for (name, params) in [
+        ("get_fills", &zero_limit[..]),
+        ("get_order_list", &zero_limit),
+        ("get_deposit_history", &zero_limit),
+        ("get_fills", &reversed),
+        ("get_account_bills", &reversed),
+    ] {
+        let params: Vec<(String, String)> = params
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect();
+        let error = client.private_request(name, params).await.expect_err(name);
+        let message = error.to_string();
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_))
+                && (message.contains("limit") || message.contains("begin")),
+            "{name}: {message}"
+        );
+    }
 }

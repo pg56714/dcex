@@ -20,12 +20,14 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
     def place_coin_futures_algo_order(self, fields: dict[str, Any]) -> Any:
         """
-        Place a COIN-M algo order using explicit exchange field names.
+        POST /dapi/v1/algoOrder: place a COIN-M algo (conditional) order.
 
-        Official specification incomplete; not verified live. The migration note
-        names /dapi/v1/algoOrder but provides no standalone parameter contract.
-        fields is forwarded without inferring USD-M field names. Authentication
-        fields are added by the client and must not be supplied here.
+        fields use the official names: algoType CONDITIONAL, symbol, side and type
+        (STOP, TAKE_PROFIT, STOP_MARKET, TAKE_PROFIT_MARKET or TRAILING_STOP_MARKET) are
+        required; positionSide, timeInForce, quantity, price, triggerPrice, workingType,
+        priceMatch, closePosition, priceProtect, reduceOnly, activatePrice, callbackRate,
+        clientAlgoId, newOrderRespType and selfTradePreventionMode are optional. Any other
+        field is rejected; the client adds the authentication fields.
         """
         return self._native_private(
             "place_coin_futures_algo_order", self._params(fields=encode_json(fields))
@@ -33,12 +35,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
     def cancel_coin_futures_algo_order(self, fields: dict[str, Any]) -> Any:
         """
-        Cancel a COIN-M algo order using explicit exchange field names.
-
-        Official specification incomplete; not verified live. The migration note
-        names /dapi/v1/algoOrder but provides no standalone parameter contract.
-        fields is forwarded without inferring USD-M field names. Authentication
-        fields are added by the client and must not be supplied here.
+        DELETE /dapi/v1/algoOrder: cancel a COIN-M algo order by algoId or clientAlgoId.
         """
         return self._native_private(
             "cancel_coin_futures_algo_order", self._params(fields=encode_json(fields))
@@ -46,15 +43,38 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
     def get_coin_futures_algo_order(self, fields: dict[str, Any]) -> Any:
         """
-        Get a COIN-M algo order using explicit exchange field names.
-
-        Official specification incomplete; not verified live. The migration note
-        names /dapi/v1/algoOrder but provides no standalone parameter contract.
-        fields is forwarded without inferring USD-M field names. Authentication
-        fields are added by the client and must not be supplied here.
+        GET /dapi/v1/algoOrder: query a COIN-M algo order by algoId or clientAlgoId.
         """
         return self._native_private(
             "get_coin_futures_algo_order", self._params(fields=encode_json(fields))
+        )
+
+    def cancel_all_coin_futures_algo_open_orders(self, fields: dict[str, Any]) -> Any:
+        """DELETE /dapi/v1/algoOpenOrders: cancel the open COIN-M algo orders of a symbol."""
+        return self._native_private(
+            "cancel_all_coin_futures_algo_open_orders", self._params(fields=encode_json(fields))
+        )
+
+    def get_coin_futures_open_algo_orders(self, fields: dict[str, Any] | None = None) -> Any:
+        """
+        GET /dapi/v1/openAlgoOrders: open COIN-M algo orders.
+
+        fields may hold algoType, symbol and algoId; without symbol every symbol is returned.
+        """
+        return self._native_private(
+            "get_coin_futures_open_algo_orders",
+            self._params(fields=None if fields is None else encode_json(fields)),
+        )
+
+    def get_all_coin_futures_algo_orders(self, fields: dict[str, Any]) -> Any:
+        """
+        GET /dapi/v1/allAlgoOrders: COIN-M algo orders of fields["symbol"].
+
+        Optional algoId (orders from that id), startTime, endTime (under 7 days) and limit
+        (1-1000, default 500).
+        """
+        return self._native_private(
+            "get_all_coin_futures_algo_orders", self._params(fields=encode_json(fields))
         )
 
     def get_dual_investment_product_list(
@@ -98,8 +118,18 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         trading_session: str | None = None,
         time_in_force: str | None = None,
         client_order_id: str | None = None,
+        quote_asset: str | None = None,
+        wallet_type: str | None = None,
+        tokenize: bool | None = None,
+        tokenized_asset_settle_wallet_type: str | None = None,
     ) -> dict:
-        """Place a stock order; the native client validates the order matrix."""
+        """
+        Place a stock order; the native client validates the order matrix.
+
+        wallet_type (CARD or MAIN) is the paying wallet. tokenize=True mints the stock token
+        after a BUY fills, into tokenized_asset_settle_wallet_type: MAIN (Spot) or CARD
+        (Funding, the default).
+        """
         return self._native_private(
             "place_equity_order",
             self._params(
@@ -112,6 +142,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 tradingSession=trading_session,
                 timeInForce=time_in_force,
                 clientOrderId=client_order_id,
+                quoteAsset=quote_asset,
+                walletType=wallet_type,
+                tokenize=tokenize,
+                tokenizedAssetSettleWalletType=tokenized_asset_settle_wallet_type,
             ),
         )
 
@@ -164,29 +198,62 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     def mint_equity_token(
-        self, underlying_asset: str, amount: str, client_order_id: str | None = None
+        self,
+        underlying_asset: str,
+        amount: str,
+        client_order_id: str | None = None,
+        tokenized_asset_settle_wallet_type: str | None = None,
     ) -> dict:
-        """Convert an underlying asset into its stock token."""
+        """Convert an underlying asset into its stock token, settled in MAIN or CARD (default)."""
         return self._native_private(
             "mint_equity_token",
             self._params(
                 underlyingAsset=underlying_asset,
                 underlyingAssetAmount=amount,
                 clientOrderId=client_order_id,
+                tokenizedAssetSettleWalletType=tokenized_asset_settle_wallet_type,
             ),
         )
 
     def redeem_equity_token(
-        self, tokenized_asset: str, amount: str, client_order_id: str | None = None
+        self,
+        tokenized_asset: str,
+        amount: str,
+        client_order_id: str | None = None,
+        tokenized_asset_settle_wallet_type: str | None = None,
     ) -> dict:
-        """Redeem a stock token into its underlying asset."""
+        """Redeem a stock token from the MAIN or CARD (default) wallet into its underlying."""
         return self._native_private(
             "redeem_equity_token",
             self._params(
                 tokenizedAsset=tokenized_asset,
                 tokenizedAssetAmount=amount,
                 clientOrderId=client_order_id,
+                tokenizedAssetSettleWalletType=tokenized_asset_settle_wallet_type,
             ),
+        )
+
+    def get_equity_corp_action_history(
+        self, limit: int = 20, *, last_time: int | None = None, last_id: int | None = None
+    ) -> dict:
+        """
+        GET /sapi/v1/equity/corp-action/history: balance changes from corporate actions.
+
+        Stock splits, cash dividends and similar events; limit is 1-100, and last_time with
+        last_id continue from the previous page.
+        """
+        return self._native_private(
+            "get_equity_corp_action_history",
+            self._params(limit=limit, lastTime=last_time, lastId=last_id),
+        )
+
+    def get_bstocks_corp_action_history(
+        self, limit: int = 20, *, last_time: int | None = None, last_id: int | None = None
+    ) -> dict:
+        """GET /sapi/v1/bstocks/corp-action/history: bStocks corporate action balance changes."""
+        return self._native_private(
+            "get_bstocks_corp_action_history",
+            self._params(limit=limit, lastTime=last_time, lastId=last_id),
         )
 
     def get_equity_convert_status(self, issuer_request_id: str, convert_type: str) -> dict:
@@ -482,6 +549,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         priceMatch: str | None = None,
         selfTradePreventionMode: str | None = None,
         goodTillDate: int | None = None,
+        quoteNotionalLimit: str | None = None,
     ) -> dict:
         """
         Place an order (spot or futures).
@@ -510,6 +578,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             priceMatch: Price match mode
             selfTradePreventionMode: Self trade prevention mode
             goodTillDate: Good till date timestamp
+            quoteNotionalLimit: Spot BUY cap on the quote asset spent
 
         Returns:
             dict: Order placement result
@@ -522,6 +591,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 type_=type_,
                 quantity=quantity,
                 quoteOrderQty=quoteOrderQty,
+                quoteNotionalLimit=quoteNotionalLimit,
                 price=price,
                 timeInForce=timeInForce,
                 positionSide=positionSide,
@@ -577,6 +647,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         priceMatch: str | None = None,
         selfTradePreventionMode: str | None = None,
         goodTillDate: int | None = None,
+        quoteNotionalLimit: str | None = None,
     ) -> dict:
         """
         Validate order parameters without placing a live order.
@@ -595,6 +666,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 type_=type_,
                 quantity=quantity,
                 quoteOrderQty=quoteOrderQty,
+                quoteNotionalLimit=quoteNotionalLimit,
                 price=price,
                 timeInForce=timeInForce,
                 positionSide=positionSide,
@@ -2512,6 +2584,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         time_in_force: str | None = None,
         quantity: str | None = None,
         quote_order_qty: str | None = None,
+        quote_notional_limit: str | None = None,
         price: str | None = None,
         cancel_new_client_order_id: str | None = None,
         cancel_orig_client_order_id: str | None = None,
@@ -2542,6 +2615,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 timeInForce=time_in_force,
                 quantity=quantity,
                 quoteOrderQty=quote_order_qty,
+                quoteNotionalLimit=quote_notional_limit,
                 price=price,
                 cancelNewClientOrderId=cancel_new_client_order_id,
                 cancelOrigClientOrderId=cancel_orig_client_order_id,
@@ -3057,6 +3131,41 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             "get_margin_risk_coefficients", self._params(recvWindow=recv_window)
         )
 
+    def get_margin_capital_flow_v2(
+        self,
+        *,
+        asset: str | None = None,
+        product_symbol: str | None = None,
+        kind_type: str | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        from_id: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /sapi/v2/margin/capital-flow, newest first.
+
+        Same request as get_margin_capital_flow, which Binance will deprecate. Decimal amounts
+        are strings; timestamps are milliseconds; a window spans at most 7 days.
+        Source:
+        https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/account#query-cross-isolated-margin-capital-flow-v2
+
+        """
+        return self._native_private(
+            "get_margin_capital_flow_v2",
+            self._params(
+                asset=asset,
+                product_symbol=product_symbol,
+                type=kind_type,
+                startTime=start_time,
+                endTime=end_time,
+                fromId=from_id,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
+        )
+
     def get_margin_capital_flow(
         self,
         *,
@@ -3299,7 +3408,9 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """
         POST /sapi/v2/margin/listen-key: start the dedicated margin user data stream (V2).
 
-        Stream it at wss://fstream.binance.com/private/ws/<listenKey>, or use the
+        It carries account, balance and order updates for cross and isolated margin (isolated
+        margin needs no listen key of its own) and the cross-margin-only marginLevelChange and
+        liabilityChange. Stream it at wss://fstream.binance.com/private/ws/<listenKey>, or use the
         WebSocket PrivateClient with profile="margin". Accounts Binance has migrated get
         -3086 from create_margin_listen_key and userListenToken.
         Source:
@@ -4125,6 +4236,22 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             self._params(startTime=start_time, endTime=end_time, recvWindow=recv_window),
         )
 
+    def get_pm_download_id_for_cm_futures_order_history(
+        self, *, start_time: int, end_time: int, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
+        """
+        Get Download Id For CM Futures Order History (USER_DATA).
+
+        GET /papi/v1/cm/order/asyn. Native exchange symbols; decimal amounts are strings.
+        Timestamps are milliseconds. Source:
+        https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-download-id-for-cm-futures-order-history
+
+        """
+        return self._native_private(
+            "get_pm_download_id_for_cm_futures_order_history",
+            self._params(startTime=start_time, endTime=end_time, recvWindow=recv_window),
+        )
+
     def get_pm_download_id_for_um_futures_trade_history(
         self, *, start_time: int, end_time: int, recv_window: int | None = None
     ) -> Any:  # noqa: ANN401
@@ -4141,6 +4268,22 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             self._params(startTime=start_time, endTime=end_time, recvWindow=recv_window),
         )
 
+    def get_pm_download_id_for_cm_futures_trade_history(
+        self, *, start_time: int, end_time: int, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
+        """
+        Get Download Id For CM Futures Trade History (USER_DATA).
+
+        GET /papi/v1/cm/trade/asyn. Native exchange symbols; decimal amounts are strings.
+        Timestamps are milliseconds. Source:
+        https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-download-id-for-cm-futures-trade-history
+
+        """
+        return self._native_private(
+            "get_pm_download_id_for_cm_futures_trade_history",
+            self._params(startTime=start_time, endTime=end_time, recvWindow=recv_window),
+        )
+
     def get_pm_download_id_for_um_futures_transaction_history(
         self, *, start_time: int, end_time: int, recv_window: int | None = None
     ) -> Any:  # noqa: ANN401
@@ -4154,6 +4297,22 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """
         return self._native_private(
             "get_pm_download_id_for_um_futures_transaction_history",
+            self._params(startTime=start_time, endTime=end_time, recvWindow=recv_window),
+        )
+
+    def get_pm_download_id_for_cm_futures_transaction_history(
+        self, *, start_time: int, end_time: int, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
+        """
+        Get Download Id For CM Futures Transaction History (USER_DATA).
+
+        GET /papi/v1/cm/income/asyn. Native exchange symbols; decimal amounts are strings.
+        Timestamps are milliseconds. Source:
+        https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-download-id-for-cm-futures-transaction-history
+
+        """
+        return self._native_private(
+            "get_pm_download_id_for_cm_futures_transaction_history",
             self._params(startTime=start_time, endTime=end_time, recvWindow=recv_window),
         )
 
@@ -4186,6 +4345,22 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             self._params(downloadId=download_id, recvWindow=recv_window),
         )
 
+    def get_pm_cm_futures_order_download_link_by_id(
+        self, *, download_id: str, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
+        """
+        Get CM Futures Order Download Link by Id (USER_DATA).
+
+        GET /papi/v1/cm/order/asyn/id. Native exchange symbols; decimal amounts are strings.
+        Timestamps are milliseconds. Source:
+        https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-cm-futures-order-download-link-by-id
+
+        """
+        return self._native_private(
+            "get_pm_cm_futures_order_download_link_by_id",
+            self._params(downloadId=download_id, recvWindow=recv_window),
+        )
+
     def get_pm_um_futures_trade_download_link_by_id(
         self, *, download_id: str, recv_window: int | None = None
     ) -> Any:  # noqa: ANN401
@@ -4202,6 +4377,22 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             self._params(downloadId=download_id, recvWindow=recv_window),
         )
 
+    def get_pm_cm_futures_trade_download_link_by_id(
+        self, *, download_id: str, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
+        """
+        Get CM Futures Trade Download Link by Id (USER_DATA).
+
+        GET /papi/v1/cm/trade/asyn/id. Native exchange symbols; decimal amounts are strings.
+        Timestamps are milliseconds. Source:
+        https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-cm-futures-trade-download-link-by-id
+
+        """
+        return self._native_private(
+            "get_pm_cm_futures_trade_download_link_by_id",
+            self._params(downloadId=download_id, recvWindow=recv_window),
+        )
+
     def get_pm_um_futures_transaction_download_link_by_id(
         self, *, download_id: str, recv_window: int | None = None
     ) -> Any:  # noqa: ANN401
@@ -4215,6 +4406,22 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """
         return self._native_private(
             "get_pm_um_futures_transaction_download_link_by_id",
+            self._params(downloadId=download_id, recvWindow=recv_window),
+        )
+
+    def get_pm_cm_futures_transaction_download_link_by_id(
+        self, *, download_id: str, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
+        """
+        Get CM Futures Transaction Download Link by Id (USER_DATA).
+
+        GET /papi/v1/cm/income/asyn/id. Native exchange symbols; decimal amounts are strings.
+        Timestamps are milliseconds. Source:
+        https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-cm-futures-transaction-download-link-by-id
+
+        """
+        return self._native_private(
+            "get_pm_cm_futures_transaction_download_link_by_id",
             self._params(downloadId=download_id, recvWindow=recv_window),
         )
 
@@ -5721,6 +5928,39 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             ),
         )
 
+    def algo_volume_participation_spot_algo(
+        self,
+        *,
+        symbol: str,
+        side: str,
+        quantity: str,
+        urgency: str,
+        client_algo_id: str | None = None,
+        vp_time_limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Volume Participation (VP) New Spot Order (TRADE).
+
+        POST /sapi/v1/algo/spot/newOrderVp. urgency is LOW, MEDIUM or HIGH; vp_time_limit caps
+        the run at 300..86400 seconds (default 86400). Native exchange symbols; decimal amounts
+        are strings. Source:
+        https://developers.binance.com/en/docs/catalog/advanced-trading-algo-trading/api/rest-api/spot-algo#volume-participation
+
+        """
+        return self._native_private(
+            "algo_volume_participation_spot_algo",
+            self._params(
+                symbol=symbol,
+                side=side,
+                quantity=quantity,
+                urgency=urgency,
+                clientAlgoId=client_algo_id,
+                vpTimeLimit=vp_time_limit,
+                recvWindow=recv_window,
+            ),
+        )
+
     def change_pm_pro_auto_repay_futures_status(
         self, *, auto_repay: str, recv_window: int | None = None
     ) -> Any:  # noqa: ANN401
@@ -5879,7 +6119,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     def pm_pro_portfolio_margin_pro_bankruptcy_loan_repay(
-        self, *, var_from: str | None = None, recv_window: int | None = None
+        self, *, recv_window: int | None = None
     ) -> Any:  # noqa: ANN401
         """
         Portfolio Margin Pro Bankruptcy Loan Repay (TRADE).
@@ -5891,7 +6131,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """
         return self._native_private(
             "pm_pro_portfolio_margin_pro_bankruptcy_loan_repay",
-            self._params(**{"from": var_from}, recvWindow=recv_window),
+            self._params(recvWindow=recv_window),
         )
 
     def query_pm_pro_portfolio_margin_pro_bankruptcy_loan_amount(
@@ -5968,9 +6208,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             ),
         )
 
-    def repay_pm_pro_futures_negative_balance(
-        self, *, var_from: str | None = None, recv_window: int | None = None
-    ) -> Any:  # noqa: ANN401
+    def repay_pm_pro_futures_negative_balance(self, *, recv_window: int | None = None) -> Any:  # noqa: ANN401
         """
         Repay futures Negative Balance (USER_DATA).
 
@@ -5982,7 +6220,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """
         return self._native_private(
             "repay_pm_pro_futures_negative_balance",
-            self._params(**{"from": var_from}, recvWindow=recv_window),
+            self._params(recvWindow=recv_window),
         )
 
     def set_pm_pro_margin_call_level(
@@ -6258,22 +6496,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             "get_futures_lead_trading_symbol_whitelist", self._params(recvWindow=recv_window)
         )
 
-    def change_auto_compound_status(
-        self, *, position_id: str, auto_compound_plan: str, recv_window: int | None = None
-    ) -> Any:  # noqa: ANN401
-        """
-        POST /sapi/v1/dci/product/auto_compound/edit-status.
-
-        Native symbols; decimal amounts are strings. Exchange eligibility applies.
-        Source: https://developers.binance.com/en/docs/catalog/investment-and-services-dual-investment/api/rest-api/trade#change-auto-compound-status
-        """
-        return self._native_private(
-            "change_auto_compound_status",
-            self._params(
-                positionId=position_id, autoCompoundPlan=auto_compound_plan, recvWindow=recv_window
-            ),
-        )
-
     def check_dual_investment_accounts(self, *, recv_window: int | None = None) -> Any:  # noqa: ANN401
         """
         GET /sapi/v1/dci/product/accounts.
@@ -6312,7 +6534,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         id: str,
         order_id: str,
         deposit_amount: str,
-        auto_compound_plan: str,
         recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """
@@ -6327,7 +6548,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 id=id,
                 orderId=order_id,
                 depositAmount=deposit_amount,
-                autoCompoundPlan=auto_compound_plan,
                 recvWindow=recv_window,
             ),
         )

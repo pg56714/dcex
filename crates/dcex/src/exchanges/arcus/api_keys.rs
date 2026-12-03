@@ -27,10 +27,13 @@ impl ArcusClient {
             }
         }
         if name == "get_api_keys" {
-            if p.keys()
-                .any(|k| !matches!(k.as_str(), "address" | "accountIndex"))
-            {
-                return Err(invalid("unknown API key query parameter"));
+            if let Some(key) = p.keys().find(|k| {
+                !matches!(
+                    k.as_str(),
+                    "address" | "accountIndex" | "limit" | "from" | "to"
+                )
+            }) {
+                return Err(invalid(format!("unknown API key query parameter: {key}")));
             }
             let account = p
                 .get("address")
@@ -46,6 +49,24 @@ impl ArcusClient {
                     return Err(invalid("accountIndex must be 0..9"));
                 }
                 query.push(("accountIndex".into(), index.clone()));
+            }
+            // Change log: the listing is paged by `limit` (1..=1000) and filtered by `from`/`to`
+            // on createdAt in epoch milliseconds; Arcus answers 400 for an invalid value.
+            if let Some(limit) = p.get("limit") {
+                if !limit.parse::<u16>().is_ok_and(|v| (1..=1000).contains(&v)) {
+                    return Err(invalid("limit must be 1..1000"));
+                }
+                query.push(("limit".into(), limit.clone()));
+            }
+            for key in ["from", "to"] {
+                if let Some(value) = p.get(key) {
+                    if value.parse::<u64>().is_err() {
+                        return Err(invalid(format!(
+                            "{key} must be epoch milliseconds (a non-negative integer)"
+                        )));
+                    }
+                    query.push((key.into(), value.clone()));
+                }
             }
             // Omission deliberately lists every subaccount; do not insert the client's default index.
             let mut request = HttpRequest::new(HttpMethod::Get, &self.base_url, "/v1/apiKeys");

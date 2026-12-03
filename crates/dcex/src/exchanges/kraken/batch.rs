@@ -15,7 +15,7 @@ mod trading_controls_requests {
             params: &KrakenParams,
         ) -> Result<ValidatedResponse> {
             Ok({
-                params.ensure_allowed(&["orders", "processBefore"])?;
+                params.ensure_allowed(&["orders", "processBefore", "broker"])?;
                 let mut orders = array(params, "orders")?;
                 if !(1..=500).contains(&orders.len()) {
                     return Err(invalid("batch requires 1..=500 instructions"));
@@ -45,6 +45,13 @@ mod trading_controls_requests {
                     }
                     payload.push(("processBefore".into(), before.into()));
                 }
+                // The API Partner Program's broker IIBAN, a query field of batchorder.
+                if let Some(broker) = params.get("broker") {
+                    if broker.is_empty() {
+                        return Err(invalid("broker cannot be empty"));
+                    }
+                    payload.push(("broker".into(), broker.into()));
+                }
                 self.private_post(
                     KrakenAuth::Futures,
                     "/derivatives/api/v3/batchorder",
@@ -65,6 +72,7 @@ mod trading_controls_requests {
                     "validate",
                     "deadline",
                     "asset_class",
+                    "broker",
                 ])?;
                 let orders = array(params, "orders")?;
                 if !(2..=15).contains(&orders.len()) {
@@ -79,6 +87,13 @@ mod trading_controls_requests {
                 }
                 if let Some(value) = params.get("deadline") {
                     body["deadline"] = value.into();
+                }
+                // Change log 2026-05-07: AddOrderBatch takes the partner `broker` IIBAN too.
+                if let Some(value) = params.get("broker") {
+                    if value.is_empty() {
+                        return Err(invalid("broker cannot be empty"));
+                    }
+                    body["broker"] = value.into();
                 }
                 let asset = params
                     .get("asset_class")

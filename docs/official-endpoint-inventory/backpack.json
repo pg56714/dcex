@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-09-28",
+  "reviewed": "2026-12-03",
   "source": "https://docs.backpack.exchange/",
   "source_sha256": "38b9830ae771aa828a8eee03055d847e11d1f4033f4bc7be316b593bf242a93d",
   "endpoints": [
@@ -508,6 +508,13 @@
       "title": "Get indicative stock quote",
       "official_source": "https://docs.backpack.exchange/#tag/Markets/operation/get_stock_indicative_quote",
       "operation_id": "get_stock_indicative_quote"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/stocks/corporateActions",
+      "title": "Get the corporate actions of the listed stocks",
+      "official_source": "https://docs.backpack.exchange/#tag/Stocks/operation/get_stock_corporate_action_schedule",
+      "operation_id": "get_stock_corporate_action_schedule"
     }
   ]
 }

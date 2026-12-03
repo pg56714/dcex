@@ -208,8 +208,9 @@ impl BingxClient {
     }
 
     async fn kline_get(&self, path: &str, params: &BingxParams) -> Result<ValidatedResponse> {
-        // Only the swap and spot kline routes document a timeZone offset.
-        let zoned = matches!(path, SWAP_KLINE | SPOT_KLINE);
+        // The swap, spot and mark-price kline routes document a timeZone offset of 0 or 8
+        // (markPriceKlines since the change log of 2026-11-18).
+        let zoned = matches!(path, SWAP_KLINE | SPOT_KLINE | SWAP_MARK_PRICE_KLINE);
         params.ensure_allowed(if zoned {
             &[
                 "product_symbol",

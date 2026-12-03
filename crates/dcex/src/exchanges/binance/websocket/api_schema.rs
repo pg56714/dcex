@@ -688,6 +688,11 @@ pub(super) fn schema(
             Auth::Signed,
             &[
                 Field {
+                    name: "quoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
                     name: "symbol",
                     kind: Kind::Text,
                     required: true,
@@ -792,6 +797,11 @@ pub(super) fn schema(
         (BinanceWebSocketApiMarket::Spot, "order.test") => Some((
             Auth::Signed,
             &[
+                Field {
+                    name: "quoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
                 Field {
                     name: "symbol",
                     kind: Kind::Text,
@@ -942,6 +952,11 @@ pub(super) fn schema(
         (BinanceWebSocketApiMarket::Spot, "order.cancelReplace") => Some((
             Auth::Signed,
             &[
+                Field {
+                    name: "quoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
                 Field {
                     name: "symbol",
                     kind: Kind::Text,
@@ -1138,6 +1153,16 @@ pub(super) fn schema(
             Auth::Signed,
             &[
                 Field {
+                    name: "aboveQuoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "belowQuoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
                     name: "symbol",
                     kind: Kind::Text,
                     required: true,
@@ -1303,6 +1328,16 @@ pub(super) fn schema(
             Auth::Signed,
             &[
                 Field {
+                    name: "workingQuoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "pendingQuoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
                     name: "symbol",
                     kind: Kind::Text,
                     required: true,
@@ -1467,6 +1502,21 @@ pub(super) fn schema(
         (BinanceWebSocketApiMarket::Spot, "orderList.place.otoco") => Some((
             Auth::Signed,
             &[
+                Field {
+                    name: "workingQuoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "pendingAboveQuoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "pendingBelowQuoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
                 Field {
                     name: "symbol",
                     kind: Kind::Text,
@@ -1693,6 +1743,11 @@ pub(super) fn schema(
             Auth::Signed,
             &[
                 Field {
+                    name: "workingQuoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
                     name: "symbol",
                     kind: Kind::Text,
                     required: true,
@@ -1852,6 +1907,11 @@ pub(super) fn schema(
         (BinanceWebSocketApiMarket::Spot, "orderList.place.opoco") => Some((
             Auth::Signed,
             &[
+                Field {
+                    name: "workingQuoteNotionalLimit",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
                 Field {
                     name: "symbol",
                     kind: Kind::Text,
@@ -3005,6 +3065,141 @@ pub(super) fn schema(
             ],
         )),
         (BinanceWebSocketApiMarket::Futures, "algoOrder.cancel") => Some((
+            Auth::Signed,
+            &[
+                Field {
+                    name: "algoId",
+                    kind: Kind::Integer,
+                    required: false,
+                },
+                Field {
+                    name: "clientAlgoId",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "timestamp",
+                    kind: Kind::Integer,
+                    required: false,
+                },
+                Field {
+                    name: "recvWindow",
+                    kind: Kind::Integer,
+                    required: false,
+                },
+            ],
+        )),
+        (BinanceWebSocketApiMarket::CoinFutures, "algoOrder.place") => Some((
+            Auth::Signed,
+            &[
+                Field {
+                    name: "algoType",
+                    kind: Kind::Text,
+                    required: true,
+                },
+                Field {
+                    name: "symbol",
+                    kind: Kind::Text,
+                    required: true,
+                },
+                Field {
+                    name: "side",
+                    kind: Kind::Text,
+                    required: true,
+                },
+                Field {
+                    name: "type",
+                    kind: Kind::Text,
+                    required: true,
+                },
+                Field {
+                    name: "positionSide",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "timeInForce",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "quantity",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "price",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "triggerPrice",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "workingType",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "priceMatch",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "closePosition",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "priceProtect",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "reduceOnly",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "activatePrice",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "callbackRate",
+                    kind: Kind::Decimal,
+                    required: false,
+                },
+                Field {
+                    name: "clientAlgoId",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "newOrderRespType",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "selfTradePreventionMode",
+                    kind: Kind::Text,
+                    required: false,
+                },
+                Field {
+                    name: "timestamp",
+                    kind: Kind::Integer,
+                    required: false,
+                },
+                Field {
+                    name: "recvWindow",
+                    kind: Kind::Integer,
+                    required: false,
+                },
+            ],
+        )),
+        (BinanceWebSocketApiMarket::CoinFutures, "algoOrder.cancel") => Some((
             Auth::Signed,
             &[
                 Field {

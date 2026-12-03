@@ -910,11 +910,11 @@ CONTROL_CASES.extend(
         ("get_uta_score_weights", {}, "GET", "/api/v3/market/score-weights", True, {}),
         (
             "get_uta_fee_group",
-            {"category": "USDT-FUTURES"},
+            {"category": "FUTURES"},
             "GET",
             "/api/v3/market/fee-group",
             True,
-            {"category": "USDT-FUTURES"},
+            {"category": "FUTURES"},
         ),
         (
             "get_uta_spot_fund_flow",

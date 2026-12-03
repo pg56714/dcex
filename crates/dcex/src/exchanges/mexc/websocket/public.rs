@@ -231,9 +231,12 @@ fn normalize_symbol(product_symbol: &str) -> Result<String> {
     Ok(product_symbol.to_ascii_uppercase())
 }
 
+/// Push interval of the aggregated depth, trade and book ticker streams. The change log of
+/// 2026-12-01 replaces 10ms with 50ms; 10ms stays accepted while MEXC still serves it.
 fn normalize_speed(speed: &str) -> Result<&'static str> {
     match speed.trim() {
         "100ms" => Ok("100ms"),
+        "50ms" => Ok("50ms"),
         "10ms" => Ok("10ms"),
         speed => Err(DcexError::InvalidInput(format!(
             "unsupported MEXC WebSocket speed: {speed}"
@@ -310,6 +313,7 @@ mod tests {
     #[test]
     fn validates_speed_and_levels() {
         assert_eq!(normalize_speed("100ms").expect("speed"), "100ms");
+        assert_eq!(normalize_speed("50ms").expect("speed"), "50ms");
         assert!(normalize_speed("1s").is_err());
         assert_eq!(normalize_levels(20).expect("levels"), 20);
         assert!(normalize_levels(50).is_err());

@@ -258,7 +258,7 @@ impl BinanceClient {
         signed: bool,
     ) -> Result<ValidatedResponse> {
         let path = path.into();
-        ensure_official_fields(method, &path, &params)?;
+        let params = ensure_request_rules(method, &path, params)?;
         if signed {
             self.sync_server_time(market).await?;
         }
@@ -375,7 +375,7 @@ impl BinanceClient {
         path: &str,
         params: Vec<(String, String)>,
     ) -> Result<ValidatedResponse> {
-        ensure_official_fields(method, path, &params)?;
+        let params = ensure_request_rules(method, path, params)?;
         let api_key = self.api_key.as_deref().ok_or_else(|| {
             DcexError::InvalidInput("Binance API key is required for this request.".to_string())
         })?;
@@ -391,8 +391,9 @@ impl BinanceClient {
         method: HttpMethod,
         market: BinanceMarket,
         path: &str,
-        mut params: Vec<(String, String)>,
+        params: Vec<(String, String)>,
     ) -> Result<ValidatedResponse> {
+        let mut params = ensure_request_rules(method, path, params)?;
         self.sync_server_time(market).await?;
         let local_timestamp = unix_timestamp_ms()? as i64;
         let offset = {
@@ -528,6 +529,19 @@ impl BinanceClient {
             market => Ok(market),
         }
     }
+}
+
+/// The checks every REST request passes before any network call (the time sync included):
+/// documented fields only, then the shared time, paging and `recvWindow` rules.
+fn ensure_request_rules(
+    method: HttpMethod,
+    path: &str,
+    params: Vec<(String, String)>,
+) -> Result<Vec<(String, String)>> {
+    ensure_official_fields(method, path, &params)?;
+    let params = super::params::PublicParams(params);
+    super::params::validate_common(&params)?;
+    Ok(params.0)
 }
 
 /// Rejects a field the official SDK inventory does not document for this endpoint, before

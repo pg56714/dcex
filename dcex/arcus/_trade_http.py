@@ -62,9 +62,12 @@ class TradeHTTP(HTTPManager):
         client_order_id: str | None = None,
         tpsl_type: str | None = None,
         stop_price: str | None = None,
+        min_size: str | None = None,
     ) -> Any:  # noqa: ANN401
         """
         Submit an order; REST 200/202 is acknowledgement, not a confirmed fill.
+
+        min_size is the minimum fill size in base-asset units.
 
         tpsl_type (STOP_LOSS or TAKE_PROFIT) with stop_price places one standalone trigger
         order; a LIMIT trigger must be GTT. TAKE_PROFIT needs reduce_only=True; a STOP_LOSS
@@ -83,6 +86,7 @@ class TradeHTTP(HTTPManager):
             client_order_id=client_order_id,
             tpsl_type=tpsl_type,
             stop_price=stop_price,
+            min_size=min_size,
         )
 
     def modify_order(

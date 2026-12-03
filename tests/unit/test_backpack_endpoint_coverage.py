@@ -247,6 +247,13 @@ CASES: tuple[Case, ...] = (
         query={"symbol": "AAPL", "side": "Bid", "quantity": "1.5"},
     ),
     Case("get_market_holidays", {}, "GET /api/v1/stockHolidays", signed=False),
+    Case(
+        "get_stock_corporate_action_schedule",
+        {"symbol": "AAPL"},
+        "GET /api/v1/stocks/corporateActions",
+        signed=False,
+        query={"symbol": "AAPL"},
+    ),
     Case("get_securities", {}, "GET /api/v1/securities", signed=False),
     Case(
         "get_mark_prices",
@@ -486,6 +493,12 @@ CASES: tuple[Case, ...] = (
         body={"symbol": "AAPL.US_USDC_RFQ", "side": "Bid", "quantity": "1"},
     ),
     Case(
+        "submit_rfq",
+        {"product_symbol": RFQ, "side": "Bid", "quantity": "1", "auto_borrow": True},
+        "POST /api/v1/rfq",
+        body={"symbol": "AAPL.US_USDC_RFQ", "autoBorrow": True},
+    ),
+    Case(
         "accept_rfq_quote",
         {"quote_id": "q1", "rfq_id": "r1"},
         "POST /api/v1/rfq/accept",
@@ -595,6 +608,7 @@ def _fail_if_native_is_stale(exc: ValueError, case: Case) -> None:
 def _assert_request(case: Case, received: queue.Queue[dict[str, Any]]) -> None:
     request = received.get_nowait()
     from tests.unit.wire_contracts import assert_wire_contract
+
     assert_wire_contract("backpack", case.method_name, request)
     assert received.empty(), f"{case.method_name} sent more than one request"
     method, path = case.route.split(" ", 1)

@@ -260,6 +260,10 @@
         },
         "cursor": {
           "type": "string"
+        },
+        "parent": {
+          "type": "string",
+          "pattern": "^(0x|0X)?[0-9a-fA-F]{40}$"
         }
       },
       "required": [

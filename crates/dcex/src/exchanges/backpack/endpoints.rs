@@ -11,6 +11,7 @@ pub(super) const DEPTH: &str = "/api/v1/depth";
 pub(super) const MARKET_SESSIONS: &str = "/api/v1/stockSessions";
 pub(super) const MARKET_HOLIDAYS: &str = "/api/v1/stockHolidays";
 pub(super) const STOCK_INDICATIVE_QUOTE: &str = "/api/v1/stockIndicativeQuote";
+pub(super) const STOCK_CORPORATE_ACTIONS: &str = "/api/v1/stocks/corporateActions";
 pub(super) const SECURITIES: &str = "/api/v1/securities";
 pub(super) const MARK_PRICES: &str = "/api/v1/markPrices";
 pub(super) const OPEN_INTEREST: &str = "/api/v1/openInterest";

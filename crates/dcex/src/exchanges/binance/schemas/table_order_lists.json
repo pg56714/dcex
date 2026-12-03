@@ -629,7 +629,8 @@
       "pendingBelowPegOffsetType",
       "pendingBelowPegOffsetValue",
       "recvWindow",
-      "product_symbol"
+      "product_symbol",
+      "workingQuoteNotionalLimit"
     ],
     "fields": [
       {
@@ -941,6 +942,12 @@
         "kind": "d",
         "required": false,
         "choices": []
+      },
+      {
+        "key": "workingQuoteNotionalLimit",
+        "kind": "d",
+        "required": false,
+        "choices": []
       }
     ],
     "input_schema": {
@@ -1161,6 +1168,10 @@
         "pendingBelowStrategyType": {
           "type": "integer",
           "description": "For place spot opoco, selects the strategy category of the pending below leg rather than specifying its price or quantity."
+        },
+        "workingQuoteNotionalLimit": {
+          "type": "string",
+          "format": "decimal"
         }
       }
     }

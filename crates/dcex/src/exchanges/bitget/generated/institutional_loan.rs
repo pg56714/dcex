@@ -21,5 +21,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
         institutional_loan_get_repayment_orders(),
         institutional_loan_get_risk_unit(),
         institutional_loan_get_trade_symbols(product_id => "productId"),
+        institutional_loan_get_max_transferable(to_user_id => "toUserId", in_account_type => "inAccountType", coin => "coin"),
     ];
 }

@@ -498,7 +498,14 @@
       "uta_account_add_stp_group_members": "stp",
       "uta_account_create_stp_group": "stp",
       "uta_account_get_stp_group_list": "stp",
-      "uta_account_remove_stp_group_members": "stp"
+      "uta_account_remove_stp_group_members": "stp",
+      "custody_get_binding_info": "custody",
+      "custody_get_delegated_records": "custody",
+      "custody_get_settlement_records": "custody",
+      "custody_get_assets": "custody",
+      "custody_create_custody_sub": "custody",
+      "custody_create_custody_sub_api": "custody",
+      "institutional_loan_get_max_transferable": "institutional_loan"
     },
     "generated_methods": [
       "broker_create_subaccount",
@@ -690,7 +697,14 @@
       "uta_account_add_stp_group_members",
       "uta_account_create_stp_group",
       "uta_account_get_stp_group_list",
-      "uta_account_remove_stp_group_members"
+      "uta_account_remove_stp_group_members",
+      "custody_get_binding_info",
+      "custody_get_delegated_records",
+      "custody_get_settlement_records",
+      "custody_get_assets",
+      "custody_create_custody_sub",
+      "custody_create_custody_sub_api",
+      "institutional_loan_get_max_transferable"
     ],
     "wrapper_domains": {
       "broker_get_all_subaccount_deposit_withdrawal": "withdrawals",

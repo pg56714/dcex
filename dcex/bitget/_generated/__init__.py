@@ -6,6 +6,7 @@ from .announcements_http import GeneratedAnnouncementsHTTP
 from .broker_http import GeneratedBrokerHTTP
 from .cfd_http import GeneratedCfdHTTP
 from .copy_trading_http import GeneratedCopyTradingHTTP
+from .custody_http import GeneratedCustodyHTTP
 from .earn_http import GeneratedEarnHTTP
 from .institutional_loan_http import GeneratedInstitutionalLoanHTTP
 from .loan_http import GeneratedLoanHTTP
@@ -25,6 +26,7 @@ class GeneratedHTTP(
     GeneratedBrokerHTTP,
     GeneratedCfdHTTP,
     GeneratedCopyTradingHTTP,
+    GeneratedCustodyHTTP,
     GeneratedEarnHTTP,
     GeneratedInstitutionalLoanHTTP,
     GeneratedLoanHTTP,

@@ -1918,6 +1918,533 @@ fn round_six_reads_reject_documented_misuse_before_sending() {
 }
 
 #[test]
+fn documented_filters_and_enum_values_reach_the_wire() {
+    let has = |recorded: &Recorded, key: &str, value: &str| {
+        recorded
+            .query
+            .iter()
+            .chain(recorded.form().iter())
+            .any(|(k, v)| k == key && v == value)
+    };
+    let trades = record_public(
+        "get_trades",
+        &[
+            ("sort_by", "timestamp"),
+            ("limit", "10"),
+            ("market_type", "perp,bo"),
+            ("integrator_account_index", "-1"),
+            ("order_index_str", "18446744073709551615"),
+        ],
+    );
+    assert_eq!(trades.path, "/api/v1/trades");
+    assert!(has(&trades, "market_type", "perp,bo"));
+    assert!(has(&trades, "integrator_account_index", "-1"));
+    assert!(has(&trades, "order_index_str", "18446744073709551615"));
+    let candles = record_public(
+        "get_candles",
+        &[
+            ("market_id", "1"),
+            ("resolution", "1h"),
+            ("start_timestamp", "1000"),
+            ("end_timestamp", "2000"),
+            ("count_back", "5"),
+            ("merge_mark_price", "true"),
+        ],
+    );
+    assert!(has(&candles, "merge_mark_price", "true"));
+    let mark = record_public(
+        "get_mark_price_candles",
+        &[
+            ("market_id", "1"),
+            ("resolution", "1h"),
+            ("start_timestamp", "1000"),
+            ("end_timestamp", "2000"),
+            ("count_back", "5"),
+            ("connect_opens", "true"),
+        ],
+    );
+    assert!(has(&mark, "connect_opens", "true"));
+    let book = record_public(
+        "get_order_book_orders",
+        &[
+            ("market_id", "1"),
+            ("limit", "10"),
+            ("n_sig_figs", "5"),
+            ("mantissa", "2"),
+        ],
+    );
+    assert!(has(&book, "n_sig_figs", "5") && has(&book, "mantissa", "2"));
+    // Every leaderboard filter is optional; streak is a documented sort.
+    let leaderboard = record_public(
+        "get_pnl_leaderboard",
+        &[
+            ("sort_by", "streak"),
+            (
+                "l1_addresses",
+                "0x1111111111111111111111111111111111111111,0x2222222222222222222222222222222222222222",
+            ),
+            ("integrator_account_index", "7"),
+        ],
+    );
+    assert_eq!(leaderboard.path, "/api/v1/pnlLeaderboard");
+    assert!(has(&leaderboard, "sort_by", "streak"));
+    assert!(has(&leaderboard, "integrator_account_index", "7"));
+    assert!(!leaderboard.query.iter().any(|(k, _)| k == "time_window"));
+    let metrics = record_public(
+        "get_exchange_metrics",
+        &[("period", "d"), ("kind", "attribution_maker_fee")],
+    );
+    assert!(has(&metrics, "kind", "attribution_maker_fee"));
+    let ack = record_private(
+        "acknowledge_notification",
+        &[
+            ("account_index", "12"),
+            ("ack_all", "true"),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert_eq!(ack.path, "/api/v1/notification/ack");
+    assert_eq!(ack.form_value("ack_all").as_deref(), Some("true"));
+    assert_eq!(ack.form_value("notif_id"), None);
+    let transfers = record_private(
+        "get_transfer_history",
+        &[
+            ("type", "ReferralProgramPayout"),
+            ("type", "L2CreateStakingPool"),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert!(has(&transfers, "type", "ReferralProgramPayout"));
+    // Explorer routes use their own origin.
+    let (url, server) = serve(vec!["{\"code\":200}"]);
+    let client = public_client("http://127.0.0.1:1".into())
+        .with_explorer_base_url(url)
+        .expect("explorer URL");
+    let types = r#"["InternalLiquidateSpot","L2UpdateAssetConfig","L2UpdateAccountAssetConfig"]"#;
+    let params = pairs(&[
+        ("param", "1"),
+        ("pub_data_type", types),
+        ("limit", "1"),
+        ("offset", "1"),
+    ]);
+    block_on(async move {
+        client
+            .public_request("get_explorer_account_logs", params)
+            .await
+    })
+    .expect("explorer logs");
+    let logs = server.join().expect("server").pop().expect("request");
+    assert!(has(&logs, "pub_data_type", "L2UpdateAccountAssetConfig"));
+
+    let client = public_client("http://127.0.0.1:9".to_string());
+    let too_many = vec!["0x1111111111111111111111111111111111111111"; 151].join(",");
+    let rejected: Vec<(&str, Vec<(&str, &str)>)> = vec![
+        // The mantissa needs n_sig_figs 5 or 6; n_sig_figs is 2..6.
+        (
+            "get_order_book_orders",
+            vec![("market_id", "1"), ("limit", "10"), ("mantissa", "2")],
+        ),
+        (
+            "get_order_book_orders",
+            vec![
+                ("market_id", "1"),
+                ("limit", "10"),
+                ("n_sig_figs", "4"),
+                ("mantissa", "2"),
+            ],
+        ),
+        (
+            "get_order_book_orders",
+            vec![("market_id", "1"), ("limit", "10"), ("n_sig_figs", "7")],
+        ),
+        // trades spells the perpetual type `perp`.
+        (
+            "get_trades",
+            vec![
+                ("sort_by", "timestamp"),
+                ("limit", "10"),
+                ("market_type", "perps"),
+            ],
+        ),
+        (
+            "get_pnl_leaderboard",
+            vec![("l1_addresses", too_many.as_str())],
+        ),
+    ];
+    for (name, params) in rejected {
+        let client = client.clone();
+        let params = pairs(&params);
+        let error =
+            block_on(async move { client.public_request(name, params).await }).expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
+        );
+    }
+}
+
+#[test]
+fn aggregated_trades_order_fills_and_volume_quota_follow_the_api_reference() {
+    let aggregated = record_public(
+        "get_aggregated_trades",
+        &[
+            ("account_index", "12"),
+            ("market_type", "perps,spot"),
+            ("type", "market_settlement"),
+            ("role", "maker"),
+            ("ask_filter", "-1"),
+            ("start_timestamp", "1737072000000"),
+            ("end_timestamp", "1737072000001"),
+            ("limit", "1000"),
+        ],
+    );
+    assert_eq!(
+        (aggregated.method.as_str(), aggregated.path.as_str()),
+        ("GET", "/api/v1/aggregatedTrades")
+    );
+    assert!(!aggregated.headers.contains_key("authorization"));
+    assert!(
+        aggregated
+            .query
+            .contains(&("market_type".into(), "perps,spot".into()))
+    );
+    let fills = record_private(
+        "get_account_order_fills",
+        &[
+            ("market_id", "1"),
+            ("between_timestamps", "1792627200-1792713600"),
+            ("limit", "1000"),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert_eq!(
+        (fills.method.as_str(), fills.path.as_str()),
+        ("GET", "/api/v1/accountOrderFills")
+    );
+    assert_eq!(
+        fills.headers.get("authorization").map(String::as_str),
+        Some(TOKEN)
+    );
+    assert!(fills.query.contains(&("account_index".into(), "12".into())));
+    // 1,000,000 quota costs 500 USDC = 500,000,000 base units.
+    let tx_info = r#"{"ToAccountIndex":765210,"AssetIndex":3,"Amount":500000000,"Sig":"fixture"}"#;
+    let quota = record_private(
+        "buy_volume_quota",
+        &[
+            ("quota", "1000000"),
+            ("tx_info", tx_info),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert_eq!(
+        (quota.method.as_str(), quota.path.as_str()),
+        ("POST", "/api/v1/buyVolumeQuota")
+    );
+    assert_eq!(quota.form_value("quota").as_deref(), Some("1000000"));
+    assert_eq!(quota.form_value("tx_info").as_deref(), Some(tx_info));
+    let claim = record_private(
+        "buy_volume_quota",
+        &[
+            ("quota", "1000000"),
+            ("tx_hash", "0xabc"),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert_eq!(claim.form_value("tx_hash").as_deref(), Some("0xabc"));
+    assert_eq!(claim.form_value("tx_info"), None);
+
+    let client = public_client("http://127.0.0.1:9".to_string());
+    let public: &[&[(&str, &str)]] = &[
+        &[("market_type", "perps")],
+        &[("account_index", "12"), ("market_type", "perp")],
+        &[("account_index", "12"), ("type", "market-settlement")],
+        &[("account_index", "12"), ("role", "all")],
+        &[("account_index", "12"), ("ask_filter", "2")],
+        &[
+            ("account_index", "12"),
+            ("start_timestamp", "1737071999999"),
+        ],
+        &[
+            ("account_index", "12"),
+            ("start_timestamp", "1737072000000"),
+            ("end_timestamp", "1737072000000"),
+        ],
+        &[("account_index", "12"), ("limit", "1001")],
+        &[("account_index", "12"), ("order_index_str", "0")],
+    ];
+    for params in public {
+        let client = client.clone();
+        let params = pairs(params);
+        let error = block_on(async move {
+            client
+                .public_request("get_aggregated_trades", params.clone())
+                .await
+        })
+        .expect_err("aggregatedTrades misuse");
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{error}"
+        );
+    }
+    let client = account_client("http://127.0.0.1:9".to_string());
+    let paid = |amount: &str, asset: &str| {
+        format!(r#"{{"AssetIndex":{asset},"Amount":{amount},"Sig":"fixture"}}"#)
+    };
+    let wrong_amount = paid("500", "3");
+    let wrong_asset = paid("500000000", "1");
+    let private: Vec<(&str, Vec<(&str, &str)>)> = vec![
+        (
+            "get_account_order_fills",
+            vec![
+                ("market_id", "1"),
+                ("between_timestamps", "1792713600-1792627200"),
+                ("limit", "10"),
+            ],
+        ),
+        (
+            "get_account_order_fills",
+            vec![
+                ("market_id", "1"),
+                ("between_timestamps", "1792627200"),
+                ("limit", "10"),
+            ],
+        ),
+        (
+            "get_account_order_fills",
+            vec![
+                ("market_id", "1"),
+                ("between_timestamps", "1792627200-1792713600"),
+                ("limit", "1001"),
+            ],
+        ),
+        (
+            "get_account_order_fills",
+            vec![
+                ("between_timestamps", "1792627200-1792713600"),
+                ("limit", "10"),
+            ],
+        ),
+        (
+            "buy_volume_quota",
+            vec![
+                ("quota", "1000000"),
+                ("tx_info", tx_info),
+                ("tx_hash", "0xabc"),
+            ],
+        ),
+        ("buy_volume_quota", vec![("quota", "1000000")]),
+        (
+            "buy_volume_quota",
+            vec![("quota", "15000001"), ("tx_hash", "0xabc")],
+        ),
+        (
+            "buy_volume_quota",
+            vec![("quota", "1000000"), ("tx_info", wrong_amount.as_str())],
+        ),
+        (
+            "buy_volume_quota",
+            vec![("quota", "1000000"), ("tx_info", wrong_asset.as_str())],
+        ),
+        (
+            "buy_volume_quota",
+            vec![("quota", "1000000"), ("tx_info", r#"{"Amount":500000000}"#)],
+        ),
+    ];
+    for (name, params) in private {
+        let client = client.clone();
+        let mut params = pairs(&params);
+        params.push(("authorization".into(), TOKEN.into()));
+        let error =
+            block_on(async move { client.private_request(name, params).await }).expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
+        );
+    }
+}
+
+#[test]
+fn binary_options_operator_events_follow_the_deployer_guide() {
+    let metadata = r#"{"type":"binary","outcomes":[{"market_id":7390,"label":"Cut"}]}"#;
+    let create = record_private(
+        "create_binary_options_event",
+        &[
+            ("account_index", "12"),
+            ("title", "Will the Fed cut rates in December 2026?"),
+            ("tag", "acme-fed"),
+            ("event_kind", "one_off"),
+            ("start_at", "1796774400000"),
+            ("end_at", "1796860800000"),
+            ("metadata", metadata),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert_eq!(
+        (create.method.as_str(), create.path.as_str()),
+        ("POST", "/api/v1/event/create")
+    );
+    assert_eq!(
+        create.headers.get("authorization").map(String::as_str),
+        Some(TOKEN)
+    );
+    assert_eq!(create.form_value("metadata").as_deref(), Some(metadata));
+    assert_eq!(create.form_value("authorization"), None);
+    let update = record_private(
+        "update_binary_options_event",
+        &[
+            ("event_id", "3301"),
+            ("account_index", "12"),
+            ("title", "BTC up or down"),
+            ("tag", "acme-btc"),
+            ("event_kind", "recurrent"),
+            ("recurrence_period_seconds", "900"),
+            ("start_at", "1796774400000"),
+            ("end_at", "1796775300000"),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert_eq!(update.path, "/api/v1/event/update");
+    assert_eq!(update.form_value("event_id").as_deref(), Some("3301"));
+    assert_eq!(
+        update.form_value("recurrence_period_seconds").as_deref(),
+        Some("900")
+    );
+    let register = record_private(
+        "register_binary_options_event_order_book",
+        &[
+            ("account_index", "12"),
+            ("event_id", "3301"),
+            ("market_index", "7390"),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert_eq!(register.path, "/api/v1/event/registerOrderBook");
+    assert_eq!(register.form_value("market_index").as_deref(), Some("7390"));
+
+    let client = account_client("http://127.0.0.1:9".to_string());
+    let long_title = "x".repeat(101);
+    let long_description = "x".repeat(501);
+    let large_metadata = format!(r#"{{"a":"{}"}}"#, "x".repeat(16 * 1024));
+    let bad: Vec<Vec<(&str, &str)>> = vec![
+        vec![("title", long_title.as_str())],
+        vec![("description", long_description.as_str())],
+        vec![("event_kind", "weekly")],
+        // A recurrent event needs a tag and a positive period; a one-off takes period 0.
+        vec![
+            ("event_kind", "recurrent"),
+            ("recurrence_period_seconds", "900"),
+        ],
+        vec![("event_kind", "recurrent"), ("tag", "acme-btc")],
+        vec![("recurrence_period_seconds", "900")],
+        vec![("end_at", "1000")],
+        vec![("metadata", "[]")],
+        vec![("metadata", large_metadata.as_str())],
+    ];
+    for overrides in bad {
+        let mut params = vec![
+            ("account_index", "12"),
+            ("title", "t"),
+            ("start_at", "1000"),
+            ("end_at", "2000"),
+            ("authorization", TOKEN),
+        ];
+        for (key, value) in &overrides {
+            params.retain(|(existing, _)| existing != key);
+            params.push((key, value));
+        }
+        let client = client.clone();
+        let params = pairs(&params);
+        let error = block_on(async move {
+            client
+                .private_request("create_binary_options_event", params)
+                .await
+        })
+        .expect_err("event misuse");
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{overrides:?}: {error}"
+        );
+    }
+}
+
+#[test]
+fn notification_history_and_operator_markets_follow_the_api_reference() {
+    let history = record_private(
+        "get_notification_history",
+        &[
+            ("kind", "liquidation,cash_flow"),
+            ("limit", "100"),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert_eq!(
+        (history.method.as_str(), history.path.as_str()),
+        ("GET", "/api/v1/notification/history")
+    );
+    assert!(
+        history
+            .query
+            .contains(&("account_index".into(), "12".into()))
+    );
+    assert!(
+        history
+            .query
+            .contains(&("kind".into(), "liquidation,cash_flow".into()))
+    );
+    assert_eq!(
+        history.headers.get("authorization").map(String::as_str),
+        Some(TOKEN)
+    );
+    let slots = record_public(
+        "get_binary_options_operator_markets",
+        &[
+            ("operator_account_index", "12"),
+            ("cursor", "1200"),
+            ("limit", "200"),
+        ],
+    );
+    assert_eq!(slots.path, "/api/v1/operatorMarkets");
+    assert!(slots.query.contains(&("limit".into(), "200".into())));
+
+    let client = account_client("http://127.0.0.1:9".to_string());
+    for params in [
+        vec![("kind", "funding"), ("authorization", TOKEN)],
+        vec![("limit", "101"), ("authorization", TOKEN)],
+    ] {
+        let client = client.clone();
+        let params = pairs(&params);
+        let error = block_on(async move {
+            client
+                .private_request("get_notification_history", params)
+                .await
+        })
+        .expect_err("notification history misuse");
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{error}"
+        );
+    }
+    let client = public_client("http://127.0.0.1:9".to_string());
+    for params in [
+        vec![("operator_account_index", "12"), ("limit", "201")],
+        vec![("limit", "10")],
+    ] {
+        let client = client.clone();
+        let params = pairs(&params);
+        let error = block_on(async move {
+            client
+                .public_request("get_binary_options_operator_markets", params)
+                .await
+        })
+        .expect_err("operator markets misuse");
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{error}"
+        );
+    }
+}
+
+#[test]
 fn pool_transactions_have_official_types_and_fields() {
     for (method, params, tx_type, expected) in [
         (

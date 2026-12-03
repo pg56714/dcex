@@ -410,19 +410,9 @@
     "public": false,
     "api_key": false,
     "allowed": [
-      "from",
       "recvWindow"
     ],
     "fields": [
-      {
-        "key": "from",
-        "kind": "s",
-        "required": false,
-        "choices": [
-          "SPOT",
-          "MARGIN"
-        ]
-      },
       {
         "key": "recvWindow",
         "kind": "i",
@@ -517,19 +507,9 @@
     "public": false,
     "api_key": false,
     "allowed": [
-      "from",
       "recvWindow"
     ],
     "fields": [
-      {
-        "key": "from",
-        "kind": "s",
-        "required": false,
-        "choices": [
-          "SPOT",
-          "MARGIN"
-        ]
-      },
       {
         "key": "recvWindow",
         "kind": "i",

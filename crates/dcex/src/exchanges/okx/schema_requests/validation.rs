@@ -162,12 +162,19 @@ pub(super) fn validate_additional(name: &str, p: &OkxParams, schema: &Value) -> 
             enumeration(
                 p,
                 "type",
-                &["liquidation_balance_deposit", "bankruptcy_loss"],
+                // Change log 2026-12-01: rebalance records joined the 30-day history.
+                &[
+                    "liquidation_balance_deposit",
+                    "bankruptcy_loss",
+                    "rebalance",
+                ],
             )?;
             if p.get("instType") != Some("MARGIN") {
                 p.required("instFamily")?;
             }
         }
+        // Change log 2026-11-24: 0 is auto lend and staking, 1 is USDG earn.
+        "get_auto_earn_info" => enumeration(p, "earnType", &["0", "1"])?,
         "get_market_data_history" => {
             enumeration(p, "module", &["1", "2", "3", "4", "5", "11"])?;
             enumeration(p, "dateAggrType", &["daily", "monthly"])?;

@@ -94,6 +94,19 @@ class MarketHTTP(HTTPManager):
         """Retrieve Backpack market closures and shortened trading days."""
         return await self._native_public("get_market_holidays", [])
 
+    async def get_stock_corporate_action_schedule(
+        self, symbol: str | None = None
+    ) -> dict[str, Any] | list[Any] | str:
+        """
+        Stock splits and dividends from 45 days ago to 90 days ahead, with Backpack's steps.
+
+        ``symbol`` is an optional stock ticker such as ``AAPL`` or ``AAPL.US``.
+        Source: https://docs.backpack.exchange/#tag/Stocks/operation/get_stock_corporate_action_schedule
+        """
+        return await self._native_public(
+            "get_stock_corporate_action_schedule", self._native_params(symbol=symbol)
+        )
+
     async def get_stock_indicative_quote(
         self, symbol: str, side: str, quantity: str
     ) -> dict[str, Any] | list[Any] | str:

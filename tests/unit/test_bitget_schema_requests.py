@@ -31,6 +31,27 @@ OPERATIONS = [
 ]
 
 
+# Values the docs give only in prose, which dcex checks before sending (by operation prefix).
+PROSE_VALUES = {
+    "custody": {
+        "custodyChannel": "copper",
+        "type": "in",
+        "username": "alice",
+        "permissions": ["uta_mgt"],
+        "permissionType": "read_only",
+        "passphrase": "abc12345",
+    },
+    "institutionalLoanGetMaxTransferable": {"inAccountType": "uta"},
+}
+
+
+def prose_values(op):
+    return next(
+        (values for prefix, values in PROSE_VALUES.items() if op["operationId"].startswith(prefix)),
+        {},
+    )
+
+
 def sample(schema):
     if schema.get("enum"):
         return schema["enum"][0]
@@ -60,9 +81,16 @@ def _is_public(op):
 
 
 def case(op):
-    query = {p["name"]: sample(p["schema"]) for p in op["parameters"] if p["in"] == "query"}
+    prose = prose_values(op)
+    query = {
+        p["name"]: prose.get(p["name"], sample(p["schema"]))
+        for p in op["parameters"]
+        if p["in"] == "query"
+    }
     content = (op.get("requestBody") or {}).get("content", [])
     body = sample(content[0]["schema"]) if content else None
+    if body is not None:
+        body = {key: prose.get(key, value) for key, value in body.items()}
     values = {**query, **(body or {})}
     kwargs = {snake(key): value for key, value in values.items()}
     name = operation_name(op)

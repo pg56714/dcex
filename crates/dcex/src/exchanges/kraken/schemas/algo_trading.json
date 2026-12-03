@@ -279,7 +279,9 @@
         "location": "body_field",
         "required": false,
         "schema": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
         }
       },
       {

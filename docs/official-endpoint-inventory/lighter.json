@@ -25052,7 +25052,55 @@
       "channel": "up_down_candle",
       "title": "Up/Down candlesticks",
       "official_source": "https://docs.lighter.xyz/developers/binary-options/websocket"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/aggregatedTrades",
+      "title": "aggregatedTrades",
+      "official_source": "https://docs.lighter.xyz/api/orders/aggregatedtrades"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/accountOrderFills",
+      "title": "accountOrderFills",
+      "official_source": "https://docs.lighter.xyz/api/orders/accountorderfills"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/buyVolumeQuota",
+      "title": "buyVolumeQuota",
+      "official_source": "https://docs.lighter.xyz/api/account/buyvolumequota"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/event/create",
+      "title": "event/create",
+      "official_source": "https://docs.lighter.xyz/api/binary-options/event-create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/event/update",
+      "title": "event/update",
+      "official_source": "https://docs.lighter.xyz/api/binary-options/event-update"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/event/registerOrderBook",
+      "title": "event/registerOrderBook",
+      "official_source": "https://docs.lighter.xyz/api/binary-options/event-registerorderbook"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notification/history",
+      "title": "notification_history",
+      "official_source": "https://docs.lighter.xyz/api/notifications/notification_history"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/operatorMarkets",
+      "title": "operatorMarkets",
+      "official_source": "https://docs.lighter.xyz/api/binary-options/operatormarkets"
     }
   ],
-  "reviewed": "2026-09-28"
+  "reviewed": "2026-12-03"
 }

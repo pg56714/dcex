@@ -276,8 +276,9 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         with_cursor: bool | None = None,
         cursor: str | None = None,
         limit: int | None = None,
+        aclass: str | None = None,
     ) -> dict[str, Any]:
-        """Retrieve Kraken spot open orders."""
+        """Retrieve Kraken spot open orders; aclass limits them to one asset class."""
         return await self._native_private(
             "get_spot_open_orders",
             self._native_params(
@@ -290,6 +291,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 with_cursor=with_cursor,
                 cursor=cursor,
                 limit=limit,
+                aclass=aclass,
             ),
         )
 
@@ -744,7 +746,13 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         margin_mode: str,
         max_leverage: str | None = None,
     ) -> dict[str, Any]:
-        """Select margin_mode explicitly: isolated requires max_leverage; cross forbids it."""
+        """
+        Set a contract's leverage preference; margin_mode is explicit.
+
+        ``cross`` without ``max_leverage`` restores plain cross margin; ``cross`` with it keeps
+        the position cross and floors its initial margin at ``1 / max_leverage``; ``isolated``
+        requires ``max_leverage`` and isolates the position at it.
+        """
         return await self._native_private(
             "set_futures_leverage_preference",
             self._native_params(

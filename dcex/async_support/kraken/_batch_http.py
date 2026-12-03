@@ -17,8 +17,13 @@ class TradeHTTPBatchHTTP(HTTPManager):
         validate: bool | None = None,
         deadline: str | None = None,
         asset_class: str | None = None,
+        broker: str | None = None,
     ) -> dict[str, Any]:
-        """Submit 2..15 orders for one pair as a signed JSON batch."""
+        """
+        Submit 2..15 orders for one pair as a signed JSON batch.
+
+        ``broker`` is the API Partner Program's IIBAN, sent once for the whole batch.
+        """
         return await self._native_private(
             "place_spot_batch_orders",
             self._native_params(
@@ -27,6 +32,7 @@ class TradeHTTPBatchHTTP(HTTPManager):
                 validate=validate,
                 deadline=deadline,
                 asset_class=asset_class,
+                broker=broker,
             ),
         )
 
@@ -43,10 +49,18 @@ class TradeHTTPBatchHTTP(HTTPManager):
         )
 
     async def manage_futures_batch_orders(
-        self, orders: list[dict[str, Any]], *, process_before: str | None = None
+        self,
+        orders: list[dict[str, Any]],
+        *,
+        process_before: str | None = None,
+        broker: str | None = None,
     ) -> dict[str, Any]:
-        """Send, edit or cancel 1 to 500 instructions; price and size fields are JSON numbers."""
+        """
+        Send, edit or cancel 1 to 500 instructions; price and size fields are JSON numbers.
+
+        ``broker`` is the API Partner Program's IIBAN, sent once for the whole batch.
+        """
         return await self._native_private(
             "manage_futures_batch_orders",
-            self._native_params(orders=dumps(orders), processBefore=process_before),
+            self._native_params(orders=dumps(orders), processBefore=process_before, broker=broker),
         )

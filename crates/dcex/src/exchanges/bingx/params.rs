@@ -255,6 +255,16 @@ pub(super) fn validate_time_range(
     Ok(())
 }
 
+/// Rules the schema routes share, checked before any network call: `recvWindow` of 1..=5000 ms,
+/// `startTime` not after `endTime`, `pageIndex` from 1 and `pageSize` 1..=1000. The catalog
+/// routes keep their own documented fields: Wealth's dual-currency asset list pages from 0.
+pub(super) fn validate_common(params: &BingxParams) -> Result<()> {
+    validate_u64_range(params, "recvWindow", 1, 5000)?;
+    validate_time_range(params, "startTime", "endTime", None)?;
+    validate_u64_range(params, "pageIndex", 1, u64::MAX)?;
+    validate_u64_range(params, "pageSize", 1, 1000)
+}
+
 pub(super) fn validate_page_window(
     params: &BingxParams,
     page_key: &str,

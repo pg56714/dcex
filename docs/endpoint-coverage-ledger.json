@@ -2,15 +2,15 @@
   "reviewed": "2026-09-30",
   "source_file": "dcex 端點覆蓋表.html",
   "source_sha256": "6479d7c578f35b2bd9b6a243c37b239dbea399f17054dbecd1edfe98ffd92e07",
-  "row_count": 4519,
+  "row_count": 4574,
   "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; no pending rows remain. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
   "counts": {
     "protocol": 362,
-    "implemented": 3212,
-    "superseded": 844,
-    "unavailable": 82,
+    "implemented": 3245,
+    "superseded": 846,
+    "unavailable": 83,
     "unverified": 9,
-    "blocked": 10
+    "blocked": 29
   },
   "rows": [
     {
@@ -359,7 +359,7 @@
       "python_sync": null,
       "python_async": true,
       "methods": [],
-      "note": "The dedicated margin user data stream (V2, margin trading change log 2026-09-25, effective 2026-10-14) is supported: PrivateClient profile margin creates, refreshes and closes the /sapi/v2/margin/listen-key key and streams account, balance and order updates plus marginLevelChange and liabilityChange at wss://fstream.binance.com/private/ws/<listenKey>. Profile margin_risk keeps the V1 listen key and margin-stream.binance.com liability and margin call events for accounts Binance has not migrated. POST /sapi/v1/userListenToken stays blocked (row 3588); migrated accounts get -3086 from it.",
+      "note": "The dedicated margin user data stream (V2, margin trading change log 2026-09-25, effective 2026-10-14) is supported: PrivateClient profile margin creates, refreshes and closes the /sapi/v2/margin/listen-key key and streams account, balance and order updates for cross and isolated margin (isolated since the 2026-11-24 change log, in the cross format, with no separate isolated listen key) plus the cross-margin-only marginLevelChange and liabilityChange at wss://fstream.binance.com/private/ws/<listenKey>. Profile margin_risk keeps the V1 listen key and margin-stream.binance.com liability and margin call events for accounts Binance has not migrated. POST /sapi/v1/userListenToken stays blocked (row 3588); migrated accounts get -3086 from it.",
       "evidence": [
         "crates/dcex/src/exchanges/binance/websocket",
         "crates/dcex/src/exchanges/binance/websocket/api_schema.rs",
@@ -636,7 +636,7 @@
       "exchange": "binance",
       "kind": "WS",
       "category": "WebSocket coverage",
-      "endpoint": "COIN-M WebSocket API (wss://ws-dapi.binance.com): order.*, account.*",
+      "endpoint": "COIN-M WebSocket API (wss://ws-dapi.binance.com): order.*, algoOrder.*, account.*",
       "source_status": "missing",
       "status": "protocol",
       "rust": true,
@@ -654,8 +654,10 @@
       "official_sources": [
         "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/account#account-information",
         "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/account#futures-account-balance",
+        "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#cancel-algo-order",
         "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#cancel-order",
         "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#modify-order",
+        "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#new-algo-order",
         "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#new-order",
         "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#position-information",
         "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#query-order",
@@ -672,11 +674,13 @@
       ],
       "channels": [
         "account_information",
+        "cancel_algo_order",
         "cancel_order",
         "close_user_data_stream",
         "futures_account_balance",
         "keepalive_user_data_stream",
         "modify_order",
+        "new_algo_order",
         "new_order",
         "position_information",
         "query_order",
@@ -9258,7 +9262,7 @@
       "methods": [
         "pm_pro_portfolio_margin_pro_bankruptcy_loan_repay"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "The docs list only timestamp and recvWindow (the source account is fixed); the former `from` field is gone (SDK PM Pro 9.0.0 / 10.0.0) and dcex rejects it. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
         "tests/unit/test_binance_risk_endpoints.py"
@@ -9282,7 +9286,7 @@
       "methods": [
         "repay_pm_pro_futures_negative_balance"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "The docs list only timestamp and recvWindow (the source account is fixed); the former `from` field is gone (SDK PM Pro 9.0.0 / 10.0.0) and dcex rejects it. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
         "tests/unit/test_binance_risk_endpoints.py"
@@ -16291,14 +16295,12 @@
       "category": "Dual Investment",
       "endpoint": "POST /sapi/v1/dci/product/auto_compound/edit-status",
       "source_status": "missing",
-      "status": "implemented",
+      "status": "unavailable",
       "rust": true,
       "python_sync": true,
       "python_async": true,
-      "methods": [
-        "change_auto_compound_status"
-      ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "methods": [],
+      "note": "Retired by Binance: the Advanced Earn change log of 2026-08-31 removed POST /sapi/v1/dci/product/auto_compound/edit-status (auto-compound is managed in the web UI only), and SDK dual_investment 4.0.0 dropped change_auto_compound_status; removed from dcex.",
       "evidence": [
         "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
         "tests/unit/test_binance_risk_endpoints.py"
@@ -16370,7 +16372,7 @@
       "methods": [
         "subscribe_dual_investment_products"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "autoCompoundPlan was removed from the request on 2026-08-31 (Advanced Earn change log); dcex no longer requires or accepts it. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
         "tests/unit/test_binance_risk_endpoints.py"
@@ -23114,7 +23116,7 @@
       "methods": [
         "get_spread_trade_history"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23137,7 +23139,7 @@
       "methods": [
         "get_spread_instruments"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23160,7 +23162,7 @@
       "methods": [
         "get_spread_max_qty"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23183,7 +23185,7 @@
       "methods": [
         "get_spread_order_history"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23206,7 +23208,7 @@
       "methods": [
         "get_spread_open_orders"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23229,7 +23231,7 @@
       "methods": [
         "get_spread_orderbook"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23252,7 +23254,7 @@
       "methods": [
         "get_spread_recent_trades"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23275,7 +23277,7 @@
       "methods": [
         "get_spread_tickers"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23298,7 +23300,7 @@
       "methods": [
         "amend_spread_order"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23321,7 +23323,7 @@
       "methods": [
         "cancel_spread_order"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23344,7 +23346,7 @@
       "methods": [
         "cancel_all_spread_orders"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -23367,7 +23369,7 @@
       "methods": [
         "place_spread_order"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Bybit suspended the Spread Trading API on 2026-12-01 (docs hidden; on 2026-12-03 /v5/spread/instrument listed no instruments); dcex keeps the methods while the routes answer. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
@@ -29592,7 +29594,7 @@
       "methods": [
         "get_delivery_exercise_history"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "The docs now take instFamily only; dcex still accepts the older uly and leaves the choice to OKX. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_okx_endpoint_coverage.py"
       ],
@@ -29730,7 +29732,7 @@
       "methods": [
         "get_option_summary"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "The docs now take instFamily only; dcex still accepts the older uly and leaves the choice to OKX. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_okx_endpoint_coverage.py"
       ],
@@ -39535,7 +39537,7 @@
       "methods": [
         "set_uta_collateral_type"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "The docs page read on 2026-11-29 spells the field allowCashPlus with no change-log entry; dcex keeps the change-logged allowCashplus until the change log confirms a rename. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_bitget_endpoint_coverage.py"
       ],
@@ -48051,7 +48053,7 @@
       "methods": [
         "get_earn_allocations"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "The current docs body no longer lists cursor and limit while the schema still calls it a page request; dcex keeps accepting both. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_kraken_endpoint_coverage.py"
       ],
@@ -49043,7 +49045,7 @@
       "methods": [
         "withdraw_futures_to_spot_wallet"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Kraken deprecated this route and removes it on 2026-11-30 (Kraken API change log, https://docs.kraken.com/api/docs/change-log); futures_wallet_transfer with toAccount spot replaces it.",
+      "note": "Kraken deprecated this route and announced its removal for 2026-11-30; on 2026-12-03 it still answered (requiredArgumentMissing or authenticationError, where an unknown path answers 404), so dcex keeps it until it stops. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Kraken deprecated this route and removes it on 2026-11-30 (Kraken API change log, https://docs.kraken.com/api/docs/change-log); futures_wallet_transfer with toAccount spot replaces it.",
       "evidence": [
         "tests/unit/test_kraken_endpoint_coverage.py"
       ],
@@ -50867,7 +50869,7 @@
       "methods": [
         "get_deposit_history"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "The docs say the default startTime/endTime span must not exceed 7 days and that 90 days can be queried at most; whether 7 days caps an explicit span is unclear, so dcex adds no span check. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_mexc_endpoint_coverage.py"
       ],
@@ -50890,7 +50892,7 @@
       "methods": [
         "get_withdraw_history"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "The docs say the default startTime/endTime span must not exceed 7 days and that 90 days can be queried at most; whether 7 days caps an explicit span is unclear, so dcex adds no span check. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_mexc_endpoint_coverage.py"
       ],
@@ -57301,7 +57303,7 @@
       "methods": [
         "get_candles"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "dcex also accepts resolution 1w, which the current docs no longer list. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_lighter_endpoint_coverage.py"
       ],
@@ -59706,7 +59708,7 @@
       "methods": [
         "get_open_strategy"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -59729,7 +59731,7 @@
       "methods": [
         "create_strategy"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -59752,7 +59754,7 @@
       "methods": [
         "cancel_strategy"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -59775,7 +59777,7 @@
       "methods": [
         "get_open_strategies"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -59798,7 +59800,7 @@
       "methods": [
         "cancel_open_strategies"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -59936,7 +59938,7 @@
       "methods": [
         "get_vaults"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -59959,7 +59961,7 @@
       "methods": [
         "vault_mint"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -59982,7 +59984,7 @@
       "methods": [
         "vault_redeem"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -60005,7 +60007,7 @@
       "methods": [
         "vault_redeem_cancel"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -60028,7 +60030,7 @@
       "methods": [
         "get_vault_pending_redeems"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -60051,7 +60053,7 @@
       "methods": [
         "get_vault_nav"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -60074,7 +60076,7 @@
       "methods": [
         "get_vault_history"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -60499,7 +60501,7 @@
       "methods": [
         "get_strategy_history"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "Not in Backpack's docs of 2026-11-27 to 2026-12-03, but the routes still answer (vaults 200, strategies 401 without a key, unknown paths 404); dcex keeps them. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_backpack_endpoint_coverage.py"
       ],
@@ -67823,7 +67825,7 @@
       "methods": [
         "place_order"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "OrderRequest also lists fillMode (no documented values), isPositionTPSL and parentOrderId; dcex places position and entry TP/SL legs through the documented batch grouping and sends none of the three until the docs show how they enter the signed order. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
         "tests/unit/test_arcus_endpoint_coverage.py"
       ],
@@ -103554,7 +103556,7 @@
       "methods": [
         "get_futures_transfers"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Kraken deprecated this route and removes it on 2026-11-30 (Kraken API change log, https://docs.kraken.com/api/docs/change-log).",
+      "note": "Kraken deprecated this route and announced its removal for 2026-11-30; on 2026-12-03 it still answered (requiredArgumentMissing or authenticationError, where an unknown path answers 404), so dcex keeps it until it stops. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. Kraken deprecated this route and removes it on 2026-11-30 (Kraken API change log, https://docs.kraken.com/api/docs/change-log).",
       "evidence": [
         "tests/unit/test_kraken_endpoint_coverage.py",
         "crates/dcex/src/exchanges/kraken/tests/endpoint_coverage.rs"
@@ -108189,6 +108191,1279 @@
       "http_method": "WS",
       "path": "/ws",
       "channel": "up_down_candle"
+    },
+    {
+      "row": 5191,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "COIN-M Futures",
+      "endpoint": "POST /dapi/v1/algoOrder",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "place_coin_futures_algo_order"
+      ],
+      "note": "COIN-M algo (conditional) orders, change log 2026-11-27. Fields are checked against the official COIN-M REST schema before sending. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_order_and_asset_requests.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#new-algo-order",
+      "path": "/dapi/v1/algoOrder",
+      "http_method": "POST"
+    },
+    {
+      "row": 5192,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "COIN-M Futures",
+      "endpoint": "DELETE /dapi/v1/algoOrder",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cancel_coin_futures_algo_order"
+      ],
+      "note": "COIN-M algo (conditional) orders, change log 2026-11-27. Fields are checked against the official COIN-M REST schema before sending. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_order_and_asset_requests.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#cancel-algo-order",
+      "path": "/dapi/v1/algoOrder",
+      "http_method": "DELETE"
+    },
+    {
+      "row": 5193,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "COIN-M Futures",
+      "endpoint": "GET /dapi/v1/algoOrder",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_coin_futures_algo_order"
+      ],
+      "note": "COIN-M algo (conditional) orders, change log 2026-11-27. Fields are checked against the official COIN-M REST schema before sending. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_order_and_asset_requests.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#query-algo-order",
+      "path": "/dapi/v1/algoOrder",
+      "http_method": "GET"
+    },
+    {
+      "row": 5194,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "COIN-M Futures",
+      "endpoint": "DELETE /dapi/v1/algoOpenOrders",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cancel_all_coin_futures_algo_open_orders"
+      ],
+      "note": "COIN-M algo (conditional) orders, change log 2026-11-27. Fields are checked against the official COIN-M REST schema before sending. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_order_and_asset_requests.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#cancel-all-algo-open-orders",
+      "path": "/dapi/v1/algoOpenOrders",
+      "http_method": "DELETE"
+    },
+    {
+      "row": 5195,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "COIN-M Futures",
+      "endpoint": "GET /dapi/v1/openAlgoOrders",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_coin_futures_open_algo_orders"
+      ],
+      "note": "COIN-M algo (conditional) orders, change log 2026-11-27. Fields are checked against the official COIN-M REST schema before sending. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_order_and_asset_requests.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#current-all-algo-open-orders",
+      "path": "/dapi/v1/openAlgoOrders",
+      "http_method": "GET"
+    },
+    {
+      "row": 5196,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "COIN-M Futures",
+      "endpoint": "GET /dapi/v1/allAlgoOrders",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_all_coin_futures_algo_orders"
+      ],
+      "note": "COIN-M algo (conditional) orders, change log 2026-11-27. Fields are checked against the official COIN-M REST schema before sending. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_order_and_asset_requests.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/trade#query-all-algo-orders",
+      "path": "/dapi/v1/allAlgoOrders",
+      "http_method": "GET"
+    },
+    {
+      "row": 5197,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS /algoOrder.place (channel=new_algo_order)",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Duplicate of row 13; the existing operation covers this official inventory entry.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/websocket",
+        "dcex/ws/binance.py",
+        "tests/unit/test_ws_binance_api.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#new-algo-order",
+      "http_method": "WS",
+      "path": "/algoOrder.place",
+      "host": "derivatives_trading_coin_futures",
+      "channel": "new_algo_order",
+      "superseded_by": 13
+    },
+    {
+      "row": 5198,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "WS",
+      "category": "Official documentation inventory",
+      "endpoint": "WS /algoOrder.cancel (channel=cancel_algo_order)",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Duplicate of row 13; the existing operation covers this official inventory entry.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/websocket",
+        "dcex/ws/binance.py",
+        "tests/unit/test_ws_binance_api.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-api/trade#cancel-algo-order",
+      "http_method": "WS",
+      "path": "/algoOrder.cancel",
+      "host": "derivatives_trading_coin_futures",
+      "channel": "cancel_algo_order",
+      "superseded_by": 13
+    },
+    {
+      "row": 5199,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Portfolio Margin (papi)",
+      "endpoint": "GET /papi/v1/cm/order/asyn",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_pm_download_id_for_cm_futures_order_history"
+      ],
+      "note": "Added 2026-11-24 (effective 2026-11-27). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-download-id-for-cm-futures-order-history",
+      "path": "/papi/v1/cm/order/asyn",
+      "http_method": "GET"
+    },
+    {
+      "row": 5200,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Portfolio Margin (papi)",
+      "endpoint": "GET /papi/v1/cm/order/asyn/id",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_pm_cm_futures_order_download_link_by_id"
+      ],
+      "note": "Added 2026-11-24 (effective 2026-11-27). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-cm-futures-order-download-link-by-id",
+      "path": "/papi/v1/cm/order/asyn/id",
+      "http_method": "GET"
+    },
+    {
+      "row": 5201,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Portfolio Margin (papi)",
+      "endpoint": "GET /papi/v1/cm/trade/asyn",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_pm_download_id_for_cm_futures_trade_history"
+      ],
+      "note": "Added 2026-11-24 (effective 2026-11-27). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-download-id-for-cm-futures-trade-history",
+      "path": "/papi/v1/cm/trade/asyn",
+      "http_method": "GET"
+    },
+    {
+      "row": 5202,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Portfolio Margin (papi)",
+      "endpoint": "GET /papi/v1/cm/trade/asyn/id",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_pm_cm_futures_trade_download_link_by_id"
+      ],
+      "note": "Added 2026-11-24 (effective 2026-11-27). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-cm-futures-trade-download-link-by-id",
+      "path": "/papi/v1/cm/trade/asyn/id",
+      "http_method": "GET"
+    },
+    {
+      "row": 5203,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Portfolio Margin (papi)",
+      "endpoint": "GET /papi/v1/cm/income/asyn",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_pm_download_id_for_cm_futures_transaction_history"
+      ],
+      "note": "Added 2026-11-24 (effective 2026-11-27). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-download-id-for-cm-futures-transaction-history",
+      "path": "/papi/v1/cm/income/asyn",
+      "http_method": "GET"
+    },
+    {
+      "row": 5204,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Portfolio Margin (papi)",
+      "endpoint": "GET /papi/v1/cm/income/asyn/id",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_pm_cm_futures_transaction_download_link_by_id"
+      ],
+      "note": "Added 2026-11-24 (effective 2026-11-27). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/account#get-cm-futures-transaction-download-link-by-id",
+      "path": "/papi/v1/cm/income/asyn/id",
+      "http_method": "GET"
+    },
+    {
+      "row": 5205,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Equity/Stocks",
+      "endpoint": "GET /sapi/v1/equity/corp-action/history",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_equity_corp_action_history"
+      ],
+      "note": "Added 2026-11-25 (Stocks change log). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stocks-trading/api/rest-api/tokenized#corporate-action-records",
+      "path": "/sapi/v1/equity/corp-action/history",
+      "http_method": "GET"
+    },
+    {
+      "row": 5206,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Equity/Stocks",
+      "endpoint": "GET /sapi/v1/bstocks/corp-action/history",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_bstocks_corp_action_history"
+      ],
+      "note": "Added 2026-11-25 (Stocks change log). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stocks-trading/api/rest-api/tokenized#bstocks-corporate-action-records",
+      "path": "/sapi/v1/bstocks/corp-action/history",
+      "http_method": "GET"
+    },
+    {
+      "row": 5207,
+      "source_index": null,
+      "exchange": "backpack",
+      "kind": "REST",
+      "category": "Markets",
+      "endpoint": "GET /api/v1/stocks/corporateActions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_stock_corporate_action_schedule"
+      ],
+      "note": "Public schedule of stock splits and dividends (45 days back to 90 days ahead), in the docs on 2026-11-27; symbol is an optional stock ticker. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_backpack_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.backpack.exchange/#tag/Stocks/operation/get_stock_corporate_action_schedule",
+      "http_method": "GET",
+      "path": "/api/v1/stocks/corporateActions"
+    },
+    {
+      "row": 5208,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Algo (TWAP/VP)",
+      "endpoint": "POST /sapi/v1/algo/spot/newOrderVp",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "algo_volume_participation_spot_algo"
+      ],
+      "note": "Spot VP order (Algo change log 2026-10-09; SDK algo 3.7.0). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-algo-trading/api/rest-api/spot-algo#volume-participation",
+      "path": "/sapi/v1/algo/spot/newOrderVp",
+      "http_method": "POST"
+    },
+    {
+      "row": 5209,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Order",
+      "endpoint": "GET /api/v1/aggregatedTrades",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_aggregated_trades"
+      ],
+      "note": "An account's fills grouped by order (no auth token); in the API reference on 2026-11-27; added to dcex on 2026-12-03. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs",
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/orders/aggregatedtrades",
+      "path": "/api/v1/aggregatedTrades",
+      "http_method": "GET"
+    },
+    {
+      "row": 5210,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Order",
+      "endpoint": "GET /api/v1/accountOrderFills",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_account_order_fills"
+      ],
+      "note": "An account's fills in one market and time window (auth token); in the API reference on 2026-11-27; added to dcex on 2026-12-03. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs",
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/orders/accountorderfills",
+      "path": "/api/v1/accountOrderFills",
+      "http_method": "GET"
+    },
+    {
+      "row": 5211,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Account",
+      "endpoint": "POST /api/v1/buyVolumeQuota",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "buy_volume_quota"
+      ],
+      "note": "Buys volume quota with a caller-signed USDC L2Transfer (quota x 500 base units), or claims a pending purchase by tx_hash; in the API reference on 2026-11-27; added to dcex on 2026-12-03. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs",
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/account/buyvolumequota",
+      "path": "/api/v1/buyVolumeQuota",
+      "http_method": "POST"
+    },
+    {
+      "row": 5212,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "POST /api/v1/event/create",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_binary_options_event"
+      ],
+      "note": "Creates a binary options event (operator auth token). In llms.txt since 2026-11-29; the L2CreateMarket, L2UpdateMarket and L2SettleMarket transactions (49, 52, 50) are not signed by dcex yet. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs",
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/binary-options/event-create",
+      "path": "/api/v1/event/create",
+      "http_method": "POST"
+    },
+    {
+      "row": 5213,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "POST /api/v1/event/update",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "update_binary_options_event"
+      ],
+      "note": "Replaces a binary options event's details (operator auth token). In llms.txt since 2026-11-29; the L2CreateMarket, L2UpdateMarket and L2SettleMarket transactions (49, 52, 50) are not signed by dcex yet. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs",
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/binary-options/event-update",
+      "path": "/api/v1/event/update",
+      "http_method": "POST"
+    },
+    {
+      "row": 5214,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "POST /api/v1/event/registerOrderBook",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "register_binary_options_event_order_book"
+      ],
+      "note": "Attaches a binary options market to an event (operator auth token). In llms.txt since 2026-11-29; the L2CreateMarket, L2UpdateMarket and L2SettleMarket transactions (49, 52, 50) are not signed by dcex yet. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs",
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/binary-options/event-registerorderbook",
+      "path": "/api/v1/event/registerOrderBook",
+      "http_method": "POST"
+    },
+    {
+      "row": 5215,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/custody/binding-info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "custody_get_binding_info"
+      ],
+      "note": "Added by the UTA change log of 2026-12-02. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-custody-binding-info",
+      "http_method": "GET",
+      "path": "/api/v3/custody/binding-info"
+    },
+    {
+      "row": 5216,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/custody/delegated-records",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "custody_get_delegated_records"
+      ],
+      "note": "Added by the UTA change log of 2026-12-02. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-delegated-records",
+      "http_method": "GET",
+      "path": "/api/v3/custody/delegated-records"
+    },
+    {
+      "row": 5217,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/custody/settlement-records",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "custody_get_settlement_records"
+      ],
+      "note": "Added by the UTA change log of 2026-12-02. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-settlement-records",
+      "http_method": "GET",
+      "path": "/api/v3/custody/settlement-records"
+    },
+    {
+      "row": 5218,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/custody/assets",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "custody_get_assets"
+      ],
+      "note": "Added by the UTA change log of 2026-12-02. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#get-custody-assets",
+      "http_method": "GET",
+      "path": "/api/v3/custody/assets"
+    },
+    {
+      "row": 5219,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/user/create-custody-sub",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "custody_create_custody_sub"
+      ],
+      "note": "Added by the UTA change log of 2026-12-02. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#create-custody-sub-account",
+      "http_method": "POST",
+      "path": "/api/v3/user/create-custody-sub"
+    },
+    {
+      "row": 5220,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /api/v3/user/create-custody-sub-api",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "custody_create_custody_sub_api"
+      ],
+      "note": "Added by the UTA change log of 2026-12-02. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/custody/custody#create-custody-sub-account-api-key",
+      "http_method": "POST",
+      "path": "/api/v3/user/create-custody-sub-api"
+    },
+    {
+      "row": 5221,
+      "source_index": null,
+      "exchange": "bitget",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /api/v3/ins-loan/max-transferable",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "institutional_loan_get_max_transferable"
+      ],
+      "note": "Added by the UTA change log of 2026-12-03. Typed wrappers follow the published operation schema, including query/body placement. Sync and async native HTTP, every documented field and HMAC signature verified offline.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bitget/schema_requests/request_tables.rs",
+        "tests/unit/test_bitget_schema_requests.py::test_inventory_wire"
+      ],
+      "official_source": "https://www.bitget.com/docs/catalog/institutional-loan/loan#get-max-transferable-quantity",
+      "http_method": "GET",
+      "path": "/api/v3/ins-loan/max-transferable"
+    },
+    {
+      "row": 5222,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Trading Account",
+      "endpoint": "GET /api/v5/account/auto-earn-info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_auto_earn_info"
+      ],
+      "note": "Auto earn currencies with their APR and quota (change log 2026-11-24, published after 2026-11-29). HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs",
+        "tests/fixtures/okx_request_cases.json"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-auto-earn-info",
+      "path": "/api/v5/account/auto-earn-info",
+      "http_method": "GET"
+    },
+    {
+      "row": 5223,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Trading Account",
+      "endpoint": "GET /api/v5/account/liquidity-booster-budget",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_liquidity_booster_budget"
+      ],
+      "note": "This month's budget of each Liquidity Booster program (change log 2026-12-01); master account keys only. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/okx/tests/endpoint_coverage.rs",
+        "tests/fixtures/okx_request_cases.json"
+      ],
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-liquidity-booster-budget",
+      "path": "/api/v5/account/liquidity-booster-budget",
+      "http_method": "GET"
+    },
+    {
+      "row": 5224,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Notification",
+      "endpoint": "GET /api/v1/notification/history",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_notification_history"
+      ],
+      "note": "An account's notifications, read and unread (auth token; read-only tokens work); in llms.txt since 2026-11-30. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs",
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/notifications/notification_history",
+      "path": "/api/v1/notification/history",
+      "http_method": "GET"
+    },
+    {
+      "row": 5225,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "GET /api/v1/operatorMarkets",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_binary_options_operator_markets"
+      ],
+      "note": "The market slots a binary options operator runs, with each slot's market and open interest limit; in llms.txt since 2026-11-30. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs",
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/binary-options/operatormarkets",
+      "path": "/api/v1/operatorMarkets",
+      "http_method": "GET"
+    },
+    {
+      "row": 5226,
+      "source_index": null,
+      "exchange": "binance",
+      "kind": "REST",
+      "category": "Cross/Isolated Margin",
+      "endpoint": "GET /sapi/v2/margin/capital-flow",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_margin_capital_flow_v2"
+      ],
+      "note": "Margin change log 2026-12-03: same request as v1, newest first; v1 is to be deprecated later. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/binance/tests/endpoint_coverage.rs",
+        "tests/unit/test_binance_risk_endpoints.py"
+      ],
+      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/account#query-cross-isolated-margin-capital-flow-v2",
+      "path": "/sapi/v2/margin/capital-flow",
+      "http_method": "GET"
+    },
+    {
+      "row": 5227,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild/list",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild/list"
+    },
+    {
+      "row": 5228,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild/leaderboard",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild/leaderboard"
+    },
+    {
+      "row": 5229,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild"
+    },
+    {
+      "row": 5230,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild/byReferralCode",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild/byReferralCode"
+    },
+    {
+      "row": 5231,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild/membership",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild/membership"
+    },
+    {
+      "row": 5232,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "POST /api/v1/guild/join/request",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "POST",
+      "path": "/api/v1/guild/join/request"
+    },
+    {
+      "row": 5233,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "POST /api/v1/guild/leave",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "POST",
+      "path": "/api/v1/guild/leave"
+    },
+    {
+      "row": 5234,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild/duel/metrics",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild/duel/metrics"
+    },
+    {
+      "row": 5235,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild/duel",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild/duel"
+    },
+    {
+      "row": 5236,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild/duel/list",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild/duel/list"
+    },
+    {
+      "row": 5237,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild/myDuels",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild/myDuels"
+    },
+    {
+      "row": 5238,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "GET /api/v1/guild/myDuel",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "GET",
+      "path": "/api/v1/guild/myDuel"
+    },
+    {
+      "row": 5239,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "POST /api/v1/guild/duel/challenge",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "POST",
+      "path": "/api/v1/guild/duel/challenge"
+    },
+    {
+      "row": 5240,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "POST /api/v1/guild/duel/accept",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "POST",
+      "path": "/api/v1/guild/duel/accept"
+    },
+    {
+      "row": 5241,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "POST /api/v1/guild/duel/decline",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "POST",
+      "path": "/api/v1/guild/duel/decline"
+    },
+    {
+      "row": 5242,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Guilds",
+      "endpoint": "POST /api/v1/guild/duel/stake",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/api/guilds",
+      "note": "Guilds and Guild Duels (not on Robinhood Chain) are described on the overview page and in the Manage Guilds guide, but the endpoint pages are broken links (2026-12-03), so most request fields are undocumented. Add once the reference pages are published.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "http_method": "POST",
+      "path": "/api/v1/guild/duel/stake"
+    },
+    {
+      "row": 5243,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "POST /api/v1/sendTx",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/developers/binary-options/deploy-create-market",
+      "note": "L2CreateMarket (49), the binary options operator transaction, is signed by lighter-python and lighter-go (binary_options_operator_*) but not by dcex: its hash-field layout and derived extension multipliers must be ported and checked against the official signer's output before it is added.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "tx_types": [
+        49
+      ],
+      "http_method": "POST",
+      "path": "/api/v1/sendTx"
+    },
+    {
+      "row": 5244,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "POST /api/v1/sendTx",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/developers/binary-options/deploy-create-market",
+      "note": "L2SettleMarket (50), the binary options operator transaction, is signed by lighter-python and lighter-go (binary_options_operator_*) but not by dcex: its hash-field layout and derived extension multipliers must be ported and checked against the official signer's output before it is added.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "tx_types": [
+        50
+      ],
+      "http_method": "POST",
+      "path": "/api/v1/sendTx"
+    },
+    {
+      "row": 5245,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Binary options",
+      "endpoint": "POST /api/v1/sendTx",
+      "source_status": "official",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "official_source": "https://docs.lighter.xyz/developers/binary-options/deploy-create-market",
+      "note": "L2UpdateMarket (52), the binary options operator transaction, is signed by lighter-python and lighter-go (binary_options_operator_*) but not by dcex: its hash-field layout and derived extension multipliers must be ported and checked against the official signer's output before it is added.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "tx_types": [
+        52
+      ],
+      "http_method": "POST",
+      "path": "/api/v1/sendTx"
     }
   ],
   "verification": {

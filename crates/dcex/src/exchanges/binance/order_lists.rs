@@ -19,6 +19,9 @@ pub(super) fn validate(path: &str, p: &PublicParams) -> Result<()> {
     ) {
         return Ok(());
     }
+    if path.starts_with("/api/v3/orderList/") {
+        super::trade::validate_quote_notional_limits(&p.0)?;
+    }
     let mut ids = std::collections::BTreeSet::new();
     for (key, value) in &p.0 {
         if key.ends_with("ClientOrderId") && !ids.insert(value) {

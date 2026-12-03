@@ -228,3 +228,24 @@ class GeneratedInstitutionalLoanHTTP(MarketHTTP):
         return self._native_private(
             "institutional_loan_get_trade_symbols", self._native_params(**{"productId": product_id})
         )
+
+    def institutional_loan_get_max_transferable(
+        self, *, to_user_id: str, in_account_type: str, coin: str, from_user_id: str | None = None
+    ) -> dict[str, Any]:
+        """
+        Get Max Transferable Quantity.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/institutional-loan/loan#get-max-transferable-quantity
+        """
+        return self._native_private(
+            "institutional_loan_get_max_transferable",
+            self._native_params(
+                **{
+                    "toUserId": to_user_id,
+                    "inAccountType": in_account_type,
+                    "coin": coin,
+                    "fromUserId": from_user_id,
+                }
+            ),
+        )

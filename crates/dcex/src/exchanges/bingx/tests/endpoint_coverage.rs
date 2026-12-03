@@ -1058,16 +1058,24 @@ fn invalid_parameters_fail_before_transport() {
         ),
         ("get_listen_key", &[("extra", "1")]),
     ];
+    // A transport error would also be an error, so require local input validation.
     for (name, params) in cases {
         let client = client.clone();
         let method = name.to_string();
         let params_owned = owned(params);
+        let result = block_on(async move { client.private_request(&method, params_owned).await });
         assert!(
-            block_on(async move { client.private_request(&method, params_owned).await }).is_err(),
-            "{name} {params:?} must be rejected"
+            matches!(result, Err(crate::DcexError::InvalidInput(_))),
+            "{name} {params:?} must be rejected locally: {result:?}"
         );
     }
-    let client = BingxClient::public(Duration::from_secs(10)).expect("client");
+    let client = BingxClient::with_base_url(
+        None,
+        None,
+        Duration::from_secs(10),
+        "http://127.0.0.1:9".to_string(),
+    )
+    .expect("client");
     for (name, params) in [
         ("get_orderbook", vec![SWAP, ("limit", "7")]),
         ("get_kline", vec![SWAP, ("interval", "2m")]),
@@ -1076,11 +1084,41 @@ fn invalid_parameters_fail_before_transport() {
     ] {
         let client = client.clone();
         let params_owned = owned(&params);
+        let result = block_on(async move { client.public_request(name, params_owned).await });
         assert!(
-            block_on(async move { client.public_request(name, params_owned).await }).is_err(),
-            "{name} must be rejected"
+            matches!(result, Err(crate::DcexError::InvalidInput(_))),
+            "{name} must be rejected locally: {result:?}"
         );
     }
+}
+
+#[tokio::test]
+async fn mark_price_klines_take_the_documented_time_zone() {
+    // markPriceKlines documents timeZone 0 or 8 (change log 2026-11-18).
+    let (url, receiver) = recording_server();
+    let client = signed_client(url);
+    let params = |zone: &str| {
+        vec![
+            ("product_symbol".to_string(), "BTC-USDT".to_string()),
+            ("interval".to_string(), "1M".to_string()),
+            ("timeZone".to_string(), zone.to_string()),
+        ]
+    };
+    client
+        .public_request("get_mark_price_kline", params("8"))
+        .await
+        .expect("mark price klines");
+    let request = next(&receiver, "get_mark_price_kline");
+    assert_eq!(request.path, "/openApi/swap/v1/market/markPriceKlines");
+    assert!(request.query.contains(&("timeZone".into(), "8".into())));
+    let error = client
+        .public_request("get_mark_price_kline", params("9"))
+        .await
+        .expect_err("timeZone is 0 or 8");
+    assert!(
+        matches!(error, crate::DcexError::InvalidInput(_)),
+        "{error}"
+    );
 }
 
 #[tokio::test]
@@ -1180,6 +1218,27 @@ async fn swap_trading_controls_use_documented_parameters() {
         request
             .query
             .contains(&("endTs".into(), "1700000100000".into()))
+    );
+    // The fill history documents an optional symbol filter (both docs builds list it).
+    client
+        .private_request(
+            "get_swap_trade_fills",
+            vec![
+                ("product_symbol".into(), "BTC-USDT".into()),
+                ("tradingUnit".into(), "COIN".into()),
+                ("startTs".into(), "1700000000000".into()),
+                ("endTs".into(), "1700000100000".into()),
+            ],
+        )
+        .await
+        .expect("get_swap_trade_fills with symbol");
+    let request = next(&receiver, "get_swap_trade_fills");
+    assert!(
+        request
+            .query
+            .contains(&("symbol".into(), "BTC-USDT".into())),
+        "{:?}",
+        request.query
     );
     client
         .private_request(

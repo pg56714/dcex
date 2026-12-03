@@ -129,6 +129,10 @@
           "stop_price": {
             "type": "string",
             "format": "decimal"
+          },
+          "min_size": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },
@@ -2054,6 +2058,10 @@
       }
     },
     "binance": {
+      "accept_options_block_order": {
+        "type": "object",
+        "properties": {}
+      },
       "adjust_coin_futures_position_margin": {
         "type": "object",
         "properties": {
@@ -2088,6 +2096,27 @@
             "format": "decimal"
           }
         }
+      },
+      "adjust_margin_cross_margin_max_leverage": {
+        "type": "object",
+        "properties": {
+          "max_leverage": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "maxLeverage": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "algo_cancel_algo_order_future_algo": {
+        "type": "object",
+        "properties": {}
+      },
+      "algo_cancel_algo_order_spot_algo": {
+        "type": "object",
+        "properties": {}
       },
       "algo_time_weighted_average_price_future_algo": {
         "type": "object",
@@ -2148,6 +2177,52 @@
           }
         }
       },
+      "algo_volume_participation_spot_algo": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "amend_coin_futures_batch_orders": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          },
+          "batchOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          }
+        }
+      },
       "amend_coin_futures_order": {
         "type": "object",
         "properties": {
@@ -2166,6 +2241,139 @@
           "priceMatch": {
             "type": "string",
             "description": "amend_coin_futures_order/priceMatch: selects the documented mode, unit, or reference used by this operation."
+          }
+        }
+      },
+      "amend_futures_batch_orders": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activationPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "activation_price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callbackRate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callback_rate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "icebergQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "iceberg_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "pegOffsetValue": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "peg_offset_value": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quoteOrderQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quote_order_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stopPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stop_price": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          },
+          "batchOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activationPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "activation_price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callbackRate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callback_rate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "icebergQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "iceberg_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "pegOffsetValue": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "peg_offset_value": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quoteOrderQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quote_order_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stopPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stop_price": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -2249,6 +2457,202 @@
             "format": "decimal"
           }
         }
+      },
+      "cancel_all_coin_futures_algo_open_orders": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "description": "For cancel all coin futures algo open orders, names the symbol whose open algo orders are canceled."
+          }
+        }
+      },
+      "cancel_all_coin_futures_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_equity_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_open_futures_algo_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_open_margin_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_open_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_options_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_options_orders_by_underlying": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_pm_cm_conditional_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_pm_cm_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_pm_margin_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_pm_um_algo_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_pm_um_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_coin_futures_algo_order": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "description": "For cancel coin futures algo order, contains optional cancellation or lookup identifiers for the coin futures algo order."
+          }
+        }
+      },
+      "cancel_coin_futures_batch_orders": {
+        "type": "object",
+        "properties": {
+          "order_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For cancel coin futures batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
+          },
+          "client_order_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For cancel coin futures batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
+          }
+        }
+      },
+      "cancel_coin_futures_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_convert_limit_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_equity_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_futures_algo_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_futures_batch_orders": {
+        "type": "object",
+        "properties": {
+          "order_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For cancel futures batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
+          },
+          "client_order_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For cancel futures batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
+          }
+        }
+      },
+      "cancel_margin_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_margin_order_list": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_options_batch_orders": {
+        "type": "object",
+        "properties": {
+          "orderIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For cancel options batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
+          },
+          "clientOrderIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For cancel options batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
+          }
+        }
+      },
+      "cancel_options_block_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_options_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_pm_cm_conditional_order": {
+        "type": "object",
+        "properties": {
+          "client_strategy_id": {
+            "type": "string",
+            "description": "cancel_pm_cm_conditional_order/client_strategy_id: identifies a strategy rather than specifying its investment."
+          },
+          "newClientStrategyId": {
+            "type": "string",
+            "description": "cancel_pm_cm_conditional_order/newClientStrategyId: identifies a strategy rather than specifying its investment."
+          },
+          "strategy_id": {
+            "type": "integer",
+            "description": "For cancel pm cm conditional order, identifies a strategy rather than specifying its investment."
+          },
+          "strategyId": {
+            "type": "integer",
+            "description": "For cancel pm cm conditional order, identifies a strategy rather than specifying its investment."
+          }
+        }
+      },
+      "cancel_pm_cm_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_pm_margin_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_pm_um_algo_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_pm_um_order": {
+        "type": "object",
+        "properties": {}
       },
       "cancel_replace_spot_order": {
         "type": "object",
@@ -2340,6 +2744,36 @@
           "strategyType": {
             "type": "integer",
             "description": "For cancel replace spot order, selects the strategy category used by the endpoint."
+          },
+          "quoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "quote_notional_limit": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "cancel_spot_order_list": {
+        "type": "object",
+        "properties": {}
+      },
+      "check_flexible_loan_collateral_repay_rate": {
+        "type": "object",
+        "properties": {
+          "collateralCoin": {
+            "type": "string",
+            "description": "check_flexible_loan_collateral_repay_rate/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
+      "check_vip_loan_collateral_account": {
+        "type": "object",
+        "properties": {
+          "collateral_account_id": {
+            "type": "integer",
+            "description": "For check vip loan collateral account, selects collateral currencies, account identifiers, or the collateral enable switch."
           }
         }
       },
@@ -2387,6 +2821,980 @@
           "transactionFeeFlag": {
             "type": "boolean",
             "description": "For create broker withdrawal, controls an integer or boolean option rather than a transferred balance."
+          }
+        }
+      },
+      "create_oco_order": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopLimitPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "limitIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "abovePrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAbovePrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_limit_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "limit_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "create_options_block_order": {
+        "type": "object",
+        "properties": {
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "create_oto_order": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopLimitPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "limitIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "abovePrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAbovePrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_limit_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "limit_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "create_otoco_order": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopLimitPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "limitIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "abovePrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAbovePrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowStopPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowIcebergQty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowTrailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_limit_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "limit_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "above_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "below_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_above_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_iceberg_qty": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pending_below_trailing_delta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "aboveQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "belowQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "workingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingAboveQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "pendingBelowQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "create_sub_account_api_key": {
+        "type": "object",
+        "properties": {
+          "can_margin_loan_repay": {
+            "type": "boolean",
+            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
+          },
+          "canMarginLoanRepay": {
+            "type": "boolean",
+            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
+          }
+        }
+      },
+      "create_sub_account_api_key_v2": {
+        "type": "object",
+        "properties": {
+          "can_margin_loan_repay": {
+            "type": "boolean",
+            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
+          },
+          "canMarginLoanRepay": {
+            "type": "boolean",
+            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
           }
         }
       },
@@ -2447,6 +3855,113 @@
           }
         }
       },
+      "disable_fast_withdraw_switch": {
+        "type": "object",
+        "properties": {}
+      },
+      "earnings_list": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of earnings list records per response page; this integer counts records."
+          }
+        }
+      },
+      "enable_fast_withdraw_switch": {
+        "type": "object",
+        "properties": {}
+      },
+      "encode_batch_orders": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activationPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "activation_price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callbackRate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callback_rate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "icebergQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "iceberg_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "pegOffsetValue": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "peg_offset_value": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quoteOrderQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quote_order_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stopPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stop_price": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "extend_options_block_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "extra_bonus_list": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of extra bonus list records per response page; this integer counts records."
+          }
+        }
+      },
+      "fetch_withdraw_address_list": {
+        "type": "object",
+        "properties": {}
+      },
+      "fetch_withdraw_quota": {
+        "type": "object",
+        "properties": {}
+      },
       "fiat_deposit": {
         "type": "object",
         "properties": {
@@ -2473,6 +3988,14 @@
           }
         }
       },
+      "futures_order_status": {
+        "type": "object",
+        "properties": {}
+      },
+      "futures_rpi_order_book": {
+        "type": "object",
+        "properties": {}
+      },
       "futures_send_quote_request": {
         "type": "object",
         "properties": {
@@ -2493,6 +4016,35 @@
             "format": "decimal"
           }
         }
+      },
+      "get_all_coin_futures_algo_orders": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "description": "For get all coin futures algo orders, the symbol plus algoId, time window and page size filters."
+          }
+        }
+      },
+      "get_all_futures_algo_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_all_margin_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_all_open_futures_algo_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_all_open_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_all_orders": {
+        "type": "object",
+        "properties": {}
       },
       "get_bfusd_rate_history": {
         "type": "object",
@@ -2530,6 +4082,74 @@
           }
         }
       },
+      "get_coin_futures_algo_order": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "description": "For get coin futures algo order, contains optional cancellation or lookup identifiers for the coin futures algo order."
+          }
+        }
+      },
+      "get_coin_futures_all_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_coin_futures_download_id_for_futures_order_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_coin_futures_force_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_coin_futures_futures_order_history_download_link_by_id": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_coin_futures_open_algo_orders": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "description": "For get coin futures open algo orders, optional algoType, symbol and algoId lookup filters."
+          }
+        }
+      },
+      "get_coin_futures_open_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_coin_futures_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_coin_futures_order_modify_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_coin_futures_orderbook": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_coin_futures_positions": {
+        "type": "object",
+        "properties": {
+          "marginAsset": {
+            "type": "string",
+            "description": "get_coin_futures_positions/marginAsset: selects the settlement currency for the margin account."
+          }
+        }
+      },
+      "get_collateral_asset_data": {
+        "type": "object",
+        "properties": {
+          "collateral_coin": {
+            "type": "string",
+            "description": "get_collateral_asset_data/collateral_coin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
       "get_collateral_record": {
         "type": "object",
         "properties": {
@@ -2538,6 +4158,10 @@
             "format": "decimal"
           }
         }
+      },
+      "get_convert_order_status": {
+        "type": "object",
+        "properties": {}
       },
       "get_convert_quote": {
         "type": "object",
@@ -2569,6 +4193,41 @@
           }
         }
       },
+      "get_deposit_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of deposit history records before returning the next page."
+          }
+        }
+      },
+      "get_dual_investment_positions": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of dual investment positions records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of dual investment positions records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_dual_investment_product_list": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of dual investment product list records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of dual investment product list records per response page; this integer counts records."
+          }
+        }
+      },
       "get_equity_convert_history": {
         "type": "object",
         "properties": {
@@ -2578,6 +4237,14 @@
           }
         }
       },
+      "get_equity_order_detail": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_equity_order_history": {
+        "type": "object",
+        "properties": {}
+      },
       "get_equity_trade_history": {
         "type": "object",
         "properties": {
@@ -2586,6 +4253,10 @@
             "format": "decimal"
           }
         }
+      },
+      "get_fiat_deposit_withdraw_history": {
+        "type": "object",
+        "properties": {}
       },
       "get_flexible_earn_positions": {
         "type": "object",
@@ -2632,6 +4303,60 @@
           }
         }
       },
+      "get_flexible_loan_borrow_history": {
+        "type": "object",
+        "properties": {
+          "collateralCoin": {
+            "type": "string",
+            "description": "get_flexible_loan_borrow_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
+      "get_flexible_loan_collateral_assets": {
+        "type": "object",
+        "properties": {
+          "collateralCoin": {
+            "type": "string",
+            "description": "get_flexible_loan_collateral_assets/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
+      "get_flexible_loan_liquidation_history": {
+        "type": "object",
+        "properties": {
+          "collateralCoin": {
+            "type": "string",
+            "description": "get_flexible_loan_liquidation_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
+      "get_flexible_loan_ltv_adjustment_history": {
+        "type": "object",
+        "properties": {
+          "collateralCoin": {
+            "type": "string",
+            "description": "get_flexible_loan_ltv_adjustment_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
+      "get_flexible_loan_ongoing_orders": {
+        "type": "object",
+        "properties": {
+          "collateralCoin": {
+            "type": "string",
+            "description": "get_flexible_loan_ongoing_orders/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
+      "get_flexible_loan_repayment_history": {
+        "type": "object",
+        "properties": {
+          "collateralCoin": {
+            "type": "string",
+            "description": "get_flexible_loan_repayment_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
       "get_flexible_rate_history": {
         "type": "object",
         "properties": {
@@ -2649,6 +4374,38 @@
             "format": "decimal"
           }
         }
+      },
+      "get_future_all_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_futures_algo_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_futures_download_id_for_futures_order_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_futures_force_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_futures_futures_order_history_download_link_by_id": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_futures_order_modify_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_futures_order_rate_limits": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_futures_orderbook": {
+        "type": "object",
+        "properties": {}
       },
       "get_locked_earn_positions": {
         "type": "object",
@@ -2713,6 +4470,10 @@
           }
         }
       },
+      "get_margin_all_order_lists": {
+        "type": "object",
+        "properties": {}
+      },
       "get_margin_borrow_repay_records": {
         "type": "object",
         "properties": {
@@ -2749,6 +4510,30 @@
           }
         }
       },
+      "get_margin_max_transferable": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_margin_open_order_lists": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_margin_open_oto_order_lists": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_margin_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_margin_order_list": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_margin_order_rate_limits": {
+        "type": "object",
+        "properties": {}
+      },
       "get_margin_small_liability_exchange_history": {
         "type": "object",
         "properties": {
@@ -2757,6 +4542,166 @@
             "format": "decimal"
           }
         }
+      },
+      "get_open_convert_limit_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_open_equity_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_open_margin_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_open_options_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_open_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_options_block_order_details": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_options_block_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_options_open_interest": {
+        "type": "object",
+        "properties": {
+          "expiration": {
+            "type": "string",
+            "description": "get_options_open_interest/expiration: specifies a scheduling duration or timestamp in the endpoint time unit."
+          }
+        }
+      },
+      "get_options_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_options_order_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_options_orderbook": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_order_detail": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_order_rate_limit": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_all_conditional_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_all_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_conditional_order": {
+        "type": "object",
+        "properties": {
+          "client_strategy_id": {
+            "type": "string",
+            "description": "get_pm_cm_conditional_order/client_strategy_id: identifies a strategy rather than specifying its investment."
+          },
+          "newClientStrategyId": {
+            "type": "string",
+            "description": "get_pm_cm_conditional_order/newClientStrategyId: identifies a strategy rather than specifying its investment."
+          },
+          "strategy_id": {
+            "type": "integer",
+            "description": "For get pm cm conditional order, identifies a strategy rather than specifying its investment."
+          },
+          "strategyId": {
+            "type": "integer",
+            "description": "For get pm cm conditional order, identifies a strategy rather than specifying its investment."
+          }
+        }
+      },
+      "get_pm_cm_conditional_order_history": {
+        "type": "object",
+        "properties": {
+          "client_strategy_id": {
+            "type": "string",
+            "description": "get_pm_cm_conditional_order_history/client_strategy_id: identifies a strategy rather than specifying its investment."
+          },
+          "newClientStrategyId": {
+            "type": "string",
+            "description": "get_pm_cm_conditional_order_history/newClientStrategyId: identifies a strategy rather than specifying its investment."
+          },
+          "strategy_id": {
+            "type": "integer",
+            "description": "For get pm cm conditional order history, identifies a strategy rather than specifying its investment."
+          },
+          "strategyId": {
+            "type": "integer",
+            "description": "For get pm cm conditional order history, identifies a strategy rather than specifying its investment."
+          }
+        }
+      },
+      "get_pm_cm_force_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_futures_order_download_link_by_id": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_open_conditional_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_open_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_order_amendments": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_position_risk": {
+        "type": "object",
+        "properties": {
+          "margin_asset": {
+            "type": "string",
+            "description": "get_pm_cm_position_risk/margin_asset: selects the settlement currency for the margin account."
+          },
+          "marginAsset": {
+            "type": "string",
+            "description": "get_pm_cm_position_risk/marginAsset: selects the settlement currency for the margin account."
+          }
+        }
+      },
+      "get_pm_download_id_for_cm_futures_order_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_download_id_for_um_futures_order_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_margin_all_orders": {
+        "type": "object",
+        "properties": {}
       },
       "get_pm_margin_force_orders": {
         "type": "object",
@@ -2785,6 +4730,14 @@
           }
         }
       },
+      "get_pm_margin_open_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_margin_order": {
+        "type": "object",
+        "properties": {}
+      },
       "get_pm_margin_repayment_records": {
         "type": "object",
         "properties": {
@@ -2793,6 +4746,50 @@
             "format": "decimal"
           }
         }
+      },
+      "get_pm_margin_transferable_amount": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_order_rate_limits": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_um_algo_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_um_algo_order_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_um_all_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_um_force_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_um_futures_order_download_link_by_id": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_um_open_algo_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_um_open_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_um_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_um_order_amendments": {
+        "type": "object",
+        "properties": {}
       },
       "get_rwusd_rate_history": {
         "type": "object",
@@ -2830,6 +4827,22 @@
           }
         }
       },
+      "get_spot_all_order_lists": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_spot_open_order_lists": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_spot_order_list": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_spot_orderbook": {
+        "type": "object",
+        "properties": {}
+      },
       "get_sub_account_deposit_address": {
         "type": "object",
         "properties": {
@@ -2838,6 +4851,19 @@
             "format": "decimal"
           }
         }
+      },
+      "get_sub_account_deposit_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of sub account deposit history records before returning the next page."
+          }
+        }
+      },
+      "get_subaccount_futures_transfer_history": {
+        "type": "object",
+        "properties": {}
       },
       "get_subaccount_spot_summary": {
         "type": "object",
@@ -2848,10 +4874,111 @@
           }
         }
       },
+      "get_subaccount_spot_transfer_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_subaccount_transfer_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_subaccount_universal_transfer_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_transferable_earn_asset_balance_for_portfolio_margin": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_travel_rule_deposit_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of travel rule deposit history records before returning the next page."
+          }
+        }
+      },
+      "get_travel_rule_deposit_history_v2": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of travel rule deposit history v2 records before returning the next page."
+          }
+        }
+      },
+      "get_travel_rule_withdrawal_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of travel rule withdrawal history records before returning the next page."
+          }
+        }
+      },
+      "get_travel_rule_withdrawal_history_v2": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of travel rule withdrawal history v2 records before returning the next page."
+          }
+        }
+      },
       "get_universal_transfer_history": {
         "type": "object",
         "properties": {
           "size": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "get_vip_loan_ongoing_orders": {
+        "type": "object",
+        "properties": {
+          "collateral_coin": {
+            "type": "string",
+            "description": "get_vip_loan_ongoing_orders/collateral_coin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          },
+          "collateral_account_id": {
+            "type": "integer",
+            "description": "For get vip loan ongoing orders, selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
+      "get_withdrawal_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of withdrawal history records before returning the next page."
+          }
+        }
+      },
+      "hashrate_resale_detail": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of hashrate resale detail records per response page; this integer counts records."
+          }
+        }
+      },
+      "hashrate_resale_list": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of hashrate resale list records per response page; this integer counts records."
+          }
+        }
+      },
+      "hashrate_resale_request": {
+        "type": "object",
+        "properties": {
+          "hash_rate": {
             "type": "string",
             "format": "decimal"
           }
@@ -2872,6 +4999,15 @@
           "amount": {
             "type": "string",
             "format": "decimal"
+          }
+        }
+      },
+      "mining_account_earning": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of mining account earning records per response page; this integer counts records."
           }
         }
       },
@@ -2915,6 +5051,235 @@
           "quantity": {
             "type": "string",
             "format": "decimal"
+          }
+        }
+      },
+      "modify_sub_account_api_key_permission": {
+        "type": "object",
+        "properties": {
+          "can_margin_loan_repay": {
+            "type": "boolean",
+            "description": "For modify sub account api key permission, controls the API key permission for margin loan repayment using a boolean flag."
+          },
+          "canMarginLoanRepay": {
+            "type": "boolean",
+            "description": "For modify sub account api key permission, controls the API key permission for margin loan repayment using a boolean flag."
+          }
+        }
+      },
+      "move_position_for_sub_account": {
+        "type": "object",
+        "properties": {
+          "order_args": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activationPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "activation_price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callbackRate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callback_rate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "icebergQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "iceberg_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "pegOffsetValue": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "peg_offset_value": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quoteOrderQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quote_order_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stopPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stop_price": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          },
+          "orderArgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activationPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "activation_price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callbackRate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callback_rate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "icebergQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "iceberg_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "pegOffsetValue": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "peg_offset_value": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quoteOrderQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quote_order_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stopPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stop_price": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "place_coin_futures_algo_order": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "properties": {
+              "activatePrice": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "activate_price": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "callbackRate": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "callback_rate": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "price": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "quantity": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "triggerPrice": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "trigger_price": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "activationPrice": {
+                "type": "string",
+                "format": "decimal"
+              }
+            }
+          }
+        }
+      },
+      "place_coin_futures_batch_orders": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          },
+          "batchOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -3019,6 +5384,139 @@
           "priceMatch": {
             "type": "string",
             "description": "place_futures_algo_order/priceMatch: selects the documented mode, unit, or reference used by this operation."
+          }
+        }
+      },
+      "place_futures_batch_orders": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activationPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "activation_price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callbackRate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callback_rate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "icebergQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "iceberg_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "pegOffsetValue": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "peg_offset_value": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quoteOrderQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quote_order_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stopPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stop_price": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          },
+          "batchOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activationPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "activation_price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callbackRate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "callback_rate": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "icebergQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "iceberg_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "pegOffsetValue": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "peg_offset_value": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quoteOrderQty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quote_order_qty": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stopPrice": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stop_price": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -3476,6 +5974,10 @@
           "strategyType": {
             "type": "integer",
             "description": "For place order, selects the strategy category used by the endpoint."
+          },
+          "quoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },
@@ -3870,6 +6372,10 @@
           "pendingStrategyType": {
             "type": "integer",
             "description": "For place spot opo, selects the strategy category of the pending leg rather than specifying its price or quantity."
+          },
+          "workingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },
@@ -4091,6 +6597,10 @@
           "pendingBelowStrategyType": {
             "type": "integer",
             "description": "For place spot opoco, selects the strategy category of the pending below leg rather than specifying its price or quantity."
+          },
+          "workingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },
@@ -4149,6 +6659,15 @@
           }
         }
       },
+      "pm_fund_collection_by_asset": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "pm_pro_bnb_transfer": {
         "type": "object",
         "properties": {
@@ -4156,6 +6675,28 @@
             "type": "string",
             "format": "decimal",
             "x-positive": true
+          }
+        }
+      },
+      "pm_pro_fund_collection_by_asset": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "pm_pro_switch_delta_mode": {
+        "type": "object",
+        "properties": {
+          "delta_enabled": {
+            "type": "string",
+            "description": "pm_pro_switch_delta_mode/delta_enabled: controls an integer or boolean option rather than a transferred balance."
+          },
+          "deltaEnabled": {
+            "type": "string",
+            "description": "pm_pro_switch_delta_mode/deltaEnabled: controls an integer or boolean option rather than a transferred balance."
           }
         }
       },
@@ -4178,6 +6719,30 @@
           "amount": {
             "type": "string",
             "format": "decimal"
+          }
+        }
+      },
+      "prediction_batch_cancel_orders": {
+        "type": "object",
+        "properties": {
+          "cancel_info_list": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For prediction batch cancel orders, identifies existing orders or requests to query or cancel; contains no order quantities."
+          }
+        }
+      },
+      "prediction_batch_redeem": {
+        "type": "object",
+        "properties": {
+          "token_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For prediction batch redeem, selects currency identifiers or funding source categories for this operation."
           }
         }
       },
@@ -4281,6 +6846,15 @@
           }
         }
       },
+      "prediction_list_prediction_markets": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of prediction list prediction markets records before returning the next page."
+          }
+        }
+      },
       "prediction_place_order": {
         "type": "object",
         "properties": {
@@ -4306,6 +6880,59 @@
           }
         }
       },
+      "prediction_query_active_orders": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of prediction query active orders records before returning the next page."
+          }
+        }
+      },
+      "prediction_query_order_book": {
+        "type": "object",
+        "properties": {}
+      },
+      "prediction_query_order_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of prediction query order history records before returning the next page."
+          }
+        }
+      },
+      "prediction_query_positions": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of prediction query positions records before returning the next page."
+          }
+        }
+      },
+      "prediction_query_settled_position_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of prediction query settled position history records before returning the next page."
+          }
+        }
+      },
+      "prediction_query_transfer_list": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of prediction query transfer list records before returning the next page."
+          }
+        }
+      },
+      "prediction_query_transfer_status": {
+        "type": "object",
+        "properties": {}
+      },
       "preview_onchain_yields_subscription": {
         "type": "object",
         "properties": {
@@ -4315,6 +6942,82 @@
           }
         }
       },
+      "query_algo_current_algo_open_orders_future_algo": {
+        "type": "object",
+        "properties": {}
+      },
+      "query_algo_current_algo_open_orders_spot_algo": {
+        "type": "object",
+        "properties": {}
+      },
+      "query_algo_historical_algo_orders_future_algo": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of algo historical algo orders future algo records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of algo historical algo orders future algo records per response page; this integer counts records."
+          }
+        }
+      },
+      "query_algo_historical_algo_orders_spot_algo": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of algo historical algo orders spot algo records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of algo historical algo orders spot algo records per response page; this integer counts records."
+          }
+        }
+      },
+      "query_algo_sub_orders_future_algo": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of algo sub orders future algo records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of algo sub orders future algo records per response page; this integer counts records."
+          }
+        }
+      },
+      "query_algo_sub_orders_spot_algo": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of algo sub orders spot algo records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of algo sub orders spot algo records per response page; this integer counts records."
+          }
+        }
+      },
+      "query_coin_futures_current_open_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "query_managed_sub_account_transfer_log_master_account_investor": {
+        "type": "object",
+        "properties": {}
+      },
+      "query_managed_sub_account_transfer_log_master_account_trading": {
+        "type": "object",
+        "properties": {}
+      },
+      "query_managed_sub_account_transfer_log_sub_account_trading": {
+        "type": "object",
+        "properties": {}
+      },
       "query_margin_liquidation_loan_repay_history": {
         "type": "object",
         "properties": {
@@ -4323,6 +7026,14 @@
             "format": "decimal"
           }
         }
+      },
+      "query_pm_current_cm_open_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "query_pm_current_um_open_order": {
+        "type": "object",
+        "properties": {}
       },
       "query_pm_portfolio_margin_negative_balance_interest_history": {
         "type": "object",
@@ -4492,6 +7203,63 @@
           }
         }
       },
+      "set_coin_futures_leverage": {
+        "type": "object",
+        "properties": {
+          "leverage": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "set_coin_futures_margin_type": {
+        "type": "object",
+        "properties": {
+          "margin_type": {
+            "type": "string",
+            "description": "set_coin_futures_margin_type/margin_type: selects the account margin mode or its enabled state."
+          },
+          "marginType": {
+            "type": "string",
+            "description": "set_coin_futures_margin_type/marginType: selects the account margin mode or its enabled state."
+          }
+        }
+      },
+      "set_futures_margin_type": {
+        "type": "object",
+        "properties": {
+          "margin_type": {
+            "type": "string",
+            "description": "set_futures_margin_type/margin_type: selects the account margin mode or its enabled state."
+          },
+          "marginType": {
+            "type": "string",
+            "description": "set_futures_margin_type/marginType: selects the account margin mode or its enabled state."
+          }
+        }
+      },
+      "set_futures_multi_assets_mode": {
+        "type": "object",
+        "properties": {
+          "multi_assets_margin": {
+            "type": "string",
+            "description": "enables or disables multi-assets margin mode using a boolean flag."
+          },
+          "multiAssetsMargin": {
+            "type": "string",
+            "description": "enables or disables multi-assets margin mode using a boolean flag."
+          }
+        }
+      },
+      "set_leverage": {
+        "type": "object",
+        "properties": {
+          "leverage": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "set_options_mmp_config": {
         "type": "object",
         "properties": {
@@ -4513,6 +7281,15 @@
           }
         }
       },
+      "set_pm_cm_leverage": {
+        "type": "object",
+        "properties": {
+          "leverage": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "set_pm_pro_margin_call_level": {
         "type": "object",
         "properties": {
@@ -4521,6 +7298,15 @@
             "format": "decimal"
           },
           "margin_call_level": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "set_pm_um_leverage": {
+        "type": "object",
+        "properties": {
+          "leverage": {
             "type": "string",
             "format": "decimal"
           }
@@ -4549,6 +7335,19 @@
           "recv_window": {
             "type": "string",
             "format": "decimal"
+          }
+        }
+      },
+      "spot_ticker": {
+        "type": "object",
+        "properties": {
+          "window_size": {
+            "type": "string",
+            "description": "spot_ticker/window_size: selects the historical aggregation interval as a duration label."
+          },
+          "windowSize": {
+            "type": "string",
+            "description": "spot_ticker/windowSize: selects the historical aggregation interval as a duration label."
           }
         }
       },
@@ -4731,6 +7530,10 @@
           "computeCommissionRates": {
             "type": "boolean",
             "description": "For test order, requests commission-rate estimates in the test-order response using a boolean flag."
+          },
+          "quoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },
@@ -4908,6 +7711,19 @@
           }
         }
       },
+      "vip_loan_fixed_rate_borrow": {
+        "type": "object",
+        "properties": {
+          "collateral_coin": {
+            "type": "string",
+            "description": "vip_loan_fixed_rate_borrow/collateral_coin: selects collateral currencies, account identifiers, or the collateral enable switch."
+          },
+          "collateral_account_id": {
+            "type": "string",
+            "description": "vip_loan_fixed_rate_borrow/collateral_account_id: selects collateral currencies, account identifiers, or the collateral enable switch."
+          }
+        }
+      },
       "vip_loan_repay": {
         "type": "object",
         "properties": {
@@ -4930,2176 +7746,6 @@
           }
         }
       },
-      "withdraw_managed_sub_account": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "wrap_beth": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "place_coin_futures_algo_order": {
-        "type": "object",
-        "properties": {
-          "fields": {
-            "type": "object",
-            "properties": {
-              "activatePrice": {
-                "type": "string",
-                "format": "decimal"
-              },
-              "activate_price": {
-                "type": "string",
-                "format": "decimal"
-              },
-              "callbackRate": {
-                "type": "string",
-                "format": "decimal"
-              },
-              "callback_rate": {
-                "type": "string",
-                "format": "decimal"
-              },
-              "price": {
-                "type": "string",
-                "format": "decimal"
-              },
-              "quantity": {
-                "type": "string",
-                "format": "decimal"
-              },
-              "triggerPrice": {
-                "type": "string",
-                "format": "decimal"
-              },
-              "trigger_price": {
-                "type": "string",
-                "format": "decimal"
-              },
-              "activationPrice": {
-                "type": "string",
-                "format": "decimal"
-              }
-            }
-          }
-        }
-      },
-      "encode_batch_orders": {
-        "type": "object",
-        "properties": {
-          "orders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "activationPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "activation_price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callbackRate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callback_rate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "icebergQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "iceberg_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "pegOffsetValue": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "peg_offset_value": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quoteOrderQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quote_order_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stopPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stop_price": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          }
-        }
-      },
-      "place_futures_batch_orders": {
-        "type": "object",
-        "properties": {
-          "orders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "activationPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "activation_price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callbackRate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callback_rate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "icebergQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "iceberg_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "pegOffsetValue": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "peg_offset_value": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quoteOrderQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quote_order_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stopPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stop_price": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          },
-          "batchOrders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "activationPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "activation_price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callbackRate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callback_rate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "icebergQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "iceberg_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "pegOffsetValue": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "peg_offset_value": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quoteOrderQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quote_order_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stopPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stop_price": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          }
-        }
-      },
-      "amend_futures_batch_orders": {
-        "type": "object",
-        "properties": {
-          "orders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "activationPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "activation_price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callbackRate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callback_rate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "icebergQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "iceberg_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "pegOffsetValue": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "peg_offset_value": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quoteOrderQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quote_order_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stopPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stop_price": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          },
-          "batchOrders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "activationPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "activation_price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callbackRate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callback_rate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "icebergQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "iceberg_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "pegOffsetValue": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "peg_offset_value": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quoteOrderQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quote_order_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stopPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stop_price": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          }
-        }
-      },
-      "place_coin_futures_batch_orders": {
-        "type": "object",
-        "properties": {
-          "orders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          },
-          "batchOrders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          }
-        }
-      },
-      "amend_coin_futures_batch_orders": {
-        "type": "object",
-        "properties": {
-          "orders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          },
-          "batchOrders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          }
-        }
-      },
-      "move_position_for_sub_account": {
-        "type": "object",
-        "properties": {
-          "order_args": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "activationPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "activation_price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callbackRate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callback_rate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "icebergQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "iceberg_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "pegOffsetValue": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "peg_offset_value": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quoteOrderQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quote_order_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stopPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stop_price": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          },
-          "orderArgs": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "activationPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "activation_price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callbackRate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "callback_rate": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "icebergQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "iceberg_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "pegOffsetValue": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "peg_offset_value": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quoteOrderQty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quote_order_qty": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stopPrice": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stop_price": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          }
-        }
-      },
-      "create_options_block_order": {
-        "type": "object",
-        "properties": {
-          "legs": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          }
-        }
-      },
-      "create_oco_order": {
-        "type": "object",
-        "properties": {
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopLimitPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "limitIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "abovePrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAbovePrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_limit_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "limit_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "create_oto_order": {
-        "type": "object",
-        "properties": {
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopLimitPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "limitIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "abovePrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAbovePrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_limit_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "limit_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "create_otoco_order": {
-        "type": "object",
-        "properties": {
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopLimitPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "limitIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "abovePrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "aboveTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "belowTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "workingTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAbovePrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingAboveTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowStopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowIcebergQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pendingBelowTrailingDelta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_limit_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "limit_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "above_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "below_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "working_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_above_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_iceberg_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "pending_below_trailing_delta": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "get_flexible_loan_ongoing_orders": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "get_flexible_loan_ongoing_orders/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_pm_um_force_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_cm_force_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "set_pm_um_leverage": {
-        "type": "object",
-        "properties": {
-          "leverage": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "set_pm_cm_leverage": {
-        "type": "object",
-        "properties": {
-          "leverage": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "cancel_options_batch_orders": {
-        "type": "object",
-        "properties": {
-          "orderIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For cancel options batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
-          },
-          "clientOrderIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For cancel options batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
-          }
-        }
-      },
-      "cancel_futures_batch_orders": {
-        "type": "object",
-        "properties": {
-          "order_ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For cancel futures batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
-          },
-          "client_order_ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For cancel futures batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
-          }
-        }
-      },
-      "cancel_coin_futures_batch_orders": {
-        "type": "object",
-        "properties": {
-          "order_ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For cancel coin futures batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
-          },
-          "client_order_ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For cancel coin futures batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
-          }
-        }
-      },
-      "get_coin_futures_orderbook": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_coin_futures_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_coin_futures_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_coin_futures_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_coin_futures_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_convert_order_status": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_convert_limit_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_open_convert_limit_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_options_orderbook": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_spot_orderbook": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_futures_orderbook": {
-        "type": "object",
-        "properties": {}
-      },
-      "futures_rpi_order_book": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_coin_futures_algo_order": {
-        "type": "object",
-        "properties": {
-          "fields": {
-            "type": "object",
-            "description": "For cancel coin futures algo order, contains optional cancellation or lookup identifiers for the coin futures algo order."
-          }
-        }
-      },
-      "get_coin_futures_algo_order": {
-        "type": "object",
-        "properties": {
-          "fields": {
-            "type": "object",
-            "description": "For get coin futures algo order, contains optional cancellation or lookup identifiers for the coin futures algo order."
-          }
-        }
-      },
-      "cancel_equity_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_equity_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_equity_order_detail": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_open_equity_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_equity_order_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_options_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_options_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_options_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_options_orders_by_underlying": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_open_options_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_options_order_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "set_leverage": {
-        "type": "object",
-        "properties": {
-          "leverage": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "get_order_rate_limit": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_futures_algo_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_futures_algo_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_all_open_futures_algo_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_all_futures_algo_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_open_futures_algo_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_all_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_future_all_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_all_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_margin_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_margin_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_open_margin_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_open_margin_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_all_margin_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_um_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_um_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_pm_um_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_pm_um_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_um_algo_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_pm_um_algo_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_pm_um_algo_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_um_open_algo_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_um_algo_order_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_um_all_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_cm_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_cm_all_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_margin_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_margin_all_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_cm_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_pm_cm_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_pm_cm_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_margin_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_pm_margin_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_pm_margin_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_pm_cm_conditional_order": {
-        "type": "object",
-        "properties": {
-          "client_strategy_id": {
-            "type": "string",
-            "description": "cancel_pm_cm_conditional_order/client_strategy_id: identifies a strategy rather than specifying its investment."
-          },
-          "newClientStrategyId": {
-            "type": "string",
-            "description": "cancel_pm_cm_conditional_order/newClientStrategyId: identifies a strategy rather than specifying its investment."
-          },
-          "strategy_id": {
-            "type": "integer",
-            "description": "For cancel pm cm conditional order, identifies a strategy rather than specifying its investment."
-          },
-          "strategyId": {
-            "type": "integer",
-            "description": "For cancel pm cm conditional order, identifies a strategy rather than specifying its investment."
-          }
-        }
-      },
-      "cancel_all_pm_cm_conditional_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_cm_conditional_order": {
-        "type": "object",
-        "properties": {
-          "client_strategy_id": {
-            "type": "string",
-            "description": "get_pm_cm_conditional_order/client_strategy_id: identifies a strategy rather than specifying its investment."
-          },
-          "newClientStrategyId": {
-            "type": "string",
-            "description": "get_pm_cm_conditional_order/newClientStrategyId: identifies a strategy rather than specifying its investment."
-          },
-          "strategy_id": {
-            "type": "integer",
-            "description": "For get pm cm conditional order, identifies a strategy rather than specifying its investment."
-          },
-          "strategyId": {
-            "type": "integer",
-            "description": "For get pm cm conditional order, identifies a strategy rather than specifying its investment."
-          }
-        }
-      },
-      "get_pm_cm_conditional_order_history": {
-        "type": "object",
-        "properties": {
-          "client_strategy_id": {
-            "type": "string",
-            "description": "get_pm_cm_conditional_order_history/client_strategy_id: identifies a strategy rather than specifying its investment."
-          },
-          "newClientStrategyId": {
-            "type": "string",
-            "description": "get_pm_cm_conditional_order_history/newClientStrategyId: identifies a strategy rather than specifying its investment."
-          },
-          "strategy_id": {
-            "type": "integer",
-            "description": "For get pm cm conditional order history, identifies a strategy rather than specifying its investment."
-          },
-          "strategyId": {
-            "type": "integer",
-            "description": "For get pm cm conditional order history, identifies a strategy rather than specifying its investment."
-          }
-        }
-      },
-      "get_pm_cm_open_conditional_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_cm_all_conditional_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_um_order_amendments": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_cm_order_amendments": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_spot_order_list": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_spot_all_order_lists": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_spot_open_order_lists": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_spot_order_list": {
-        "type": "object",
-        "properties": {}
-      },
-      "set_coin_futures_leverage": {
-        "type": "object",
-        "properties": {
-          "leverage": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "get_coin_futures_all_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_coin_futures_force_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_order_rate_limits": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_futures_order_rate_limits": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_futures_force_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_margin_order_list": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_margin_order_rate_limits": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_margin_all_order_lists": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_margin_order_list": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_margin_open_order_lists": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_margin_open_oto_order_lists": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_coin_futures_download_id_for_futures_order_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_coin_futures_futures_order_history_download_link_by_id": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_coin_futures_order_modify_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "query_coin_futures_current_open_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_download_id_for_um_futures_order_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_um_futures_order_download_link_by_id": {
-        "type": "object",
-        "properties": {}
-      },
-      "query_pm_current_cm_open_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "query_pm_current_um_open_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_futures_download_id_for_futures_order_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_futures_futures_order_history_download_link_by_id": {
-        "type": "object",
-        "properties": {}
-      },
-      "futures_order_status": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_futures_order_modify_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "adjust_margin_cross_margin_max_leverage": {
-        "type": "object",
-        "properties": {
-          "max_leverage": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "maxLeverage": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "algo_cancel_algo_order_future_algo": {
-        "type": "object",
-        "properties": {}
-      },
-      "query_algo_current_algo_open_orders_future_algo": {
-        "type": "object",
-        "properties": {}
-      },
-      "query_algo_historical_algo_orders_future_algo": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of algo historical algo orders future algo records per response page; this integer counts records."
-          },
-          "pageSize": {
-            "type": "integer",
-            "description": "limits the number of algo historical algo orders future algo records per response page; this integer counts records."
-          }
-        }
-      },
-      "query_algo_sub_orders_future_algo": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of algo sub orders future algo records per response page; this integer counts records."
-          },
-          "pageSize": {
-            "type": "integer",
-            "description": "limits the number of algo sub orders future algo records per response page; this integer counts records."
-          }
-        }
-      },
-      "algo_cancel_algo_order_spot_algo": {
-        "type": "object",
-        "properties": {}
-      },
-      "query_algo_current_algo_open_orders_spot_algo": {
-        "type": "object",
-        "properties": {}
-      },
-      "query_algo_historical_algo_orders_spot_algo": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of algo historical algo orders spot algo records per response page; this integer counts records."
-          },
-          "pageSize": {
-            "type": "integer",
-            "description": "limits the number of algo historical algo orders spot algo records per response page; this integer counts records."
-          }
-        }
-      },
-      "query_algo_sub_orders_spot_algo": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of algo sub orders spot algo records per response page; this integer counts records."
-          },
-          "pageSize": {
-            "type": "integer",
-            "description": "limits the number of algo sub orders spot algo records per response page; this integer counts records."
-          }
-        }
-      },
-      "accept_options_block_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_options_block_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "extend_options_block_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_options_block_order_details": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_options_block_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_margin_max_transferable": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_subaccount_futures_transfer_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_subaccount_spot_transfer_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_subaccount_universal_transfer_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_subaccount_transfer_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_pm_margin_transferable_amount": {
-        "type": "object",
-        "properties": {}
-      },
       "wallet_dust_transfer": {
         "type": "object",
         "properties": {
@@ -7113,509 +7759,7 @@
           }
         }
       },
-      "query_managed_sub_account_transfer_log_master_account_investor": {
-        "type": "object",
-        "properties": {}
-      },
-      "query_managed_sub_account_transfer_log_master_account_trading": {
-        "type": "object",
-        "properties": {}
-      },
-      "query_managed_sub_account_transfer_log_sub_account_trading": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_transferable_earn_asset_balance_for_portfolio_margin": {
-        "type": "object",
-        "properties": {}
-      },
-      "fetch_withdraw_address_list": {
-        "type": "object",
-        "properties": {}
-      },
-      "fetch_withdraw_quota": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_withdrawal_history": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of withdrawal history records before returning the next page."
-          }
-        }
-      },
-      "get_travel_rule_withdrawal_history": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of travel rule withdrawal history records before returning the next page."
-          }
-        }
-      },
-      "get_travel_rule_withdrawal_history_v2": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of travel rule withdrawal history v2 records before returning the next page."
-          }
-        }
-      },
-      "disable_fast_withdraw_switch": {
-        "type": "object",
-        "properties": {}
-      },
-      "enable_fast_withdraw_switch": {
-        "type": "object",
-        "properties": {}
-      },
-      "prediction_batch_redeem": {
-        "type": "object",
-        "properties": {
-          "token_ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For prediction batch redeem, selects currency identifiers or funding source categories for this operation."
-          }
-        }
-      },
-      "prediction_batch_cancel_orders": {
-        "type": "object",
-        "properties": {
-          "cancel_info_list": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For prediction batch cancel orders, identifies existing orders or requests to query or cancel; contains no order quantities."
-          }
-        }
-      },
-      "get_order_detail": {
-        "type": "object",
-        "properties": {}
-      },
-      "hashrate_resale_request": {
-        "type": "object",
-        "properties": {
-          "hash_rate": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "prediction_query_order_book": {
-        "type": "object",
-        "properties": {}
-      },
-      "prediction_query_active_orders": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of prediction query active orders records before returning the next page."
-          }
-        }
-      },
-      "prediction_query_order_history": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of prediction query order history records before returning the next page."
-          }
-        }
-      },
-      "prediction_query_transfer_list": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of prediction query transfer list records before returning the next page."
-          }
-        }
-      },
-      "prediction_query_transfer_status": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_vip_loan_ongoing_orders": {
-        "type": "object",
-        "properties": {
-          "collateral_coin": {
-            "type": "string",
-            "description": "get_vip_loan_ongoing_orders/collateral_coin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          },
-          "collateral_account_id": {
-            "type": "integer",
-            "description": "For get vip loan ongoing orders, selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_fiat_deposit_withdraw_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "check_flexible_loan_collateral_repay_rate": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "check_flexible_loan_collateral_repay_rate/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_flexible_loan_collateral_assets": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "get_flexible_loan_collateral_assets/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_flexible_loan_borrow_history": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "get_flexible_loan_borrow_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_flexible_loan_repayment_history": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "get_flexible_loan_repayment_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_flexible_loan_ltv_adjustment_history": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "get_flexible_loan_ltv_adjustment_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_flexible_loan_liquidation_history": {
-        "type": "object",
-        "properties": {
-          "collateralCoin": {
-            "type": "string",
-            "description": "get_flexible_loan_liquidation_history/collateralCoin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "get_pm_cm_position_risk": {
-        "type": "object",
-        "properties": {
-          "margin_asset": {
-            "type": "string",
-            "description": "get_pm_cm_position_risk/margin_asset: selects the settlement currency for the margin account."
-          },
-          "marginAsset": {
-            "type": "string",
-            "description": "get_pm_cm_position_risk/marginAsset: selects the settlement currency for the margin account."
-          }
-        }
-      },
-      "get_coin_futures_positions": {
-        "type": "object",
-        "properties": {
-          "marginAsset": {
-            "type": "string",
-            "description": "get_coin_futures_positions/marginAsset: selects the settlement currency for the margin account."
-          }
-        }
-      },
-      "get_options_open_interest": {
-        "type": "object",
-        "properties": {
-          "expiration": {
-            "type": "string",
-            "description": "get_options_open_interest/expiration: specifies a scheduling duration or timestamp in the endpoint time unit."
-          }
-        }
-      },
-      "spot_ticker": {
-        "type": "object",
-        "properties": {
-          "window_size": {
-            "type": "string",
-            "description": "spot_ticker/window_size: selects the historical aggregation interval as a duration label."
-          },
-          "windowSize": {
-            "type": "string",
-            "description": "spot_ticker/windowSize: selects the historical aggregation interval as a duration label."
-          }
-        }
-      },
-      "get_dual_investment_product_list": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of dual investment product list records per response page; this integer counts records."
-          },
-          "pageSize": {
-            "type": "integer",
-            "description": "limits the number of dual investment product list records per response page; this integer counts records."
-          }
-        }
-      },
-      "set_futures_margin_type": {
-        "type": "object",
-        "properties": {
-          "margin_type": {
-            "type": "string",
-            "description": "set_futures_margin_type/margin_type: selects the account margin mode or its enabled state."
-          },
-          "marginType": {
-            "type": "string",
-            "description": "set_futures_margin_type/marginType: selects the account margin mode or its enabled state."
-          }
-        }
-      },
-      "set_coin_futures_margin_type": {
-        "type": "object",
-        "properties": {
-          "margin_type": {
-            "type": "string",
-            "description": "set_coin_futures_margin_type/margin_type: selects the account margin mode or its enabled state."
-          },
-          "marginType": {
-            "type": "string",
-            "description": "set_coin_futures_margin_type/marginType: selects the account margin mode or its enabled state."
-          }
-        }
-      },
-      "set_futures_multi_assets_mode": {
-        "type": "object",
-        "properties": {
-          "multi_assets_margin": {
-            "type": "string",
-            "description": "enables or disables multi-assets margin mode using a boolean flag."
-          },
-          "multiAssetsMargin": {
-            "type": "string",
-            "description": "enables or disables multi-assets margin mode using a boolean flag."
-          }
-        }
-      },
-      "get_deposit_history": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of deposit history records before returning the next page."
-          }
-        }
-      },
-      "pm_pro_switch_delta_mode": {
-        "type": "object",
-        "properties": {
-          "delta_enabled": {
-            "type": "string",
-            "description": "pm_pro_switch_delta_mode/delta_enabled: controls an integer or boolean option rather than a transferred balance."
-          },
-          "deltaEnabled": {
-            "type": "string",
-            "description": "pm_pro_switch_delta_mode/deltaEnabled: controls an integer or boolean option rather than a transferred balance."
-          }
-        }
-      },
-      "get_travel_rule_deposit_history": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of travel rule deposit history records before returning the next page."
-          }
-        }
-      },
-      "get_travel_rule_deposit_history_v2": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of travel rule deposit history v2 records before returning the next page."
-          }
-        }
-      },
-      "get_dual_investment_positions": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of dual investment positions records per response page; this integer counts records."
-          },
-          "pageSize": {
-            "type": "integer",
-            "description": "limits the number of dual investment positions records per response page; this integer counts records."
-          }
-        }
-      },
-      "create_sub_account_api_key": {
-        "type": "object",
-        "properties": {
-          "can_margin_loan_repay": {
-            "type": "boolean",
-            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
-          },
-          "canMarginLoanRepay": {
-            "type": "boolean",
-            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
-          }
-        }
-      },
-      "create_sub_account_api_key_v2": {
-        "type": "object",
-        "properties": {
-          "can_margin_loan_repay": {
-            "type": "boolean",
-            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
-          },
-          "canMarginLoanRepay": {
-            "type": "boolean",
-            "description": "For create sub account api key, controls the API key permission for margin loan repayment using a boolean flag."
-          }
-        }
-      },
-      "modify_sub_account_api_key_permission": {
-        "type": "object",
-        "properties": {
-          "can_margin_loan_repay": {
-            "type": "boolean",
-            "description": "For modify sub account api key permission, controls the API key permission for margin loan repayment using a boolean flag."
-          },
-          "canMarginLoanRepay": {
-            "type": "boolean",
-            "description": "For modify sub account api key permission, controls the API key permission for margin loan repayment using a boolean flag."
-          }
-        }
-      },
-      "get_sub_account_deposit_history": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of sub account deposit history records before returning the next page."
-          }
-        }
-      },
-      "get_collateral_asset_data": {
-        "type": "object",
-        "properties": {
-          "collateral_coin": {
-            "type": "string",
-            "description": "get_collateral_asset_data/collateral_coin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "earnings_list": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of earnings list records per response page; this integer counts records."
-          }
-        }
-      },
-      "extra_bonus_list": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of extra bonus list records per response page; this integer counts records."
-          }
-        }
-      },
-      "hashrate_resale_detail": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of hashrate resale detail records per response page; this integer counts records."
-          }
-        }
-      },
-      "hashrate_resale_list": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of hashrate resale list records per response page; this integer counts records."
-          }
-        }
-      },
-      "mining_account_earning": {
-        "type": "object",
-        "properties": {
-          "page_size": {
-            "type": "integer",
-            "description": "limits the number of mining account earning records per response page; this integer counts records."
-          }
-        }
-      },
-      "prediction_list_prediction_markets": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of prediction list prediction markets records before returning the next page."
-          }
-        }
-      },
-      "prediction_query_positions": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of prediction query positions records before returning the next page."
-          }
-        }
-      },
-      "prediction_query_settled_position_history": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of prediction query settled position history records before returning the next page."
-          }
-        }
-      },
-      "vip_loan_fixed_rate_borrow": {
-        "type": "object",
-        "properties": {
-          "collateral_coin": {
-            "type": "string",
-            "description": "vip_loan_fixed_rate_borrow/collateral_coin: selects collateral currencies, account identifiers, or the collateral enable switch."
-          },
-          "collateral_account_id": {
-            "type": "string",
-            "description": "vip_loan_fixed_rate_borrow/collateral_account_id: selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "check_vip_loan_collateral_account": {
-        "type": "object",
-        "properties": {
-          "collateral_account_id": {
-            "type": "integer",
-            "description": "For check vip loan collateral account, selects collateral currencies, account identifiers, or the collateral enable switch."
-          }
-        }
-      },
-      "pm_fund_collection_by_asset": {
+      "withdraw_managed_sub_account": {
         "type": "object",
         "properties": {
           "amount": {
@@ -7624,7 +7768,7 @@
           }
         }
       },
-      "pm_pro_fund_collection_by_asset": {
+      "wrap_beth": {
         "type": "object",
         "properties": {
           "amount": {
@@ -10056,6 +10200,14 @@
           "size": {
             "type": "string",
             "format": "decimal"
+          },
+          "margin_mode": {
+            "type": "string",
+            "description": "get_uta_max_open_available/margin_mode: crossed or isolated; isolated leaves futures trial funds out of the estimate."
+          },
+          "marginMode": {
+            "type": "string",
+            "description": "get_uta_max_open_available/marginMode: crossed or isolated; isolated leaves futures trial funds out of the estimate."
           }
         }
       },
@@ -12064,6 +12216,10 @@
             "description": "broker_get_trade_volume/page_size: caps how many broker sub-account trading-volume rows one page returns."
           }
         }
+      },
+      "institutional_loan_get_max_transferable": {
+        "type": "object",
+        "properties": {}
       }
     },
     "bybit": {
@@ -18293,6 +18449,23 @@
             "description": "For get up down candles, the series window label such as 5m or 15m; a time span, never an amount."
           }
         }
+      },
+      "get_candles": {
+        "type": "object",
+        "properties": {
+          "merge_mark_price": {
+            "type": "boolean",
+            "description": "Merges mark-price samples into the trade candles; a bool, not a price."
+          }
+        }
+      },
+      "get_account_order_fills": {
+        "type": "object",
+        "properties": {}
+      },
+      "register_binary_options_event_order_book": {
+        "type": "object",
+        "properties": {}
       }
     },
     "mexc": {

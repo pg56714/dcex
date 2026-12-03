@@ -15,13 +15,17 @@ impl KrakenClient {
     ) -> Result<Option<ValidatedResponse>> {
         let result = match method_name {
             "get_spot_account_balance" => {
-                params.ensure_allowed(&["rebase_multiplier", "account_id"])?;
-                self.private_post(
-                    KrakenAuth::Spot,
-                    SPOT_BALANCE,
-                    params.only(&["rebase_multiplier", "account_id"]),
-                )
-                .await
+                const FIELDS: &[&str] = &["rebase_multiplier", "account_id", "assetVersion"];
+                params.ensure_allowed(FIELDS)?;
+                // Change log 2026-12-01: assetVersion=1 keys balances by display names.
+                if params
+                    .get("assetVersion")
+                    .is_some_and(|version| version != "1")
+                {
+                    return Err(super::params::invalid("assetVersion must be 1"));
+                }
+                self.private_post(KrakenAuth::Spot, SPOT_BALANCE, params.only(FIELDS))
+                    .await
             }
             "get_spot_trade_balance" => {
                 params.ensure_allowed(&["asset", "rebase_multiplier", "account_id"])?;

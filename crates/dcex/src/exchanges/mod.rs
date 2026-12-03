@@ -1504,20 +1504,21 @@ mod tests {
         let client =
             crate::exchanges::binance::BinanceClient::public(std::time::Duration::from_secs(1))
                 .expect("client");
-        assert!(
+        // place_order is no public method, so require the float error itself.
+        for error in [
             ExchangeMethodRequest::public(&client, "place_order", Vec::new())
                 .param("price", 0.1_f32)
                 .send()
                 .await
-                .is_err()
-        );
-        assert!(
+                .expect_err("f32 price"),
             ExchangeMethodRequest::public(&client, "place_order", Vec::new())
                 .push_param("quantity", 1.0_f64)
                 .send()
                 .await
-                .is_err()
-        );
+                .expect_err("f64 quantity"),
+        ] {
+            assert!(error.to_string().contains("not a float"), "{error}");
+        }
     }
 
     impl ExchangeMethodRequestClient for DummyClient {

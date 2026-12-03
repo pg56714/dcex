@@ -18,16 +18,41 @@ class AccountHTTP(HTTPManager):
             "get_account", address=address or self.address, accountIndex=self.account_index
         )
 
-    async def get_positions(self, address: str | None = None) -> Any:  # noqa: ANN401
-        """Get open positions for an address."""
+    async def get_positions(self, address: str | None = None, *, market: str | None = None) -> Any:  # noqa: ANN401
+        """Get open positions for an address; market (name or numeric ID) narrows to one."""
         return await self.public_request(
-            "get_positions", address=address or self.address, accountIndex=self.account_index
+            "get_positions",
+            address=address or self.address,
+            accountIndex=self.account_index,
+            market=market,
         )
 
-    async def get_open_orders(self, address: str | None = None) -> Any:  # noqa: ANN401
-        """Get open orders for an address."""
+    async def get_open_orders(
+        self,
+        address: str | None = None,
+        *,
+        market: str | None = None,
+        status: str | Sequence[str] | None = None,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Get open orders for an address.
+
+        start_time/end_time filter createdAt in epoch microseconds; limit is 1..1000.
+        """
         return await self.public_request(
-            "get_open_orders", address=address or self.address, accountIndex=self.account_index
+            "get_open_orders",
+            **{
+                "address": address or self.address,
+                "accountIndex": self.account_index,
+                "market": market,
+                "status": status if isinstance(status, str) or status is None else ",".join(status),
+                "limit": limit,
+                "from": start_time,
+                "to": end_time,
+            },
         )
 
     async def get_order_status(self, order_id: str, address: str | None = None) -> Any:  # noqa: ANN401
@@ -39,16 +64,44 @@ class AccountHTTP(HTTPManager):
             accountIndex=self.account_index,
         )
 
-    async def get_fills(self, address: str | None = None) -> Any:  # noqa: ANN401
-        """Get account fills."""
+    async def get_fills(
+        self,
+        address: str | None = None,
+        *,
+        market: str | None = None,
+        role: str | None = None,
+        side: str | None = None,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Get account fills; role is MAKER or TAKER and side BUY or SELL.
+
+        start_time/end_time filter createdAt in epoch microseconds (the last 30 days when
+        start_time is omitted); limit is 1..1000.
+        """
         return await self.public_request(
-            "get_fills", address=address or self.address, accountIndex=self.account_index
+            "get_fills",
+            **{
+                "address": address or self.address,
+                "accountIndex": self.account_index,
+                "market": market,
+                "role": role,
+                "side": side,
+                "limit": limit,
+                "from": start_time,
+                "to": end_time,
+            },
         )
 
-    async def get_leverages(self, address: str | None = None) -> Any:  # noqa: ANN401
-        """Get effective leverage and margin mode across markets."""
+    async def get_leverages(self, address: str | None = None, *, market: str | None = None) -> Any:  # noqa: ANN401
+        """Get effective leverage and margin mode across markets, or one market."""
         return await self.public_request(
-            "get_leverages", address=address or self.address, accountIndex=self.account_index
+            "get_leverages",
+            address=address or self.address,
+            accountIndex=self.account_index,
+            market=market,
         )
 
     async def adjust_isolated_margin(self, product_symbol: str, amount: str) -> Any:  # noqa: ANN401
@@ -171,11 +224,28 @@ class AccountHTTP(HTTPManager):
         )
 
     async def get_api_keys(
-        self, *, address: str | None = None, account_index: int | None = None
+        self,
+        *,
+        address: str | None = None,
+        account_index: int | None = None,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
     ) -> Any:  # noqa: ANN401
-        """List API keys; omitting account_index lists every subaccount scope."""
+        """
+        List API keys; omitting account_index lists every subaccount scope.
+
+        start_time/end_time filter createdAt in epoch milliseconds; limit is 1..1000.
+        """
         return await self.public_request(
-            "get_api_keys", address=address or self.address, accountIndex=account_index
+            "get_api_keys",
+            **{
+                "address": address or self.address,
+                "accountIndex": account_index,
+                "limit": limit,
+                "from": start_time,
+                "to": end_time,
+            },
         )
 
     async def create_api_key_signed(self, body: dict[str, Any]) -> Any:  # noqa: ANN401

@@ -19,23 +19,39 @@ impl LighterClient {
                     "limit",
                     "offset",
                     "search",
+                    "l1_addresses",
+                    "integrator_account_index",
                 ])?;
-                p.required("time_window")?;
+                // Every filter is optional; the exchange defaults to all, pnl, desc, 10 and 0.
                 p.optional_one_of("time_window", &["24h", "7d", "30d", "all"])?;
-                query.extend(p.query(&["time_window"]));
-                p.required("sort_by")?;
-                p.optional_one_of("sort_by", &["pnl", "roi", "volume", "account_value"])?;
-                query.extend(p.query(&["sort_by"]));
-                p.required("sort_dir")?;
+                p.optional_one_of(
+                    "sort_by",
+                    &["pnl", "roi", "volume", "account_value", "streak"],
+                )?;
                 p.optional_one_of("sort_dir", &["asc", "desc"])?;
-                query.extend(p.query(&["sort_dir"]));
-                p.required("limit")?;
                 p.optional_u64_range("limit", 1, 100)?;
-                query.extend(p.query(&["limit"]));
-                p.required("offset")?;
                 p.optional_u64_range("offset", 0, 100000)?;
-                query.extend(p.query(&["offset"]));
-                query.extend(p.query(&["search"]));
+                if let Some(addresses) = p.get("l1_addresses")
+                    && (addresses.split(',').count() > 150
+                        || addresses
+                            .split(',')
+                            .any(|address| address.trim().is_empty()))
+                {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter l1_addresses takes up to 150 comma-separated addresses".into(),
+                    ));
+                }
+                p.optional_u64("integrator_account_index")?;
+                query.extend(p.query(&[
+                    "time_window",
+                    "sort_by",
+                    "sort_dir",
+                    "limit",
+                    "offset",
+                    "search",
+                    "l1_addresses",
+                    "integrator_account_index",
+                ]));
                 let path = "/api/v1/pnlLeaderboard".to_string();
                 (path, false, false)
             }
@@ -98,6 +114,9 @@ impl LighterClient {
                             "ExecutedPendingUnlock",
                             "L2UpdateAccountConfig",
                             "L2UpdateMarketConfig",
+                            "InternalLiquidateSpot",
+                            "L2UpdateAssetConfig",
+                            "L2UpdateAccountAssetConfig",
                         ]
                         .contains(&value.as_str())
                         {

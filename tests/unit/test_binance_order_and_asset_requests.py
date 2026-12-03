@@ -93,27 +93,42 @@ async def test_binance_order_and_asset_names_and_fields(asynchronous, method, kw
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("asynchronous", [False, True])
-@pytest.mark.parametrize("action,verb", [("place", "POST"), ("cancel", "DELETE"), ("get", "GET")])
-async def test_coin_algo_passthrough_wire(asynchronous, action, verb):
+@pytest.mark.parametrize(
+    "method,verb,path",
+    [
+        ("place_coin_futures_algo_order", "POST", "/dapi/v1/algoOrder"),
+        ("cancel_coin_futures_algo_order", "DELETE", "/dapi/v1/algoOrder"),
+        ("get_coin_futures_algo_order", "GET", "/dapi/v1/algoOrder"),
+        ("cancel_all_coin_futures_algo_open_orders", "DELETE", "/dapi/v1/algoOpenOrders"),
+        ("get_coin_futures_open_algo_orders", "GET", "/dapi/v1/openAlgoOrders"),
+        ("get_all_coin_futures_algo_orders", "GET", "/dapi/v1/allAlgoOrders"),
+    ],
+)
+async def test_coin_algo_passthrough_wire(asynchronous, method, verb, path):
     import hashlib
     import hmac
 
-    fields = {"symbol": "BTCUSD_PERP", "algoId": "123"}
-    if action == "place":
-        fields = {
+    fields = {
+        "place_coin_futures_algo_order": {
+            "algoType": "CONDITIONAL",
             "symbol": "BTCUSD_PERP",
             "side": "SELL",
             "type": "STOP_MARKET",
             "quantity": "1",
             "triggerPrice": "49000",
-        }
+            "priceProtect": "true",
+        },
+        "cancel_all_coin_futures_algo_open_orders": {"symbol": "BTCUSD_PERP"},
+        "get_coin_futures_open_algo_orders": {"symbol": "BTCUSD_PERP", "algoType": "CONDITIONAL"},
+        "get_all_coin_futures_algo_orders": {"symbol": "BTCUSD_PERP", "limit": "100"},
+    }.get(method, {"algoId": "123"})
     with _http_server() as (base, received):
         async with batch_client(asynchronous, base) as client:
-            await invoke(client, action + "_coin_futures_algo_order", fields=fields)
+            await invoke(client, method, fields=fields)
         requests = [received.get_nowait() for _ in range(received.qsize())]
     request = next(r for r in requests if not urlsplit(r["path"]).path.endswith("/time"))
     assert request["method"] == verb
-    assert urlsplit(request["path"]).path == "/dapi/v1/algoOrder"
+    assert urlsplit(request["path"]).path == path
     query = request["body"] if verb == "POST" else urlsplit(request["path"]).query
     values = dict(parse_qsl(query))
     signature = values.pop("signature")
@@ -129,6 +144,26 @@ async def test_coin_algo_passthrough_wire(asynchronous, action, verb):
     if verb != "POST":
         assert request["body"] == ""
     assert request["api_key"] == "key"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    "method,fields",
+    [
+        ("place_coin_futures_algo_order", {"symbol": "BTCUSD_PERP", "side": "SELL"}),
+        ("cancel_coin_futures_algo_order", {"symbol": "BTCUSD_PERP"}),
+        ("get_all_coin_futures_algo_orders", {"symbol": "BTCUSD_PERP", "limit": "1001"}),
+        ("cancel_all_coin_futures_algo_open_orders", {}),
+    ],
+)
+async def test_coin_algo_fields_follow_the_official_schema(asynchronous, method, fields):
+    with _http_server() as (base, received):
+        async with batch_client(asynchronous, base) as client:
+            with pytest.raises(ValueError):
+                await invoke(client, method, fields=fields)
+        paths = [urlsplit(r["path"]).path for r in list(received.queue)]
+    assert all(path.endswith("/time") for path in paths)
 
 
 @pytest.mark.asyncio

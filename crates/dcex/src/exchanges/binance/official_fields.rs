@@ -24,6 +24,8 @@ pub(in crate::exchanges::binance) fn official_fields(
             "recvwindow",
             "symbol",
         ]),
+        ("DELETE", "/dapi/v1/algoOpenOrders") => Some(&["recvwindow", "symbol"]),
+        ("DELETE", "/dapi/v1/algoOrder") => Some(&["algoid", "clientalgoid", "recvwindow"]),
         ("DELETE", "/dapi/v1/allOpenOrders") => Some(&["recvwindow", "symbol"]),
         ("DELETE", "/dapi/v1/batchOrders") => Some(&[
             "orderidlist",
@@ -231,6 +233,15 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("GET", "/dapi/v1/aggTrades") => {
             Some(&["endtime", "fromid", "limit", "starttime", "symbol"])
         }
+        ("GET", "/dapi/v1/algoOrder") => Some(&["algoid", "clientalgoid", "recvwindow"]),
+        ("GET", "/dapi/v1/allAlgoOrders") => Some(&[
+            "algoid",
+            "endtime",
+            "limit",
+            "recvwindow",
+            "starttime",
+            "symbol",
+        ]),
         ("GET", "/dapi/v1/allOrders") => Some(&[
             "endtime",
             "limit",
@@ -284,6 +295,7 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("GET", "/dapi/v1/markPriceKlines") => {
             Some(&["endtime", "interval", "limit", "starttime", "symbol"])
         }
+        ("GET", "/dapi/v1/openAlgoOrders") => Some(&["algoid", "algotype", "recvwindow", "symbol"]),
         ("GET", "/dapi/v1/openInterest") => Some(&["symbol"]),
         ("GET", "/dapi/v1/openOrder") => {
             Some(&["orderid", "origclientorderid", "recvwindow", "symbol"])
@@ -636,6 +648,8 @@ pub(in crate::exchanges::binance) fn official_fields(
             "starttime",
             "symbol",
         ]),
+        ("GET", "/papi/v1/cm/income/asyn") => Some(&["endtime", "recvwindow", "starttime"]),
+        ("GET", "/papi/v1/cm/income/asyn/id") => Some(&["downloadid", "recvwindow"]),
         ("GET", "/papi/v1/cm/leverageBracket") => Some(&["recvwindow", "symbol"]),
         ("GET", "/papi/v1/cm/openOrder") => {
             Some(&["orderid", "origclientorderid", "recvwindow", "symbol"])
@@ -644,6 +658,8 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("GET", "/papi/v1/cm/order") => {
             Some(&["orderid", "origclientorderid", "recvwindow", "symbol"])
         }
+        ("GET", "/papi/v1/cm/order/asyn") => Some(&["endtime", "recvwindow", "starttime"]),
+        ("GET", "/papi/v1/cm/order/asyn/id") => Some(&["downloadid", "recvwindow"]),
         ("GET", "/papi/v1/cm/orderAmendment") => Some(&[
             "endtime",
             "limit",
@@ -655,6 +671,8 @@ pub(in crate::exchanges::binance) fn official_fields(
         ]),
         ("GET", "/papi/v1/cm/positionRisk") => Some(&["marginasset", "pair", "recvwindow"]),
         ("GET", "/papi/v1/cm/positionSide/dual") => Some(&["recvwindow"]),
+        ("GET", "/papi/v1/cm/trade/asyn") => Some(&["endtime", "recvwindow", "starttime"]),
+        ("GET", "/papi/v1/cm/trade/asyn/id") => Some(&["downloadid", "recvwindow"]),
         ("GET", "/papi/v1/cm/userTrades") => Some(&[
             "endtime",
             "fromid",
@@ -906,6 +924,9 @@ pub(in crate::exchanges::binance) fn official_fields(
         ]),
         ("GET", "/sapi/v1/bfusd/quota") => Some(&["recvwindow"]),
         ("GET", "/sapi/v1/bnbBurn") => Some(&["recvwindow"]),
+        ("GET", "/sapi/v1/bstocks/corp-action/history") => {
+            Some(&["lastid", "lasttime", "limit", "recvwindow"])
+        }
         ("GET", "/sapi/v1/c2c/orderMatch/listUserOrderHistory") => Some(&[
             "endtimestamp",
             "page",
@@ -979,6 +1000,9 @@ pub(in crate::exchanges::binance) fn official_fields(
             Some(&["pageindex", "pagesize", "recvwindow", "status"])
         }
         ("GET", "/sapi/v1/earn/arena/activities") => Some(&["lang", "recvwindow"]),
+        ("GET", "/sapi/v1/equity/corp-action/history") => {
+            Some(&["lastid", "lasttime", "limit", "recvwindow"])
+        }
         ("GET", "/sapi/v1/equity/market/exchangeInfo") => Some(&["symbol"]),
         ("GET", "/sapi/v1/equity/market/quote") => Some(&["symbol"]),
         ("GET", "/sapi/v1/equity/market/tokenized-assets") => Some(&[]),
@@ -1900,6 +1924,16 @@ pub(in crate::exchanges::binance) fn official_fields(
             "txid",
             "withdraworderid",
         ]),
+        ("GET", "/sapi/v2/margin/capital-flow") => Some(&[
+            "asset",
+            "endtime",
+            "fromid",
+            "limit",
+            "recvwindow",
+            "starttime",
+            "symbol",
+            "type",
+        ]),
         ("GET", "/sapi/v2/portfolio/account") => Some(&["recvwindow"]),
         ("GET", "/sapi/v2/portfolio/collateralRate") => Some(&["recvwindow"]),
         ("GET", "/sapi/v2/sub-account/futures/account") => {
@@ -1922,6 +1956,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "pegpricetype",
             "price",
             "quantity",
+            "quotenotionallimit",
             "quoteorderqty",
             "recvwindow",
             "selftradepreventionmode",
@@ -1949,6 +1984,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "pegpricetype",
             "price",
             "quantity",
+            "quotenotionallimit",
             "quoteorderqty",
             "recvwindow",
             "selftradepreventionmode",
@@ -1993,6 +2029,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "pegpricetype",
             "price",
             "quantity",
+            "quotenotionallimit",
             "quoteorderqty",
             "recvwindow",
             "selftradepreventionmode",
@@ -2012,6 +2049,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "abovepegoffsetvalue",
             "abovepegpricetype",
             "aboveprice",
+            "abovequotenotionallimit",
             "abovestopprice",
             "abovestrategyid",
             "abovestrategytype",
@@ -2024,6 +2062,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "belowpegoffsetvalue",
             "belowpegpricetype",
             "belowprice",
+            "belowquotenotionallimit",
             "belowstopprice",
             "belowstrategyid",
             "belowstrategytype",
@@ -2064,6 +2103,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "workingpegpricetype",
             "workingprice",
             "workingquantity",
+            "workingquotenotionallimit",
             "workingside",
             "workingstrategyid",
             "workingstrategytype",
@@ -2108,6 +2148,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "workingpegpricetype",
             "workingprice",
             "workingquantity",
+            "workingquotenotionallimit",
             "workingside",
             "workingstrategyid",
             "workingstrategytype",
@@ -2124,6 +2165,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "pendingpegpricetype",
             "pendingprice",
             "pendingquantity",
+            "pendingquotenotionallimit",
             "pendingside",
             "pendingstopprice",
             "pendingstrategyid",
@@ -2141,6 +2183,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "workingpegpricetype",
             "workingprice",
             "workingquantity",
+            "workingquotenotionallimit",
             "workingside",
             "workingstrategyid",
             "workingstrategytype",
@@ -2156,6 +2199,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "pendingabovepegoffsetvalue",
             "pendingabovepegpricetype",
             "pendingaboveprice",
+            "pendingabovequotenotionallimit",
             "pendingabovestopprice",
             "pendingabovestrategyid",
             "pendingabovestrategytype",
@@ -2168,6 +2212,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "pendingbelowpegoffsetvalue",
             "pendingbelowpegpricetype",
             "pendingbelowprice",
+            "pendingbelowquotenotionallimit",
             "pendingbelowstopprice",
             "pendingbelowstrategyid",
             "pendingbelowstrategytype",
@@ -2186,6 +2231,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "workingpegpricetype",
             "workingprice",
             "workingquantity",
+            "workingquotenotionallimit",
             "workingside",
             "workingstrategyid",
             "workingstrategytype",
@@ -2222,6 +2268,28 @@ pub(in crate::exchanges::binance) fn official_fields(
             "symbol",
             "timeinforce",
             "type",
+        ]),
+        ("POST", "/dapi/v1/algoOrder") => Some(&[
+            "activateprice",
+            "algotype",
+            "callbackrate",
+            "clientalgoid",
+            "closeposition",
+            "neworderresptype",
+            "positionside",
+            "price",
+            "pricematch",
+            "priceprotect",
+            "quantity",
+            "recvwindow",
+            "reduceonly",
+            "selftradepreventionmode",
+            "side",
+            "symbol",
+            "timeinforce",
+            "triggerprice",
+            "type",
+            "workingtype",
         ]),
         ("POST", "/dapi/v1/batchOrders") => Some(&["batchorders", "recvwindow"]),
         ("POST", "/dapi/v1/countdownCancelAll") => Some(&["countdowntime", "recvwindow", "symbol"]),
@@ -2523,6 +2591,15 @@ pub(in crate::exchanges::binance) fn official_fields(
             "side",
             "symbol",
         ]),
+        ("POST", "/sapi/v1/algo/spot/newOrderVp") => Some(&[
+            "clientalgoid",
+            "quantity",
+            "recvwindow",
+            "side",
+            "symbol",
+            "urgency",
+            "vptimelimit",
+        ]),
         ("POST", "/sapi/v1/asset/dust") => Some(&["accounttype", "asset", "recvwindow"]),
         ("POST", "/sapi/v1/asset/dust-btc") => Some(&["accounttype", "recvwindow"]),
         ("POST", "/sapi/v1/asset/dust-convert/convert") => Some(&[
@@ -2592,13 +2669,9 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("POST", "/sapi/v1/dci/product/auto_compound/edit-status") => {
             Some(&["autocompoundplan", "positionid", "recvwindow"])
         }
-        ("POST", "/sapi/v1/dci/product/subscribe") => Some(&[
-            "autocompoundplan",
-            "depositamount",
-            "id",
-            "orderid",
-            "recvwindow",
-        ]),
+        ("POST", "/sapi/v1/dci/product/subscribe") => {
+            Some(&["depositamount", "id", "orderid", "recvwindow"])
+        }
         ("POST", "/sapi/v1/equity/account/disclaimer") => Some(&["recvwindow"]),
         ("POST", "/sapi/v1/equity/listenKey") => Some(&["recvwindow"]),
         ("POST", "/sapi/v1/equity/order/cancel") => Some(&["orderid", "recvwindow"]),
@@ -2615,12 +2688,14 @@ pub(in crate::exchanges::binance) fn official_fields(
             "symbol",
             "timeinforce",
             "tokenize",
+            "tokenizedassetsettlewallettype",
             "tradingsession",
             "wallettype",
         ]),
         ("POST", "/sapi/v1/equity/tokenized/mint") => Some(&[
             "clientorderid",
             "recvwindow",
+            "tokenizedassetsettlewallettype",
             "underlyingasset",
             "underlyingassetamount",
         ]),
@@ -2629,6 +2704,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "recvwindow",
             "tokenizedasset",
             "tokenizedassetamount",
+            "tokenizedassetsettlewallettype",
         ]),
         ("POST", "/sapi/v1/eth-staking/eth/redeem") => Some(&["amount", "asset", "recvwindow"]),
         ("POST", "/sapi/v1/eth-staking/wbeth/wrap") => Some(&["amount", "recvwindow"]),
@@ -2864,10 +2940,8 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("POST", "/sapi/v1/portfolio/margin-call-level") => {
             Some(&["margincalllevel", "recvwindow"])
         }
-        ("POST", "/sapi/v1/portfolio/repay") => Some(&["from", "recvwindow"]),
-        ("POST", "/sapi/v1/portfolio/repay-futures-negative-balance") => {
-            Some(&["from", "recvwindow"])
-        }
+        ("POST", "/sapi/v1/portfolio/repay") => Some(&["recvwindow"]),
+        ("POST", "/sapi/v1/portfolio/repay-futures-negative-balance") => Some(&["recvwindow"]),
         ("POST", "/sapi/v1/portfolio/repay-futures-switch") => Some(&["autorepay", "recvwindow"]),
         ("POST", "/sapi/v1/rwusd/redeem") => Some(&["amount", "recvwindow", "type"]),
         ("POST", "/sapi/v1/rwusd/subscribe") => Some(&["amount", "asset", "recvwindow"]),

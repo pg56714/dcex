@@ -646,6 +646,45 @@ fn spot_and_usdm_trading_routes_match_official_paths() {
             "DELETE",
             "/fapi/v1/algoOpenOrders",
         ),
+        private(
+            "place_coin_futures_algo_order",
+            &[(
+                "fields",
+                r#"{"algoType":"CONDITIONAL","symbol":"BTCUSD_PERP","side":"SELL","type":"STOP_MARKET","quantity":"1","triggerPrice":"49000"}"#,
+            )],
+            "POST",
+            "/dapi/v1/algoOrder",
+        ),
+        private(
+            "cancel_coin_futures_algo_order",
+            &[("fields", r#"{"algoId":"123"}"#)],
+            "DELETE",
+            "/dapi/v1/algoOrder",
+        ),
+        private(
+            "get_coin_futures_algo_order",
+            &[("fields", r#"{"clientAlgoId":"abc"}"#)],
+            "GET",
+            "/dapi/v1/algoOrder",
+        ),
+        private(
+            "cancel_all_coin_futures_algo_open_orders",
+            &[("fields", r#"{"symbol":"BTCUSD_PERP"}"#)],
+            "DELETE",
+            "/dapi/v1/algoOpenOrders",
+        ),
+        private(
+            "get_coin_futures_open_algo_orders",
+            &[],
+            "GET",
+            "/dapi/v1/openAlgoOrders",
+        ),
+        private(
+            "get_all_coin_futures_algo_orders",
+            &[("fields", r#"{"symbol":"BTCUSD_PERP","limit":"100"}"#)],
+            "GET",
+            "/dapi/v1/allAlgoOrders",
+        ),
     ]);
 }
 
@@ -1274,6 +1313,32 @@ fn equity_routes_match_official_paths() {
             "/sapi/v1/equity/tokenized/history",
         ),
         private(
+            "get_equity_corp_action_history",
+            &[
+                ("limit", "20"),
+                ("lastTime", "1700000000000"),
+                ("lastId", "7"),
+            ],
+            "GET",
+            "/sapi/v1/equity/corp-action/history",
+        ),
+        private(
+            "get_bstocks_corp_action_history",
+            &[("limit", "100")],
+            "GET",
+            "/sapi/v1/bstocks/corp-action/history",
+        ),
+        private(
+            "mint_equity_token",
+            &[
+                ("underlyingAsset", "AAPL"),
+                ("underlyingAssetAmount", "1"),
+                ("tokenizedAssetSettleWalletType", "MAIN"),
+            ],
+            "POST",
+            "/sapi/v1/equity/tokenized/mint",
+        ),
+        private(
             "sign_equity_disclaimer",
             &[],
             "POST",
@@ -1284,6 +1349,267 @@ fn equity_routes_match_official_paths() {
             &[],
             "POST",
             "/sapi/v1/equity/listenKey",
+        ),
+    ]);
+}
+
+type OfflineCase<'a> = (&'a str, &'a [(&'a str, &'a str)]);
+
+/// Every case must fail input validation before any request, the time sync included, is sent.
+/// Names are private dispatch names; a `public ` prefix sends the case through `public_request`.
+fn assert_rejected_offline(cases: &[OfflineCase<'static>]) {
+    let local = "http://127.0.0.1:9";
+    let client = BinanceClient::with_all_base_urls(
+        Some("api-key".to_string()),
+        Some("api-secret".to_string()),
+        Duration::from_secs(10),
+        local.to_string(),
+        local.to_string(),
+        local.to_string(),
+    )
+    .expect("client")
+    .with_portfolio_margin_base_url(local)
+    .with_coin_futures_base_url(local)
+    .with_alpha_base_url(local);
+    for &(name, params) in cases {
+        let client = client.clone();
+        let params: Vec<(String, String)> = params
+            .iter()
+            .map(|(key, value)| ((*key).to_string(), (*value).to_string()))
+            .collect();
+        let error = block_on(async move {
+            match name.strip_prefix("public ") {
+                Some(public) => client.public_request(public, params).await,
+                None => client.private_request(name, params).await,
+            }
+        })
+        .expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
+        );
+    }
+}
+
+#[test]
+fn retired_dual_investment_and_repay_fields_are_rejected() {
+    // Advanced Earn change log 2026-08-31 retired the auto-compound route and the subscribe
+    // field; the PM Pro docs list neither repay with a `from` field any more.
+    assert_rejected_offline(&[
+        (
+            "subscribe_dual_investment_products",
+            &[
+                ("id", "1"),
+                ("orderId", "2"),
+                ("depositAmount", "1.25"),
+                ("autoCompoundPlan", "NONE"),
+            ],
+        ),
+        (
+            "pm_pro_portfolio_margin_pro_bankruptcy_loan_repay",
+            &[("from", "SPOT")],
+        ),
+        (
+            "repay_pm_pro_futures_negative_balance",
+            &[("from", "MARGIN")],
+        ),
+        (
+            "algo_volume_participation_spot_algo",
+            &[
+                ("symbol", "BTCUSDT"),
+                ("side", "BUY"),
+                ("quantity", "1.25"),
+                ("urgency", "LOW"),
+                ("vpTimeLimit", "200"),
+            ],
+        ),
+    ]);
+    let client = BinanceClient::with_all_base_urls(
+        Some("api-key".to_string()),
+        Some("api-secret".to_string()),
+        Duration::from_secs(10),
+        "http://127.0.0.1:9".to_string(),
+        "http://127.0.0.1:9".to_string(),
+        "http://127.0.0.1:9".to_string(),
+    )
+    .expect("client");
+    let error = block_on(async move {
+        client
+            .private_request(
+                "change_auto_compound_status",
+                vec![("positionId".to_string(), "1".to_string())],
+            )
+            .await
+    })
+    .expect_err("retired route");
+    assert!(
+        error.to_string().contains("change_auto_compound_status"),
+        "{error}"
+    );
+}
+
+#[test]
+fn stock_settle_wallets_and_corporate_action_pages_are_checked() {
+    assert_rejected_offline(&[
+        (
+            "mint_equity_token",
+            &[
+                ("underlyingAsset", "AAPL"),
+                ("underlyingAssetAmount", "1"),
+                ("tokenizedAssetSettleWalletType", "SPOT"),
+            ],
+        ),
+        ("get_equity_corp_action_history", &[]),
+        ("get_equity_corp_action_history", &[("limit", "101")]),
+        (
+            "get_bstocks_corp_action_history",
+            &[("limit", "5"), ("lastId", "0")],
+        ),
+    ]);
+}
+
+#[test]
+fn spot_quote_notional_limits_reach_the_wire_and_are_checked() {
+    // Reaching the route means the official field table accepted the cap; the recording
+    // server keeps only the request line, so the signed body is not inspected here.
+    run_case(&private(
+        "place_order",
+        &[
+            ("product_symbol", SPOT),
+            ("side", "BUY"),
+            ("type", "LIMIT"),
+            ("timeInForce", "GTC"),
+            ("price", "30"),
+            ("quantity", "10"),
+            ("quoteNotionalLimit", "250"),
+        ],
+        "POST",
+        "/api/v3/order",
+    ))
+    .expect("BUY limit with a notional cap");
+    assert_rejected_offline(&[
+        (
+            "place_order",
+            &[
+                ("product_symbol", SPOT),
+                ("side", "SELL"),
+                ("type", "MARKET"),
+                ("quantity", "1"),
+                ("quoteNotionalLimit", "5"),
+            ],
+        ),
+        (
+            "place_order",
+            &[
+                ("product_symbol", SPOT),
+                ("side", "BUY"),
+                ("type", "MARKET"),
+                ("quoteOrderQty", "10"),
+                ("quoteNotionalLimit", "5"),
+            ],
+        ),
+        (
+            "cancel_replace_spot_order",
+            &[
+                ("product_symbol", SPOT),
+                ("side", "SELL"),
+                ("type", "MARKET"),
+                ("cancelReplaceMode", "STOP_ON_FAILURE"),
+                ("cancelOrderId", "1"),
+                ("quantity", "1"),
+                ("quoteNotionalLimit", "5"),
+            ],
+        ),
+        (
+            "create_oto_order",
+            &[
+                ("product_symbol", SPOT),
+                ("workingType", "LIMIT"),
+                ("workingSide", "SELL"),
+                ("workingPrice", "30"),
+                ("workingQuantity", "1"),
+                ("workingTimeInForce", "GTC"),
+                ("workingQuoteNotionalLimit", "31"),
+                ("pendingType", "MARKET"),
+                ("pendingSide", "BUY"),
+                ("pendingQuantity", "1"),
+            ],
+        ),
+    ]);
+}
+
+#[test]
+fn shared_time_paging_and_recv_window_rules_cover_every_route() {
+    // Hand-written REST methods, the catalog (inventory) transport and the timed API-key
+    // listen key all reject what the schema routes reject, before any network call.
+    assert_rejected_offline(&[
+        ("get_flexible_earn_positions", &[("size", "0")]),
+        ("get_subaccounts", &[("page", "0")]),
+        ("get_cross_margin_account", &[("recvWindow", "70000")]),
+        (
+            "get_income_history",
+            &[("startTime", "2000000000000"), ("endTime", "1000000000000")],
+        ),
+        ("public get_futures_funding_rate", &[("limit", "0")]),
+        ("get_vip_loan_repayment_history", &[("limit", "0")]),
+        ("get_pay_trade_history", &[("recvWindow", "70000")]),
+        ("get_c2c_trade_history", &[("page", "0")]),
+        (
+            "public prediction_list_prediction_markets",
+            &[("limit", "0")],
+        ),
+        (
+            "create_or_renew_equity_listen_key",
+            &[("recvWindow", "70000")],
+        ),
+    ]);
+}
+
+#[test]
+fn spot_order_lists_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        (
+            "create_oco_order",
+            &[
+                ("product_symbol", SPOT),
+                ("side", "SELL"),
+                ("quantity", "1"),
+                ("listClientOrderId", "same"),
+                ("aboveClientOrderId", "same"),
+                ("aboveType", "LIMIT_MAKER"),
+                ("abovePrice", "110"),
+                ("belowType", "STOP_LOSS"),
+                ("belowStopPrice", "90"),
+            ],
+        ),
+        (
+            "create_oto_order",
+            &[
+                ("product_symbol", SPOT),
+                ("workingType", "LIMIT"),
+                ("workingSide", "BUY"),
+                ("workingPrice", "100"),
+                ("workingQuantity", "1"),
+                ("pendingType", "MARKET"),
+                ("pendingSide", "SELL"),
+                ("pendingQuantity", "1"),
+            ],
+        ),
+        (
+            "create_otoco_order",
+            &[
+                ("product_symbol", SPOT),
+                ("workingType", "LIMIT"),
+                ("workingSide", "BUY"),
+                ("workingPrice", "100"),
+                ("workingQuantity", "1"),
+                ("workingTimeInForce", "GTC"),
+                ("workingStrategyType", "5"),
+                ("pendingSide", "SELL"),
+                ("pendingQuantity", "1"),
+                ("pendingAboveType", "LIMIT_MAKER"),
+                ("pendingAbovePrice", "110"),
+            ],
         ),
     ]);
 }
@@ -2813,6 +3139,15 @@ fn additional_risk_endpoints_use_documented_routes() {
             "GET",
             "/sapi/v1/margin/capital-flow",
         ),
+        private(
+            "get_margin_capital_flow_v2",
+            &[
+                ("product_symbol", "BTC-USDT-SPOT"),
+                ("type", "SMALL_CONVERT"),
+            ],
+            "GET",
+            "/sapi/v2/margin/capital-flow",
+        ),
         public(
             "get_margin_delist_schedule",
             &[("recvWindow", "5000")],
@@ -3188,16 +3523,34 @@ fn remaining_account_and_market_endpoints_use_documented_routes() {
             "/papi/v1/um/order/asyn",
         ),
         private(
+            "get_pm_download_id_for_cm_futures_order_history",
+            &[("startTime", "1700000000000"), ("endTime", "1700000010000")],
+            "GET",
+            "/papi/v1/cm/order/asyn",
+        ),
+        private(
             "get_pm_download_id_for_um_futures_trade_history",
             &[("startTime", "1700000000000"), ("endTime", "1700000010000")],
             "GET",
             "/papi/v1/um/trade/asyn",
         ),
         private(
+            "get_pm_download_id_for_cm_futures_trade_history",
+            &[("startTime", "1700000000000"), ("endTime", "1700000010000")],
+            "GET",
+            "/papi/v1/cm/trade/asyn",
+        ),
+        private(
             "get_pm_download_id_for_um_futures_transaction_history",
             &[("startTime", "1700000000000"), ("endTime", "1700000010000")],
             "GET",
             "/papi/v1/um/income/asyn",
+        ),
+        private(
+            "get_pm_download_id_for_cm_futures_transaction_history",
+            &[("startTime", "1700000000000"), ("endTime", "1700000010000")],
+            "GET",
+            "/papi/v1/cm/income/asyn",
         ),
         private(
             "get_pm_um_account_detail_v2",
@@ -3212,16 +3565,34 @@ fn remaining_account_and_market_endpoints_use_documented_routes() {
             "/papi/v1/um/order/asyn/id",
         ),
         private(
+            "get_pm_cm_futures_order_download_link_by_id",
+            &[("downloadId", "example")],
+            "GET",
+            "/papi/v1/cm/order/asyn/id",
+        ),
+        private(
             "get_pm_um_futures_trade_download_link_by_id",
             &[("downloadId", "example")],
             "GET",
             "/papi/v1/um/trade/asyn/id",
         ),
         private(
+            "get_pm_cm_futures_trade_download_link_by_id",
+            &[("downloadId", "example")],
+            "GET",
+            "/papi/v1/cm/trade/asyn/id",
+        ),
+        private(
             "get_pm_um_futures_transaction_download_link_by_id",
             &[("downloadId", "example")],
             "GET",
             "/papi/v1/um/income/asyn/id",
+        ),
+        private(
+            "get_pm_cm_futures_transaction_download_link_by_id",
+            &[("downloadId", "example")],
+            "GET",
+            "/papi/v1/cm/income/asyn/id",
         ),
         private(
             "query_pm_portfolio_margin_negative_balance_interest_history",
@@ -3825,6 +4196,18 @@ fn algorithm_and_pm_pro_endpoints_use_documented_routes() {
             "/sapi/v1/algo/spot/newOrderTwap",
         ),
         private(
+            "algo_volume_participation_spot_algo",
+            &[
+                ("symbol", "BTCUSDT"),
+                ("side", "BUY"),
+                ("quantity", "1.25"),
+                ("urgency", "LOW"),
+                ("vpTimeLimit", "3600"),
+            ],
+            "POST",
+            "/sapi/v1/algo/spot/newOrderVp",
+        ),
+        private(
             "pm_pro_bnb_transfer",
             &[("amount", "1.25"), ("transferSide", "TO_UM")],
             "POST",
@@ -4086,12 +4469,6 @@ fn completion_account_endpoints_use_official_routes() {
             "/sapi/v1/dci/product/list",
         ),
         private(
-            "change_auto_compound_status",
-            &[("positionId", "example"), ("autoCompoundPlan", "NONE")],
-            "POST",
-            "/sapi/v1/dci/product/auto_compound/edit-status",
-        ),
-        private(
             "check_dual_investment_accounts",
             &[],
             "GET",
@@ -4109,7 +4486,6 @@ fn completion_account_endpoints_use_official_routes() {
                 ("id", "example"),
                 ("orderId", "example"),
                 ("depositAmount", "1.25"),
-                ("autoCompoundPlan", "NONE"),
             ],
             "POST",
             "/sapi/v1/dci/product/subscribe",

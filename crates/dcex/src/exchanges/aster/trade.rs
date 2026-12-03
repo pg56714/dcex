@@ -211,7 +211,8 @@ impl AsterClient {
             }
             "modify_futures_order" => {
                 ensure_order_lookup(params)?;
-                let mut query = params.only(&["orderId", "origClientOrderId", "quantity", "price"]);
+                let mut query =
+                    params.only(&["orderId", "origClientOrderId", "side", "quantity", "price"]);
                 self.push_required_symbol(&mut query, params)?;
                 self.signed(HttpMethod::Put, AsterMarket::Futures, FUTURES_ORDER, query)
                     .await
@@ -941,6 +942,7 @@ pub(in crate::exchanges::aster) fn validate_private_params(
                     "symbol",
                     "orderId",
                     "origClientOrderId",
+                    "side",
                     "quantity",
                     "price",
                 ],
@@ -948,6 +950,8 @@ pub(in crate::exchanges::aster) fn validate_private_params(
             )?;
             validate_symbol_alias(params, true)?;
             ensure_order_lookup(params)?;
+            // Docs: an optional side the engine checks against the order's actual side.
+            params.optional_one_of("side", &["BUY", "SELL"])?;
             params.u64("orderId")?;
             params.required_positive_decimal("quantity")?;
             params.required_positive_decimal("price")

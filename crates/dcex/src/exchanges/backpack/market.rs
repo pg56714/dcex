@@ -70,6 +70,11 @@ impl BackpackClient {
                 .await
             }
             "get_securities" => self.public_get(SECURITIES, Vec::new()).await,
+            // The `symbol` filter is a stock ticker (`AAPL` or `AAPL.US`), not a market symbol.
+            "get_stock_corporate_action_schedule" => {
+                self.public_get(STOCK_CORPORATE_ACTIONS, params.only(&["symbol"]))
+                    .await
+            }
             "get_rfq_constraints" => {
                 let selector = params.required_any(&["product_symbol", "symbol"])?;
                 let exchange_symbol = self.exchange_symbol(selector)?;
@@ -187,6 +192,10 @@ impl BackpackClient {
             | "ping"
             | "get_time"
             | "get_wallets" => params.ensure_allowed(&[], &[]),
+            "get_stock_corporate_action_schedule" => {
+                // Optional stock ticker (AAPL, AAPL.US); omitted lists every stock.
+                params.ensure_allowed(&["symbol"], &[])
+            }
             "get_stock_indicative_quote" => {
                 // A public stock ticker such as AAPL or AAPL.US, not a market symbol.
                 params.ensure_allowed(&["symbol", "side", "quantity"], &[])?;

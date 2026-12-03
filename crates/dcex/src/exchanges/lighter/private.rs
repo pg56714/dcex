@@ -77,6 +77,25 @@ impl LighterClient {
                 self.account_query(&params, &["account_index", "client_order_indexes"])?,
                 auth_header_required(self, &params)?,
             ),
+            "get_notification_history" => (
+                NOTIFICATION_HISTORY,
+                self.account_query(&params, &["account_index", "kind", "cursor", "limit"])?,
+                auth_header_required(self, &params)?,
+            ),
+            "get_account_order_fills" => (
+                ACCOUNT_ORDER_FILLS,
+                self.account_market_query(
+                    &params,
+                    &[
+                        "account_index",
+                        "market_id",
+                        "between_timestamps",
+                        "cursor",
+                        "limit",
+                    ],
+                )?,
+                auth_header_required(self, &params)?,
+            ),
             "get_account_inactive_orders" => (
                 ACCOUNT_INACTIVE_ORDERS,
                 self.account_market_query(

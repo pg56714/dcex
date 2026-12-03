@@ -397,6 +397,11 @@ fn validate(name: &str, params: &BitgetParams, endpoint: &Endpoint) -> Result<()
     if name.ends_with("margin_liquidation_orders") {
         choices(params, "type", &["swap", "place_order"])?;
     }
+    // Market maker score weights and institution fee groups split by business line only.
+    let business_line = matches!(name, "get_uta_score_weights" | "get_uta_fee_group");
+    if business_line {
+        choices(params, "category", &["SPOT", "FUTURES"])?;
+    }
     for (key, values) in [
         (
             "productType",
@@ -434,7 +439,7 @@ fn validate(name: &str, params: &BitgetParams, endpoint: &Endpoint) -> Result<()
         ("role", &["initiator", "receiver"][..]),
         ("repayMode", &["auto", "manual"][..]),
     ] {
-        if key != "category" || !endpoint.path.contains("rate-limit-quota") {
+        if key != "category" || !(business_line || endpoint.path.contains("rate-limit-quota")) {
             choices(params, key, values)?;
         }
     }
@@ -470,8 +475,12 @@ fn validate(name: &str, params: &BitgetParams, endpoint: &Endpoint) -> Result<()
     {
         return Err(invalid("time range exceeds the documented bounds"));
     }
-    if name == "get_uta_max_open_available" && params.get("orderType") == Some("limit") {
-        required(params, "price")?;
+    if name == "get_uta_max_open_available" {
+        if params.get("orderType") == Some("limit") {
+            required(params, "price")?;
+        }
+        // UTA change log 2026-10-15: crossed (default) or isolated.
+        choices(params, "marginMode", &["crossed", "isolated"])?;
     }
     if name == "set_uta_collateral_type" && params.get("collateralType") == Some("custom") {
         required(params, "collateralCoins")?;

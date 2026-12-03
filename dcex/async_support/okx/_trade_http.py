@@ -57,19 +57,53 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     async def get_spread_orders_pending(
-        self, *, sprd_id: str | None = None, limit: int | None = None
+        self,
+        *,
+        sprd_id: str | None = None,
+        limit: int | None = None,
+        ord_type: str | None = None,
+        state: str | None = None,
+        begin_id: str | None = None,
+        end_id: str | None = None,
     ) -> dict[str, Any]:
-        """Get pending Nitro Spread orders."""
+        """Get pending Nitro Spread orders; begin_id/end_id page by order ID."""
         return await self._native_private(
-            "get_spread_orders_pending", self._native_params(sprdId=sprd_id, limit=limit)
+            "get_spread_orders_pending",
+            self._native_params(
+                sprdId=sprd_id,
+                limit=limit,
+                ordType=ord_type,
+                state=state,
+                beginId=begin_id,
+                endId=end_id,
+            ),
         )
 
     async def get_spread_orders_history(
-        self, *, sprd_id: str | None = None, limit: int | None = None
+        self,
+        *,
+        sprd_id: str | None = None,
+        limit: int | None = None,
+        ord_type: str | None = None,
+        state: str | None = None,
+        begin_id: str | None = None,
+        end_id: str | None = None,
+        begin: str | int | None = None,
+        end: str | int | None = None,
     ) -> dict[str, Any]:
-        """Get recent Nitro Spread order history."""
+        """Get recent Nitro Spread order history; begin/end filter by millisecond time."""
         return await self._native_private(
-            "get_spread_orders_history", self._native_params(sprdId=sprd_id, limit=limit)
+            "get_spread_orders_history",
+            self._native_params(
+                sprdId=sprd_id,
+                limit=limit,
+                ordType=ord_type,
+                state=state,
+                beginId=begin_id,
+                endId=end_id,
+                begin=begin,
+                end=end,
+            ),
         )
 
     async def set_spread_cancel_all_after(self, time_out: int) -> dict[str, Any]:
@@ -79,11 +113,30 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     async def get_spread_trades(
-        self, *, sprd_id: str | None = None, limit: int | None = None
+        self,
+        *,
+        sprd_id: str | None = None,
+        limit: int | None = None,
+        trade_id: str | None = None,
+        ord_id: str | None = None,
+        begin_id: str | None = None,
+        end_id: str | None = None,
+        begin: str | int | None = None,
+        end: str | int | None = None,
     ) -> dict[str, Any]:
-        """Get recent Nitro Spread fills."""
+        """Get recent Nitro Spread fills; begin/end filter by millisecond time."""
         return await self._native_private(
-            "get_spread_trades", self._native_params(sprdId=sprd_id, limit=limit)
+            "get_spread_trades",
+            self._native_params(
+                sprdId=sprd_id,
+                limit=limit,
+                tradeId=trade_id,
+                ordId=ord_id,
+                beginId=begin_id,
+                endId=end_id,
+                begin=begin,
+                end=end,
+            ),
         )
 
     async def get_easy_convert_currencies(self, source: str | None = None) -> dict[str, Any]:

@@ -161,6 +161,37 @@ pub(super) fn require_one(params: &OkxParams, keys: &[&str]) -> Result<()> {
     )))
 }
 
+/// Rules every OKX REST query shares, checked before any network call: a positive integer
+/// `limit`, and `begin`/`beginTs` not after `end`/`endTs` when both are millisecond
+/// timestamps. The schema routes add each endpoint's documented `limit` maximum on top.
+pub(super) fn validate_common(params: &[(String, String)]) -> Result<()> {
+    let get = |key: &str| {
+        params
+            .iter()
+            .find(|(candidate, _)| candidate == key)
+            .map(|(_, value)| value.as_str())
+    };
+    if let Some(limit) = get("limit")
+        && !limit.parse::<u64>().is_ok_and(|n| n > 0)
+    {
+        return Err(DcexError::InvalidInput(
+            "OKX: limit must be a positive integer".to_string(),
+        ));
+    }
+    for (begin, end) in [("begin", "end"), ("beginTs", "endTs")] {
+        if let (Some(Ok(first)), Some(Ok(last))) = (
+            get(begin).map(str::parse::<u64>),
+            get(end).map(str::parse::<u64>),
+        ) && first > last
+        {
+            return Err(DcexError::InvalidInput(format!(
+                "OKX: {begin} must not exceed {end}"
+            )));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn insert_optional_bool(
     body: &mut Map<String, Value>,
     key: &str,

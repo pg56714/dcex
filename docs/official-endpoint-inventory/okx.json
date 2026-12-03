@@ -2899,6 +2899,18 @@
       "path": "/api/v5/asset/travel-rule/unlock",
       "title": "POST / Unlock Travel Rule deposit",
       "official_source": "https://www.okx.com/docs-v5/en/#funding-account-rest-api-unlock-travel-rule-deposit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/account/auto-earn-info",
+      "title": "GET / Get auto earn info",
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-auto-earn-info"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v5/account/liquidity-booster-budget",
+      "title": "GET / Get Liquidity Booster budget",
+      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-liquidity-booster-budget"
     }
   ]
 }

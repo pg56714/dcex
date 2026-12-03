@@ -1236,6 +1236,18 @@ async fn every_typed_request_reaches_dispatch() {
     note(
         &mut called,
         &mut failures,
+        "get_equity_corp_action_history",
+        client.get_equity_corp_action_history(20).send().await,
+    );
+    note(
+        &mut called,
+        &mut failures,
+        "get_bstocks_corp_action_history",
+        client.get_bstocks_corp_action_history(20).send().await,
+    );
+    note(
+        &mut called,
+        &mut failures,
         "sign_equity_disclaimer",
         client.sign_equity_disclaimer().send().await,
     );

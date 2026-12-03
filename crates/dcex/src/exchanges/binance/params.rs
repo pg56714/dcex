@@ -269,6 +269,31 @@ impl PublicParams {
     }
 }
 
+/// Rules every Binance REST request shares, checked before any network call: `startTime` not
+/// after `endTime`, positive paging (`limit`, `size`, `current`, `page`) and a `recvWindow` of
+/// at most 60000 ms with up to three decimals.
+pub(in crate::exchanges::binance) fn validate_common(p: &PublicParams) -> Result<()> {
+    p.ensure_time_order("startTime", "endTime")?;
+    for key in ["limit", "size", "current", "page"] {
+        if p.u64(key)? == Some(0) {
+            return Err(invalid(format!("{key} must be positive")));
+        }
+    }
+    if let Some(value) = p.get("recvWindow")
+        && (!value
+            .parse::<f64>()
+            .is_ok_and(|n| n.is_finite() && n > 0.0 && n <= 60_000.0)
+            || value
+                .split_once('.')
+                .is_some_and(|(_, fraction)| fraction.len() > 3))
+    {
+        return Err(invalid(
+            "recvWindow must be at most 60000 milliseconds with up to three decimals",
+        ));
+    }
+    Ok(())
+}
+
 pub(super) fn exchange_symbol_fallback(product_symbol: &str) -> Result<String> {
     let parts = product_symbol.split('-').collect::<Vec<_>>();
     if parts.len() < 3 || matches!(parts.last(), Some(&"C" | &"P")) {

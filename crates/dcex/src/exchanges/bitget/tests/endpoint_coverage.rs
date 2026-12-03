@@ -541,15 +541,17 @@ async fn required_parameters_fail_before_transport() {
         "get_uta_history_orders",
         "place_uta_order",
     ] {
+        let result = client.private_request(name, Vec::new()).await;
         assert!(
-            client.private_request(name, Vec::new()).await.is_err(),
-            "{name} must reject empty params"
+            matches!(result, Err(crate::DcexError::InvalidInput(_))),
+            "{name} must reject empty params locally: {result:?}"
         );
     }
     for name in ["get_uta_tickers"] {
+        let result = client.public_request(name, Vec::new()).await;
         assert!(
-            client.public_request(name, Vec::new()).await.is_err(),
-            "{name} must reject empty params"
+            matches!(result, Err(crate::DcexError::InvalidInput(_))),
+            "{name} must reject empty params locally: {result:?}"
         );
     }
 }
@@ -1792,8 +1794,8 @@ async fn remaining_routes_preserve_parameters_and_authentication() {
             "GET",
             "/api/v3/market/fee-group",
             true,
-            &[("category", "USDT-FUTURES")],
-            "{\"category\":\"USDT-FUTURES\"}",
+            &[("category", "FUTURES")],
+            "{\"category\":\"FUTURES\"}",
         ),
         (
             "get_uta_spot_fund_flow",
@@ -1956,4 +1958,294 @@ async fn every_typed_wrapper_reaches_dispatch() {
         },
     )
     .await;
+}
+
+#[tokio::test]
+async fn shared_paging_and_time_rules_cover_hand_written_and_body_routes() {
+    // Hand-written list methods and the JSON-body catalog routes reject what the schema routes
+    // reject, before any network call.
+    let client = signed_client("http://127.0.0.1:9".to_string());
+    let zero_limit = [("limit", "0")];
+    let zero_page_size = [("pageSize", "0")];
+    let reversed = [("startTime", "2000000000000"), ("endTime", "1000000000000")];
+    for (name, params) in [
+        ("get_uta_fills", &zero_limit[..]),
+        ("get_uta_open_orders", &zero_limit),
+        ("get_crypto_loan_borrow_history", &reversed),
+        ("broker_get_trade_volume", &zero_page_size),
+        (
+            "classic_affiliate_customer_info_get_customer_list",
+            &zero_page_size,
+        ),
+        (
+            "classic_affiliate_customer_info_get_customer_list",
+            &reversed,
+        ),
+    ] {
+        let params: Vec<(String, String)> = params
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect();
+        let error = client.private_request(name, params).await.expect_err(name);
+        let message = error.to_string();
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_))
+                && (message.contains("limit")
+                    || message.contains("pageSize")
+                    || message.contains("startTime")),
+            "{name}: {message}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn custody_and_max_transferable_follow_the_december_change_log() {
+    // UTA change log 2026-12-02 (custody) and 2026-12-03 (institutional loan).
+    let (url, receiver) = recording_server();
+    let client = signed_client(url);
+    #[allow(clippy::type_complexity)]
+    let cases: Vec<(&str, Vec<(&str, &str)>, &str, &str, &str)> = vec![
+        (
+            "custody_get_delegated_records",
+            vec![
+                ("custodyChannel", "copper"),
+                ("type", "out"),
+                ("startTime", "1"),
+                ("endTime", "2"),
+                ("limit", "100"),
+            ],
+            "GET",
+            "/api/v3/custody/delegated-records",
+            "custodyChannel=copper",
+        ),
+        (
+            "custody_create_custody_sub",
+            vec![
+                ("custodyChannel", "osl"),
+                ("username", "alice"),
+                ("note", "desk"),
+            ],
+            "POST",
+            "/api/v3/user/create-custody-sub",
+            r#""username":"alice""#,
+        ),
+        (
+            "custody_create_custody_sub_api",
+            vec![
+                ("subUid", "123"),
+                ("permissions", r#"["uta_mgt","uta_trade"]"#),
+                ("permissionType", "read_write"),
+                ("passphrase", "abc12345"),
+            ],
+            "POST",
+            "/api/v3/user/create-custody-sub-api",
+            r#""permissions":["uta_mgt","uta_trade"]"#,
+        ),
+        (
+            "institutional_loan_get_max_transferable",
+            vec![
+                ("toUserId", "2"),
+                ("inAccountType", "uta"),
+                ("coin", "USDT"),
+            ],
+            "GET",
+            "/api/v3/ins-loan/max-transferable",
+            "inAccountType=uta",
+        ),
+    ];
+    for (name, params, method, path, expected) in cases {
+        let params = params
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect();
+        client.private_request(name, params).await.expect(name);
+        let recorded = next(&receiver, name);
+        assert_route(&recorded, name, method, path);
+        assert!(
+            recorded.query.contains(expected) || recorded.body.contains(expected),
+            "{name}: {} {}",
+            recorded.query,
+            recorded.body
+        );
+    }
+    let local = signed_client("http://127.0.0.1:9".to_string());
+    let rejected: Vec<(&str, Vec<(&str, &str)>)> = vec![
+        // Virtual sub-accounts cannot be created on Fireblocks.
+        (
+            "custody_create_custody_sub",
+            vec![("custodyChannel", "fireblocks"), ("username", "alice")],
+        ),
+        (
+            "custody_create_custody_sub",
+            vec![("custodyChannel", "osl"), ("username", "Alice")],
+        ),
+        ("custody_get_assets", vec![("custodyChannel", "binance")]),
+        (
+            "custody_get_delegated_records",
+            vec![("custodyChannel", "copper"), ("type", "both")],
+        ),
+        (
+            "custody_get_delegated_records",
+            vec![("custodyChannel", "copper"), ("limit", "101")],
+        ),
+        (
+            "custody_get_delegated_records",
+            vec![("custodyChannel", "copper"), ("startTime", "1")],
+        ),
+        (
+            "custody_get_settlement_records",
+            vec![("custodyChannel", "copper"), ("limit", "21")],
+        ),
+        (
+            "custody_create_custody_sub_api",
+            vec![
+                ("subUid", "123"),
+                ("permissions", r#"["read"]"#),
+                ("permissionType", "read_write"),
+                ("passphrase", "abc12345"),
+            ],
+        ),
+        (
+            "custody_create_custody_sub_api",
+            vec![
+                ("subUid", "123"),
+                ("permissions", r#"["uta_mgt"]"#),
+                ("permissionType", "admin"),
+                ("passphrase", "abc12345"),
+            ],
+        ),
+        (
+            "custody_create_custody_sub_api",
+            vec![
+                ("subUid", "123"),
+                ("permissions", r#"["uta_mgt"]"#),
+                ("permissionType", "read_only"),
+                ("passphrase", "short"),
+            ],
+        ),
+        (
+            "institutional_loan_get_max_transferable",
+            vec![
+                ("toUserId", "2"),
+                ("inAccountType", "futures"),
+                ("coin", "USDT"),
+            ],
+        ),
+    ];
+    for (name, params) in rejected {
+        let params = params
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect();
+        let error = local.private_request(name, params).await.expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn market_maker_score_weights_and_fee_groups_take_the_business_line() {
+    // Both routes take SPOT or FUTURES; Bitget answers 40034 to USDT-FUTURES.
+    let client = signed_client("http://127.0.0.1:9".to_string());
+    for name in ["get_uta_score_weights", "get_uta_fee_group"] {
+        let error = client
+            .public_request(name, vec![("category".into(), "USDT-FUTURES".into())])
+            .await
+            .expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn change_logged_margin_mode_and_cursor_fields_reach_the_wire() {
+    // UTA change log: max-open-available takes marginMode (2026-10-15), the strategy order
+    // takes it too (2026-10-22 note), and the CFD order history pages with cursor (2026-10-15).
+    let (url, receiver) = recording_server();
+    let client = signed_client(url);
+    #[allow(clippy::type_complexity)]
+    let cases: [(&str, &[(&str, &str)], &str); 3] = [
+        (
+            "get_uta_max_open_available",
+            &[
+                ("category", "USDT-FUTURES"),
+                ("product_symbol", "BTC-USDT-SWAP"),
+                ("orderType", "market"),
+                ("side", "buy"),
+                ("marginMode", "isolated"),
+            ],
+            r#""marginMode":"isolated""#,
+        ),
+        (
+            "place_uta_strategy_order",
+            &[
+                ("category", "USDT-FUTURES"),
+                ("product_symbol", "BTC-USDT-SWAP"),
+                ("type", "tpsl"),
+                ("qty", "1"),
+                ("side", "buy"),
+                ("takeProfit", "100"),
+                ("marginMode", "isolated"),
+            ],
+            r#""marginMode":"isolated""#,
+        ),
+        (
+            "cfd_trade_get_order_history",
+            &[("symbol", "XAUUSD"), ("cursor", "123")],
+            "cursor=123",
+        ),
+    ];
+    for (name, params, expected) in cases {
+        let params = params
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect();
+        client.private_request(name, params).await.expect(name);
+        let recorded = next(&receiver, name);
+        assert!(
+            recorded.body.contains(expected) || recorded.query.contains(expected),
+            "{name}: {} {}",
+            recorded.query,
+            recorded.body
+        );
+    }
+    let local = signed_client("http://127.0.0.1:9".to_string());
+    for (name, params) in [
+        (
+            "get_uta_max_open_available",
+            vec![
+                ("category", "USDT-FUTURES"),
+                ("product_symbol", "BTC-USDT-SWAP"),
+                ("orderType", "market"),
+                ("side", "buy"),
+                ("marginMode", "cross"),
+            ],
+        ),
+        (
+            "place_uta_strategy_order",
+            vec![
+                ("category", "SPOT"),
+                ("product_symbol", "BTC-USDT-SPOT"),
+                ("type", "tpsl"),
+                ("qty", "1"),
+                ("side", "buy"),
+                ("takeProfit", "100"),
+                ("marginMode", "isolated"),
+            ],
+        ),
+    ] {
+        let params = params
+            .into_iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect();
+        let error = local.private_request(name, params).await.expect_err(name);
+        assert!(
+            matches!(&error, crate::DcexError::InvalidInput(message) if message.contains("marginMode")),
+            "{name}: {error}"
+        );
+    }
 }

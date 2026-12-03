@@ -1085,8 +1085,9 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         order_id: int | None = None,
         currency: str | None = None,
         recv_window: int | None = None,
+        product_symbol: str | None = None,
     ) -> dict[str, Any]:
-        """Call ``GET /openApi/swap/v2/trade/allFillOrders``."""
+        """Call ``GET /openApi/swap/v2/trade/allFillOrders``; product_symbol filters one pair."""
         return await self._native_private(
             "get_swap_trade_fills",
             self._native_call_params(

@@ -118,7 +118,8 @@
       "side",
       "price",
       "size",
-      "autoBorrow"
+      "autoBorrow",
+      "marginMode"
     ],
     "required": [
       "category",
@@ -139,6 +140,14 @@
         "size": {
           "type": "string",
           "format": "decimal"
+        },
+        "margin_mode": {
+          "type": "string",
+          "description": "get_uta_max_open_available/margin_mode: crossed or isolated; isolated leaves futures trial funds out of the estimate."
+        },
+        "marginMode": {
+          "type": "string",
+          "description": "get_uta_max_open_available/marginMode: crossed or isolated; isolated leaves futures trial funds out of the estimate."
         }
       }
     }

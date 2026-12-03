@@ -121,18 +121,27 @@ async fn remaining_openable_notional_is_public_and_validates_leverage() {
         "{line}"
     );
 
-    let client = AsterClient::public(Duration::from_secs(10)).expect("client");
+    let client = AsterClient::with_base_urls(
+        None,
+        None,
+        None,
+        Duration::from_secs(10),
+        "http://127.0.0.1:9".into(),
+        "http://127.0.0.1:9".into(),
+    )
+    .expect("client");
+    let result = client
+        .public_request(
+            "get_futures_remaining_openable_notional",
+            vec![
+                ("product_symbol".into(), "ASTER-USDT-SWAP".into()),
+                ("leverage".into(), "0".into()),
+            ],
+        )
+        .await;
     assert!(
-        client
-            .public_request(
-                "get_futures_remaining_openable_notional",
-                vec![
-                    ("product_symbol".into(), "ASTER-USDT-SWAP".into()),
-                    ("leverage".into(), "0".into()),
-                ]
-            )
-            .await
-            .is_err()
+        matches!(result, Err(crate::DcexError::InvalidInput(_))),
+        "leverage 0 must be rejected locally: {result:?}"
     );
 }
 
@@ -160,6 +169,31 @@ fn batch_amendments_normalize_symbols_and_validate_each_order() {
         .to_string(),
     )]);
     assert!(client.resolve_batch_amendments(&bad).is_err());
+}
+
+#[test]
+fn futures_modify_accepts_the_documented_optional_side() {
+    // Docs: PUT /fapi/v3/order takes an optional side, checked against the order's side.
+    let params = |side: &str| {
+        AsterParams::from_pairs(vec![
+            ("product_symbol".into(), "ASTER-USDT-SWAP".into()),
+            ("orderId".into(), "123".into()),
+            ("side".into(), side.into()),
+            ("quantity".into(), "2".into()),
+            ("price".into(), "1.2".into()),
+        ])
+    };
+    crate::exchanges::aster::trade::validate_private_params(
+        "modify_futures_order",
+        &params("SELL"),
+    )
+    .expect("documented side");
+    let error = crate::exchanges::aster::trade::validate_private_params(
+        "modify_futures_order",
+        &params("LONG"),
+    )
+    .expect_err("unknown side");
+    assert!(matches!(error, DcexError::InvalidInput(_)), "{error}");
 }
 
 #[test]

@@ -175,6 +175,15 @@ class AssetHTTP(AssetHTTPTransfersHTTP, AssetHTTPWithdrawalsHTTP, HTTPManager):
         """
         return await self._native_private("get_travel_rule_locked_deposits", [])
 
+    async def get_liquidity_booster_budget(self) -> dict[str, Any]:
+        """
+        GET /api/v5/account/liquidity-booster-budget: this month's Liquidity Booster budgets.
+
+        Master account API keys only. Source:
+        https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-liquidity-booster-budget
+        """
+        return await self._native_private("get_liquidity_booster_budget", [])
+
     async def unlock_travel_rule_deposit(
         self, *, dep_id: str, questionnaire: dict[str, Any]
     ) -> dict[str, Any]:

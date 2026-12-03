@@ -66,14 +66,15 @@ impl KrakenClient {
             }
             "set_futures_leverage_preference" => {
                 params.ensure_allowed(&["product_symbol", "margin_mode", "maxLeverage"])?;
-                match params.required("margin_mode")? {
-                    "cross" if params.get("maxLeverage").is_none() => {}
-                    "isolated" if params.get("maxLeverage").is_some() => {}
-                    _ => {
-                        return Err(invalid(
-                            "margin_mode must be cross without maxLeverage, or isolated with maxLeverage",
-                        ));
-                    }
+                // Futures OpenAPI: without maxLeverage the contract goes back to plain cross;
+                // with it, marginMode (default isolated) says whether the position is isolated
+                // at that leverage or stays cross with its initial margin floored at 1/max.
+                let mode = params.required("margin_mode")?;
+                let capped = params.get("maxLeverage").is_some();
+                if !matches!(mode, "cross" | "isolated") || mode == "isolated" && !capped {
+                    return Err(invalid(
+                        "margin_mode must be cross (optionally with maxLeverage) or isolated with maxLeverage",
+                    ));
                 }
                 let symbol = self.exchange_symbol(params.required("product_symbol")?, "PF_")?;
                 let mut query = params.only(&["maxLeverage"]);
@@ -81,7 +82,10 @@ impl KrakenClient {
                     .get("maxLeverage")
                     .is_some_and(|v| !v.parse::<f64>().is_ok_and(|v| v.is_finite() && v > 0.0))
                 {
-                    return Err(invalid("maxLeverage must be positive for isolated margin"));
+                    return Err(invalid("maxLeverage must be positive"));
+                }
+                if mode == "cross" && capped {
+                    query.push(("marginMode".into(), "cross".into()));
                 }
                 query.push(("symbol".into(), symbol));
                 self.request(

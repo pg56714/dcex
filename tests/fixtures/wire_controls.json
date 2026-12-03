@@ -558,6 +558,14 @@
       ]
     }
   },
+  "lighter/get_up_down_candles": {
+    "duration": {
+      "reason": "up/down series window label",
+      "values": [
+        "5m"
+      ]
+    }
+  },
   "mexc/amend_contract_plan_order": {
     "triggerType": {
       "reason": "trigger direction or reference selector",
@@ -788,6 +796,14 @@
       ]
     }
   },
+  "okx/get_glp_c_instruments": {
+    "pageSize": {
+      "reason": "record count per page",
+      "values": [
+        "50"
+      ]
+    }
+  },
   "kraken/add_spot_strategy": {
     "strategy_type": {
       "reason": "strategy kind selector",
@@ -825,6 +841,14 @@
       "reason": "strategy kind selector",
       "values": [
         "twap"
+      ]
+    }
+  },
+  "lighter/get_candles": {
+    "merge_mark_price": {
+      "reason": "mark-price merge flag",
+      "values": [
+        "true"
       ]
     }
   }

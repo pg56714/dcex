@@ -43,8 +43,15 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
         self,
         market_id: int,
         limit: int,
+        n_sig_figs: int | None = None,
+        mantissa: int | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Retrieve Lighter order book orders."""
+        """
+        Retrieve Lighter order book orders.
+
+        n_sig_figs (2..6) groups price levels by significant figures of the mid price;
+        mantissa (1, 2 or 5) multiplies the group size and needs n_sig_figs 5 or 6.
+        """
         return await self._native_public("get_order_book_orders", self._native_params(**locals()))
 
     async def get_recent_trades(
@@ -73,9 +80,77 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
         skip_ask_order_id: str | None = None,
         skip_bid_order_id: str | None = None,
         authorization: str | None = None,
+        integrator_account_index: int | None = None,
+        order_index_str: str | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Retrieve auth-gated Lighter trades."""
+        """
+        Retrieve auth-gated Lighter trades.
+
+        market_type is all or comma-separated perp, spot and bo; order_index_str is the
+        string form of order_index and takes precedence over it.
+        """
         return await self._native_public("get_trades", self._native_params(**locals()))
+
+    async def get_binary_options_operator_markets(
+        self,
+        operator_account_index: int,
+        cursor: int | None = None,
+        limit: int | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Get the binary options market slots an operator account runs (Lighter Core only).
+
+        GET /api/v1/operatorMarkets, ascending by market_slot; pass next_cursor as cursor.
+        limit is 1..200 (default 100). Source:
+        https://docs.lighter.xyz/api/binary-options/operatormarkets
+
+        """
+        return await self._native_public(
+            "get_binary_options_operator_markets", self._native_params(**locals())
+        )
+
+    async def get_aggregated_trades(
+        self,
+        account_index: int,
+        market_id: int | None = None,
+        market_type: list[str] | str | None = None,
+        order_index_str: str | None = None,
+        cursor: str | None = None,
+        ask_filter: int | None = None,
+        role: str | None = None,
+        type_: str | None = None,
+        start_timestamp: int | None = None,
+        end_timestamp: int | None = None,
+        limit: int | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Retrieve an account's fills grouped by order (no auth token needed).
+
+        GET /api/v1/aggregatedTrades. market_type is spot, perps or bo (several allowed);
+        type_ is trade, liquidation, deleverage or market_settlement; role is maker or taker;
+        ask_filter is -1, 0 or 1; start_timestamp (inclusive) and end_timestamp (exclusive) are
+        ms on or after 1737072000000; limit is 1..1000. Source:
+        https://docs.lighter.xyz/api/orders/aggregatedtrades
+
+        """
+        return await self._native_public(
+            "get_aggregated_trades",
+            self._native_params(
+                account_index=account_index,
+                market_id=market_id,
+                market_type=market_type
+                if market_type is None or isinstance(market_type, str)
+                else ",".join(market_type),
+                order_index_str=order_index_str,
+                cursor=cursor,
+                ask_filter=ask_filter,
+                role=role,
+                type_=type_,
+                start_timestamp=start_timestamp,
+                end_timestamp=end_timestamp,
+                limit=limit,
+            ),
+        )
 
     async def get_candles(
         self,
@@ -85,8 +160,9 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
         end_timestamp: int,
         count_back: int,
         set_timestamp_to_end: bool | None = None,
+        merge_mark_price: bool | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Retrieve Lighter candlesticks."""
+        """Retrieve Lighter candlesticks; merge_mark_price merges mark-price samples in."""
         return await self._native_public("get_candles", self._native_params(**locals()))
 
     async def get_funding_rates(self) -> dict[str, Any] | list[Any]:
@@ -100,8 +176,9 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
         start_timestamp: int,
         end_timestamp: int,
         count_back: int,
+        connect_opens: bool | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Retrieve Lighter mark-price candlesticks."""
+        """Retrieve Lighter mark-price candlesticks; connect_opens opens at the prior close."""
         return await self._native_public("get_mark_price_candles", self._native_params(**locals()))
 
     async def get_market_price_charts(
@@ -377,14 +454,21 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
     async def get_pnl_leaderboard(
         self,
         *,
-        time_window: str,
-        sort_by: str,
-        sort_dir: str,
-        limit: int,
-        offset: int,
+        time_window: str | None = None,
+        sort_by: str | None = None,
+        sort_dir: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
         search: str | None = None,
+        l1_addresses: list[str] | str | None = None,
+        integrator_account_index: int | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Query the official Lighter leaderboard API."""
+        """
+        Query the official Lighter PnL leaderboard.
+
+        Every filter is optional (the exchange defaults to all, pnl, desc, 10 and 0); sort_by
+        also takes streak, and l1_addresses takes up to 150 addresses.
+        """
         return await self._native_public(
             "get_pnl_leaderboard",
             self._native_params(
@@ -395,6 +479,10 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
                     "limit": limit,
                     "offset": offset,
                     "search": search,
+                    "l1_addresses": l1_addresses
+                    if l1_addresses is None or isinstance(l1_addresses, str)
+                    else ",".join(l1_addresses),
+                    "integrator_account_index": integrator_account_index,
                 }
             ),
         )

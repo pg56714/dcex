@@ -61,6 +61,8 @@ impl BybitClient {
             return Ok(None);
         };
         let pairs = params.without(&[]);
+        // POST bodies skip the query check in `request`, so apply the shared rules here.
+        crate::exchanges::bybit::params::validate_common(&pairs)?;
         let body = schema::request(&endpoint.fields, &pairs)?;
         validate_conditions(&endpoint.path, &body)?;
         let result = if endpoint.method == "GET" {

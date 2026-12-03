@@ -744,6 +744,14 @@
           "type": "string"
         },
         "location": "query"
+      },
+      {
+        "wire": "cursor",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
       }
     ],
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade#get-cfd-order-history",

@@ -88,6 +88,14 @@ pub(super) fn validate(
     exclusive(params, &["symbol", "symbols"])?;
     exclusive(params, &["price", "priceMatch"])?;
     exclusive(params, &["quantity", "quoteOrderQty"])?;
+    if market == BinanceWebSocketApiMarket::Spot {
+        let pairs: Vec<(String, String)> = params
+            .iter()
+            .filter_map(|(key, value)| value.as_str().map(|text| (key.clone(), text.to_string())))
+            .collect();
+        crate::exchanges::binance::trade::validate_quote_notional_limits(&pairs)
+            .map_err(|error| invalid(&error.to_string()))?;
+    }
     for key in ["side", "workingSide", "pendingSide"] {
         enum_value(params, key, &["BUY", "SELL"])?;
     }
@@ -109,7 +117,9 @@ pub(super) fn validate(
     for key in ["reduceOnly", "closePosition"] {
         enum_value(params, key, &["true", "false"])?;
     }
-    enum_value(params, "priceProtect", &["TRUE", "FALSE"])?;
+    // The current futures schemas document "true" / "false"; dcex accepted the
+    // uppercase spelling before, so it stays accepted.
+    enum_value(params, "priceProtect", &["true", "false", "TRUE", "FALSE"])?;
     if matches!(
         method,
         "order.status" | "order.cancel" | "order.modify" | "order.amend.keepPriority"
@@ -161,7 +171,7 @@ pub(super) fn validate(
                     "unsupported order type; USD-M conditional orders use algoOrder.place"
                 }
                 BinanceWebSocketApiMarket::CoinFutures => {
-                    "unsupported order type; COIN-M conditional orders use place_coin_futures_algo_order (REST /dapi/v1/algoOrder) after migration"
+                    "unsupported order type; COIN-M conditional orders use algoOrder.place"
                 }
                 BinanceWebSocketApiMarket::Spot => "unsupported order type",
             }));

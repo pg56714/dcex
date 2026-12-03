@@ -34,19 +34,33 @@ class MarketHTTP(HTTPManager):
         return await self._native_public("get_spread_ticker", self._params(sprdId=sprd_id))
 
     async def get_spread_candles(
-        self, sprd_id: str, *, bar: str | None = None, limit: int | None = None
+        self,
+        sprd_id: str,
+        *,
+        bar: str | None = None,
+        limit: int | None = None,
+        after: str | int | None = None,
+        before: str | int | None = None,
     ) -> dict[str, Any]:
-        """Get recent Nitro Spread candlesticks."""
+        """Get recent Nitro Spread candlesticks; after/before page by timestamp."""
         return await self._native_public(
-            "get_spread_candles", self._params(sprdId=sprd_id, bar=bar, limit=limit)
+            "get_spread_candles",
+            self._params(sprdId=sprd_id, bar=bar, limit=limit, after=after, before=before),
         )
 
     async def get_spread_history_candles(
-        self, sprd_id: str, *, bar: str | None = None, limit: int | None = None
+        self,
+        sprd_id: str,
+        *,
+        bar: str | None = None,
+        limit: int | None = None,
+        after: str | int | None = None,
+        before: str | int | None = None,
     ) -> dict[str, Any]:
-        """Get historical Nitro Spread candlesticks."""
+        """Get historical Nitro Spread candlesticks; after/before page by timestamp."""
         return await self._native_public(
-            "get_spread_history_candles", self._params(sprdId=sprd_id, bar=bar, limit=limit)
+            "get_spread_history_candles",
+            self._params(sprdId=sprd_id, bar=bar, limit=limit, after=after, before=before),
         )
 
     async def get_spread_public_trades(self, sprd_id: str) -> dict[str, Any]:

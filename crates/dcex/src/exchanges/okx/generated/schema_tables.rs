@@ -59,6 +59,8 @@ pub(super) fn endpoint(name: &str) -> Option<&'static RiskEndpoint> {
         "get_finance_stable_rewards_apy_history",
         "get_travel_rule_locked_deposits",
         "unlock_travel_rule_deposit",
+        "get_auto_earn_info",
+        "get_liquidity_booster_budget",
         "get_affiliate_performance_summary",
         "get_affiliate_invitee_detail",
         "get_affiliate_invitee_list",

@@ -67,6 +67,11 @@ impl BinanceClient {
                 .await;
         }
         validate_order_flags(market, &extra_params)?;
+        if market == BinanceMarket::Spot {
+            let mut checked = extra_params.clone();
+            checked.push(("side".to_string(), side.to_string()));
+            validate_quote_notional_limits(&checked)?;
+        }
         if market == BinanceMarket::Futures && is_futures_conditional_order(order_type) {
             return self
                 .send_place_futures_algo_order(
@@ -126,6 +131,11 @@ impl BinanceClient {
             ));
         }
         validate_order_flags(market, &extra_params)?;
+        if market == BinanceMarket::Spot {
+            let mut checked = extra_params.clone();
+            checked.push(("side".to_string(), side.to_string()));
+            validate_quote_notional_limits(&checked)?;
+        }
         self.order_request(
             HttpMethod::Post,
             product_symbol,
@@ -1115,6 +1125,53 @@ impl BinanceClient {
 /// reduceOnly/positionSide). USD-M: <https://developers.binance.com/docs/derivatives/usds-margined-futures/common-definition>
 /// (GTC/IOC/FOK/GTX/GTD/RPI; reduceOnly "true"/"false"). Options:
 /// <https://developers.binance.com/docs/derivatives/options-trading/trade/New-Order>.
+/// `quoteNotionalLimit` and its order-list forms (`working…`, `pending…`, `pendingAbove…`,
+/// `pendingBelow…`, `above…`, `below…`) cap the quote asset a Spot BUY order spends: a
+/// positive decimal, on BUY legs only, and never with `quoteOrderQty` (Spot FAQ
+/// "Using quoteNotionalLimit").
+pub(super) fn validate_quote_notional_limits(params: &[(String, String)]) -> Result<()> {
+    let get = |key: &str| {
+        params
+            .iter()
+            .find(|(candidate, _)| candidate == key)
+            .map(|(_, value)| value.as_str())
+    };
+    for (key, value) in params {
+        let Some(prefix) = key
+            .strip_suffix("QuoteNotionalLimit")
+            .or_else(|| (key == "quoteNotionalLimit").then_some(""))
+        else {
+            continue;
+        };
+        if !crate::common::is_positive_plain_decimal(value) {
+            return Err(super::params::invalid(format!(
+                "{key} must be a positive decimal"
+            )));
+        }
+        let side_key = match prefix {
+            "" | "above" | "below" => "side",
+            "working" => "workingSide",
+            "pending" | "pendingAbove" | "pendingBelow" => "pendingSide",
+            _ => {
+                return Err(super::params::invalid(format!(
+                    "unsupported Binance parameter: {key}"
+                )));
+            }
+        };
+        if !get(side_key).is_some_and(|side| side.eq_ignore_ascii_case("BUY")) {
+            return Err(super::params::invalid(format!(
+                "{key} applies to BUY orders only"
+            )));
+        }
+        if prefix.is_empty() && get("quoteOrderQty").is_some() {
+            return Err(super::params::invalid(
+                "quoteNotionalLimit and quoteOrderQty cannot be combined",
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn validate_order_flags(
     market: BinanceMarket,
     params: &[(String, String)],

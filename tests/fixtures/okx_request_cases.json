@@ -697,5 +697,29 @@
     },
     "public": false,
     "official_source": "https://www.okx.com/docs-v5/en/#funding-account-rest-api-unlock-travel-rule-deposit"
+  },
+  {
+    "name": "get_auto_earn_info",
+    "method": "GET",
+    "path": "/api/v5/account/auto-earn-info",
+    "kwargs": {
+      "ccy": "USDG",
+      "earnType": "1"
+    },
+    "wire": {
+      "ccy": "USDG",
+      "earnType": "1"
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-auto-earn-info"
+  },
+  {
+    "name": "get_liquidity_booster_budget",
+    "method": "GET",
+    "path": "/api/v5/account/liquidity-booster-budget",
+    "kwargs": {},
+    "wire": {},
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-liquidity-booster-budget"
   }
 ]

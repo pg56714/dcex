@@ -44,6 +44,7 @@ impl BingxClient {
                 "/openApi/swap/v2/trade/allFillOrders",
                 false,
                 &[
+                    "product_symbol",
                     "tradingUnit",
                     "startTs",
                     "endTs",

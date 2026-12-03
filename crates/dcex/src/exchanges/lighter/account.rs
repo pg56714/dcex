@@ -183,6 +183,60 @@ impl LighterClient {
                     &["between_timestamps", "cursor", "authorization"],
                 )
             }
+            // Read and unread notifications, newest first; read-only tokens work.
+            "get_notification_history" => {
+                params.ensure_allowed(&[
+                    "account_index",
+                    "kind",
+                    "cursor",
+                    "limit",
+                    "authorization",
+                ])?;
+                self.validate_private_account(params)?;
+                const KINDS: &[&str] = &[
+                    "liquidation",
+                    "deleverage",
+                    "announcement",
+                    "cash_flow",
+                    "price_alert",
+                ];
+                if let Some(kinds) = params.get("kind")
+                    && !kinds.split(',').all(|kind| KINDS.contains(&kind))
+                {
+                    return Err(DcexError::InvalidInput(format!(
+                        "Lighter kind takes comma-separated {}",
+                        KINDS.join(", ")
+                    )));
+                }
+                params.optional_u64_range("limit", 1, 100)?;
+                validate_optional_nonempty(params, &["cursor", "authorization"])
+            }
+            "get_account_order_fills" => {
+                params.ensure_allowed(&[
+                    "account_index",
+                    "market_id",
+                    "product_symbol",
+                    "between_timestamps",
+                    "cursor",
+                    "limit",
+                    "authorization",
+                ])?;
+                self.validate_private_account(params)?;
+                validate_market_selector(params, true)?;
+                // "start-end" in Unix seconds, start before end.
+                let window = params.required("between_timestamps")?;
+                let bounds = window.split_once('-').and_then(|(start, end)| {
+                    Some((start.parse::<u64>().ok()?, end.parse::<u64>().ok()?))
+                });
+                if !bounds.is_some_and(|(start, end)| start < end) {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter between_timestamps must be start-end Unix seconds with start before end"
+                            .into(),
+                    ));
+                }
+                params.required_u64_range("limit", 1, 1000)?;
+                validate_optional_nonempty(params, &["cursor", "authorization"])
+            }
             "get_deposit_history" => {
                 params.ensure_allowed(&[
                     "account_index",
@@ -282,6 +336,11 @@ impl LighterClient {
                     "L2BurnShares",
                     "L2StakeAssets",
                     "L2UnstakeAssets",
+                    "L2CreatePublicPool",
+                    "L2CreateStakingPool",
+                    "L1BurnShares",
+                    "L1UnstakeAssets",
+                    "ReferralProgramPayout",
                 ];
                 for value in params.values("type") {
                     if !TYPES.contains(&value) {
@@ -476,6 +535,57 @@ mod account_requests {
                         &["account_index"],
                         &[],
                     ),
+                    // Binary options operators: events describe and group their markets.
+                    "create_binary_options_event" => (
+                        "/api/v1/event/create",
+                        true,
+                        false,
+                        &[
+                            "account_index",
+                            "title",
+                            "description",
+                            "tag",
+                            "event_kind",
+                            "recurrence_period_seconds",
+                            "start_at",
+                            "end_at",
+                            "metadata",
+                            "authorization",
+                        ],
+                        &["account_index", "title", "start_at", "end_at"],
+                        &["account_index", "start_at", "end_at"],
+                        &[],
+                    ),
+                    "update_binary_options_event" => (
+                        "/api/v1/event/update",
+                        true,
+                        false,
+                        &[
+                            "event_id",
+                            "account_index",
+                            "title",
+                            "description",
+                            "tag",
+                            "event_kind",
+                            "recurrence_period_seconds",
+                            "start_at",
+                            "end_at",
+                            "metadata",
+                            "authorization",
+                        ],
+                        &["event_id", "account_index", "title", "start_at", "end_at"],
+                        &["event_id", "account_index", "start_at", "end_at"],
+                        &[],
+                    ),
+                    "register_binary_options_event_order_book" => (
+                        "/api/v1/event/registerOrderBook",
+                        true,
+                        false,
+                        &["account_index", "event_id", "market_index", "authorization"],
+                        &["account_index", "event_id", "market_index"],
+                        &["account_index", "event_id", "market_index"],
+                        &[],
+                    ),
                     "change_account_tier" => (
                         "/api/v1/changeAccountTier",
                         true,
@@ -534,14 +644,31 @@ mod account_requests {
                         ],
                         &[],
                     ),
+                    // A signed USDC L2Transfer (tx_info) buys quota; tx_hash claims a pending one.
+                    "buy_volume_quota" => (
+                        "/api/v1/buyVolumeQuota",
+                        true,
+                        false,
+                        &[
+                            "quota",
+                            "tx_info",
+                            "tx_hash",
+                            "destination_l1_address",
+                            "authorization",
+                        ],
+                        &["quota"],
+                        &["quota"],
+                        &[],
+                    ),
+                    // One notification by notif_id, or every one with ack_all.
                     "acknowledge_notification" => (
                         "/api/v1/notification/ack",
                         true,
                         false,
-                        &["notif_id", "account_index", "authorization"],
-                        &["notif_id", "account_index"],
+                        &["notif_id", "account_index", "ack_all", "authorization"],
                         &["account_index"],
-                        &[],
+                        &["account_index"],
+                        &["ack_all"],
                     ),
                     _ => return Ok(None),
                 };
@@ -582,6 +709,15 @@ mod account_requests {
                         )));
                     }
                 }
+            }
+            if matches!(
+                name,
+                "create_binary_options_event" | "update_binary_options_event"
+            ) {
+                validate_event_details(p)?;
+            }
+            if name == "buy_volume_quota" {
+                validate_volume_quota_purchase(p)?;
             }
             if name == "set_maker_only_api_keys" {
                 let indexes: Vec<u64> = serde_json::from_str(p.required("api_key_indexes")?)
@@ -625,5 +761,82 @@ mod account_requests {
             };
             response.map(Some)
         }
+    }
+
+    /// event/create and event/update: the documented limits of the event fields.
+    fn validate_event_details(p: &LighterParams) -> Result<()> {
+        let invalid = |message: &str| Err(DcexError::InvalidInput(message.into()));
+        for (key, max) in [("title", 100), ("description", 500), ("tag", 100)] {
+            if p.get(key).is_some_and(|text| text.chars().count() > max) {
+                return invalid(&format!("Lighter event {key} is at most {max} characters"));
+            }
+        }
+        let recurrent =
+            p.optional_one_of("event_kind", &["one_off", "recurrent"])? == Some("recurrent");
+        let period = p.optional_u64_range("recurrence_period_seconds", 0, i32::MAX as u64)?;
+        if recurrent && (p.get("tag").is_none() || !period.is_some_and(|seconds| seconds > 0)) {
+            return invalid(
+                "Lighter recurrent events need a tag and a positive recurrence_period_seconds",
+            );
+        }
+        if !recurrent && period.is_some_and(|seconds| seconds > 0) {
+            return invalid("Lighter one_off events take recurrence_period_seconds 0");
+        }
+        if p.required_u64("start_at")? >= p.required_u64("end_at")? {
+            return invalid("Lighter event end_at must be after start_at");
+        }
+        if let Some(metadata) = p.get("metadata") {
+            let object = serde_json::from_str::<serde_json::Value>(metadata)
+                .ok()
+                .is_some_and(|value| value.is_object());
+            if !object || metadata.len() > 16 * 1024 {
+                return invalid("Lighter event metadata must be a JSON object of at most 16 KiB");
+            }
+        }
+        Ok(())
+    }
+
+    /// Volume quota: at most 15,000,000 per request, paid with exactly quota x 500 USDC base
+    /// units (asset 3) in a signed L2Transfer; exactly one of tx_info (buy) or tx_hash (claim).
+    fn validate_volume_quota_purchase(p: &LighterParams) -> Result<()> {
+        let quota = p.required_u64_range("quota", 1, 15_000_000)?;
+        match (p.get("tx_info"), p.get("tx_hash")) {
+            (Some(_), Some(_)) | (None, None) => {
+                return Err(DcexError::InvalidInput(
+                    "Lighter buy_volume_quota takes exactly one of tx_info or tx_hash".into(),
+                ));
+            }
+            (Some(tx_info), None) => {
+                let tx: serde_json::Value = serde_json::from_str(tx_info).map_err(|_| {
+                    DcexError::InvalidInput("tx_info must be signed transaction JSON".into())
+                })?;
+                if tx
+                    .get("Sig")
+                    .and_then(serde_json::Value::as_str)
+                    .is_none_or(str::is_empty)
+                {
+                    return Err(DcexError::InvalidInput("tx_info must contain Sig".into()));
+                }
+                let number = |key: &str| {
+                    tx.get(key).and_then(|value| {
+                        value
+                            .as_u64()
+                            .or_else(|| value.as_str().and_then(|text| text.parse().ok()))
+                    })
+                };
+                if tx.get("AssetIndex").is_some() && number("AssetIndex") != Some(3) {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter volume quota is paid in USDC (asset index 3)".into(),
+                    ));
+                }
+                if tx.get("Amount").is_some() && number("Amount") != Some(quota * 500) {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter volume quota payment must be quota x 500 USDC base units".into(),
+                    ));
+                }
+            }
+            (None, Some(_)) => {}
+        }
+        Ok(())
     }
 }

@@ -137,7 +137,7 @@ impl KrakenClient {
             "get_futures_instruments" => &["contractType", "expired"],
             "get_futures_tickers" => &["contractType", "symbol"],
             "get_futures_orderbook" => &["symbol"],
-            "get_futures_public_trades" => &["symbol", "lastTime"],
+            "get_futures_public_trades" => &["symbol", "lastTime", "includeMTFData"],
             "get_futures_kline" => &["from", "to", "count"],
             _ => unreachable!("method was validated above"),
         };
@@ -235,6 +235,10 @@ fn validate_public_params(method_name: &str, params: &[(String, String)]) -> Res
         }
         "get_spot_ticker" => {
             validate_optional_values(params, "asset_class", &["forex", "tokenized_asset"])?;
+        }
+        "get_futures_public_trades" => {
+            // Futures OpenAPI: a boolean query field, default true.
+            validate_optional_values(params, "includeMTFData", &["true", "false"])?;
         }
         "get_spot_orderbook" => {
             validate_optional_values(params, "asset_class", &["tokenized_asset"])?;

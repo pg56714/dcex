@@ -179,9 +179,33 @@ fn enumerations_and_exclusive_fields() {
     rejects(
         Futures,
         "algoOrder.place",
-        json!({"algoType": "CONDITIONAL", "symbol": "BTCUSDT", "side": "SELL", "type": "STOP_MARKET", "quantity": "1", "triggerPrice": "90", "priceProtect": "true"}),
+        json!({"algoType": "CONDITIONAL", "symbol": "BTCUSDT", "side": "SELL", "type": "STOP_MARKET", "quantity": "1", "triggerPrice": "90", "priceProtect": "yes"}),
         "invalid priceProtect",
     );
+}
+
+#[test]
+fn coin_futures_algo_orders_use_the_documented_fields() {
+    check(
+        CoinFutures,
+        "algoOrder.place",
+        json!({"algoType": "CONDITIONAL", "symbol": "BTCUSD_PERP", "side": "SELL", "type": "STOP_MARKET", "quantity": "1", "triggerPrice": "90", "priceProtect": "true"}),
+    )
+    .unwrap();
+    check(
+        Futures,
+        "algoOrder.place",
+        json!({"algoType": "CONDITIONAL", "symbol": "BTCUSDT", "side": "SELL", "type": "STOP_MARKET", "quantity": "1", "triggerPrice": "90", "priceProtect": "false"}),
+    )
+    .unwrap();
+    check(CoinFutures, "algoOrder.cancel", json!({"algoId": 7})).unwrap();
+    rejects(
+        CoinFutures,
+        "algoOrder.place",
+        json!({"algoType": "CONDITIONAL", "symbol": "BTCUSD_PERP", "side": "SELL", "type": "STOP_MARKET", "quantity": "1", "triggerPrice": "90", "goodTillDate": 1}),
+        "goodTillDate",
+    );
+    rejects(CoinFutures, "algoOrder.cancel", json!({}), "algoId");
 }
 
 #[test]
@@ -256,7 +280,7 @@ fn order_shapes_follow_each_type() {
         CoinFutures,
         "order.place",
         order(json!({"type": "STOP", "quantity": "1"})),
-        "COIN-M conditional orders use place_coin_futures_algo_order",
+        "COIN-M conditional orders use algoOrder.place",
     );
     rejects(
         Spot,
@@ -451,4 +475,51 @@ fn user_data_filter_takes_the_documented_keys_and_string_arrays() {
             rejects(Spot, method, json!({"filter": filter}), "filter must be");
         }
     }
+}
+
+#[test]
+fn quote_notional_limits_cap_spot_buy_orders() {
+    check(
+        Spot,
+        "order.place",
+        json!({"symbol": "BTCUSDT", "side": "BUY", "type": "LIMIT", "timeInForce": "GTC", "price": "30", "quantity": "10", "quoteNotionalLimit": "250"}),
+    )
+    .unwrap();
+    check(
+        Spot,
+        "orderList.place.oto",
+        json!({"symbol": "BTCUSDT", "workingType": "LIMIT", "workingSide": "BUY", "workingPrice": "30", "workingQuantity": "1", "workingTimeInForce": "GTC", "workingQuoteNotionalLimit": "31", "pendingType": "MARKET", "pendingSide": "SELL", "pendingQuantity": "1"}),
+    )
+    .unwrap();
+    rejects(
+        Spot,
+        "order.place",
+        json!({"symbol": "BTCUSDT", "side": "SELL", "type": "LIMIT", "timeInForce": "GTC", "price": "30", "quantity": "10", "quoteNotionalLimit": "250"}),
+        "BUY orders only",
+    );
+    rejects(
+        Spot,
+        "order.place",
+        json!({"symbol": "BTCUSDT", "side": "BUY", "type": "MARKET", "quoteOrderQty": "10", "quoteNotionalLimit": "250"}),
+        "cannot be combined",
+    );
+    rejects(
+        Spot,
+        "order.place",
+        json!({"symbol": "BTCUSDT", "side": "BUY", "type": "MARKET", "quantity": "1", "quoteNotionalLimit": "0"}),
+        "quoteNotionalLimit",
+    );
+    // Decimal fields must be JSON strings, so a numeric cap never skips the BUY-only rule.
+    rejects(
+        Spot,
+        "order.place",
+        json!({"symbol": "BTCUSDT", "side": "SELL", "type": "MARKET", "quantity": "1", "quoteNotionalLimit": 250}),
+        "quoteNotionalLimit",
+    );
+    rejects(
+        Futures,
+        "order.place",
+        json!({"symbol": "BTCUSDT", "side": "BUY", "type": "MARKET", "quantity": "1", "quoteNotionalLimit": "250"}),
+        "quoteNotionalLimit",
+    );
 }

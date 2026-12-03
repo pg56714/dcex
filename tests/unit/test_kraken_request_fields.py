@@ -44,7 +44,8 @@ CURRENT_FIELDS = {
     "get_spot_trade_balance": {"asset", "rebase_multiplier"},
     "get_spot_ledgers": {"rebase_multiplier"},
     "get_spot_trade_volume": {"fee_info", "fee_schedule", "rebase_multiplier"},
-    "get_spot_open_orders": {"cl_ord_id", "rebase_multiplier"},
+    "get_spot_account_balance": {"assetVersion", "rebase_multiplier"},
+    "get_spot_open_orders": {"aclass", "cl_ord_id", "rebase_multiplier"},
     "get_spot_closed_orders": {
         "cl_ord_id",
         "consolidate_taker",

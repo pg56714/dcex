@@ -36,6 +36,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_token_list(),
         get_tokens(account_index => "account_index"),
         get_trades(sort_by => "sort_by", limit => "limit"),
+        get_aggregated_trades(account_index => "account_index"),
+        get_binary_options_operator_markets(operator_account_index => "operator_account_index"),
         get_price_oracle_info(),
         get_binary_options_events(),
         get_fee_tiers(),
@@ -58,6 +60,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_account_active_orders(),
         get_account_orders(client_order_indexes => "client_order_indexes"),
         get_account_inactive_orders(limit => "limit"),
+        get_notification_history(),
+        get_account_order_fills(market_id => "market_id", between_timestamps => "between_timestamps", limit => "limit"),
         get_account_limits(),
         get_live_points_total(),
         get_binary_options_pnl(),
@@ -161,7 +165,11 @@ get_latest_deposit(l1_address => "l1_address"),]; private [
 change_account_tier(account_index => "account_index",new_tier => "new_tier"),
 create_read_only_token(name => "name",account_index => "account_index",expiry => "expiry",sub_account_access => "sub_account_access"),
 revoke_read_only_token(token_id => "token_id",account_index => "account_index"),
-acknowledge_notification(notif_id => "notif_id",account_index => "account_index"),];}
+acknowledge_notification(notif_id => "notif_id",account_index => "account_index"),
+buy_volume_quota(quota => "quota"),
+create_binary_options_event(account_index => "account_index",title => "title",start_at => "start_at",end_at => "end_at"),
+update_binary_options_event(event_id => "event_id",account_index => "account_index",title => "title",start_at => "start_at",end_at => "end_at"),
+register_binary_options_event_order_book(account_index => "account_index",event_id => "event_id",market_index => "market_index"),];}
 
 impl LighterClient {
     /// Sign a type-9 subaccount creation without broadcasting it.
