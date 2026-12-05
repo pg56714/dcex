@@ -2581,6 +2581,18 @@ CASES.extend(
     (x["name"], x["kwargs"], x["method"], x["path"], x["expected"], True, False)
     for x in COMPLETION_CASES
 )
+# REST families added from the official OpenAPI schemas; every documented field is sent.
+FAMILY_CASES = json.loads(
+    (Path(__file__).parents[1] / "fixtures/binance_family_request_cases.json").read_text(
+        encoding="utf-8"
+    )
+)
+CASES.extend(
+    (x["name"], x["kwargs"], x["method"], x["path"], x["expected"], x["signed"], x["api_key"])
+    for x in FAMILY_CASES["cases"]
+)
+# Routes whose docs send these fields as a JSON body the signature does not cover.
+FAMILY_BODIES = {x["name"]: x["body"] for x in FAMILY_CASES["cases"] if "body" in x}
 
 
 @pytest.mark.asyncio
@@ -2597,7 +2609,7 @@ async def test_risk_wire(
     verb: str,
     path: str,
     expected: dict[str, str],
-    signed: bool,
+    signed: bool | str,
     api_key: bool,
 ) -> None:
     import dcex._native as native
@@ -2638,20 +2650,26 @@ async def test_risk_wire(
     payload = target.query or request["body"]
     fields = dict(parse_qsl(payload))
     signature = fields.pop("signature", None)
-    if signed:
+    # "timed" routes send the API key, timestamp and recvWindow without a signature.
+    if signed == "timed":
+        assert signature is None
+    elif signed:
         assert (
             signature
             == hmac.new(
                 b"api-secret", payload.rsplit("&signature=", 1)[0].encode(), hashlib.sha256
             ).hexdigest()
         )
-        assert fields.pop("timestamp").isdigit()
-        if "recvWindow" not in expected:
-            fields.pop("recvWindow", None)
     else:
         assert signature is None
         assert "timestamp" not in fields
+    if signed:
+        assert fields.pop("timestamp").isdigit()
+        if "recvWindow" not in expected:
+            fields.pop("recvWindow", None)
     assert fields == expected
+    if method in FAMILY_BODIES:
+        assert json.loads(request["body"]) == FAMILY_BODIES[method]
     if signed or api_key:
         assert request["api_key"] == "api-key"
     else:
@@ -2720,6 +2738,7 @@ INVALID_CASES.extend(
         ),
     ]
 )
+INVALID_CASES.extend((x["name"], x["kwargs"]) for x in FAMILY_CASES["invalid"])
 
 for case in CASES:
     name, kwargs = case[:2]

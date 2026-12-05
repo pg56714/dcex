@@ -8,12 +8,26 @@ use crate::exchange::ValidatedResponse;
 use crate::http::HttpMethod;
 use endpoints::ENDPOINTS;
 
+/// `min` and `max` bound an integer field (kind `i`) where the docs state a range, `max_len` caps
+/// the characters of a value where the docs state a maximum length, and `max_items` caps the
+/// values of an array field (kinds `r` and `z`). `location` is `Some("body")` for a field the docs
+/// send in the JSON body.
 pub(super) struct Field {
     pub key: &'static str,
     pub kind: char,
     pub required: bool,
     pub choices: &'static [&'static str],
+    pub min: Option<u64>,
+    pub max: Option<u64>,
+    pub max_len: Option<u64>,
+    pub max_items: Option<u64>,
+    pub location: Option<&'static str>,
 }
+/// `symbols` is `Some("native")` where the docs name symbols in their own form (for example the
+/// block matching pair `BTC/USDT`): `symbol` is then sent as written, never resolved through the
+/// product table. `auth` is `Some("timed")` where the docs ask for the API key, timestamp and
+/// recvWindow but no signature. `body` is `Some("json")` where the docs send the body fields as a
+/// JSON object that the signature does not cover.
 pub(super) struct Endpoint {
     pub name: &'static str,
     pub market: BinanceMarket,
@@ -24,6 +38,9 @@ pub(super) struct Endpoint {
     pub api_key: bool,
     pub allowed: &'static [&'static str],
     pub fields: &'static [Field],
+    pub symbols: Option<&'static str>,
+    pub auth: Option<&'static str>,
+    pub body: Option<&'static str>,
 }
 use crate::exchanges::binance::params::invalid;
 
@@ -59,10 +76,16 @@ impl BinanceClient {
         };
         params.ensure_allowed(endpoint.allowed)?;
         crate::exchanges::input_contracts::pairs("binance", name, &params.0)?;
+        let repeated = |key: &str| {
+            endpoint
+                .fields
+                .iter()
+                .any(|field| field.key == key && matches!(field.kind, 'q' | 'r'))
+        };
         let singleton_keys: Vec<_> = params
             .0
             .iter()
-            .filter(|(k, _)| !(name == "wallet_dust_transfer" && k == "asset"))
+            .filter(|(k, _)| !(name == "wallet_dust_transfer" && k == "asset") && !repeated(k))
             .map(|(k, _)| k)
             .collect();
         let keys: std::collections::BTreeSet<_> = singleton_keys.iter().collect();
@@ -89,6 +112,36 @@ impl BinanceClient {
                 ));
                 continue;
             }
+            // Kinds `q` and `r`: an array the docs send exploded, one key=value pair per value;
+            // `r` values are integers.
+            if matches!(field.kind, 'q' | 'r') {
+                let values: Vec<_> = params
+                    .0
+                    .iter()
+                    .filter(|(key, _)| key == field.key)
+                    .map(|(_, value)| (field.key.to_string(), value.clone()))
+                    .collect();
+                if values.is_empty() && field.required {
+                    return Err(invalid(format!("{} is required", field.key)));
+                }
+                if field.kind == 'r'
+                    && values
+                        .iter()
+                        .any(|(_, value)| value.parse::<u64>().is_err())
+                {
+                    return Err(invalid(format!("{} takes nonnegative integers", field.key)));
+                }
+                if let Some(most) = field.max_items
+                    && values.len() > usize::try_from(most).unwrap_or(usize::MAX)
+                {
+                    return Err(invalid(format!(
+                        "{} takes at most {most} values",
+                        field.key
+                    )));
+                }
+                query.extend(values);
+                continue;
+            }
             let canonical = if field.key == "symbol" {
                 params.get("product_symbol")
             } else {
@@ -103,6 +156,14 @@ impl BinanceClient {
             if value.trim().is_empty() {
                 return Err(invalid(format!("{} cannot be empty", field.key)));
             }
+            if let Some(most) = field.max_len
+                && value.chars().count() > usize::try_from(most).unwrap_or(usize::MAX)
+            {
+                return Err(invalid(format!(
+                    "{} must be at most {most} characters",
+                    field.key
+                )));
+            }
             if !field.choices.is_empty() && !field.choices.contains(&value) {
                 return Err(invalid(format!("invalid {}", field.key)));
             }
@@ -111,13 +172,36 @@ impl BinanceClient {
             }
             match field.kind {
                 'i' => {
-                    value.parse::<u64>().map_err(|_| {
+                    let number = value.parse::<u64>().map_err(|_| {
                         invalid(format!("{} must be a nonnegative integer", field.key))
                     })?;
+                    let low = field.min.unwrap_or(0);
+                    if number < low || field.max.is_some_and(|high| number > high) {
+                        return Err(invalid(match field.max {
+                            Some(high) => format!("{} must be between {low} and {high}", field.key),
+                            None => format!("{} must be at least {low}", field.key),
+                        }));
+                    }
                 }
                 'd' => {
                     if !crate::common::is_positive_plain_decimal(value) {
                         return Err(invalid(format!("{} must be positive", field.key)));
+                    }
+                }
+                // A plain decimal that may be zero, where the docs allow 0.
+                'n' => {
+                    let (whole, fraction) = value.split_once('.').unwrap_or((value, "0"));
+                    if whole.is_empty()
+                        || fraction.is_empty()
+                        || !whole
+                            .bytes()
+                            .chain(fraction.bytes())
+                            .all(|b| b.is_ascii_digit())
+                    {
+                        return Err(invalid(format!(
+                            "{} must be a plain decimal of at least 0",
+                            field.key
+                        )));
                     }
                 }
                 'b' => {
@@ -176,11 +260,25 @@ impl BinanceClient {
                         return Err(invalid("symbols must not be empty"));
                     }
                 }
+                // A JSON array of integers, sent as written.
+                'z' => {
+                    let items: Vec<u64> = serde_json::from_str(value).map_err(|_| {
+                        invalid(format!("{} must be a JSON array of integers", field.key))
+                    })?;
+                    if let Some(most) = field.max_items
+                        && items.len() > usize::try_from(most).unwrap_or(usize::MAX)
+                    {
+                        return Err(invalid(format!(
+                            "{} takes at most {most} values",
+                            field.key
+                        )));
+                    }
+                }
                 _ => {}
             }
             let value = if let Some(canonical) = canonical {
                 self.exchange_symbol_for(canonical, endpoint.symbol_market)?
-            } else if field.key == "symbol" {
+            } else if field.key == "symbol" && endpoint.symbols != Some("native") {
                 self.exchange_symbol_for(value, endpoint.symbol_market)?
             } else {
                 value.to_string()
@@ -198,7 +296,12 @@ impl BinanceClient {
             query.push((field.key.to_string(), value));
         }
         validate(endpoint, params)?;
-        let response = if endpoint.api_key {
+        let response = if endpoint.body == Some("json") {
+            self.json_body_transport(endpoint, query).await?
+        } else if endpoint.auth == Some("timed") {
+            self.timed_api_key_request(endpoint.method, endpoint.market, endpoint.path, query)
+                .await?
+        } else if endpoint.api_key {
             self.api_key_request(endpoint.method, endpoint.market, endpoint.path, query)
                 .await?
         } else {
@@ -213,10 +316,43 @@ impl BinanceClient {
         };
         Ok(Some(response))
     }
+
+    /// Sends the body fields of `query` as a JSON object, typed as the docs give them, and the
+    /// rest as the signed query string.
+    async fn json_body_transport(
+        &self,
+        endpoint: &Endpoint,
+        query: Vec<(String, String)>,
+    ) -> Result<ValidatedResponse> {
+        let field = |key: &str| endpoint.fields.iter().find(|field| field.key == key);
+        let (body, query): (Vec<_>, Vec<_>) = query
+            .into_iter()
+            .partition(|(key, _)| field(key).is_some_and(|field| field.location == Some("body")));
+        let mut object = serde_json::Map::new();
+        for (key, value) in &body {
+            let json = match field(key).map(|field| field.kind) {
+                Some('d' | 'n' | 'i' | 'z') => serde_json::from_str(value)
+                    .map_err(|_| invalid(format!("{key} is not a JSON value")))?,
+                Some('b') => serde_json::Value::Bool(value == "true"),
+                _ => serde_json::Value::String(value.clone()),
+            };
+            object.insert(key.clone(), json);
+        }
+        self.json_body_request(
+            endpoint.method,
+            endpoint.market,
+            endpoint.path,
+            query,
+            body,
+            serde_json::Value::Object(object),
+        )
+        .await
+    }
 }
 
 fn validate(endpoint: &Endpoint, p: &PublicParams) -> Result<()> {
     super::order_lists::validate(endpoint.path, p)?;
+    super::equity_rules::validate(endpoint.path, p)?;
     super::params::validate_common(p)?;
     if endpoint.name == "set_options_cancel_countdown" {
         let countdown = p
@@ -355,6 +491,63 @@ fn validate(endpoint: &Endpoint, p: &PublicParams) -> Result<()> {
     {
         return Err(invalid("depositId or txId is required"));
     }
+    // OMS Toolkit: the client customization reads take customerId or email, never both.
+    if path.ends_with("/v1/apiReferral/customization")
+        && endpoint.method == HttpMethod::Get
+        && p.get("customerId").is_some()
+        && p.get("email").is_some()
+    {
+        return Err(invalid("customerId and email cannot be sent together"));
+    }
+    // CAAS: the summaries need size without subAccountId, the transfer histories need fromId or
+    // toId, and each sub-account commission is 0.001..0.002 inclusive (Binance answers -9000).
+    if matches!(
+        path,
+        "/sapi/v1/broker/subAccount/marginSummary" | "/sapi/v1/broker/subAccount/spotSummary"
+    ) && p.get("subAccountId").is_none()
+        && p.get("size").is_none()
+    {
+        return Err(invalid("size is required without subAccountId"));
+    }
+    if matches!(
+        path,
+        "/sapi/v1/broker/transfer" | "/sapi/v1/broker/universalTransfer"
+    ) && endpoint.method == HttpMethod::Get
+        && p.get("fromId").is_none()
+        && p.get("toId").is_none()
+    {
+        return Err(invalid("fromId or toId is required"));
+    }
+    if path == "/sapi/v1/broker/subAccountApi/commission" {
+        use crate::exchanges::input_contracts::decimal_order;
+        for key in [
+            "makerCommission",
+            "takerCommission",
+            "marginMakerCommission",
+            "marginTakerCommission",
+        ] {
+            if let Some(value) = p.get(key)
+                && (decimal_order(value, "0.001").is_lt() || decimal_order(value, "0.002").is_gt())
+            {
+                return Err(invalid(format!("{key} must be between 0.001 and 0.002")));
+            }
+        }
+    }
+    // FPSL: an enrollment without any declaration is answered with error 420001.
+    if path == "/sapi/v1/equity/fpsl/enroll"
+        && [
+            "q1BalanceDeclared",
+            "q2IncomeDeclared",
+            "q3LiquidAssetsDeclared",
+            "q4ExperienceDeclared",
+        ]
+        .iter()
+        .all(|key| p.get(key).is_none())
+    {
+        return Err(invalid(
+            "enrolling requires at least one of the four declarations",
+        ));
+    }
     if path.starts_with("/sapi/v1/asset/dust") {
         p.optional_one_of("accountType", &["SPOT", "MARGIN"])?;
     }
@@ -413,7 +606,14 @@ fn validate(endpoint: &Endpoint, p: &PublicParams) -> Result<()> {
         "/papi/v1/margin/marginInterestHistory"
         | "/papi/v1/margin/marginLoan"
         | "/papi/v1/margin/repayLoan" => Some(30),
-        "/sapi/v1/margin/capital-flow" | "/sapi/v2/margin/capital-flow" => Some(7),
+        "/sapi/v1/margin/capital-flow"
+        | "/sapi/v2/margin/capital-flow"
+        | "/sapi/v1/apiReferral/rebate/recentRecord" => Some(7),
+        // Institutional Loan: a window over 100 days is an error, not a truncation.
+        "/sapi/v1/margin/loan-group/borrow-repay"
+        | "/sapi/v1/margin/loan-group/interest-history"
+        | "/sapi/v1/margin/loan-group/force-liquidation"
+        | "/sapi/v1/margin/loan-group/liquidation-transfer-record" => Some(100),
         _ => None,
     };
     if let (Some(days), Some(start), Some(end)) = (max_days, p.u64("startTime")?, p.u64("endTime")?)
@@ -428,6 +628,15 @@ fn validate(endpoint: &Endpoint, p: &PublicParams) -> Result<()> {
         && end - start >= 90 * 86_400_000
     {
         return Err(invalid("deposit history range must be less than 90 days"));
+    }
+    // CAAS: the sub-account deposit history and spot rebate windows must be under 7 days.
+    if matches!(
+        path,
+        "/sapi/v1/broker/subAccount/depositHist" | "/sapi/v1/broker/rebate/recentRecord"
+    ) && let (Some(start), Some(end)) = (p.u64("startTime")?, p.u64("endTime")?)
+        && end - start >= 7 * 86_400_000
+    {
+        return Err(invalid("the time window must be less than 7 days"));
     }
     if path == "/sapi/v1/capital/deposit/address" && p.get("network") == Some("LIGHTNING") {
         p.required("amount")?;

@@ -188,7 +188,7 @@ pub(crate) fn validate(value: &Value, schema: &Value, key: &str) -> Result<()> {
     Ok(())
 }
 
-fn decimal_order(left: &str, right: &str) -> std::cmp::Ordering {
+pub(crate) fn decimal_order(left: &str, right: &str) -> std::cmp::Ordering {
     fn parts(raw: &str) -> (bool, &str, &str) {
         let (whole, fraction) = raw
             .trim_start_matches('-')

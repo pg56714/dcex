@@ -1,0 +1,3379 @@
+{
+  "cases": [
+    {
+      "name": "edit_loan_group_member",
+      "kwargs": {
+        "group_id": 1,
+        "sub_email": "abc@test.com",
+        "enable_spot": true,
+        "enable_margin": true
+      },
+      "method": "POST",
+      "path": "/sapi/v1/margin/loan-group/edit-member",
+      "expected": {
+        "groupId": "1",
+        "subEmail": "abc@test.com",
+        "enableSpot": "true",
+        "enableMargin": "true"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "close_loan_group",
+      "kwargs": {
+        "group_id": 1
+      },
+      "method": "DELETE",
+      "path": "/sapi/v1/margin/loan-group",
+      "expected": {
+        "groupId": "1"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_loan_group",
+      "kwargs": {},
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group",
+      "expected": {},
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_closed_loan_groups",
+      "kwargs": {
+        "current": 1,
+        "size": 10
+      },
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-groups/closed",
+      "expected": {
+        "current": "1",
+        "size": "10"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_active_loan_groups",
+      "kwargs": {},
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-groups/activated",
+      "expected": {},
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_loan_group_ltv_details",
+      "kwargs": {
+        "group_id": 1
+      },
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/ltv-details",
+      "expected": {
+        "groupId": "1"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "borrow_loan_group",
+      "kwargs": {
+        "group_id": 1,
+        "asset_name": "USDT",
+        "amount": "1"
+      },
+      "method": "POST",
+      "path": "/sapi/v1/margin/loan-group/borrow",
+      "expected": {
+        "groupId": "1",
+        "assetName": "USDT",
+        "amount": "1"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_loan_group_borrow_repay_records",
+      "kwargs": {
+        "group_id": 1,
+        "kind_type": "BORROW",
+        "asset": "USDT",
+        "start_time": 1750420000000,
+        "end_time": 1750420899036,
+        "current": 1,
+        "size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/borrow-repay",
+      "expected": {
+        "groupId": "1",
+        "type": "BORROW",
+        "asset": "USDT",
+        "startTime": "1750420000000",
+        "endTime": "1750420899036",
+        "current": "1",
+        "size": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_loan_group_interest_history",
+      "kwargs": {
+        "group_id": 1,
+        "asset": "USDT",
+        "start_time": 1700000000000,
+        "end_time": 1700086400000,
+        "current": 1,
+        "size": 10
+      },
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/interest-history",
+      "expected": {
+        "groupId": "1",
+        "asset": "USDT",
+        "startTime": "1700000000000",
+        "endTime": "1700086400000",
+        "current": "1",
+        "size": "10"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "repay_loan_group",
+      "kwargs": {
+        "group_id": 1,
+        "asset_name": "USDT",
+        "amount": "1",
+        "repay_from": "MARGIN"
+      },
+      "method": "POST",
+      "path": "/sapi/v1/margin/loan-group/repay",
+      "expected": {
+        "groupId": "1",
+        "assetName": "USDT",
+        "amount": "1",
+        "repayFrom": "MARGIN"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_loan_group_interest_rebate_balance",
+      "kwargs": {},
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/interest-rebate-balance",
+      "expected": {},
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_loan_group_interest_rebate_records",
+      "kwargs": {
+        "kind_type": 0,
+        "start_time": 1711843200000,
+        "end_time": 1712102400000,
+        "current": 1,
+        "size": 10
+      },
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/interest-rebate-balance/records",
+      "expected": {
+        "type": "0",
+        "startTime": "1711843200000",
+        "endTime": "1712102400000",
+        "current": "1",
+        "size": "10"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_loan_group_max_borrowable",
+      "kwargs": {
+        "group_id": 123456789,
+        "asset_name": "USDT",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/max-borrowable",
+      "expected": {
+        "groupId": "123456789",
+        "assetName": "USDT",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_loan_group_force_liquidation_records",
+      "kwargs": {
+        "group_id": 6,
+        "start_time": 1748381716906,
+        "end_time": 1748525848742,
+        "current": 1,
+        "size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/force-liquidation",
+      "expected": {
+        "groupId": "6",
+        "startTime": "1748381716906",
+        "endTime": "1748525848742",
+        "current": "1",
+        "size": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_loan_group_liquidation_transfer_records",
+      "kwargs": {
+        "start_time": 1765374361589,
+        "end_time": 1765378830528,
+        "current": 1,
+        "size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/liquidation-transfer-record",
+      "expected": {
+        "startTime": "1765374361589",
+        "endTime": "1765378830528",
+        "current": "1",
+        "size": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "transfer_out_loan_group",
+      "kwargs": {
+        "sub_email": "collateral001@test.com",
+        "asset": "USDT",
+        "amount": "1000.5",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/margin/loan-group/transfer-out",
+      "expected": {
+        "subEmail": "collateral001@test.com",
+        "asset": "USDT",
+        "amount": "1000.5",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "cancel_block_match_order",
+      "kwargs": {
+        "order_id": 1,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/block-match/order/cancel",
+      "expected": {
+        "orderId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "extend_block_match_order",
+      "kwargs": {
+        "order_id": 1,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/block-match/order/extend",
+      "expected": {
+        "orderId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "place_block_match_order",
+      "kwargs": {
+        "symbol": "BTC/USDT",
+        "side": "BUY",
+        "price": "100",
+        "amount": "1",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/block-match/order/place",
+      "expected": {
+        "symbol": "BTC/USDT",
+        "side": "BUY",
+        "price": "100",
+        "amount": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "take_block_match_order",
+      "kwargs": {
+        "settlement_key": "7fc713a30e1f4835ad5d3aaea150f32b",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/block-match/order/take",
+      "expected": {
+        "settlementKey": "7fc713a30e1f4835ad5d3aaea150f32b",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_open_block_match_orders",
+      "kwargs": {
+        "page": 1,
+        "rows": 1,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/block-match/order/query-open-order",
+      "expected": {
+        "page": "1",
+        "rows": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_block_match_order_history",
+      "kwargs": {
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "page": 1,
+        "rows": 1,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/block-match/order/query-order-history",
+      "expected": {
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "page": "1",
+        "rows": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_block_match_symbols",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/block-match/symbols",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_discount_buy_products",
+      "kwargs": {
+        "target_asset": "BTC",
+        "invest_asset": "USDT",
+        "page_size": 10,
+        "page_index": 1,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/accumulator/product/list",
+      "expected": {
+        "targetAsset": "BTC",
+        "investAsset": "USDT",
+        "pageSize": "10",
+        "pageIndex": "1",
+        "recvWindow": "5000"
+      },
+      "signed": false,
+      "api_key": false
+    },
+    {
+      "name": "get_discount_buy_accounts",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/accumulator/product/sum-holding",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_discount_buy_positions",
+      "kwargs": {
+        "status": "PENDING",
+        "page_size": 10,
+        "page_index": 1,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/accumulator/product/position/list",
+      "expected": {
+        "status": "PENDING",
+        "pageSize": "10",
+        "pageIndex": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "subscribe_discount_buy_products",
+      "kwargs": {
+        "project_id": 1,
+        "order_id": "1",
+        "deposit_amount": "1",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/accumulator/product/subscribe",
+      "expected": {
+        "projectId": "1",
+        "orderId": "1",
+        "depositAmount": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_portfolio_account_basic_info",
+      "kwargs": {
+        "portfolio_account_id": 1000299351640,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v2/portfolio-account/trading-team/portfolio-basic-info",
+      "expected": {
+        "portfolioAccountId": "1000299351640",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_portfolio_account_nav_history",
+      "kwargs": {
+        "portfolio_account_id": 1000299351640,
+        "begin_nav_day": "20260601",
+        "end_nav_day": "20260625",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v2/portfolio-account/trading-team/portfolio-nav-info",
+      "expected": {
+        "portfolioAccountId": "1000299351640",
+        "beginNavDay": "20260601",
+        "endNavDay": "20260625",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_portfolio_account_investor_history",
+      "kwargs": {
+        "portfolio_account_id": 1000299351640,
+        "investor_id": 821792,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v2/portfolio-account/trading-team/investor-portfolio-his-info",
+      "expected": {
+        "portfolioAccountId": "1000299351640",
+        "investorId": "821792",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_portfolio_account_redemption_calendar",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v2/capital-connect/trading-team/redemption/calendar",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_portfolio_account_api_sharing",
+      "kwargs": {
+        "portfolio_account_id": "CC00556589",
+        "enabled": true,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v2/portfolio-account/trading-team/change-api-sharing-switch",
+      "expected": {
+        "portfolioAccountId": "CC00556589",
+        "enabled": "true",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_portfolio_account_api_sharing_status",
+      "kwargs": {
+        "portfolio_account_id": "CC00556589",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v2/portfolio-account/trading-team/api-sharing-status",
+      "expected": {
+        "portfolioAccountId": "CC00556589",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_portfolio_account_investor_nav_history",
+      "kwargs": {
+        "portfolio_id": "CC00556589",
+        "begin_nav_day": "20260601",
+        "end_nav_day": "20260625",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/portfolio-account/investor/portfolio-nav-info",
+      "expected": {
+        "portfolioId": "CC00556589",
+        "beginNavDay": "20260601",
+        "endNavDay": "20260625",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_portfolio_account_investor_records",
+      "kwargs": {
+        "portfolio_id": "CC00556589",
+        "begin_day": "20260601",
+        "end_day": "20260625",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/portfolio-account/investor/portfolio-history-info",
+      "expected": {
+        "portfolioId": "CC00556589",
+        "beginDay": "20260601",
+        "endDay": "20260625",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_portfolio_account_investor_asset_value",
+      "kwargs": {
+        "portfolio_id": "CC00556589",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/portfolio-account/investor/portfolio-realtime-asset-value",
+      "expected": {
+        "portfolioId": "CC00556589",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_fpsl_disclaimer",
+      "kwargs": {
+        "locale": "en",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/disclaimer",
+      "expected": {
+        "locale": "en",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "enroll_fpsl",
+      "kwargs": {
+        "q1_balance_declared": true,
+        "q2_income_declared": true,
+        "q3_liquid_assets_declared": false,
+        "q4_experience_declared": false,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity/fpsl/enroll",
+      "expected": {
+        "q1BalanceDeclared": "true",
+        "q2IncomeDeclared": "true",
+        "q3LiquidAssetsDeclared": "false",
+        "q4ExperienceDeclared": "false",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_fpsl_status",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/status",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "close_fpsl",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity/fpsl/switch/close",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "reopen_fpsl",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity/fpsl/switch/open",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_fpsl_overview",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/overview",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_fpsl_on_loan",
+      "kwargs": {
+        "start_date": "2026-10-01",
+        "end_date": "2026-10-20",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/on-loan",
+      "expected": {
+        "startDate": "2026-10-01",
+        "endDate": "2026-10-20",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_fpsl_symbol_history",
+      "kwargs": {
+        "asset_code": "EQ_AAPL",
+        "page": 1,
+        "size": 20,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/symbol/history",
+      "expected": {
+        "assetCode": "EQ_AAPL",
+        "page": "1",
+        "size": "20",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "add_vip_futures_ip_whitelists",
+      "kwargs": {
+        "recv_window": 5000,
+        "endpoint": "FAPI-MM",
+        "ip_addresses": [
+          "192.168.1.1"
+        ]
+      },
+      "method": "POST",
+      "path": "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+      "expected": {
+        "recvWindow": "5000",
+        "endpoint": "FAPI-MM",
+        "ipAddresses": "192.168.1.1"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_futures_ip_whitelists",
+      "kwargs": {
+        "recv_window": 5000,
+        "endpoint": "FAPI-MM"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+      "expected": {
+        "recvWindow": "5000",
+        "endpoint": "FAPI-MM"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "remove_vip_futures_ip_whitelists",
+      "kwargs": {
+        "recv_window": 5000,
+        "endpoint": "FAPI-MM",
+        "ip_addresses": [
+          "192.168.1.1"
+        ]
+      },
+      "method": "DELETE",
+      "path": "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+      "expected": {
+        "recvWindow": "5000",
+        "endpoint": "FAPI-MM",
+        "ipAddresses": "192.168.1.1"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_compliance_notice_detail",
+      "kwargs": {
+        "kind_type": "offboard",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/compliance/notice/detail",
+      "expected": {
+        "type": "offboard",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_futures_ip_rate_limits",
+      "kwargs": {
+        "recv_window": 5000,
+        "product_type": "CM"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/ips",
+      "expected": {
+        "recvWindow": "5000",
+        "productType": "CM"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_futures_ip_rate_limits_page",
+      "kwargs": {
+        "recv_window": 5000,
+        "product_type": "CM",
+        "page_index": 1,
+        "page_size": 1
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/ips/pages",
+      "expected": {
+        "recvWindow": "5000",
+        "productType": "CM",
+        "pageIndex": "1",
+        "pageSize": "1"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_futures_order_rate_limits",
+      "kwargs": {
+        "recv_window": 5000,
+        "product_type": "CM"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/orders",
+      "expected": {
+        "recvWindow": "5000",
+        "productType": "CM"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_futures_order_rate_limits_page",
+      "kwargs": {
+        "recv_window": 5000,
+        "product_type": "CM",
+        "page_index": 1,
+        "page_size": 1
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/orders/pages",
+      "expected": {
+        "recvWindow": "5000",
+        "productType": "CM",
+        "pageIndex": "1",
+        "pageSize": "1"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_liquidity_program_overview",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/overview",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_liquidity_program_performance",
+      "kwargs": {
+        "recv_window": 5000,
+        "dt": 1770736694138
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/performance",
+      "expected": {
+        "recvWindow": "5000",
+        "dt": "1770736694138"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_liquidity_program_weekly_result",
+      "kwargs": {
+        "recv_window": 5000,
+        "dt": 1770736694138
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/weekly-result",
+      "expected": {
+        "recvWindow": "5000",
+        "dt": "1770736694138"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_symbol_commission_fee",
+      "kwargs": {
+        "recv_window": 5000,
+        "user_id": 1,
+        "product_symbol": "BTC-USDT-SPOT"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/commission/queryCommissionFee",
+      "expected": {
+        "recvWindow": "5000",
+        "userId": "1",
+        "symbol": "BTCUSDT"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_spot_api_referral_user_customization",
+      "kwargs": {
+        "customer_id": "1",
+        "api_agent_code": "1",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/apiReferral/userCustomization",
+      "expected": {
+        "customerId": "1",
+        "apiAgentCode": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_spot_api_referral_user_customization",
+      "kwargs": {
+        "api_agent_code": "brokerId",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/userCustomization",
+      "expected": {
+        "apiAgentCode": "brokerId",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_spot_api_referral_customization",
+      "kwargs": {
+        "customer_id": "1",
+        "email": "test12345@126.com",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/apiReferral/customization",
+      "expected": {
+        "customerId": "1",
+        "email": "test12345@126.com",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_spot_api_referral_customization",
+      "kwargs": {
+        "customer_id": "1",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/customization",
+      "expected": {
+        "customerId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_spot_api_referral_new_user_status",
+      "kwargs": {
+        "api_agent_code": "brokerId",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/ifNewUser",
+      "expected": {
+        "apiAgentCode": "brokerId",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_spot_api_referral_kickback_records",
+      "kwargs": {
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "limit": 500,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/kickback/recentRecord",
+      "expected": {
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "limit": "500",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_spot_api_referral_rebate_records",
+      "kwargs": {
+        "customer_id": "1",
+        "start_time": 1700000000000,
+        "end_time": 1700086400000,
+        "limit": 100,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/rebate/recentRecord",
+      "expected": {
+        "customerId": "1",
+        "startTime": "1700000000000",
+        "endTime": "1700086400000",
+        "limit": "100",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_pm_api_referral_user_customization",
+      "kwargs": {
+        "customer_id": "1",
+        "broker_id": "1",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/papi/v1/apiReferral/userCustomization",
+      "expected": {
+        "customerId": "1",
+        "brokerId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_pm_api_referral_user_customization",
+      "kwargs": {
+        "broker_id": "1",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/papi/v1/apiReferral/userCustomization",
+      "expected": {
+        "brokerId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_futures_api_referral_user_customization",
+      "kwargs": {
+        "customer_id": "1",
+        "broker_id": "1",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/fapi/v1/apiReferral/userCustomization",
+      "expected": {
+        "customerId": "1",
+        "brokerId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_futures_api_referral_user_customization",
+      "kwargs": {
+        "broker_id": "1",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/userCustomization",
+      "expected": {
+        "brokerId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_futures_api_referral_customization",
+      "kwargs": {
+        "customer_id": "1",
+        "email": "test12345@126.com",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/fapi/v1/apiReferral/customization",
+      "expected": {
+        "customerId": "1",
+        "email": "test12345@126.com",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_futures_api_referral_customization",
+      "kwargs": {
+        "customer_id": "1",
+        "page": 1,
+        "limit": 100,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/customization",
+      "expected": {
+        "customerId": "1",
+        "page": "1",
+        "limit": "100",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_futures_api_referral_overview",
+      "kwargs": {
+        "kind_type": 1,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/overview",
+      "expected": {
+        "type": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_futures_api_referral_rebate_volume",
+      "kwargs": {
+        "kind_type": 1,
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "limit": 100,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/rebateVol",
+      "expected": {
+        "type": "1",
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "limit": "100",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_futures_api_referral_trader_summary",
+      "kwargs": {
+        "customer_id": "1",
+        "kind_type": 1,
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "limit": 100,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/traderSummary",
+      "expected": {
+        "customerId": "1",
+        "type": "1",
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "limit": "100",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_futures_api_referral_trader_number",
+      "kwargs": {
+        "kind_type": 1,
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "limit": 100,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/traderNum",
+      "expected": {
+        "type": "1",
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "limit": "100",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_futures_api_referral_trade_volume",
+      "kwargs": {
+        "kind_type": 1,
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "limit": 500,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/tradeVol",
+      "expected": {
+        "type": "1",
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "limit": "500",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_pm_api_referral_new_user_status",
+      "kwargs": {
+        "broker_id": "1",
+        "kind_type": 1,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/papi/v1/apiReferral/ifNewUser",
+      "expected": {
+        "brokerId": "1",
+        "type": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_futures_api_referral_new_user_status",
+      "kwargs": {
+        "broker_id": "1",
+        "kind_type": 1,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/ifNewUser",
+      "expected": {
+        "brokerId": "1",
+        "type": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "change_broker_sub_account_api_permission",
+      "kwargs": {
+        "sub_account_id": "1",
+        "sub_account_api_key": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "can_trade": true,
+        "margin_trade": true,
+        "futures_trade": true,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/permission",
+      "expected": {
+        "subAccountId": "1",
+        "subAccountApiKey": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "canTrade": "true",
+        "marginTrade": "true",
+        "futuresTrade": "true",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "create_broker_sub_account",
+      "kwargs": {
+        "tag": "bob123d",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccount",
+      "expected": {
+        "tag": "bob123d",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "delete_broker_sub_account",
+      "kwargs": {
+        "sub_account_id": "1",
+        "recv_window": 5000
+      },
+      "method": "DELETE",
+      "path": "/sapi/v1/broker/subAccount",
+      "expected": {
+        "subAccountId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_sub_accounts",
+      "kwargs": {
+        "sub_account_id": "1",
+        "page": 1,
+        "size": 500,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount",
+      "expected": {
+        "subAccountId": "1",
+        "page": "1",
+        "size": "500",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "create_broker_sub_account_api_key",
+      "kwargs": {
+        "sub_account_id": "1",
+        "public_key": "1",
+        "can_trade": true,
+        "margin_trade": true,
+        "futures_trade": true,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi",
+      "expected": {
+        "subAccountId": "1",
+        "publicKey": "1",
+        "canTrade": "true",
+        "marginTrade": "true",
+        "futuresTrade": "true",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "delete_broker_sub_account_api_key",
+      "kwargs": {
+        "sub_account_id": "1",
+        "sub_account_api_key": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "recv_window": 5000
+      },
+      "method": "DELETE",
+      "path": "/sapi/v1/broker/subAccountApi",
+      "expected": {
+        "subAccountId": "1",
+        "subAccountApiKey": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_sub_account_api_keys",
+      "kwargs": {
+        "sub_account_id": "1",
+        "sub_account_api_key": "vmP*************",
+        "page": 1,
+        "size": 500,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccountApi",
+      "expected": {
+        "subAccountId": "1",
+        "subAccountApiKey": "vmP*************",
+        "page": "1",
+        "size": "500",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "delete_broker_sub_account_api_ip_restriction",
+      "kwargs": {
+        "sub_account_id": "1",
+        "sub_account_api_key": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "ip_address": "54.128.193.28",
+        "recv_window": 5000
+      },
+      "method": "DELETE",
+      "path": "/sapi/v1/broker/subAccountApi/ipRestriction/ipList",
+      "expected": {
+        "subAccountId": "1",
+        "subAccountApiKey": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "ipAddress": "54.128.193.28",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "enable_broker_sub_account_futures",
+      "kwargs": {
+        "sub_account_id": "1",
+        "futures": "true",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccount/futures",
+      "expected": {
+        "subAccountId": "1",
+        "futures": "true",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_broker_sub_account_margin_interest_bnb_burn",
+      "kwargs": {
+        "sub_account_id": "1",
+        "interest_bnb_burn": true,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccount/bnbBurn/marginInterest",
+      "expected": {
+        "subAccountId": "1",
+        "interestBNBBurn": "true",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_broker_sub_account_spot_bnb_burn",
+      "kwargs": {
+        "sub_account_id": "1",
+        "spot_bnb_burn": true,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccount/bnbBurn/spot",
+      "expected": {
+        "subAccountId": "1",
+        "spotBNBBurn": "true",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_broker_sub_account_api_universal_transfer_permission",
+      "kwargs": {
+        "sub_account_id": "1",
+        "sub_account_api_key": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "can_universal_transfer": true,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/permission/universalTransfer",
+      "expected": {
+        "subAccountId": "1",
+        "subAccountApiKey": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "canUniversalTransfer": "true",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_sub_account_bnb_burn_status",
+      "kwargs": {
+        "sub_account_id": "1",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount/bnbBurn/status",
+      "expected": {
+        "subAccountId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_sub_account_api_ip_restriction",
+      "kwargs": {
+        "sub_account_id": "1",
+        "sub_account_api_key": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccountApi/ipRestriction",
+      "expected": {
+        "subAccountId": "1",
+        "subAccountApiKey": "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_account_info",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/info",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "update_broker_sub_account_api_ip_restriction",
+      "kwargs": {
+        "sub_account_id": "1",
+        "sub_account_api_key": "k5V49ldtn4tszj6W3hystegdfvmGbqDzjmkCtpTvC0G74WhK7yd4rfCTo4lShf",
+        "status": 1,
+        "ip_address": "24.156.99.202",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v2/broker/subAccountApi/ipRestriction",
+      "expected": {
+        "subAccountId": "1",
+        "subAccountApiKey": "k5V49ldtn4tszj6W3hystegdfvmGbqDzjmkCtpTvC0G74WhK7yd4rfCTo4lShf",
+        "status": "1",
+        "ipAddress": "24.156.99.202",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "create_broker_futures_account_transfer",
+      "kwargs": {
+        "sub_account_id": "1",
+        "asset": "USDT",
+        "amount": "1",
+        "kind_type": 1,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/futures/accountTransfer",
+      "expected": {
+        "subAccountId": "1",
+        "asset": "USDT",
+        "amount": "1",
+        "type": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_sub_account_deposit_history",
+      "kwargs": {
+        "sub_account_id": "1",
+        "coin": "USDT",
+        "status": 0,
+        "start_time": 1700000000000,
+        "end_time": 1700086400000,
+        "limit": 50,
+        "offset": 0,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount/depositHist",
+      "expected": {
+        "subAccountId": "1",
+        "coin": "USDT",
+        "status": "0",
+        "startTime": "1700000000000",
+        "endTime": "1700086400000",
+        "limit": "50",
+        "offset": "0",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_sub_account_deposit_history_v2",
+      "kwargs": {
+        "deposit_id": "1",
+        "sub_account_id": "1",
+        "limit": 50,
+        "offset": 0,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v2/broker/subAccount/depositHist",
+      "expected": {
+        "depositId": "1",
+        "subAccountId": "1",
+        "limit": "50",
+        "offset": "0",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_sub_account_futures_summary",
+      "kwargs": {
+        "sub_account_id": "1",
+        "futures_type": 1,
+        "page": 1,
+        "size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v3/broker/subAccount/futuresSummary",
+      "expected": {
+        "subAccountId": "1",
+        "futuresType": "1",
+        "page": "1",
+        "size": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_sub_account_margin_summary",
+      "kwargs": {
+        "sub_account_id": "1",
+        "page": 1,
+        "size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount/marginSummary",
+      "expected": {
+        "subAccountId": "1",
+        "page": "1",
+        "size": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_sub_account_spot_summary",
+      "kwargs": {
+        "sub_account_id": "1",
+        "page": 1,
+        "size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount/spotSummary",
+      "expected": {
+        "subAccountId": "1",
+        "page": "1",
+        "size": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_futures_transfer_history",
+      "kwargs": {
+        "sub_account_id": "1",
+        "futures_type": 1,
+        "client_tran_id": "1",
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "page": 1,
+        "limit": 50,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/transfer/futures",
+      "expected": {
+        "subAccountId": "1",
+        "futuresType": "1",
+        "clientTranId": "1",
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "page": "1",
+        "limit": "50",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "create_broker_futures_transfer",
+      "kwargs": {
+        "from_id": "1",
+        "to_id": "1",
+        "futures_type": 1,
+        "asset": "BTCUSDT",
+        "amount": "1",
+        "client_tran_id": "1",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/transfer/futures",
+      "expected": {
+        "fromId": "1",
+        "toId": "1",
+        "futuresType": "1",
+        "asset": "BTCUSDT",
+        "amount": "1",
+        "clientTranId": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_transfer_history",
+      "kwargs": {
+        "from_id": "1",
+        "to_id": "1",
+        "client_tran_id": "1",
+        "show_all_status": true,
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "page": 1,
+        "limit": 50,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/transfer",
+      "expected": {
+        "fromId": "1",
+        "toId": "1",
+        "clientTranId": "1",
+        "showAllStatus": "true",
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "page": "1",
+        "limit": "50",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "create_broker_transfer",
+      "kwargs": {
+        "from_id": "1",
+        "to_id": "1",
+        "client_tran_id": "1",
+        "asset": "BTCUSDT",
+        "amount": "1",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/transfer",
+      "expected": {
+        "fromId": "1",
+        "toId": "1",
+        "clientTranId": "1",
+        "asset": "BTCUSDT",
+        "amount": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_universal_transfer_history",
+      "kwargs": {
+        "from_id": "1",
+        "to_id": "1",
+        "client_tran_id": "1",
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "page": 1,
+        "limit": 50,
+        "show_all_status": true,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/universalTransfer",
+      "expected": {
+        "fromId": "1",
+        "toId": "1",
+        "clientTranId": "1",
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "page": "1",
+        "limit": "50",
+        "showAllStatus": "true",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "create_broker_universal_transfer",
+      "kwargs": {
+        "from_id": "1",
+        "to_id": "1",
+        "from_account_type": "SPOT",
+        "to_account_type": "SPOT",
+        "client_tran_id": "1",
+        "asset": "BTCUSDT",
+        "amount": "1",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/universalTransfer",
+      "expected": {
+        "fromId": "1",
+        "toId": "1",
+        "fromAccountType": "SPOT",
+        "toAccountType": "SPOT",
+        "clientTranId": "1",
+        "asset": "BTCUSDT",
+        "amount": "1",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_broker_coin_futures_commission_adjustment",
+      "kwargs": {
+        "sub_account_id": "1",
+        "pair": "BTCUSD",
+        "maker_adjustment": 100,
+        "taker_adjustment": 100,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
+      "expected": {
+        "subAccountId": "1",
+        "pair": "BTCUSD",
+        "makerAdjustment": "100",
+        "takerAdjustment": "100",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_coin_futures_commission_adjustment",
+      "kwargs": {
+        "sub_account_id": "1",
+        "pair": "BTCUSD",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
+      "expected": {
+        "subAccountId": "1",
+        "pair": "BTCUSD",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_broker_sub_account_commission",
+      "kwargs": {
+        "sub_account_id": "1",
+        "maker_commission": "0.001",
+        "taker_commission": "0.002",
+        "margin_maker_commission": "0.001",
+        "margin_taker_commission": "0.002",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/commission",
+      "expected": {
+        "subAccountId": "1",
+        "makerCommission": "0.001",
+        "takerCommission": "0.002",
+        "marginMakerCommission": "0.001",
+        "marginTakerCommission": "0.002",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "set_broker_futures_commission_adjustment",
+      "kwargs": {
+        "sub_account_id": "1",
+        "product_symbol": "BTC-USDT-SWAP",
+        "maker_adjustment": 100,
+        "taker_adjustment": 100,
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/commission/futures",
+      "expected": {
+        "subAccountId": "1",
+        "symbol": "BTCUSDT",
+        "makerAdjustment": "100",
+        "takerAdjustment": "100",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_futures_commission_adjustment",
+      "kwargs": {
+        "sub_account_id": "1",
+        "product_symbol": "BTC-USDT-SWAP",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccountApi/commission/futures",
+      "expected": {
+        "subAccountId": "1",
+        "symbol": "BTCUSDT",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_spot_rebate_records",
+      "kwargs": {
+        "sub_account_id": "1",
+        "start_time": 1700000000000,
+        "end_time": 1700086400000,
+        "page": 1,
+        "size": 500,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/rebate/recentRecord",
+      "expected": {
+        "subAccountId": "1",
+        "startTime": "1700000000000",
+        "endTime": "1700086400000",
+        "page": "1",
+        "size": "500",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_broker_futures_rebate_records",
+      "kwargs": {
+        "futures_type": 1,
+        "start_time": 1623319461670,
+        "end_time": 1641782889000,
+        "page": 1,
+        "size": 10,
+        "filter_result": false,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/broker/rebate/futures/recentRecord",
+      "expected": {
+        "futuresType": "1",
+        "startTime": "1623319461670",
+        "endTime": "1641782889000",
+        "page": "1",
+        "size": "10",
+        "filterResult": "false",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_hk_equity_exchange_info",
+      "kwargs": {
+        "symbol": "00700"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/market/exchangeInfo",
+      "expected": {
+        "symbol": "00700"
+      },
+      "signed": false,
+      "api_key": true
+    },
+    {
+      "name": "get_hk_equity_tokenized_assets",
+      "kwargs": {},
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/market/tokenized-assets",
+      "expected": {},
+      "signed": false,
+      "api_key": true
+    },
+    {
+      "name": "get_hk_equity_quote",
+      "kwargs": {
+        "symbol": "00700"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/market/quote",
+      "expected": {
+        "symbol": "00700"
+      },
+      "signed": false,
+      "api_key": true
+    },
+    {
+      "name": "get_hk_equity_fx_rates",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/fx/rate",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": "timed",
+      "api_key": false
+    },
+    {
+      "name": "get_hk_equity_depth",
+      "kwargs": {
+        "symbol": "00700"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/market/depth",
+      "expected": {
+        "symbol": "00700"
+      },
+      "signed": false,
+      "api_key": true
+    },
+    {
+      "name": "place_hk_equity_order",
+      "kwargs": {
+        "symbol": "00700",
+        "quote_asset": "USDC",
+        "side": "BUY",
+        "order_type": "LIMIT",
+        "price": "320.40",
+        "quantity": "100",
+        "time_in_force": "DAY",
+        "trading_session": "HK_CTS",
+        "wallet_type": "CARD",
+        "tokenize": false,
+        "client_order_id": "def_385fd4eb34c543f",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/order/place",
+      "expected": {
+        "symbol": "00700",
+        "quoteAsset": "USDC",
+        "side": "BUY",
+        "orderType": "LIMIT",
+        "price": "320.40",
+        "quantity": "100",
+        "timeInForce": "DAY",
+        "tradingSession": "HK_CTS",
+        "walletType": "CARD",
+        "tokenize": "false",
+        "clientOrderId": "def_385fd4eb34c543f",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "preview_hk_equity_order",
+      "kwargs": {
+        "symbol": "00700",
+        "quote_asset": "USDC",
+        "side": "BUY",
+        "order_type": "LIMIT",
+        "price": "320.40",
+        "quantity": "100",
+        "time_in_force": "DAY",
+        "trading_session": "HK_CTS",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/preview",
+      "expected": {
+        "symbol": "00700",
+        "quoteAsset": "USDC",
+        "side": "BUY",
+        "orderType": "LIMIT",
+        "price": "320.40",
+        "quantity": "100",
+        "timeInForce": "DAY",
+        "tradingSession": "HK_CTS",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_hk_equity_max_buy_quantity",
+      "kwargs": {
+        "symbol": "00700",
+        "quote_asset": "USDC",
+        "order_type": "LIMIT",
+        "price": "320.40",
+        "balance": "0",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/max-quantity",
+      "expected": {
+        "symbol": "00700",
+        "quoteAsset": "USDC",
+        "orderType": "LIMIT",
+        "price": "320.40",
+        "balance": "0",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "cancel_hk_equity_order",
+      "kwargs": {
+        "order_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/order/cancel",
+      "expected": {
+        "orderId": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "cancel_all_hk_equity_orders",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/order/cancel-all",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_open_hk_equity_orders",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/open-orders",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_hk_equity_order_history",
+      "kwargs": {
+        "symbol": "00700",
+        "order_type": "LIMIT",
+        "side": "BUY",
+        "order_status": "FILLED,CANCELED",
+        "start_time": 1789000000000,
+        "end_time": 1790000000000,
+        "current": 1,
+        "size": 20,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/history",
+      "expected": {
+        "symbol": "00700",
+        "orderType": "LIMIT",
+        "side": "BUY",
+        "orderStatus": "FILLED,CANCELED",
+        "startTime": "1789000000000",
+        "endTime": "1790000000000",
+        "current": "1",
+        "size": "20",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_hk_equity_order_detail",
+      "kwargs": {
+        "order_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+        "client_order_id": "sapi_385fd4eb34c543f",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/detail",
+      "expected": {
+        "orderId": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+        "clientOrderId": "sapi_385fd4eb34c543f",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_hk_equity_trade_history",
+      "kwargs": {
+        "symbol": "00700",
+        "side": "BUY",
+        "order_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+        "start_time": 1789000000000,
+        "end_time": 1790000000000,
+        "current": 1,
+        "size": 20,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/trade/history",
+      "expected": {
+        "symbol": "00700",
+        "side": "BUY",
+        "orderId": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+        "startTime": "1789000000000",
+        "endTime": "1790000000000",
+        "current": "1",
+        "size": "20",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "mint_hk_equity_token",
+      "kwargs": {
+        "underlying_asset": "03968",
+        "underlying_asset_amount": "100",
+        "client_order_id": "mint_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/tokenized/mint",
+      "expected": {
+        "underlyingAsset": "03968",
+        "underlyingAssetAmount": "100",
+        "clientOrderId": "mint_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "redeem_hk_equity_token",
+      "kwargs": {
+        "tokenized_asset": "03968B",
+        "tokenized_asset_amount": "100",
+        "client_order_id": "rdm_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/tokenized/redeem",
+      "expected": {
+        "tokenizedAsset": "03968B",
+        "tokenizedAssetAmount": "100",
+        "clientOrderId": "rdm_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_hk_equity_convert_status",
+      "kwargs": {
+        "client_order_id": "mint_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "convert_type": "MINT",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/tokenized/convert-status",
+      "expected": {
+        "clientOrderId": "mint_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "convertType": "MINT",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_hk_equity_convert_history",
+      "kwargs": {
+        "start_time": 1789000000000,
+        "end_time": 1790000000000,
+        "from_id": 7382910000000000000,
+        "limit": 20,
+        "symbol": "03968",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/tokenized/history",
+      "expected": {
+        "startTime": "1789000000000",
+        "endTime": "1790000000000",
+        "fromId": "7382910000000000000",
+        "limit": "20",
+        "symbol": "03968",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "sign_hk_equity_disclaimer",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/account/disclaimer",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "create_or_renew_hk_equity_listen_key",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/listenKey",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": "timed",
+      "api_key": false
+    },
+    {
+      "name": "create_hk_equity_market_stream_token",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/wss-token",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": "timed",
+      "api_key": false
+    },
+    {
+      "name": "get_equity_option_expirations",
+      "kwargs": {
+        "underlying_symbol": "NVDA"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/market/expirations",
+      "expected": {
+        "underlyingSymbol": "NVDA"
+      },
+      "signed": false,
+      "api_key": true
+    },
+    {
+      "name": "get_equity_option_contracts",
+      "kwargs": {
+        "underlying_symbol": "NVDA",
+        "expiration_date": "2026-09-30",
+        "root_symbol": "NVDA"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/market/contracts",
+      "expected": {
+        "underlyingSymbol": "NVDA",
+        "expirationDate": "2026-09-30",
+        "rootSymbol": "NVDA"
+      },
+      "signed": false,
+      "api_key": true
+    },
+    {
+      "name": "get_equity_option_exchange_info",
+      "kwargs": {
+        "symbol": "NVDA260930C00100000"
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/market/exchangeInfo",
+      "expected": {
+        "symbol": "NVDA260930C00100000"
+      },
+      "signed": false,
+      "api_key": true
+    },
+    {
+      "name": "place_equity_option_order",
+      "kwargs": {
+        "symbol": "NVDA260930C00100000",
+        "quote_asset": "USDC",
+        "side": "BUY",
+        "position_intent": "BUY_TO_OPEN",
+        "quantity": "1",
+        "price": "1.5",
+        "time_in_force": "DAY",
+        "wallet_type": "CARD",
+        "client_order_id": "web_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/order/place",
+      "expected": {
+        "symbol": "NVDA260930C00100000",
+        "quoteAsset": "USDC",
+        "side": "BUY",
+        "positionIntent": "BUY_TO_OPEN",
+        "quantity": "1",
+        "price": "1.5",
+        "timeInForce": "DAY",
+        "walletType": "CARD",
+        "clientOrderId": "web_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "cancel_equity_option_order",
+      "kwargs": {
+        "order_id": "c3c58f49-7b0d-4b9e-a2db-1a2f9a3b8c71",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/order/cancel",
+      "expected": {
+        "orderId": "c3c58f49-7b0d-4b9e-a2db-1a2f9a3b8c71",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "cancel_all_equity_option_orders",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/order/cancel-all",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "exercise_equity_option",
+      "kwargs": {
+        "symbol": "NVDA260930C00100000",
+        "quantity": "1",
+        "quote_asset": "USDC",
+        "client_order_id": "web_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/exercise/submit",
+      "expected": {
+        "symbol": "NVDA260930C00100000",
+        "quantity": "1",
+        "quoteAsset": "USDC",
+        "clientOrderId": "web_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_open_equity_option_orders",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/order/open-orders",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_equity_option_order_history",
+      "kwargs": {
+        "underlying_symbol": "NVDA",
+        "side": "BUY",
+        "order_status": "FILLED,CANCELED",
+        "start_time": 1790100000000,
+        "end_time": 1790200000000,
+        "current": 1,
+        "size": 20,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/order/history",
+      "expected": {
+        "underlyingSymbol": "NVDA",
+        "side": "BUY",
+        "orderStatus": "FILLED,CANCELED",
+        "startTime": "1790100000000",
+        "endTime": "1790200000000",
+        "current": "1",
+        "size": "20",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_equity_option_order_detail",
+      "kwargs": {
+        "order_id": "c3c58f49-7b0d-4b9e-a2db-1a2f9a3b8c71",
+        "client_order_id": "web_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/order/detail",
+      "expected": {
+        "orderId": "c3c58f49-7b0d-4b9e-a2db-1a2f9a3b8c71",
+        "clientOrderId": "web_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_equity_option_trade_history",
+      "kwargs": {
+        "underlying_symbol": "NVDA",
+        "side": "BUY",
+        "order_id": "c3c58f49-7b0d-4b9e-a2db-1a2f9a3b8c71",
+        "start_time": 1790100000000,
+        "end_time": 1790200000000,
+        "current": 1,
+        "size": 20,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/trade/history",
+      "expected": {
+        "underlyingSymbol": "NVDA",
+        "side": "BUY",
+        "orderId": "c3c58f49-7b0d-4b9e-a2db-1a2f9a3b8c71",
+        "startTime": "1790100000000",
+        "endTime": "1790200000000",
+        "current": "1",
+        "size": "20",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_equity_option_positions",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/position",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_exercisable_equity_options",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/exercise/exercisable",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_equity_option_exercise_detail",
+      "kwargs": {
+        "tran_id": 1234567890,
+        "client_order_id": "web_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/exercise/detail",
+      "expected": {
+        "tranId": "1234567890",
+        "clientOrderId": "web_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_equity_option_exercise_history",
+      "kwargs": {
+        "status": "SUCCESS,FAILED",
+        "start_time": 1790600000000,
+        "end_time": 1790800000000,
+        "current": 1,
+        "size": 20,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/exercise/history",
+      "expected": {
+        "status": "SUCCESS,FAILED",
+        "startTime": "1790600000000",
+        "endTime": "1790800000000",
+        "current": "1",
+        "size": "20",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_equity_option_settlement_events",
+      "kwargs": {
+        "underlying_symbol": "NVDA",
+        "symbol": "NVDA260930C00100000",
+        "event_type": "EXERCISE,ASSIGNMENT",
+        "start_time": 1790700000000,
+        "end_time": 1790900000000,
+        "last_id": 10086,
+        "size": 20,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/event/history",
+      "expected": {
+        "underlyingSymbol": "NVDA",
+        "symbol": "NVDA260930C00100000",
+        "eventType": "EXERCISE,ASSIGNMENT",
+        "startTime": "1790700000000",
+        "endTime": "1790900000000",
+        "lastId": "10086",
+        "size": "20",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_equity_option_settlement_event_detail",
+      "kwargs": {
+        "event_id": "a7f3c2e1-4b5d-4e8f-9c0a-1b2c3d4e5f60",
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/event/detail",
+      "expected": {
+        "eventId": "a7f3c2e1-4b5d-4e8f-9c0a-1b2c3d4e5f60",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "create_or_renew_equity_option_listen_key",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/listenKey",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": "timed",
+      "api_key": false
+    },
+    {
+      "name": "create_vip_caas_fee_group",
+      "kwargs": {
+        "group_name": "Premium Tier",
+        "maker_markup": "0.002",
+        "taker_markup": "0.003",
+        "recv_window": 5000
+      },
+      "method": "POST",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups",
+      "expected": {
+        "groupName": "Premium Tier",
+        "makerMarkup": "0.002",
+        "takerMarkup": "0.003",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_caas_fee_groups",
+      "kwargs": {
+        "page_index": 1,
+        "page_size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups",
+      "expected": {
+        "pageIndex": "1",
+        "pageSize": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "delete_vip_caas_fee_group",
+      "kwargs": {
+        "group_code": "FG001",
+        "recv_window": 5000
+      },
+      "method": "DELETE",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups",
+      "expected": {
+        "groupCode": "FG001",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "update_vip_caas_fee_group_commission",
+      "kwargs": {
+        "group_code": "FG001",
+        "recv_window": 5000,
+        "maker_markup": "0.003",
+        "taker_markup": "0.004"
+      },
+      "method": "PUT",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups/commission",
+      "expected": {
+        "groupCode": "FG001",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false,
+      "body": {
+        "makerMarkup": 0.003,
+        "takerMarkup": 0.004
+      }
+    },
+    {
+      "name": "assign_vip_caas_fee_group_members",
+      "kwargs": {
+        "group_code": "FG001",
+        "recv_window": 5000,
+        "sub_user_ids": [
+          2000001,
+          2000002,
+          2000003
+        ]
+      },
+      "method": "POST",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups/members",
+      "expected": {
+        "groupCode": "FG001",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false,
+      "body": {
+        "subUserIds": [
+          2000001,
+          2000002,
+          2000003
+        ]
+      }
+    },
+    {
+      "name": "unassign_vip_caas_fee_group_members",
+      "kwargs": {
+        "group_code": "FG001",
+        "recv_window": 5000,
+        "sub_user_ids": [
+          2000001,
+          2000002
+        ]
+      },
+      "method": "DELETE",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups/members",
+      "expected": {
+        "groupCode": "FG001",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false,
+      "body": {
+        "subUserIds": [
+          2000001,
+          2000002
+        ]
+      }
+    },
+    {
+      "name": "get_vip_caas_fee_group_members",
+      "kwargs": {
+        "group_code": "FG001",
+        "page_index": 1,
+        "page_size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups/members",
+      "expected": {
+        "groupCode": "FG001",
+        "pageIndex": "1",
+        "pageSize": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_caas_member_fee_group",
+      "kwargs": {
+        "sub_user_id": 2000001,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/member-fee-group",
+      "expected": {
+        "subUserId": "2000001",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_caas_markup_trade_aggregations",
+      "kwargs": {
+        "group_code": "FG001",
+        "sub_user_id": 2000001,
+        "start_time": 1654560000000,
+        "end_time": 1654646400000,
+        "page_index": 1,
+        "page_size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/markup-trade-aggregations",
+      "expected": {
+        "groupCode": "FG001",
+        "subUserId": "2000001",
+        "startTime": "1654560000000",
+        "endTime": "1654646400000",
+        "pageIndex": "1",
+        "pageSize": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_vip_caas_markup_trade_details",
+      "kwargs": {
+        "sub_user_id": 2000001,
+        "group_code": "FG001",
+        "product_symbol": "BTC-USDT-SPOT",
+        "start_time": 1654560000000,
+        "end_time": 1654646400000,
+        "page_index": 1,
+        "page_size": 10,
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/markup-trade-details",
+      "expected": {
+        "subUserId": "2000001",
+        "groupCode": "FG001",
+        "symbol": "BTCUSDT",
+        "startTime": "1654560000000",
+        "endTime": "1654646400000",
+        "pageIndex": "1",
+        "pageSize": "10",
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_link_plus_overview",
+      "kwargs": {
+        "recv_window": 5000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/link-plus/overview",
+      "expected": {
+        "recvWindow": "5000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_link_plus_liquidity_program_overview",
+      "kwargs": {
+        "recv_window": 5000,
+        "group_id": [
+          1
+        ]
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/subgroups/overview",
+      "expected": {
+        "recvWindow": "5000",
+        "groupId": "1"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_link_plus_liquidity_program_performance",
+      "kwargs": {
+        "recv_window": 5000,
+        "group_id": [
+          1001
+        ],
+        "date": 1716940800000
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/subgroups/performance",
+      "expected": {
+        "recvWindow": "5000",
+        "groupId": "1001",
+        "date": "1716940800000"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_link_plus_liquidity_program_weekly_result",
+      "kwargs": {
+        "recv_window": 5000,
+        "group_id": [
+          1
+        ],
+        "date": 1770736694138
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/subgroups/weekly-result",
+      "expected": {
+        "recvWindow": "5000",
+        "groupId": "1",
+        "date": "1770736694138"
+      },
+      "signed": true,
+      "api_key": false
+    },
+    {
+      "name": "get_link_plus_sub_groups",
+      "kwargs": {
+        "recv_window": 5000,
+        "group_id": [
+          1
+        ]
+      },
+      "method": "GET",
+      "path": "/sapi/v1/vip/link-plus/subgroups/detail",
+      "expected": {
+        "recvWindow": "5000",
+        "groupId": "1"
+      },
+      "signed": true,
+      "api_key": false
+    }
+  ],
+  "invalid": [
+    {
+      "name": "get_closed_loan_groups",
+      "kwargs": {
+        "size": 101
+      }
+    },
+    {
+      "name": "get_loan_group_borrow_repay_records",
+      "kwargs": {
+        "kind_type": "TRANSFER"
+      }
+    },
+    {
+      "name": "get_loan_group_interest_history",
+      "kwargs": {
+        "start_time": 0,
+        "end_time": 8640000001
+      }
+    },
+    {
+      "name": "get_loan_group_interest_rebate_records",
+      "kwargs": {
+        "kind_type": 3
+      }
+    },
+    {
+      "name": "repay_loan_group",
+      "kwargs": {
+        "group_id": 1,
+        "asset_name": "USDT",
+        "amount": "1",
+        "repay_from": "FUTURES"
+      }
+    },
+    {
+      "name": "place_block_match_order",
+      "kwargs": {
+        "symbol": "BTC/USDT",
+        "side": "HOLD",
+        "price": "100",
+        "amount": "1"
+      }
+    },
+    {
+      "name": "get_open_block_match_orders",
+      "kwargs": {
+        "page": 1,
+        "rows": 2001
+      }
+    },
+    {
+      "name": "get_discount_buy_products",
+      "kwargs": {
+        "page_size": 9,
+        "page_index": 1
+      }
+    },
+    {
+      "name": "get_discount_buy_products",
+      "kwargs": {
+        "page_size": 101,
+        "page_index": 1
+      }
+    },
+    {
+      "name": "get_discount_buy_positions",
+      "kwargs": {
+        "status": "OPEN",
+        "page_size": 10,
+        "page_index": 1
+      }
+    },
+    {
+      "name": "enroll_fpsl",
+      "kwargs": {}
+    },
+    {
+      "name": "get_fpsl_symbol_history",
+      "kwargs": {
+        "asset_code": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "name": "get_fpsl_symbol_history",
+      "kwargs": {
+        "asset_code": "EQ_AAPL",
+        "size": 101
+      }
+    },
+    {
+      "name": "add_vip_futures_ip_whitelists",
+      "kwargs": {
+        "endpoint": "SPOT-MM",
+        "ip_addresses": [
+          "192.168.1.1"
+        ]
+      }
+    },
+    {
+      "name": "get_vip_futures_ip_rate_limits",
+      "kwargs": {
+        "product_type": "XM"
+      }
+    },
+    {
+      "name": "get_vip_futures_ip_rate_limits_page",
+      "kwargs": {
+        "product_type": "UM",
+        "page_index": 0,
+        "page_size": 10
+      }
+    },
+    {
+      "name": "get_vip_futures_order_rate_limits_page",
+      "kwargs": {
+        "product_type": "UM",
+        "page_index": 1,
+        "page_size": 101
+      }
+    },
+    {
+      "name": "get_futures_api_referral_overview",
+      "kwargs": {
+        "kind_type": 3
+      }
+    },
+    {
+      "name": "get_spot_api_referral_customization",
+      "kwargs": {
+        "customer_id": "1",
+        "email": "test12345@126.com"
+      }
+    },
+    {
+      "name": "get_spot_api_referral_rebate_records",
+      "kwargs": {
+        "start_time": 1700000000000,
+        "end_time": 1700604800001,
+        "limit": 100
+      }
+    },
+    {
+      "name": "get_spot_api_referral_rebate_records",
+      "kwargs": {
+        "start_time": 1700000000000,
+        "end_time": 1700000001000,
+        "limit": 501
+      }
+    },
+    {
+      "name": "create_broker_sub_account",
+      "kwargs": {
+        "tag": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    {
+      "name": "enable_broker_sub_account_futures",
+      "kwargs": {
+        "sub_account_id": "1",
+        "futures": "false"
+      }
+    },
+    {
+      "name": "create_broker_futures_account_transfer",
+      "kwargs": {
+        "sub_account_id": "1",
+        "asset": "USDT",
+        "amount": "1",
+        "kind_type": 5
+      }
+    },
+    {
+      "name": "get_broker_sub_account_deposit_history",
+      "kwargs": {
+        "start_time": 1700000000000,
+        "end_time": 1700604800000
+      }
+    },
+    {
+      "name": "get_broker_sub_account_margin_summary",
+      "kwargs": {}
+    },
+    {
+      "name": "get_broker_transfer_history",
+      "kwargs": {}
+    },
+    {
+      "name": "set_broker_coin_futures_commission_adjustment",
+      "kwargs": {
+        "sub_account_id": "1",
+        "pair": "BTCUSD",
+        "maker_adjustment": 101,
+        "taker_adjustment": 100
+      }
+    },
+    {
+      "name": "set_broker_sub_account_commission",
+      "kwargs": {
+        "sub_account_id": "1",
+        "maker_commission": "0.0009",
+        "taker_commission": "0.002"
+      }
+    },
+    {
+      "name": "set_broker_futures_commission_adjustment",
+      "kwargs": {
+        "sub_account_id": "1",
+        "product_symbol": "BTC-USDT-SWAP",
+        "maker_adjustment": 100,
+        "taker_adjustment": 401
+      }
+    },
+    {
+      "name": "place_hk_equity_order",
+      "kwargs": {
+        "symbol": "00700",
+        "side": "BUY",
+        "order_type": "LIMIT",
+        "quantity": "100"
+      }
+    },
+    {
+      "name": "place_hk_equity_order",
+      "kwargs": {
+        "symbol": "00700",
+        "side": "BUY",
+        "order_type": "STOP_LOSS_LIMIT",
+        "quantity": "100",
+        "price": "319.80",
+        "stop_price": "320.00"
+      }
+    },
+    {
+      "name": "get_hk_equity_convert_status",
+      "kwargs": {
+        "convert_type": "MINT",
+        "client_order_id": "mint_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a",
+        "tran_id": 1230000000001
+      }
+    },
+    {
+      "name": "mint_hk_equity_token",
+      "kwargs": {
+        "underlying_asset": "03968",
+        "underlying_asset_amount": "1.5"
+      }
+    },
+    {
+      "name": "get_equity_option_contracts",
+      "kwargs": {
+        "underlying_symbol": "NVDA",
+        "expiration_date": "2026/09/30"
+      }
+    },
+    {
+      "name": "place_equity_option_order",
+      "kwargs": {
+        "symbol": "NVDA260930C00100000",
+        "side": "BUY",
+        "position_intent": "SELL_TO_OPEN",
+        "quantity": "1",
+        "price": "1.5"
+      }
+    },
+    {
+      "name": "place_equity_option_order",
+      "kwargs": {
+        "symbol": "NVDA260930C00100000",
+        "side": "BUY",
+        "quantity": "1",
+        "price": "1.5",
+        "quote_asset": "USDT"
+      }
+    },
+    {
+      "name": "get_equity_option_exercise_detail",
+      "kwargs": {}
+    },
+    {
+      "name": "assign_vip_caas_fee_group_members",
+      "kwargs": {
+        "group_code": "FG001",
+        "sub_user_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    {
+      "name": "get_vip_caas_fee_groups",
+      "kwargs": {
+        "page_index": 1,
+        "page_size": 101
+      }
+    },
+    {
+      "name": "get_link_plus_sub_groups",
+      "kwargs": {
+        "group_id": [
+          1001,
+          1002,
+          1003,
+          1004,
+          1005,
+          1006,
+          1007,
+          1008,
+          1009,
+          1010,
+          1011,
+          1012,
+          1013,
+          1014,
+          1015,
+          1016,
+          1017,
+          1018,
+          1019,
+          1020,
+          1021,
+          1022,
+          1023,
+          1024,
+          1025,
+          1026,
+          1027,
+          1028,
+          1029,
+          1030,
+          1031,
+          1032,
+          1033,
+          1034,
+          1035,
+          1036,
+          1037,
+          1038,
+          1039,
+          1040,
+          1041,
+          1042,
+          1043,
+          1044,
+          1045,
+          1046,
+          1047,
+          1048,
+          1049,
+          1050,
+          1051
+        ]
+      }
+    }
+  ]
+}

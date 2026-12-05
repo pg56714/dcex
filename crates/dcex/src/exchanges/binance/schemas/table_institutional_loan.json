@@ -1,0 +1,678 @@
+[
+  {
+    "name": "edit_loan_group_member",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/margin/loan-group/edit-member",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupId",
+      "subEmail",
+      "enableSpot",
+      "enableMargin"
+    ],
+    "fields": [
+      {
+        "key": "groupId",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "subEmail",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "enableSpot",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "enableMargin",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "enable_margin": {
+          "type": "boolean",
+          "description": "For edit loan group member, a true or false switch that adds the sub-account's margin wallet to the risk unit; it is not a margin amount."
+        },
+        "enableMargin": {
+          "type": "boolean",
+          "description": "For edit loan group member, a true or false switch that adds the sub-account's margin wallet to the risk unit; it is not a margin amount."
+        }
+      }
+    }
+  },
+  {
+    "name": "close_loan_group",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Delete",
+    "path": "/sapi/v1/margin/loan-group",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupId"
+    ],
+    "fields": [
+      {
+        "key": "groupId",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_loan_group",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-group",
+    "public": false,
+    "api_key": false,
+    "allowed": [],
+    "fields": []
+  },
+  {
+    "name": "get_closed_loan_groups",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-groups/closed",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "current",
+      "size"
+    ],
+    "fields": [
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of closed loan groups records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_active_loan_groups",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-groups/activated",
+    "public": false,
+    "api_key": false,
+    "allowed": [],
+    "fields": []
+  },
+  {
+    "name": "get_loan_group_ltv_details",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-group/ltv-details",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupId"
+    ],
+    "fields": [
+      {
+        "key": "groupId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "borrow_loan_group",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/margin/loan-group/borrow",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupId",
+      "assetName",
+      "amount"
+    ],
+    "fields": [
+      {
+        "key": "groupId",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "assetName",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "amount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_loan_group_borrow_repay_records",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-group/borrow-repay",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupId",
+      "type",
+      "asset",
+      "startTime",
+      "endTime",
+      "current",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "groupId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "type",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "BORROW",
+          "REPAY"
+        ]
+      },
+      {
+        "key": "asset",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of loan group borrow repay records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_loan_group_interest_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-group/interest-history",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupId",
+      "asset",
+      "startTime",
+      "endTime",
+      "current",
+      "size"
+    ],
+    "fields": [
+      {
+        "key": "groupId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "asset",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of loan group interest history records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "repay_loan_group",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/margin/loan-group/repay",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupId",
+      "assetName",
+      "amount",
+      "repayFrom"
+    ],
+    "fields": [
+      {
+        "key": "groupId",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "assetName",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "amount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "repayFrom",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "MARGIN",
+          "SPOT"
+        ]
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_loan_group_interest_rebate_balance",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-group/interest-rebate-balance",
+    "public": false,
+    "api_key": false,
+    "allowed": [],
+    "fields": []
+  },
+  {
+    "name": "get_loan_group_interest_rebate_records",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-group/interest-rebate-balance/records",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "type",
+      "startTime",
+      "endTime",
+      "current",
+      "size"
+    ],
+    "fields": [
+      {
+        "key": "type",
+        "kind": "i",
+        "required": false,
+        "choices": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of loan group interest rebate records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_loan_group_max_borrowable",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-group/max-borrowable",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupId",
+      "assetName",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "groupId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "assetName",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_loan_group_force_liquidation_records",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-group/force-liquidation",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupId",
+      "startTime",
+      "endTime",
+      "current",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "groupId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of loan group force liquidation records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_loan_group_liquidation_transfer_records",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/margin/loan-group/liquidation-transfer-record",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "startTime",
+      "endTime",
+      "current",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of loan group liquidation transfer records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "transfer_out_loan_group",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/margin/loan-group/transfer-out",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subEmail",
+      "asset",
+      "amount",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subEmail",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "asset",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "amount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  }
+]

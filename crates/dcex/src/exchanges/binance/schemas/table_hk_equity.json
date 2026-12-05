@@ -1,0 +1,998 @@
+[
+  {
+    "name": "get_hk_equity_exchange_info",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/market/exchangeInfo",
+    "public": true,
+    "api_key": true,
+    "symbols": "native",
+    "allowed": [
+      "symbol"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_hk_equity_tokenized_assets",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/market/tokenized-assets",
+    "public": true,
+    "api_key": true,
+    "allowed": [],
+    "fields": []
+  },
+  {
+    "name": "get_hk_equity_quote",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/market/quote",
+    "public": true,
+    "api_key": true,
+    "symbols": "native",
+    "allowed": [
+      "symbol"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_hk_equity_fx_rates",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/fx/rate",
+    "public": false,
+    "api_key": false,
+    "auth": "timed",
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_hk_equity_depth",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/market/depth",
+    "public": true,
+    "api_key": true,
+    "symbols": "native",
+    "allowed": [
+      "symbol"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "place_hk_equity_order",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity-hk/order/place",
+    "public": false,
+    "api_key": false,
+    "symbols": "native",
+    "allowed": [
+      "symbol",
+      "quoteAsset",
+      "side",
+      "orderType",
+      "price",
+      "stopPrice",
+      "quantity",
+      "timeInForce",
+      "tradingSession",
+      "walletType",
+      "tokenize",
+      "clientOrderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "quoteAsset",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "side",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      {
+        "key": "orderType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "LIMIT",
+          "STOP_LOSS_LIMIT",
+          "TAKE_PROFIT_LIMIT",
+          "MARKET"
+        ]
+      },
+      {
+        "key": "price",
+        "kind": "d",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "stopPrice",
+        "kind": "d",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "quantity",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "timeInForce",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "DAY",
+          "GTC"
+        ]
+      },
+      {
+        "key": "tradingSession",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "HK_AUC_CTS",
+          "HK_CTS"
+        ]
+      },
+      {
+        "key": "walletType",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "CARD",
+          "MAIN"
+        ]
+      },
+      {
+        "key": "tokenize",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "clientOrderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "price": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "stop_price": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "stopPrice": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "preview_hk_equity_order",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/order/preview",
+    "public": false,
+    "api_key": false,
+    "symbols": "native",
+    "allowed": [
+      "symbol",
+      "quoteAsset",
+      "side",
+      "orderType",
+      "price",
+      "stopPrice",
+      "quantity",
+      "timeInForce",
+      "tradingSession",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "quoteAsset",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "side",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      {
+        "key": "orderType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "LIMIT",
+          "STOP_LOSS_LIMIT",
+          "TAKE_PROFIT_LIMIT",
+          "MARKET"
+        ]
+      },
+      {
+        "key": "price",
+        "kind": "d",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "stopPrice",
+        "kind": "d",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "quantity",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "timeInForce",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "DAY",
+          "GTC"
+        ]
+      },
+      {
+        "key": "tradingSession",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "HK_AUC_CTS",
+          "HK_CTS"
+        ]
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "price": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "stop_price": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "stopPrice": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_hk_equity_max_buy_quantity",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/order/max-quantity",
+    "public": false,
+    "api_key": false,
+    "symbols": "native",
+    "allowed": [
+      "symbol",
+      "quoteAsset",
+      "orderType",
+      "price",
+      "balance",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "quoteAsset",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "orderType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "LIMIT",
+          "STOP_LOSS_LIMIT",
+          "TAKE_PROFIT_LIMIT"
+        ]
+      },
+      {
+        "key": "price",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "balance",
+        "kind": "n",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "price": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "balance": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "cancel_hk_equity_order",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity-hk/order/cancel",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "orderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "orderId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "cancel_all_hk_equity_orders",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity-hk/order/cancel-all",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_open_hk_equity_orders",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/order/open-orders",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_hk_equity_order_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/order/history",
+    "public": false,
+    "api_key": false,
+    "symbols": "native",
+    "allowed": [
+      "symbol",
+      "orderType",
+      "side",
+      "orderStatus",
+      "startTime",
+      "endTime",
+      "current",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "orderType",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "LIMIT",
+          "STOP_LOSS_LIMIT",
+          "TAKE_PROFIT_LIMIT",
+          "MARKET"
+        ]
+      },
+      {
+        "key": "side",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      {
+        "key": "orderStatus",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of hk equity order history records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_hk_equity_order_detail",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/order/detail",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "orderId",
+      "clientOrderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "orderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "clientOrderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_hk_equity_trade_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/trade/history",
+    "public": false,
+    "api_key": false,
+    "symbols": "native",
+    "allowed": [
+      "symbol",
+      "side",
+      "orderId",
+      "startTime",
+      "endTime",
+      "current",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "side",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      {
+        "key": "orderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of hk equity trade history records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "mint_hk_equity_token",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity-hk/tokenized/mint",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "underlyingAsset",
+      "underlyingAssetAmount",
+      "clientOrderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "underlyingAsset",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "underlyingAssetAmount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "clientOrderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "underlying_asset_amount": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "underlyingAssetAmount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "redeem_hk_equity_token",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity-hk/tokenized/redeem",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "tokenizedAsset",
+      "tokenizedAssetAmount",
+      "clientOrderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "tokenizedAsset",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "tokenizedAssetAmount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "clientOrderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "tokenized_asset_amount": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "tokenizedAssetAmount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_hk_equity_convert_status",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/tokenized/convert-status",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "clientOrderId",
+      "tranId",
+      "convertType",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "clientOrderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "tranId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "convertType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "MINT",
+          "REDEEM"
+        ]
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_hk_equity_convert_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity-hk/tokenized/history",
+    "public": false,
+    "api_key": false,
+    "symbols": "native",
+    "allowed": [
+      "startTime",
+      "endTime",
+      "fromId",
+      "limit",
+      "symbol",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "fromId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "sign_hk_equity_disclaimer",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity-hk/account/disclaimer",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "create_or_renew_hk_equity_listen_key",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity-hk/listenKey",
+    "public": false,
+    "api_key": false,
+    "auth": "timed",
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "create_hk_equity_market_stream_token",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity-hk/wss-token",
+    "public": false,
+    "api_key": false,
+    "auth": "timed",
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  }
+]

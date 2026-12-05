@@ -1,0 +1,810 @@
+[
+  {
+    "name": "get_equity_option_expirations",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/market/expirations",
+    "public": true,
+    "api_key": true,
+    "allowed": [
+      "underlyingSymbol"
+    ],
+    "fields": [
+      {
+        "key": "underlyingSymbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_equity_option_contracts",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/market/contracts",
+    "public": true,
+    "api_key": true,
+    "allowed": [
+      "underlyingSymbol",
+      "expirationDate",
+      "rootSymbol"
+    ],
+    "fields": [
+      {
+        "key": "underlyingSymbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "expirationDate",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "rootSymbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "expiration_date": {
+          "type": "string",
+          "description": "get_equity_option_contracts/expiration_date: names the contract expiration as a YYYY-MM-DD calendar date, never an amount."
+        },
+        "expirationDate": {
+          "type": "string",
+          "description": "get_equity_option_contracts/expirationDate: names the contract expiration as a YYYY-MM-DD calendar date, never an amount."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_equity_option_exchange_info",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/market/exchangeInfo",
+    "public": true,
+    "api_key": true,
+    "symbols": "native",
+    "allowed": [
+      "symbol"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "place_equity_option_order",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity/option/order/place",
+    "public": false,
+    "api_key": false,
+    "symbols": "native",
+    "allowed": [
+      "symbol",
+      "quoteAsset",
+      "side",
+      "positionIntent",
+      "quantity",
+      "price",
+      "timeInForce",
+      "walletType",
+      "clientOrderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "quoteAsset",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "USDC"
+        ]
+      },
+      {
+        "key": "side",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      {
+        "key": "positionIntent",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "BUY_TO_OPEN",
+          "SELL_TO_CLOSE",
+          "SELL_TO_OPEN",
+          "BUY_TO_CLOSE"
+        ]
+      },
+      {
+        "key": "quantity",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "price",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "timeInForce",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "DAY"
+        ]
+      },
+      {
+        "key": "walletType",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "CARD",
+          "MAIN"
+        ]
+      },
+      {
+        "key": "clientOrderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "price": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "cancel_equity_option_order",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity/option/order/cancel",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "orderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "orderId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "cancel_all_equity_option_orders",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity/option/order/cancel-all",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "exercise_equity_option",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity/option/exercise/submit",
+    "public": false,
+    "api_key": false,
+    "symbols": "native",
+    "allowed": [
+      "symbol",
+      "quantity",
+      "quoteAsset",
+      "clientOrderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "quantity",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "quoteAsset",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "USDC"
+        ]
+      },
+      {
+        "key": "clientOrderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_open_equity_option_orders",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/order/open-orders",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_equity_option_order_history",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/order/history",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "underlyingSymbol",
+      "side",
+      "orderStatus",
+      "startTime",
+      "endTime",
+      "current",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "underlyingSymbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "side",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      {
+        "key": "orderStatus",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of equity option order history records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_equity_option_order_detail",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/order/detail",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "orderId",
+      "clientOrderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "orderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "clientOrderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_equity_option_trade_history",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/trade/history",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "underlyingSymbol",
+      "side",
+      "orderId",
+      "startTime",
+      "endTime",
+      "current",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "underlyingSymbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "side",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      {
+        "key": "orderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of equity option trade history records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_equity_option_positions",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/position",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_exercisable_equity_options",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/exercise/exercisable",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_equity_option_exercise_detail",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/exercise/detail",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "tranId",
+      "clientOrderId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "tranId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "clientOrderId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_equity_option_exercise_history",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/exercise/history",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "status",
+      "startTime",
+      "endTime",
+      "current",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "status",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "current",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of equity option exercise history records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_equity_option_settlement_events",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/event/history",
+    "public": false,
+    "api_key": false,
+    "symbols": "native",
+    "allowed": [
+      "underlyingSymbol",
+      "symbol",
+      "eventType",
+      "startTime",
+      "endTime",
+      "lastId",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "underlyingSymbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "eventType",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "lastId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of equity option settlement events records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_equity_option_settlement_event_detail",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/option/event/detail",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "eventId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "eventId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "create_or_renew_equity_option_listen_key",
+    "market": "BinanceMarket::Equity",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity/option/listenKey",
+    "public": false,
+    "api_key": false,
+    "auth": "timed",
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  }
+]

@@ -20,10 +20,14 @@ impl RequestSigner for BinanceSigner {
         let literal_brackets = request.path == "/sapi/v1/w3w/wallet/prediction/trade/batch-cancel";
         let params = match &mut request.body {
             RequestBody::Empty => &mut request.query,
+            // These routes sign the query string only and send their JSON body unsigned.
             RequestBody::Json(_)
                 if matches!(
                     request.path.as_str(),
-                    "/sapi/v1/fiat/deposit" | "/sapi/v2/fiat/withdraw"
+                    "/sapi/v1/fiat/deposit"
+                        | "/sapi/v2/fiat/withdraw"
+                        | "/sapi/v1/vip/caas/commission/fee-groups/commission"
+                        | "/sapi/v1/vip/caas/commission/fee-groups/members"
                 ) =>
             {
                 &mut request.query

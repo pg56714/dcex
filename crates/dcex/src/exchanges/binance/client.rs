@@ -386,6 +386,29 @@ impl BinanceClient {
         self.inner.execute(request, false).await
     }
 
+    /// Signs `query` and sends `body` as a JSON object the signature does not cover, for the
+    /// routes whose docs sign the query string only (the signer's JSON allowlist). `body_pairs`
+    /// are the body fields as given, checked with the query against the official fields.
+    pub(super) async fn json_body_request(
+        &self,
+        method: HttpMethod,
+        market: BinanceMarket,
+        path: &str,
+        query: Vec<(String, String)>,
+        body_pairs: Vec<(String, String)>,
+        body: Value,
+    ) -> Result<ValidatedResponse> {
+        let mut checked = query.clone();
+        checked.extend(body_pairs);
+        ensure_request_rules(method, path, checked)?;
+        self.sync_server_time(market).await?;
+        let mut request = self
+            .build_request(method, market, path, Vec::new())
+            .json(body);
+        request.query = query;
+        self.inner.execute(request, true).await
+    }
+
     pub(super) async fn timed_api_key_request(
         &self,
         method: HttpMethod,

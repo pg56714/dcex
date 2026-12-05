@@ -1,0 +1,294 @@
+[
+  {
+    "name": "get_portfolio_account_basic_info",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v2/portfolio-account/trading-team/portfolio-basic-info",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "portfolioAccountId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "portfolioAccountId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_portfolio_account_nav_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v2/portfolio-account/trading-team/portfolio-nav-info",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "portfolioAccountId",
+      "beginNavDay",
+      "endNavDay",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "portfolioAccountId",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "beginNavDay",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endNavDay",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_portfolio_account_investor_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v2/portfolio-account/trading-team/investor-portfolio-his-info",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "portfolioAccountId",
+      "investorId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "portfolioAccountId",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "investorId",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_portfolio_account_redemption_calendar",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v2/capital-connect/trading-team/redemption/calendar",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "set_portfolio_account_api_sharing",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v2/portfolio-account/trading-team/change-api-sharing-switch",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "portfolioAccountId",
+      "enabled",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "portfolioAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "enabled",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_portfolio_account_api_sharing_status",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v2/portfolio-account/trading-team/api-sharing-status",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "portfolioAccountId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "portfolioAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_portfolio_account_investor_nav_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/portfolio-account/investor/portfolio-nav-info",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "portfolioId",
+      "beginNavDay",
+      "endNavDay",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "portfolioId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "beginNavDay",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endNavDay",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_portfolio_account_investor_records",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/portfolio-account/investor/portfolio-history-info",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "portfolioId",
+      "beginDay",
+      "endDay",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "portfolioId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "beginDay",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endDay",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_portfolio_account_investor_asset_value",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/portfolio-account/investor/portfolio-realtime-asset-value",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "portfolioId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "portfolioId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,1896 @@
+[
+  {
+    "name": "change_broker_sub_account_api_permission",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccountApi/permission",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "subAccountApiKey",
+      "canTrade",
+      "marginTrade",
+      "futuresTrade",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "subAccountApiKey",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "canTrade",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "marginTrade",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "futuresTrade",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "margin_trade": {
+          "type": "boolean",
+          "description": "For change broker sub account api permission, a true or false API key permission for margin trading; it is not a margin amount."
+        },
+        "marginTrade": {
+          "type": "boolean",
+          "description": "For change broker sub account api permission, a true or false API key permission for margin trading; it is not a margin amount."
+        }
+      }
+    }
+  },
+  {
+    "name": "create_broker_sub_account",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccount",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "tag",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "tag",
+        "kind": "s",
+        "required": false,
+        "choices": [],
+        "max_len": 31
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "delete_broker_sub_account",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Delete",
+    "path": "/sapi/v1/broker/subAccount",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_broker_sub_accounts",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/subAccount",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "page",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 500
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of broker sub accounts records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "create_broker_sub_account_api_key",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccountApi",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "publicKey",
+      "canTrade",
+      "marginTrade",
+      "futuresTrade",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "publicKey",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "canTrade",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "marginTrade",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "futuresTrade",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "margin_trade": {
+          "type": "boolean",
+          "description": "For create broker sub account api key, a true or false API key permission for margin trading; it is not a margin amount."
+        },
+        "marginTrade": {
+          "type": "boolean",
+          "description": "For create broker sub account api key, a true or false API key permission for margin trading; it is not a margin amount."
+        }
+      }
+    }
+  },
+  {
+    "name": "delete_broker_sub_account_api_key",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Delete",
+    "path": "/sapi/v1/broker/subAccountApi",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "subAccountApiKey",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "subAccountApiKey",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_broker_sub_account_api_keys",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/subAccountApi",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "subAccountApiKey",
+      "page",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "subAccountApiKey",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 500
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of broker sub account api keys records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "delete_broker_sub_account_api_ip_restriction",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Delete",
+    "path": "/sapi/v1/broker/subAccountApi/ipRestriction/ipList",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "subAccountApiKey",
+      "ipAddress",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "subAccountApiKey",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "ipAddress",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "enable_broker_sub_account_futures",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccount/futures",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "futures",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "futures",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "true"
+        ]
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "set_broker_sub_account_margin_interest_bnb_burn",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccount/bnbBurn/marginInterest",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "interestBNBBurn",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "interestBNBBurn",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "set_broker_sub_account_spot_bnb_burn",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccount/bnbBurn/spot",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "spotBNBBurn",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "spotBNBBurn",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "set_broker_sub_account_api_universal_transfer_permission",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccountApi/permission/universalTransfer",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "subAccountApiKey",
+      "canUniversalTransfer",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "subAccountApiKey",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "canUniversalTransfer",
+        "kind": "b",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_broker_sub_account_bnb_burn_status",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/subAccount/bnbBurn/status",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_broker_sub_account_api_ip_restriction",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/subAccountApi/ipRestriction",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "subAccountApiKey",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "subAccountApiKey",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_broker_account_info",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/info",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "update_broker_sub_account_api_ip_restriction",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v2/broker/subAccountApi/ipRestriction",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "subAccountApiKey",
+      "status",
+      "ipAddress",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "subAccountApiKey",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "status",
+        "kind": "i",
+        "required": true,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "ipAddress",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "create_broker_futures_account_transfer",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/futures/accountTransfer",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "asset",
+      "amount",
+      "type",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "asset",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "amount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "type",
+        "kind": "i",
+        "required": true,
+        "choices": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_broker_sub_account_deposit_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/subAccount/depositHist",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "coin",
+      "status",
+      "startTime",
+      "endTime",
+      "limit",
+      "offset",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "coin",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "status",
+        "kind": "i",
+        "required": false,
+        "choices": [
+          "0",
+          "6",
+          "1"
+        ]
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 500
+      },
+      {
+        "key": "offset",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "skips an integer number of broker sub account deposit history records before returning the next page."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_broker_sub_account_deposit_history_v2",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v2/broker/subAccount/depositHist",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "depositId",
+      "subAccountId",
+      "limit",
+      "offset",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "depositId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 500
+      },
+      {
+        "key": "offset",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "skips an integer number of broker sub account deposit history v2 records before returning the next page."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_broker_sub_account_futures_summary",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v3/broker/subAccount/futuresSummary",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "futuresType",
+      "page",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "futuresType",
+        "kind": "i",
+        "required": true,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 20
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of broker sub account futures summary records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_broker_sub_account_margin_summary",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/subAccount/marginSummary",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "page",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 20
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of broker sub account margin summary records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_broker_sub_account_spot_summary",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/subAccount/spotSummary",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "page",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 20
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of broker sub account spot summary records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_broker_futures_transfer_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/transfer/futures",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "futuresType",
+      "clientTranId",
+      "startTime",
+      "endTime",
+      "page",
+      "limit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "futuresType",
+        "kind": "i",
+        "required": true,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "clientTranId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 500
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "create_broker_futures_transfer",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/transfer/futures",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "fromId",
+      "toId",
+      "futuresType",
+      "asset",
+      "amount",
+      "clientTranId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "fromId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "toId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "futuresType",
+        "kind": "i",
+        "required": true,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "asset",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "amount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "clientTranId",
+        "kind": "s",
+        "required": false,
+        "choices": [],
+        "max_len": 32
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_broker_transfer_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/transfer",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "fromId",
+      "toId",
+      "clientTranId",
+      "showAllStatus",
+      "startTime",
+      "endTime",
+      "page",
+      "limit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "fromId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "toId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "clientTranId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "showAllStatus",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 500
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "create_broker_transfer",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/transfer",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "fromId",
+      "toId",
+      "clientTranId",
+      "asset",
+      "amount",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "fromId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "toId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "clientTranId",
+        "kind": "s",
+        "required": false,
+        "choices": [],
+        "max_len": 32
+      },
+      {
+        "key": "asset",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "amount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_broker_universal_transfer_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/universalTransfer",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "fromId",
+      "toId",
+      "clientTranId",
+      "startTime",
+      "endTime",
+      "page",
+      "limit",
+      "showAllStatus",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "fromId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "toId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "clientTranId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 500
+      },
+      {
+        "key": "showAllStatus",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "create_broker_universal_transfer",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/universalTransfer",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "fromId",
+      "toId",
+      "fromAccountType",
+      "toAccountType",
+      "clientTranId",
+      "asset",
+      "amount",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "fromId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "toId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "fromAccountType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "SPOT",
+          "USDT_FUTURE",
+          "COIN_FUTURE"
+        ]
+      },
+      {
+        "key": "toAccountType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "SPOT",
+          "USDT_FUTURE",
+          "COIN_FUTURE"
+        ]
+      },
+      {
+        "key": "clientTranId",
+        "kind": "s",
+        "required": false,
+        "choices": [],
+        "max_len": 32
+      },
+      {
+        "key": "asset",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "amount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "set_broker_coin_futures_commission_adjustment",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "pair",
+      "makerAdjustment",
+      "takerAdjustment",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "pair",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "makerAdjustment",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "takerAdjustment",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 0,
+        "max": 500
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_broker_coin_futures_commission_adjustment",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "pair",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "pair",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "set_broker_sub_account_commission",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccountApi/commission",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "makerCommission",
+      "takerCommission",
+      "marginMakerCommission",
+      "marginTakerCommission",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "makerCommission",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "takerCommission",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "marginMakerCommission",
+        "kind": "d",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "marginTakerCommission",
+        "kind": "d",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "maker_commission": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "makerCommission": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "taker_commission": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "takerCommission": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "margin_maker_commission": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "marginMakerCommission": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "margin_taker_commission": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "marginTakerCommission": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "set_broker_futures_commission_adjustment",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Futures",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/broker/subAccountApi/commission/futures",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "product_symbol",
+      "symbol",
+      "makerAdjustment",
+      "takerAdjustment",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "makerAdjustment",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 0,
+        "max": 200
+      },
+      {
+        "key": "takerAdjustment",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 0,
+        "max": 400
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_broker_futures_commission_adjustment",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Futures",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/subAccountApi/commission/futures",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "product_symbol",
+      "symbol",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_broker_spot_rebate_records",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/rebate/recentRecord",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subAccountId",
+      "startTime",
+      "endTime",
+      "page",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subAccountId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 500
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of broker spot rebate records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_broker_futures_rebate_records",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/broker/rebate/futures/recentRecord",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "futuresType",
+      "startTime",
+      "endTime",
+      "page",
+      "size",
+      "filterResult",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "futuresType",
+        "kind": "i",
+        "required": true,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 100
+      },
+      {
+        "key": "filterResult",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of broker futures rebate records per response page; this integer counts records."
+        }
+      }
+    }
+  }
+]

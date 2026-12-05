@@ -371,4 +371,229 @@ mod schema_methods {
             set_options_mmp_config(underlying => "underlying", window_time => "windowTimeInMilliseconds", frozen_time => "frozenTimeInMilliseconds", qty_limit => "qtyLimit", delta_limit => "deltaLimit"),
         ];
     }
+
+    // Institutional Loan: https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    ]; private [
+    edit_loan_group_member(group_id => "groupId", sub_email => "subEmail", enable_spot => "enableSpot", enable_margin => "enableMargin"),
+    close_loan_group(group_id => "groupId"),
+    get_loan_group(),
+    get_closed_loan_groups(),
+    get_active_loan_groups(),
+    get_loan_group_ltv_details(),
+    borrow_loan_group(group_id => "groupId", asset_name => "assetName", amount => "amount"),
+    get_loan_group_borrow_repay_records(kind_type => "type"),
+    get_loan_group_interest_history(),
+    repay_loan_group(group_id => "groupId", asset_name => "assetName", amount => "amount"),
+    get_loan_group_interest_rebate_balance(),
+    get_loan_group_interest_rebate_records(),
+    get_loan_group_max_borrowable(asset_name => "assetName"),
+    get_loan_group_force_liquidation_records(),
+    get_loan_group_liquidation_transfer_records(),
+    transfer_out_loan_group(asset => "asset", amount => "amount"),
+    ]; }
+
+    // Spot Block Matching: https://developers.binance.com/en/docs/catalog/vip-and-institutional-spot-block-matching/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    ]; private [
+    cancel_block_match_order(order_id => "orderId"),
+    extend_block_match_order(order_id => "orderId"),
+    place_block_match_order(symbol => "symbol", side => "side", price => "price", amount => "amount"),
+    take_block_match_order(settlement_key => "settlementKey"),
+    get_open_block_match_orders(page => "page", rows => "rows"),
+    get_block_match_order_history(start_time => "startTime", end_time => "endTime", page => "page", rows => "rows"),
+    get_block_match_symbols(),
+    ]; }
+
+    // Discount Buy: https://developers.binance.com/en/docs/catalog/investment-and-services-discount-buy/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    get_discount_buy_products(page_size => "pageSize", page_index => "pageIndex"),
+    ]; private [
+    get_discount_buy_accounts(),
+    get_discount_buy_positions(page_size => "pageSize", page_index => "pageIndex"),
+    subscribe_discount_buy_products(project_id => "projectId", order_id => "orderId", deposit_amount => "depositAmount"),
+    ]; }
+
+    // Portfolio Account: https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    ]; private [
+    get_portfolio_account_basic_info(),
+    get_portfolio_account_nav_history(portfolio_account_id => "portfolioAccountId"),
+    get_portfolio_account_investor_history(portfolio_account_id => "portfolioAccountId", investor_id => "investorId"),
+    get_portfolio_account_redemption_calendar(),
+    set_portfolio_account_api_sharing(portfolio_account_id => "portfolioAccountId", enabled => "enabled"),
+    get_portfolio_account_api_sharing_status(portfolio_account_id => "portfolioAccountId"),
+    get_portfolio_account_investor_nav_history(portfolio_id => "portfolioId"),
+    get_portfolio_account_investor_records(portfolio_id => "portfolioId"),
+    get_portfolio_account_investor_asset_value(portfolio_id => "portfolioId"),
+    ]; }
+
+    // Fully Paid Securities Lending: https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    ]; private [
+    get_fpsl_disclaimer(),
+    enroll_fpsl(),
+    get_fpsl_status(),
+    close_fpsl(),
+    reopen_fpsl(),
+    get_fpsl_overview(),
+    get_fpsl_on_loan(start_date => "startDate", end_date => "endDate"),
+    get_fpsl_symbol_history(asset_code => "assetCode"),
+    ]; }
+
+    // VIP Service: https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    ]; private [
+    add_vip_futures_ip_whitelists(endpoint => "endpoint", ip_addresses => "ipAddresses"),
+    get_vip_futures_ip_whitelists(),
+    remove_vip_futures_ip_whitelists(endpoint => "endpoint", ip_addresses => "ipAddresses"),
+    get_compliance_notice_detail(kind_type => "type"),
+    get_vip_futures_ip_rate_limits(product_type => "productType"),
+    get_vip_futures_ip_rate_limits_page(product_type => "productType", page_index => "pageIndex", page_size => "pageSize"),
+    get_vip_futures_order_rate_limits(product_type => "productType"),
+    get_vip_futures_order_rate_limits_page(product_type => "productType", page_index => "pageIndex", page_size => "pageSize"),
+    get_vip_liquidity_program_overview(),
+    get_vip_liquidity_program_performance(),
+    get_vip_liquidity_program_weekly_result(),
+    get_vip_symbol_commission_fee(product_symbol => "product_symbol"),
+    ]; }
+
+    // OMS Toolkit: https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    ]; private [
+    set_spot_api_referral_user_customization(customer_id => "customerId", api_agent_code => "apiAgentCode"),
+    get_spot_api_referral_user_customization(api_agent_code => "apiAgentCode"),
+    set_spot_api_referral_customization(customer_id => "customerId", email => "email"),
+    get_spot_api_referral_customization(),
+    get_spot_api_referral_new_user_status(api_agent_code => "apiAgentCode"),
+    get_spot_api_referral_kickback_records(),
+    get_spot_api_referral_rebate_records(start_time => "startTime", end_time => "endTime", limit => "limit"),
+    set_pm_api_referral_user_customization(customer_id => "customerId", broker_id => "brokerId"),
+    get_pm_api_referral_user_customization(broker_id => "brokerId"),
+    set_futures_api_referral_user_customization(customer_id => "customerId", broker_id => "brokerId"),
+    get_futures_api_referral_user_customization(broker_id => "brokerId"),
+    set_futures_api_referral_customization(customer_id => "customerId", email => "email"),
+    get_futures_api_referral_customization(),
+    get_futures_api_referral_overview(),
+    get_futures_api_referral_rebate_volume(),
+    get_futures_api_referral_trader_summary(),
+    get_futures_api_referral_trader_number(),
+    get_futures_api_referral_trade_volume(),
+    get_pm_api_referral_new_user_status(broker_id => "brokerId"),
+    get_futures_api_referral_new_user_status(broker_id => "brokerId"),
+    ]; }
+
+    // CAAS: https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    ]; private [
+    change_broker_sub_account_api_permission(sub_account_id => "subAccountId", sub_account_api_key => "subAccountApiKey", can_trade => "canTrade", margin_trade => "marginTrade", futures_trade => "futuresTrade"),
+    create_broker_sub_account(),
+    delete_broker_sub_account(sub_account_id => "subAccountId"),
+    get_broker_sub_accounts(),
+    create_broker_sub_account_api_key(sub_account_id => "subAccountId", can_trade => "canTrade"),
+    delete_broker_sub_account_api_key(sub_account_id => "subAccountId", sub_account_api_key => "subAccountApiKey"),
+    get_broker_sub_account_api_keys(sub_account_id => "subAccountId"),
+    delete_broker_sub_account_api_ip_restriction(sub_account_id => "subAccountId", sub_account_api_key => "subAccountApiKey"),
+    enable_broker_sub_account_futures(sub_account_id => "subAccountId", futures => "futures"),
+    set_broker_sub_account_margin_interest_bnb_burn(sub_account_id => "subAccountId", interest_bnb_burn => "interestBNBBurn"),
+    set_broker_sub_account_spot_bnb_burn(sub_account_id => "subAccountId", spot_bnb_burn => "spotBNBBurn"),
+    set_broker_sub_account_api_universal_transfer_permission(sub_account_id => "subAccountId", sub_account_api_key => "subAccountApiKey", can_universal_transfer => "canUniversalTransfer"),
+    get_broker_sub_account_bnb_burn_status(sub_account_id => "subAccountId"),
+    get_broker_sub_account_api_ip_restriction(sub_account_id => "subAccountId", sub_account_api_key => "subAccountApiKey"),
+    get_broker_account_info(),
+    update_broker_sub_account_api_ip_restriction(sub_account_id => "subAccountId", sub_account_api_key => "subAccountApiKey", status => "status"),
+    create_broker_futures_account_transfer(sub_account_id => "subAccountId", asset => "asset", amount => "amount", kind_type => "type"),
+    get_broker_sub_account_deposit_history(),
+    get_broker_sub_account_deposit_history_v2(deposit_id => "depositId", sub_account_id => "subAccountId"),
+    get_broker_sub_account_futures_summary(futures_type => "futuresType"),
+    get_broker_sub_account_margin_summary(),
+    get_broker_sub_account_spot_summary(),
+    get_broker_futures_transfer_history(sub_account_id => "subAccountId", futures_type => "futuresType"),
+    create_broker_futures_transfer(futures_type => "futuresType", asset => "asset", amount => "amount"),
+    get_broker_transfer_history(),
+    create_broker_transfer(asset => "asset", amount => "amount"),
+    get_broker_universal_transfer_history(),
+    create_broker_universal_transfer(from_account_type => "fromAccountType", to_account_type => "toAccountType", asset => "asset", amount => "amount"),
+    set_broker_coin_futures_commission_adjustment(sub_account_id => "subAccountId", pair => "pair", maker_adjustment => "makerAdjustment", taker_adjustment => "takerAdjustment"),
+    get_broker_coin_futures_commission_adjustment(sub_account_id => "subAccountId", pair => "pair"),
+    set_broker_sub_account_commission(sub_account_id => "subAccountId", maker_commission => "makerCommission", taker_commission => "takerCommission"),
+    set_broker_futures_commission_adjustment(sub_account_id => "subAccountId", product_symbol => "product_symbol", maker_adjustment => "makerAdjustment", taker_adjustment => "takerAdjustment"),
+    get_broker_futures_commission_adjustment(sub_account_id => "subAccountId", product_symbol => "product_symbol"),
+    get_broker_spot_rebate_records(),
+    get_broker_futures_rebate_records(futures_type => "futuresType", start_time => "startTime", end_time => "endTime"),
+    ]; }
+
+    // HK Stocks Trading: https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    get_hk_equity_exchange_info(),
+    get_hk_equity_tokenized_assets(),
+    get_hk_equity_quote(symbol => "symbol"),
+    get_hk_equity_depth(symbol => "symbol"),
+    ]; private [
+    get_hk_equity_fx_rates(),
+    place_hk_equity_order(symbol => "symbol", side => "side", order_type => "orderType", quantity => "quantity"),
+    preview_hk_equity_order(symbol => "symbol", side => "side", order_type => "orderType", quantity => "quantity"),
+    get_hk_equity_max_buy_quantity(symbol => "symbol", order_type => "orderType", price => "price", balance => "balance"),
+    cancel_hk_equity_order(order_id => "orderId"),
+    cancel_all_hk_equity_orders(),
+    get_open_hk_equity_orders(),
+    get_hk_equity_order_history(start_time => "startTime", end_time => "endTime"),
+    get_hk_equity_order_detail(),
+    get_hk_equity_trade_history(start_time => "startTime", end_time => "endTime"),
+    mint_hk_equity_token(underlying_asset => "underlyingAsset", underlying_asset_amount => "underlyingAssetAmount"),
+    redeem_hk_equity_token(tokenized_asset => "tokenizedAsset", tokenized_asset_amount => "tokenizedAssetAmount"),
+    get_hk_equity_convert_status(convert_type => "convertType"),
+    get_hk_equity_convert_history(),
+    sign_hk_equity_disclaimer(),
+    create_or_renew_hk_equity_listen_key(),
+    create_hk_equity_market_stream_token(),
+    ]; }
+
+    // Stock Option Trading: https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    get_equity_option_expirations(underlying_symbol => "underlyingSymbol"),
+    get_equity_option_contracts(underlying_symbol => "underlyingSymbol", expiration_date => "expirationDate"),
+    get_equity_option_exchange_info(symbol => "symbol"),
+    ]; private [
+    place_equity_option_order(symbol => "symbol", side => "side", quantity => "quantity", price => "price"),
+    cancel_equity_option_order(order_id => "orderId"),
+    cancel_all_equity_option_orders(),
+    exercise_equity_option(symbol => "symbol", quantity => "quantity"),
+    get_open_equity_option_orders(),
+    get_equity_option_order_history(start_time => "startTime", end_time => "endTime"),
+    get_equity_option_order_detail(),
+    get_equity_option_trade_history(start_time => "startTime", end_time => "endTime"),
+    get_equity_option_positions(),
+    get_exercisable_equity_options(),
+    get_equity_option_exercise_detail(),
+    get_equity_option_exercise_history(),
+    get_equity_option_settlement_events(),
+    get_equity_option_settlement_event_detail(event_id => "eventId"),
+    create_or_renew_equity_option_listen_key(),
+    ]; }
+
+    // VIP CAAS: https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    ]; private [
+    create_vip_caas_fee_group(group_name => "groupName", maker_markup => "makerMarkup", taker_markup => "takerMarkup"),
+    get_vip_caas_fee_groups(page_index => "pageIndex", page_size => "pageSize"),
+    delete_vip_caas_fee_group(group_code => "groupCode"),
+    update_vip_caas_fee_group_commission(group_code => "groupCode", maker_markup => "makerMarkup", taker_markup => "takerMarkup"),
+    assign_vip_caas_fee_group_members(group_code => "groupCode", sub_user_ids => "subUserIds"),
+    unassign_vip_caas_fee_group_members(group_code => "groupCode", sub_user_ids => "subUserIds"),
+    get_vip_caas_fee_group_members(group_code => "groupCode", page_index => "pageIndex", page_size => "pageSize"),
+    get_vip_caas_member_fee_group(sub_user_id => "subUserId"),
+    get_vip_caas_markup_trade_aggregations(start_time => "startTime", end_time => "endTime", page_index => "pageIndex", page_size => "pageSize"),
+    get_vip_caas_markup_trade_details(start_time => "startTime", end_time => "endTime", page_index => "pageIndex", page_size => "pageSize"),
+    ]; }
+
+    // Link Plus: https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/1.0.0/schema.yaml
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; BinanceClient; public [
+    ]; private [
+    get_link_plus_overview(),
+    get_link_plus_liquidity_program_overview(),
+    get_link_plus_liquidity_program_performance(),
+    get_link_plus_liquidity_program_weekly_result(),
+    get_link_plus_sub_groups(),
+    ]; }
 }

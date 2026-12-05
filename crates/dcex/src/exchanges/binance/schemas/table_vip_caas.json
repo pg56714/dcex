@@ -1,0 +1,529 @@
+[
+  {
+    "name": "create_vip_caas_fee_group",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/vip/caas/commission/fee-groups",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupName",
+      "makerMarkup",
+      "takerMarkup",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "groupName",
+        "kind": "s",
+        "required": true,
+        "choices": [],
+        "max_len": 32
+      },
+      {
+        "key": "makerMarkup",
+        "kind": "n",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "takerMarkup",
+        "kind": "n",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "maker_markup": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "makerMarkup": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "taker_markup": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "takerMarkup": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_vip_caas_fee_groups",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/caas/commission/fee-groups",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "pageIndex",
+      "pageSize",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "pageIndex",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1
+      },
+      {
+        "key": "pageSize",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1,
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of vip caas fee groups records per response page; this integer counts records."
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "limits the number of vip caas fee groups records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "delete_vip_caas_fee_group",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Delete",
+    "path": "/sapi/v1/vip/caas/commission/fee-groups",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupCode",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "groupCode",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "update_vip_caas_fee_group_commission",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Put",
+    "path": "/sapi/v1/vip/caas/commission/fee-groups/commission",
+    "public": false,
+    "api_key": false,
+    "body": "json",
+    "allowed": [
+      "groupCode",
+      "recvWindow",
+      "makerMarkup",
+      "takerMarkup"
+    ],
+    "fields": [
+      {
+        "key": "groupCode",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "makerMarkup",
+        "kind": "n",
+        "required": true,
+        "choices": [],
+        "location": "body"
+      },
+      {
+        "key": "takerMarkup",
+        "kind": "n",
+        "required": true,
+        "choices": [],
+        "location": "body"
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "maker_markup": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "makerMarkup": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "taker_markup": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "takerMarkup": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "assign_vip_caas_fee_group_members",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/vip/caas/commission/fee-groups/members",
+    "public": false,
+    "api_key": false,
+    "body": "json",
+    "allowed": [
+      "groupCode",
+      "recvWindow",
+      "subUserIds"
+    ],
+    "fields": [
+      {
+        "key": "groupCode",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "subUserIds",
+        "kind": "z",
+        "required": true,
+        "choices": [],
+        "location": "body",
+        "max_items": 10
+      }
+    ]
+  },
+  {
+    "name": "unassign_vip_caas_fee_group_members",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Delete",
+    "path": "/sapi/v1/vip/caas/commission/fee-groups/members",
+    "public": false,
+    "api_key": false,
+    "body": "json",
+    "allowed": [
+      "groupCode",
+      "recvWindow",
+      "subUserIds"
+    ],
+    "fields": [
+      {
+        "key": "groupCode",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "subUserIds",
+        "kind": "z",
+        "required": true,
+        "choices": [],
+        "location": "body",
+        "max_items": 10
+      }
+    ]
+  },
+  {
+    "name": "get_vip_caas_fee_group_members",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/caas/commission/fee-groups/members",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupCode",
+      "pageIndex",
+      "pageSize",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "groupCode",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "pageIndex",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1
+      },
+      {
+        "key": "pageSize",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1,
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of vip caas fee group members records per response page; this integer counts records."
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "limits the number of vip caas fee group members records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_vip_caas_member_fee_group",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/caas/commission/member-fee-group",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subUserId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subUserId",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_vip_caas_markup_trade_aggregations",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/caas/commission/markup-trade-aggregations",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "groupCode",
+      "subUserId",
+      "startTime",
+      "endTime",
+      "pageIndex",
+      "pageSize",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "groupCode",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "subUserId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "pageIndex",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1
+      },
+      {
+        "key": "pageSize",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1,
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of vip caas markup trade aggregations records per response page; this integer counts records."
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "limits the number of vip caas markup trade aggregations records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_vip_caas_markup_trade_details",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/caas/commission/markup-trade-details",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "subUserId",
+      "groupCode",
+      "product_symbol",
+      "symbol",
+      "startTime",
+      "endTime",
+      "pageIndex",
+      "pageSize",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "subUserId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "groupCode",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "pageIndex",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1
+      },
+      {
+        "key": "pageSize",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1,
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of vip caas markup trade details records per response page; this integer counts records."
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "limits the number of vip caas markup trade details records per response page; this integer counts records."
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,426 @@
+[
+  {
+    "name": "add_vip_futures_ip_whitelists",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "endpoint",
+      "ipAddresses"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endpoint",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "FAPI-MM",
+          "FSTREAM-MM"
+        ]
+      },
+      {
+        "key": "ipAddresses",
+        "kind": "q",
+        "required": true,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_vip_futures_ip_whitelists",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "endpoint"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endpoint",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "FAPI-MM",
+          "FSTREAM-MM"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "remove_vip_futures_ip_whitelists",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Delete",
+    "path": "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "endpoint",
+      "ipAddresses"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endpoint",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "FAPI-MM",
+          "FSTREAM-MM"
+        ]
+      },
+      {
+        "key": "ipAddresses",
+        "kind": "q",
+        "required": true,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_compliance_notice_detail",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/compliance/notice/detail",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "type",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "type",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_vip_futures_ip_rate_limits",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/ips",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "productType"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "productType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "CM",
+          "UM"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "get_vip_futures_ip_rate_limits_page",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/ips/pages",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "productType",
+      "pageIndex",
+      "pageSize"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "productType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "CM",
+          "UM"
+        ]
+      },
+      {
+        "key": "pageIndex",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1
+      },
+      {
+        "key": "pageSize",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1,
+        "max": 100
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of vip futures ip rate limits page records per response page; this integer counts records."
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "limits the number of vip futures ip rate limits page records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_vip_futures_order_rate_limits",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/orders",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "productType"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "productType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "CM",
+          "UM"
+        ]
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_vip_futures_order_rate_limits_page",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/orders/pages",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "productType",
+      "pageIndex",
+      "pageSize"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "productType",
+        "kind": "s",
+        "required": true,
+        "choices": [
+          "CM",
+          "UM"
+        ]
+      },
+      {
+        "key": "pageIndex",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1
+      },
+      {
+        "key": "pageSize",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 1,
+        "max": 100
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of vip futures order rate limits page records per response page; this integer counts records."
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "limits the number of vip futures order rate limits page records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_vip_liquidity_program_overview",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/liquidity-programs/overview",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_vip_liquidity_program_performance",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/liquidity-programs/performance",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "dt"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "dt",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_vip_liquidity_program_weekly_result",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/liquidity-programs/weekly-result",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "dt"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "dt",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_vip_symbol_commission_fee",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/commission/queryCommissionFee",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "userId",
+      "product_symbol",
+      "symbol"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "userId",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "symbol",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      }
+    ]
+  }
+]

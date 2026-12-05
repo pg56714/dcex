@@ -1,0 +1,148 @@
+[
+  {
+    "name": "get_link_plus_overview",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/link-plus/overview",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_link_plus_liquidity_program_overview",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/liquidity-programs/subgroups/overview",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "groupId"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "groupId",
+        "kind": "r",
+        "required": false,
+        "choices": [],
+        "max_items": 50
+      }
+    ]
+  },
+  {
+    "name": "get_link_plus_liquidity_program_performance",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/liquidity-programs/subgroups/performance",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "groupId",
+      "date"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "groupId",
+        "kind": "r",
+        "required": false,
+        "choices": [],
+        "max_items": 50
+      },
+      {
+        "key": "date",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_link_plus_liquidity_program_weekly_result",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/liquidity-programs/subgroups/weekly-result",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "groupId",
+      "date"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "groupId",
+        "kind": "r",
+        "required": false,
+        "choices": [],
+        "max_items": 50
+      },
+      {
+        "key": "date",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_link_plus_sub_groups",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/vip/link-plus/subgroups/detail",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow",
+      "groupId"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "groupId",
+        "kind": "r",
+        "required": false,
+        "choices": [],
+        "max_items": 50
+      }
+    ]
+  }
+]

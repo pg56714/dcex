@@ -1,0 +1,245 @@
+[
+  {
+    "name": "get_fpsl_disclaimer",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/fpsl/disclaimer",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "locale",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "locale",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "enroll_fpsl",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity/fpsl/enroll",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "q1BalanceDeclared",
+      "q2IncomeDeclared",
+      "q3LiquidAssetsDeclared",
+      "q4ExperienceDeclared",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "q1BalanceDeclared",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "q2IncomeDeclared",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "q3LiquidAssetsDeclared",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "q4ExperienceDeclared",
+        "kind": "b",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_fpsl_status",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/fpsl/status",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "close_fpsl",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity/fpsl/switch/close",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "reopen_fpsl",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/equity/fpsl/switch/open",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_fpsl_overview",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/fpsl/overview",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_fpsl_on_loan",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/fpsl/on-loan",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "startDate",
+      "endDate",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "startDate",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endDate",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_fpsl_symbol_history",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/equity/fpsl/symbol/history",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "assetCode",
+      "page",
+      "size",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "assetCode",
+        "kind": "s",
+        "required": true,
+        "choices": [],
+        "max_len": 64
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "min": 1
+      },
+      {
+        "key": "size",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "min": 1,
+        "max": 100
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of fpsl symbol history records per response page; this integer counts records."
+        }
+      }
+    }
+  }
+]

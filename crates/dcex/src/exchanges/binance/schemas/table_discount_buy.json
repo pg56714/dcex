@@ -1,0 +1,203 @@
+[
+  {
+    "name": "get_discount_buy_products",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/accumulator/product/list",
+    "public": true,
+    "api_key": false,
+    "allowed": [
+      "targetAsset",
+      "investAsset",
+      "pageSize",
+      "pageIndex",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "targetAsset",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "investAsset",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "pageSize",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 10,
+        "max": 100
+      },
+      {
+        "key": "pageIndex",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of discount buy products records per response page; this integer counts records."
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "limits the number of discount buy products records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_discount_buy_accounts",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/accumulator/product/sum-holding",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_discount_buy_positions",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/accumulator/product/position/list",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "status",
+      "pageSize",
+      "pageIndex",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "status",
+        "kind": "s",
+        "required": false,
+        "choices": [
+          "PENDING",
+          "PURCHASE_SUCCESS",
+          "SETTLED",
+          "PURCHASE_FAIL",
+          "REFUNDING",
+          "REFUND_SUCCESS",
+          "SETTLING"
+        ]
+      },
+      {
+        "key": "pageSize",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "min": 10,
+        "max": 100
+      },
+      {
+        "key": "pageIndex",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of discount buy positions records per response page; this integer counts records."
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "limits the number of discount buy positions records per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "name": "subscribe_discount_buy_products",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/accumulator/product/subscribe",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "projectId",
+      "orderId",
+      "depositAmount",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "projectId",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "orderId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "depositAmount",
+        "kind": "d",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "deposit_amount": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "depositAmount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  }
+]

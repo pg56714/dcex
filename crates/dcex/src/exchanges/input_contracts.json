@@ -2440,6 +2440,15 @@
           }
         }
       },
+      "borrow_loan_group": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "borrow_margin_asset": {
         "type": "object",
         "properties": {
@@ -2471,7 +2480,15 @@
         "type": "object",
         "properties": {}
       },
+      "cancel_all_equity_option_orders": {
+        "type": "object",
+        "properties": {}
+      },
       "cancel_all_equity_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_all_hk_equity_orders": {
         "type": "object",
         "properties": {}
       },
@@ -2515,6 +2532,10 @@
         "type": "object",
         "properties": {}
       },
+      "cancel_block_match_order": {
+        "type": "object",
+        "properties": {}
+      },
       "cancel_coin_futures_algo_order": {
         "type": "object",
         "properties": {
@@ -2551,6 +2572,10 @@
         "type": "object",
         "properties": {}
       },
+      "cancel_equity_option_order": {
+        "type": "object",
+        "properties": {}
+      },
       "cancel_equity_order": {
         "type": "object",
         "properties": {}
@@ -2577,6 +2602,10 @@
             "description": "For cancel futures batch orders, identifies existing orders or requests to query or cancel; contains no order quantities."
           }
         }
+      },
+      "cancel_hk_equity_order": {
+        "type": "object",
+        "properties": {}
       },
       "cancel_margin_order": {
         "type": "object",
@@ -2759,6 +2788,19 @@
         "type": "object",
         "properties": {}
       },
+      "change_broker_sub_account_api_permission": {
+        "type": "object",
+        "properties": {
+          "margin_trade": {
+            "type": "boolean",
+            "description": "For change broker sub account api permission, a true or false API key permission for margin trading; it is not a margin amount."
+          },
+          "marginTrade": {
+            "type": "boolean",
+            "description": "For change broker sub account api permission, a true or false API key permission for margin trading; it is not a margin amount."
+          }
+        }
+      },
       "check_flexible_loan_collateral_repay_rate": {
         "type": "object",
         "properties": {
@@ -2791,6 +2833,55 @@
         }
       },
       "create_a_single_token_gift_card": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "create_broker_futures_account_transfer": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "create_broker_futures_transfer": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "create_broker_sub_account_api_key": {
+        "type": "object",
+        "properties": {
+          "margin_trade": {
+            "type": "boolean",
+            "description": "For create broker sub account api key, a true or false API key permission for margin trading; it is not a margin amount."
+          },
+          "marginTrade": {
+            "type": "boolean",
+            "description": "For create broker sub account api key, a true or false API key permission for margin trading; it is not a margin amount."
+          }
+        }
+      },
+      "create_broker_transfer": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "create_broker_universal_transfer": {
         "type": "object",
         "properties": {
           "amount": {
@@ -3829,6 +3920,27 @@
           }
         }
       },
+      "create_vip_caas_fee_group": {
+        "type": "object",
+        "properties": {
+          "maker_markup": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "makerMarkup": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "taker_markup": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "takerMarkup": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "create_withdrawal": {
         "type": "object",
         "properties": {
@@ -3865,6 +3977,19 @@
           "page_size": {
             "type": "integer",
             "description": "limits the number of earnings list records per response page; this integer counts records."
+          }
+        }
+      },
+      "edit_loan_group_member": {
+        "type": "object",
+        "properties": {
+          "enable_margin": {
+            "type": "boolean",
+            "description": "For edit loan group member, a true or false switch that adds the sub-account's margin wallet to the risk unit; it is not a margin amount."
+          },
+          "enableMargin": {
+            "type": "boolean",
+            "description": "For edit loan group member, a true or false switch that adds the sub-account's margin wallet to the risk unit; it is not a margin amount."
           }
         }
       },
@@ -3940,6 +4065,19 @@
             }
           }
         }
+      },
+      "exercise_equity_option": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "extend_block_match_order": {
+        "type": "object",
+        "properties": {}
       },
       "extend_options_block_order": {
         "type": "object",
@@ -4082,6 +4220,112 @@
           }
         }
       },
+      "get_block_match_order_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_broker_futures_rebate_records": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of broker futures rebate records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_broker_futures_transfer_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_broker_spot_rebate_records": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of broker spot rebate records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_broker_sub_account_api_keys": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of broker sub account api keys records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_broker_sub_account_deposit_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of broker sub account deposit history records before returning the next page."
+          }
+        }
+      },
+      "get_broker_sub_account_deposit_history_v2": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of broker sub account deposit history v2 records before returning the next page."
+          }
+        }
+      },
+      "get_broker_sub_account_futures_summary": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of broker sub account futures summary records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_broker_sub_account_margin_summary": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of broker sub account margin summary records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_broker_sub_account_spot_summary": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of broker sub account spot summary records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_broker_sub_accounts": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of broker sub accounts records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_broker_transfer_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_broker_universal_transfer_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_closed_loan_groups": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of closed loan groups records per response page; this integer counts records."
+          }
+        }
+      },
       "get_coin_futures_algo_order": {
         "type": "object",
         "properties": {
@@ -4202,6 +4446,32 @@
           }
         }
       },
+      "get_discount_buy_positions": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of discount buy positions records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of discount buy positions records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_discount_buy_products": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of discount buy products records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of discount buy products records per response page; this integer counts records."
+          }
+        }
+      },
       "get_dual_investment_positions": {
         "type": "object",
         "properties": {
@@ -4234,6 +4504,59 @@
           "size": {
             "type": "string",
             "format": "decimal"
+          }
+        }
+      },
+      "get_equity_option_contracts": {
+        "type": "object",
+        "properties": {
+          "expiration_date": {
+            "type": "string",
+            "description": "get_equity_option_contracts/expiration_date: names the contract expiration as a YYYY-MM-DD calendar date, never an amount."
+          },
+          "expirationDate": {
+            "type": "string",
+            "description": "get_equity_option_contracts/expirationDate: names the contract expiration as a YYYY-MM-DD calendar date, never an amount."
+          }
+        }
+      },
+      "get_equity_option_exercise_history": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of equity option exercise history records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_equity_option_order_detail": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_equity_option_order_history": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of equity option order history records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_equity_option_settlement_events": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of equity option settlement events records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_equity_option_trade_history": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of equity option trade history records per response page; this integer counts records."
           }
         }
       },
@@ -4375,6 +4698,15 @@
           }
         }
       },
+      "get_fpsl_symbol_history": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of fpsl symbol history records per response page; this integer counts records."
+          }
+        }
+      },
       "get_future_all_order": {
         "type": "object",
         "properties": {}
@@ -4406,6 +4738,86 @@
       "get_futures_orderbook": {
         "type": "object",
         "properties": {}
+      },
+      "get_hk_equity_max_buy_quantity": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "balance": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "get_hk_equity_order_detail": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_hk_equity_order_history": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of hk equity order history records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_hk_equity_trade_history": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of hk equity trade history records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_loan_group_borrow_repay_records": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of loan group borrow repay records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_loan_group_force_liquidation_records": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of loan group force liquidation records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_loan_group_interest_history": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of loan group interest history records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_loan_group_interest_rebate_records": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of loan group interest rebate records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_loan_group_liquidation_transfer_records": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of loan group liquidation transfer records per response page; this integer counts records."
+          }
+        }
       },
       "get_locked_earn_positions": {
         "type": "object",
@@ -4543,11 +4955,23 @@
           }
         }
       },
+      "get_open_block_match_orders": {
+        "type": "object",
+        "properties": {}
+      },
       "get_open_convert_limit_orders": {
         "type": "object",
         "properties": {}
       },
+      "get_open_equity_option_orders": {
+        "type": "object",
+        "properties": {}
+      },
       "get_open_equity_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_open_hk_equity_orders": {
         "type": "object",
         "properties": {}
       },
@@ -4935,6 +5359,88 @@
           }
         }
       },
+      "get_vip_caas_fee_group_members": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of vip caas fee group members records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of vip caas fee group members records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_vip_caas_fee_groups": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of vip caas fee groups records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of vip caas fee groups records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_vip_caas_markup_trade_aggregations": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of vip caas markup trade aggregations records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of vip caas markup trade aggregations records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_vip_caas_markup_trade_details": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of vip caas markup trade details records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of vip caas markup trade details records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_vip_futures_ip_rate_limits_page": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of vip futures ip rate limits page records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of vip futures ip rate limits page records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_vip_futures_order_rate_limits": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_vip_futures_order_rate_limits_page": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of vip futures order rate limits page records per response page; this integer counts records."
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "limits the number of vip futures order rate limits page records per response page; this integer counts records."
+          }
+        }
+      },
       "get_vip_loan_ongoing_orders": {
         "type": "object",
         "properties": {
@@ -5023,6 +5529,19 @@
             "format": "decimal"
           },
           "underlying_asset_amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "mint_hk_equity_token": {
+        "type": "object",
+        "properties": {
+          "underlying_asset_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "underlyingAssetAmount": {
             "type": "string",
             "format": "decimal"
           }
@@ -5200,6 +5719,19 @@
           }
         }
       },
+      "place_block_match_order": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "place_coin_futures_algo_order": {
         "type": "object",
         "properties": {
@@ -5320,6 +5852,19 @@
             "format": "decimal"
           },
           "quote_amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "place_equity_option_order": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
             "type": "string",
             "format": "decimal"
           }
@@ -5517,6 +6062,27 @@
                 }
               }
             }
+          }
+        }
+      },
+      "place_hk_equity_order": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopPrice": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },
@@ -6933,6 +7499,27 @@
         "type": "object",
         "properties": {}
       },
+      "preview_hk_equity_order": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stopPrice": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "preview_onchain_yields_subscription": {
         "type": "object",
         "properties": {
@@ -7137,6 +7724,19 @@
           }
         }
       },
+      "redeem_hk_equity_token": {
+        "type": "object",
+        "properties": {
+          "tokenized_asset_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "tokenizedAssetAmount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "redeem_rwusd": {
         "type": "object",
         "properties": {
@@ -7176,6 +7776,15 @@
           }
         }
       },
+      "repay_loan_group": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "repay_margin_asset": {
         "type": "object",
         "properties": {
@@ -7198,6 +7807,47 @@
         "type": "object",
         "properties": {
           "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "set_broker_sub_account_api_universal_transfer_permission": {
+        "type": "object",
+        "properties": {}
+      },
+      "set_broker_sub_account_commission": {
+        "type": "object",
+        "properties": {
+          "maker_commission": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "makerCommission": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "taker_commission": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "takerCommission": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "margin_maker_commission": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "marginMakerCommission": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "margin_taker_commission": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "marginTakerCommission": {
             "type": "string",
             "format": "decimal"
           }
@@ -7369,6 +8019,19 @@
           }
         }
       },
+      "subscribe_discount_buy_products": {
+        "type": "object",
+        "properties": {
+          "deposit_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "depositAmount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "subscribe_dual_investment_products": {
         "type": "object",
         "properties": {
@@ -7435,6 +8098,10 @@
             "format": "decimal"
           }
         }
+      },
+      "take_block_match_order": {
+        "type": "object",
+        "properties": {}
       },
       "test_order": {
         "type": "object",
@@ -7646,6 +8313,15 @@
           }
         }
       },
+      "transfer_out_loan_group": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
       "transfer_subaccount_futures": {
         "type": "object",
         "properties": {
@@ -7683,6 +8359,27 @@
             "type": "string",
             "format": "decimal",
             "x-positive": true
+          }
+        }
+      },
+      "update_vip_caas_fee_group_commission": {
+        "type": "object",
+        "properties": {
+          "maker_markup": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "makerMarkup": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "taker_markup": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "takerMarkup": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },

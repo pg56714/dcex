@@ -58,7 +58,33 @@ const fn private(
     }
 }
 
-/// Accepts every connection until stopped and records each request line.
+/// Reads one request: its head, then as many body bytes as `Content-Length` announces.
+fn read_request(stream: &mut std::net::TcpStream) -> String {
+    let mut data = Vec::new();
+    let mut buffer = [0u8; 8192];
+    loop {
+        let size = stream.read(&mut buffer).unwrap_or(0);
+        if size == 0 {
+            break;
+        }
+        data.extend_from_slice(&buffer[..size]);
+        let Some(head) = data.windows(4).position(|window| window == b"\r\n\r\n") else {
+            continue;
+        };
+        let length = String::from_utf8_lossy(&data[..head])
+            .lines()
+            .filter_map(|line| line.split_once(':'))
+            .find(|(name, _)| name.trim().eq_ignore_ascii_case("content-length"))
+            .and_then(|(_, value)| value.trim().parse::<usize>().ok())
+            .unwrap_or(0);
+        if data.len() >= head + 4 + length {
+            break;
+        }
+    }
+    String::from_utf8_lossy(&data).into_owned()
+}
+
+/// Accepts every connection until stopped and records each request: line, headers and body.
 fn multi_request_server() -> (String, Arc<AtomicBool>, JoinHandle<Vec<String>>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
     listener.set_nonblocking(true).expect("nonblocking");
@@ -75,11 +101,9 @@ fn multi_request_server() -> (String, Arc<AtomicBool>, JoinHandle<Vec<String>>) 
                     stream
                         .set_read_timeout(Some(Duration::from_secs(10)))
                         .expect("read timeout");
-                    let mut buffer = [0u8; 8192];
-                    let size = stream.read(&mut buffer).unwrap_or(0);
-                    let request = String::from_utf8_lossy(&buffer[..size]).into_owned();
-                    if let Some(line) = request.lines().next() {
-                        lines.push(line.to_string());
+                    let request = read_request(&mut stream);
+                    if !request.is_empty() {
+                        lines.push(request.clone());
                     }
                     let batch = request.lines().next().is_some_and(|line| {
                         line.contains("/fapi/v1/batchOrders")
@@ -124,8 +148,16 @@ fn is_time_sync(line: &str) -> bool {
 }
 
 fn run_case(case: &Case) -> Result<String, String> {
+    run_case_with(case, None)
+}
+
+/// Sends one case, through `table` when given, and returns its full non-time request.
+fn run_case_with(
+    case: &Case,
+    table: Option<crate::product_table::ProductTable>,
+) -> Result<String, String> {
     let (base_url, stop, handle) = multi_request_server();
-    let client = BinanceClient::with_all_base_urls(
+    let mut client = BinanceClient::with_all_base_urls(
         Some("api-key".to_string()),
         Some("api-secret".to_string()),
         Duration::from_secs(10),
@@ -136,6 +168,9 @@ fn run_case(case: &Case) -> Result<String, String> {
     .expect("client")
     .with_portfolio_margin_base_url(base_url.clone())
     .with_coin_futures_base_url(base_url);
+    if let Some(table) = table {
+        client = client.with_product_table(table);
+    }
     let params: Vec<(String, String)> = case
         .params
         .iter()
@@ -174,6 +209,11 @@ fn run_case(case: &Case) -> Result<String, String> {
             case.method, case.path
         ))
     }
+}
+
+/// The full request a case sends: request line, headers and body.
+fn capture(case: &Case) -> String {
+    run_case(case).unwrap_or_else(|error| panic!("{error}"))
 }
 
 fn assert_cases(cases: &[Case]) {
@@ -1470,9 +1510,8 @@ fn stock_settle_wallets_and_corporate_action_pages_are_checked() {
 
 #[test]
 fn spot_quote_notional_limits_reach_the_wire_and_are_checked() {
-    // Reaching the route means the official field table accepted the cap; the recording
-    // server keeps only the request line, so the signed body is not inspected here.
-    run_case(&private(
+    // Reaching the route means the official field table accepted the cap.
+    let request = capture(&private(
         "place_order",
         &[
             ("product_symbol", SPOT),
@@ -1485,8 +1524,8 @@ fn spot_quote_notional_limits_reach_the_wire_and_are_checked() {
         ],
         "POST",
         "/api/v3/order",
-    ))
-    .expect("BUY limit with a notional cap");
+    ));
+    assert!(request.contains("quoteNotionalLimit=250"), "{request}");
     assert_rejected_offline(&[
         (
             "place_order",
@@ -4935,6 +4974,2112 @@ fn server_time_uses_each_market_host_and_route() {
             &[("market_type", "swap")],
             "GET",
             "/fapi/v1/time",
+        ),
+    ]);
+}
+
+// Institutional Loan REST API: https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn institutional_loan_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "edit_loan_group_member",
+            &[
+                ("groupId", "1"),
+                ("subEmail", "abc@test.com"),
+                ("enableSpot", "true"),
+                ("enableMargin", "true"),
+            ],
+            "POST",
+            "/sapi/v1/margin/loan-group/edit-member",
+        ),
+        private(
+            "close_loan_group",
+            &[("groupId", "1")],
+            "DELETE",
+            "/sapi/v1/margin/loan-group",
+        ),
+        private("get_loan_group", &[], "GET", "/sapi/v1/margin/loan-group"),
+        private(
+            "get_closed_loan_groups",
+            &[],
+            "GET",
+            "/sapi/v1/margin/loan-groups/closed",
+        ),
+        private(
+            "get_active_loan_groups",
+            &[],
+            "GET",
+            "/sapi/v1/margin/loan-groups/activated",
+        ),
+        private(
+            "get_loan_group_ltv_details",
+            &[],
+            "GET",
+            "/sapi/v1/margin/loan-group/ltv-details",
+        ),
+        private(
+            "borrow_loan_group",
+            &[("groupId", "1"), ("assetName", "USDT"), ("amount", "1")],
+            "POST",
+            "/sapi/v1/margin/loan-group/borrow",
+        ),
+        private(
+            "get_loan_group_borrow_repay_records",
+            &[("type", "BORROW")],
+            "GET",
+            "/sapi/v1/margin/loan-group/borrow-repay",
+        ),
+        private(
+            "get_loan_group_interest_history",
+            &[],
+            "GET",
+            "/sapi/v1/margin/loan-group/interest-history",
+        ),
+        private(
+            "repay_loan_group",
+            &[("groupId", "1"), ("assetName", "USDT"), ("amount", "1")],
+            "POST",
+            "/sapi/v1/margin/loan-group/repay",
+        ),
+        private(
+            "get_loan_group_interest_rebate_balance",
+            &[],
+            "GET",
+            "/sapi/v1/margin/loan-group/interest-rebate-balance",
+        ),
+        private(
+            "get_loan_group_interest_rebate_records",
+            &[],
+            "GET",
+            "/sapi/v1/margin/loan-group/interest-rebate-balance/records",
+        ),
+        private(
+            "get_loan_group_max_borrowable",
+            &[("assetName", "USDT")],
+            "GET",
+            "/sapi/v1/margin/loan-group/max-borrowable",
+        ),
+        private(
+            "get_loan_group_force_liquidation_records",
+            &[],
+            "GET",
+            "/sapi/v1/margin/loan-group/force-liquidation",
+        ),
+        private(
+            "get_loan_group_liquidation_transfer_records",
+            &[],
+            "GET",
+            "/sapi/v1/margin/loan-group/liquidation-transfer-record",
+        ),
+        private(
+            "transfer_out_loan_group",
+            &[("asset", "USDT"), ("amount", "1000.5")],
+            "POST",
+            "/sapi/v1/margin/loan-group/transfer-out",
+        ),
+    ]);
+}
+
+#[test]
+fn institutional_loan_documented_limits_are_checked_before_sending() {
+    // Pages hold at most 100 records; a window over 100 days is an error, not a truncation.
+    assert_rejected_offline(&[
+        ("get_closed_loan_groups", &[("size", "101")]),
+        (
+            "get_loan_group_borrow_repay_records",
+            &[("type", "TRANSFER")],
+        ),
+        (
+            "get_loan_group_borrow_repay_records",
+            &[
+                ("type", "BORROW"),
+                ("startTime", "0"),
+                ("endTime", "8640000001"),
+            ],
+        ),
+        (
+            "get_loan_group_interest_history",
+            &[("startTime", "0"), ("endTime", "8640000001")],
+        ),
+        (
+            "get_loan_group_force_liquidation_records",
+            &[("startTime", "0"), ("endTime", "8640000001")],
+        ),
+        (
+            "get_loan_group_liquidation_transfer_records",
+            &[("startTime", "0"), ("endTime", "8640000001")],
+        ),
+        ("get_loan_group_interest_rebate_records", &[("type", "3")]),
+        (
+            "repay_loan_group",
+            &[
+                ("groupId", "1"),
+                ("assetName", "USDT"),
+                ("amount", "1"),
+                ("repayFrom", "FUTURES"),
+            ],
+        ),
+    ]);
+}
+
+// Spot Block Matching REST API: https://developers.binance.com/en/docs/catalog/vip-and-institutional-spot-block-matching/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn spot_block_matching_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "cancel_block_match_order",
+            &[("orderId", "1")],
+            "POST",
+            "/sapi/v1/block-match/order/cancel",
+        ),
+        private(
+            "extend_block_match_order",
+            &[("orderId", "1")],
+            "POST",
+            "/sapi/v1/block-match/order/extend",
+        ),
+        private(
+            "place_block_match_order",
+            &[
+                ("symbol", "BTC/USDT"),
+                ("side", "BUY"),
+                ("price", "100"),
+                ("amount", "1"),
+            ],
+            "POST",
+            "/sapi/v1/block-match/order/place",
+        ),
+        private(
+            "take_block_match_order",
+            &[("settlementKey", "7fc713a30e1f4835ad5d3aaea150f32b")],
+            "POST",
+            "/sapi/v1/block-match/order/take",
+        ),
+        private(
+            "get_open_block_match_orders",
+            &[("page", "1"), ("rows", "1")],
+            "GET",
+            "/sapi/v1/block-match/order/query-open-order",
+        ),
+        private(
+            "get_block_match_order_history",
+            &[
+                ("startTime", "1623319461670"),
+                ("endTime", "1641782889000"),
+                ("page", "1"),
+                ("rows", "1"),
+            ],
+            "GET",
+            "/sapi/v1/block-match/order/query-order-history",
+        ),
+        private(
+            "get_block_match_symbols",
+            &[],
+            "POST",
+            "/sapi/v1/block-match/symbols",
+        ),
+    ]);
+}
+
+#[test]
+fn block_match_pairs_are_sent_as_written_even_with_a_product_table() {
+    let table = crate::product_table::ProductTable::new(vec![crate::product_table::MarketInfo {
+        exchange: "binance".to_string(),
+        exchange_symbol: "BTCUSDT".to_string(),
+        product_symbol: "BTC-USDT-SPOT".to_string(),
+        product_type: "spot".to_string(),
+        exchange_type: "spot".to_string(),
+        base_currency: "BTC".to_string(),
+        quote_currency: "USDT".to_string(),
+        ..Default::default()
+    }]);
+    let request = run_case_with(
+        &private(
+            "place_block_match_order",
+            &[
+                ("symbol", "BTC/USDT"),
+                ("side", "BUY"),
+                ("price", "100"),
+                ("amount", "1"),
+            ],
+            "POST",
+            "/sapi/v1/block-match/order/place",
+        ),
+        Some(table),
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    assert!(request.contains("symbol=BTC%2FUSDT"), "{request}");
+}
+
+#[test]
+fn spot_block_matching_documented_rules_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        (
+            "place_block_match_order",
+            &[
+                ("symbol", "BTC/USDT"),
+                ("side", "HOLD"),
+                ("price", "100"),
+                ("amount", "1"),
+            ],
+        ),
+        (
+            "get_open_block_match_orders",
+            &[("page", "1"), ("rows", "2001")],
+        ),
+    ]);
+}
+
+// Discount Buy REST API: https://developers.binance.com/en/docs/catalog/investment-and-services-discount-buy/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn discount_buy_routes_match_official_paths() {
+    assert_cases(&[
+        public(
+            "get_discount_buy_products",
+            &[("pageSize", "10"), ("pageIndex", "1")],
+            "GET",
+            "/sapi/v1/accumulator/product/list",
+        ),
+        private(
+            "get_discount_buy_accounts",
+            &[],
+            "GET",
+            "/sapi/v1/accumulator/product/sum-holding",
+        ),
+        private(
+            "get_discount_buy_positions",
+            &[("pageSize", "10"), ("pageIndex", "1")],
+            "GET",
+            "/sapi/v1/accumulator/product/position/list",
+        ),
+        private(
+            "subscribe_discount_buy_products",
+            &[("projectId", "1"), ("orderId", "1"), ("depositAmount", "1")],
+            "POST",
+            "/sapi/v1/accumulator/product/subscribe",
+        ),
+    ]);
+}
+
+#[test]
+fn discount_buy_documented_rules_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        (
+            "public get_discount_buy_products",
+            &[("pageSize", "9"), ("pageIndex", "1")],
+        ),
+        (
+            "public get_discount_buy_products",
+            &[("pageSize", "101"), ("pageIndex", "1")],
+        ),
+        (
+            "get_discount_buy_positions",
+            &[("status", "OPEN"), ("pageSize", "10"), ("pageIndex", "1")],
+        ),
+    ]);
+}
+
+// Portfolio Account REST API: https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn portfolio_account_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "get_portfolio_account_basic_info",
+            &[],
+            "GET",
+            "/sapi/v2/portfolio-account/trading-team/portfolio-basic-info",
+        ),
+        private(
+            "get_portfolio_account_nav_history",
+            &[("portfolioAccountId", "1000299351640")],
+            "GET",
+            "/sapi/v2/portfolio-account/trading-team/portfolio-nav-info",
+        ),
+        private(
+            "get_portfolio_account_investor_history",
+            &[
+                ("portfolioAccountId", "1000299351640"),
+                ("investorId", "821792"),
+            ],
+            "GET",
+            "/sapi/v2/portfolio-account/trading-team/investor-portfolio-his-info",
+        ),
+        private(
+            "get_portfolio_account_redemption_calendar",
+            &[],
+            "GET",
+            "/sapi/v2/capital-connect/trading-team/redemption/calendar",
+        ),
+        private(
+            "set_portfolio_account_api_sharing",
+            &[("portfolioAccountId", "CC00556589"), ("enabled", "true")],
+            "POST",
+            "/sapi/v2/portfolio-account/trading-team/change-api-sharing-switch",
+        ),
+        private(
+            "get_portfolio_account_api_sharing_status",
+            &[("portfolioAccountId", "CC00556589")],
+            "GET",
+            "/sapi/v2/portfolio-account/trading-team/api-sharing-status",
+        ),
+        private(
+            "get_portfolio_account_investor_nav_history",
+            &[("portfolioId", "CC00556589")],
+            "GET",
+            "/sapi/v1/portfolio-account/investor/portfolio-nav-info",
+        ),
+        private(
+            "get_portfolio_account_investor_records",
+            &[("portfolioId", "CC00556589")],
+            "GET",
+            "/sapi/v1/portfolio-account/investor/portfolio-history-info",
+        ),
+        private(
+            "get_portfolio_account_investor_asset_value",
+            &[("portfolioId", "CC00556589")],
+            "GET",
+            "/sapi/v1/portfolio-account/investor/portfolio-realtime-asset-value",
+        ),
+    ]);
+}
+
+// Fully Paid Securities Lending REST API: https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn fpsl_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "get_fpsl_disclaimer",
+            &[],
+            "GET",
+            "/sapi/v1/equity/fpsl/disclaimer",
+        ),
+        private(
+            "enroll_fpsl",
+            &[("q1BalanceDeclared", "true")],
+            "POST",
+            "/sapi/v1/equity/fpsl/enroll",
+        ),
+        private("get_fpsl_status", &[], "GET", "/sapi/v1/equity/fpsl/status"),
+        private(
+            "close_fpsl",
+            &[],
+            "POST",
+            "/sapi/v1/equity/fpsl/switch/close",
+        ),
+        private(
+            "reopen_fpsl",
+            &[],
+            "POST",
+            "/sapi/v1/equity/fpsl/switch/open",
+        ),
+        private(
+            "get_fpsl_overview",
+            &[],
+            "GET",
+            "/sapi/v1/equity/fpsl/overview",
+        ),
+        private(
+            "get_fpsl_on_loan",
+            &[("startDate", "2026-10-01"), ("endDate", "2026-10-20")],
+            "GET",
+            "/sapi/v1/equity/fpsl/on-loan",
+        ),
+        private(
+            "get_fpsl_symbol_history",
+            &[("assetCode", "EQ_AAPL")],
+            "GET",
+            "/sapi/v1/equity/fpsl/symbol/history",
+        ),
+    ]);
+}
+
+#[test]
+fn fpsl_documented_rules_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        ("enroll_fpsl", &[]),
+        (
+            "get_fpsl_symbol_history",
+            &[(
+                "assetCode",
+                "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            )],
+        ),
+        (
+            "get_fpsl_symbol_history",
+            &[("assetCode", "EQ_AAPL"), ("size", "101")],
+        ),
+    ]);
+}
+
+// VIP Service REST API: https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn vip_service_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "add_vip_futures_ip_whitelists",
+            &[("endpoint", "FAPI-MM"), ("ipAddresses", "192.168.1.1")],
+            "POST",
+            "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+        ),
+        private(
+            "get_vip_futures_ip_whitelists",
+            &[],
+            "GET",
+            "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+        ),
+        private(
+            "remove_vip_futures_ip_whitelists",
+            &[("endpoint", "FAPI-MM"), ("ipAddresses", "192.168.1.1")],
+            "DELETE",
+            "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+        ),
+        private(
+            "get_compliance_notice_detail",
+            &[("type", "offboard")],
+            "GET",
+            "/sapi/v1/compliance/notice/detail",
+        ),
+        private(
+            "get_vip_futures_ip_rate_limits",
+            &[("productType", "CM")],
+            "GET",
+            "/sapi/v1/vip/vip-portal/futures/rate-limits/ips",
+        ),
+        private(
+            "get_vip_futures_ip_rate_limits_page",
+            &[("productType", "CM"), ("pageIndex", "1"), ("pageSize", "1")],
+            "GET",
+            "/sapi/v1/vip/vip-portal/futures/rate-limits/ips/pages",
+        ),
+        private(
+            "get_vip_futures_order_rate_limits",
+            &[("productType", "CM")],
+            "GET",
+            "/sapi/v1/vip/vip-portal/futures/rate-limits/orders",
+        ),
+        private(
+            "get_vip_futures_order_rate_limits_page",
+            &[("productType", "CM"), ("pageIndex", "1"), ("pageSize", "1")],
+            "GET",
+            "/sapi/v1/vip/vip-portal/futures/rate-limits/orders/pages",
+        ),
+        private(
+            "get_vip_liquidity_program_overview",
+            &[],
+            "GET",
+            "/sapi/v1/vip/liquidity-programs/overview",
+        ),
+        private(
+            "get_vip_liquidity_program_performance",
+            &[],
+            "GET",
+            "/sapi/v1/vip/liquidity-programs/performance",
+        ),
+        private(
+            "get_vip_liquidity_program_weekly_result",
+            &[],
+            "GET",
+            "/sapi/v1/vip/liquidity-programs/weekly-result",
+        ),
+        private(
+            "get_vip_symbol_commission_fee",
+            &[("product_symbol", "BTC-USDT-SPOT")],
+            "GET",
+            "/sapi/v1/commission/queryCommissionFee",
+        ),
+    ]);
+}
+
+#[test]
+fn vip_service_ip_addresses_repeat_on_the_wire() {
+    for (name, method) in [
+        ("add_vip_futures_ip_whitelists", "POST"),
+        ("remove_vip_futures_ip_whitelists", "DELETE"),
+    ] {
+        let request = capture(&private(
+            name,
+            &[
+                ("endpoint", "FAPI-MM"),
+                ("ipAddresses", "192.168.1.1"),
+                ("ipAddresses", "192.168.1.2"),
+            ],
+            method,
+            "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+        ));
+        assert!(
+            request.contains("ipAddresses=192.168.1.1&ipAddresses=192.168.1.2"),
+            "{name}: {request}"
+        );
+    }
+}
+
+#[test]
+fn vip_service_documented_rules_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        (
+            "add_vip_futures_ip_whitelists",
+            &[("endpoint", "SPOT-MM"), ("ipAddresses", "192.168.1.1")],
+        ),
+        ("get_vip_futures_ip_rate_limits", &[("productType", "XM")]),
+        (
+            "get_vip_futures_ip_rate_limits_page",
+            &[
+                ("productType", "UM"),
+                ("pageIndex", "0"),
+                ("pageSize", "10"),
+            ],
+        ),
+        (
+            "get_vip_futures_order_rate_limits_page",
+            &[
+                ("productType", "UM"),
+                ("pageIndex", "1"),
+                ("pageSize", "101"),
+            ],
+        ),
+    ]);
+}
+
+// OMS Toolkit REST API: https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn oms_toolkit_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "set_spot_api_referral_user_customization",
+            &[("customerId", "1"), ("apiAgentCode", "1")],
+            "POST",
+            "/sapi/v1/apiReferral/userCustomization",
+        ),
+        private(
+            "get_spot_api_referral_user_customization",
+            &[("apiAgentCode", "brokerId")],
+            "GET",
+            "/sapi/v1/apiReferral/userCustomization",
+        ),
+        private(
+            "set_spot_api_referral_customization",
+            &[("customerId", "1"), ("email", "test12345@126.com")],
+            "POST",
+            "/sapi/v1/apiReferral/customization",
+        ),
+        private(
+            "get_spot_api_referral_customization",
+            &[],
+            "GET",
+            "/sapi/v1/apiReferral/customization",
+        ),
+        private(
+            "get_spot_api_referral_new_user_status",
+            &[("apiAgentCode", "brokerId")],
+            "GET",
+            "/sapi/v1/apiReferral/ifNewUser",
+        ),
+        private(
+            "get_spot_api_referral_kickback_records",
+            &[],
+            "GET",
+            "/sapi/v1/apiReferral/kickback/recentRecord",
+        ),
+        private(
+            "get_spot_api_referral_rebate_records",
+            &[
+                ("startTime", "1700000000000"),
+                ("endTime", "1700086400000"),
+                ("limit", "100"),
+            ],
+            "GET",
+            "/sapi/v1/apiReferral/rebate/recentRecord",
+        ),
+        private(
+            "set_pm_api_referral_user_customization",
+            &[("customerId", "1"), ("brokerId", "1")],
+            "POST",
+            "/papi/v1/apiReferral/userCustomization",
+        ),
+        private(
+            "get_pm_api_referral_user_customization",
+            &[("brokerId", "1")],
+            "GET",
+            "/papi/v1/apiReferral/userCustomization",
+        ),
+        private(
+            "set_futures_api_referral_user_customization",
+            &[("customerId", "1"), ("brokerId", "1")],
+            "POST",
+            "/fapi/v1/apiReferral/userCustomization",
+        ),
+        private(
+            "get_futures_api_referral_user_customization",
+            &[("brokerId", "1")],
+            "GET",
+            "/fapi/v1/apiReferral/userCustomization",
+        ),
+        private(
+            "set_futures_api_referral_customization",
+            &[("customerId", "1"), ("email", "test12345@126.com")],
+            "POST",
+            "/fapi/v1/apiReferral/customization",
+        ),
+        private(
+            "get_futures_api_referral_customization",
+            &[],
+            "GET",
+            "/fapi/v1/apiReferral/customization",
+        ),
+        private(
+            "get_futures_api_referral_overview",
+            &[],
+            "GET",
+            "/fapi/v1/apiReferral/overview",
+        ),
+        private(
+            "get_futures_api_referral_rebate_volume",
+            &[],
+            "GET",
+            "/fapi/v1/apiReferral/rebateVol",
+        ),
+        private(
+            "get_futures_api_referral_trader_summary",
+            &[],
+            "GET",
+            "/fapi/v1/apiReferral/traderSummary",
+        ),
+        private(
+            "get_futures_api_referral_trader_number",
+            &[],
+            "GET",
+            "/fapi/v1/apiReferral/traderNum",
+        ),
+        private(
+            "get_futures_api_referral_trade_volume",
+            &[],
+            "GET",
+            "/fapi/v1/apiReferral/tradeVol",
+        ),
+        private(
+            "get_pm_api_referral_new_user_status",
+            &[("brokerId", "1")],
+            "GET",
+            "/papi/v1/apiReferral/ifNewUser",
+        ),
+        private(
+            "get_futures_api_referral_new_user_status",
+            &[("brokerId", "1")],
+            "GET",
+            "/fapi/v1/apiReferral/ifNewUser",
+        ),
+    ]);
+}
+
+#[test]
+fn oms_toolkit_documented_rules_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        ("get_futures_api_referral_overview", &[("type", "3")]),
+        (
+            "get_pm_api_referral_new_user_status",
+            &[("brokerId", "1"), ("type", "0")],
+        ),
+        (
+            "get_spot_api_referral_customization",
+            &[("customerId", "1"), ("email", "test12345@126.com")],
+        ),
+        (
+            "get_futures_api_referral_customization",
+            &[("customerId", "1"), ("email", "test12345@126.com")],
+        ),
+        (
+            "get_spot_api_referral_rebate_records",
+            &[
+                ("startTime", "1700000000000"),
+                ("endTime", "1700604800001"),
+                ("limit", "100"),
+            ],
+        ),
+        (
+            "get_spot_api_referral_rebate_records",
+            &[
+                ("startTime", "1700000000000"),
+                ("endTime", "1700000001000"),
+                ("limit", "501"),
+            ],
+        ),
+    ]);
+}
+
+// CAAS REST API: https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn caas_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "change_broker_sub_account_api_permission",
+            &[
+                ("subAccountId", "1"),
+                (
+                    "subAccountApiKey",
+                    "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+                ),
+                ("canTrade", "true"),
+                ("marginTrade", "true"),
+                ("futuresTrade", "true"),
+            ],
+            "POST",
+            "/sapi/v1/broker/subAccountApi/permission",
+        ),
+        private(
+            "create_broker_sub_account",
+            &[],
+            "POST",
+            "/sapi/v1/broker/subAccount",
+        ),
+        private(
+            "delete_broker_sub_account",
+            &[("subAccountId", "1")],
+            "DELETE",
+            "/sapi/v1/broker/subAccount",
+        ),
+        private(
+            "get_broker_sub_accounts",
+            &[],
+            "GET",
+            "/sapi/v1/broker/subAccount",
+        ),
+        private(
+            "create_broker_sub_account_api_key",
+            &[("subAccountId", "1"), ("canTrade", "true")],
+            "POST",
+            "/sapi/v1/broker/subAccountApi",
+        ),
+        private(
+            "delete_broker_sub_account_api_key",
+            &[
+                ("subAccountId", "1"),
+                (
+                    "subAccountApiKey",
+                    "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+                ),
+            ],
+            "DELETE",
+            "/sapi/v1/broker/subAccountApi",
+        ),
+        private(
+            "get_broker_sub_account_api_keys",
+            &[("subAccountId", "1")],
+            "GET",
+            "/sapi/v1/broker/subAccountApi",
+        ),
+        private(
+            "delete_broker_sub_account_api_ip_restriction",
+            &[
+                ("subAccountId", "1"),
+                (
+                    "subAccountApiKey",
+                    "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+                ),
+            ],
+            "DELETE",
+            "/sapi/v1/broker/subAccountApi/ipRestriction/ipList",
+        ),
+        private(
+            "enable_broker_sub_account_futures",
+            &[("subAccountId", "1"), ("futures", "true")],
+            "POST",
+            "/sapi/v1/broker/subAccount/futures",
+        ),
+        private(
+            "set_broker_sub_account_margin_interest_bnb_burn",
+            &[("subAccountId", "1"), ("interestBNBBurn", "true")],
+            "POST",
+            "/sapi/v1/broker/subAccount/bnbBurn/marginInterest",
+        ),
+        private(
+            "set_broker_sub_account_spot_bnb_burn",
+            &[("subAccountId", "1"), ("spotBNBBurn", "true")],
+            "POST",
+            "/sapi/v1/broker/subAccount/bnbBurn/spot",
+        ),
+        private(
+            "set_broker_sub_account_api_universal_transfer_permission",
+            &[
+                ("subAccountId", "1"),
+                (
+                    "subAccountApiKey",
+                    "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+                ),
+                ("canUniversalTransfer", "true"),
+            ],
+            "POST",
+            "/sapi/v1/broker/subAccountApi/permission/universalTransfer",
+        ),
+        private(
+            "get_broker_sub_account_bnb_burn_status",
+            &[("subAccountId", "1")],
+            "GET",
+            "/sapi/v1/broker/subAccount/bnbBurn/status",
+        ),
+        private(
+            "get_broker_sub_account_api_ip_restriction",
+            &[
+                ("subAccountId", "1"),
+                (
+                    "subAccountApiKey",
+                    "vmPUZE6mv9SD5VNHk4HlWFsOr6aKE2zvsw0MuIgwCIPy6utIco14y7Ju91duEh8A",
+                ),
+            ],
+            "GET",
+            "/sapi/v1/broker/subAccountApi/ipRestriction",
+        ),
+        private(
+            "get_broker_account_info",
+            &[],
+            "GET",
+            "/sapi/v1/broker/info",
+        ),
+        private(
+            "update_broker_sub_account_api_ip_restriction",
+            &[
+                ("subAccountId", "1"),
+                (
+                    "subAccountApiKey",
+                    "k5V49ldtn4tszj6W3hystegdfvmGbqDzjmkCtpTvC0G74WhK7yd4rfCTo4lShf",
+                ),
+                ("status", "1"),
+            ],
+            "POST",
+            "/sapi/v2/broker/subAccountApi/ipRestriction",
+        ),
+        private(
+            "create_broker_futures_account_transfer",
+            &[
+                ("subAccountId", "1"),
+                ("asset", "USDT"),
+                ("amount", "1"),
+                ("type", "1"),
+            ],
+            "POST",
+            "/sapi/v1/broker/futures/accountTransfer",
+        ),
+        private(
+            "get_broker_sub_account_deposit_history",
+            &[],
+            "GET",
+            "/sapi/v1/broker/subAccount/depositHist",
+        ),
+        private(
+            "get_broker_sub_account_deposit_history_v2",
+            &[("depositId", "1"), ("subAccountId", "1")],
+            "GET",
+            "/sapi/v2/broker/subAccount/depositHist",
+        ),
+        private(
+            "get_broker_sub_account_futures_summary",
+            &[("futuresType", "1")],
+            "GET",
+            "/sapi/v3/broker/subAccount/futuresSummary",
+        ),
+        private(
+            "get_broker_sub_account_margin_summary",
+            &[("subAccountId", "1")],
+            "GET",
+            "/sapi/v1/broker/subAccount/marginSummary",
+        ),
+        private(
+            "get_broker_sub_account_spot_summary",
+            &[("subAccountId", "1")],
+            "GET",
+            "/sapi/v1/broker/subAccount/spotSummary",
+        ),
+        private(
+            "get_broker_futures_transfer_history",
+            &[("subAccountId", "1"), ("futuresType", "1")],
+            "GET",
+            "/sapi/v1/broker/transfer/futures",
+        ),
+        private(
+            "create_broker_futures_transfer",
+            &[("futuresType", "1"), ("asset", "BTCUSDT"), ("amount", "1")],
+            "POST",
+            "/sapi/v1/broker/transfer/futures",
+        ),
+        private(
+            "get_broker_transfer_history",
+            &[("fromId", "1")],
+            "GET",
+            "/sapi/v1/broker/transfer",
+        ),
+        private(
+            "create_broker_transfer",
+            &[("asset", "BTCUSDT"), ("amount", "1")],
+            "POST",
+            "/sapi/v1/broker/transfer",
+        ),
+        private(
+            "get_broker_universal_transfer_history",
+            &[("fromId", "1")],
+            "GET",
+            "/sapi/v1/broker/universalTransfer",
+        ),
+        private(
+            "create_broker_universal_transfer",
+            &[
+                ("fromAccountType", "SPOT"),
+                ("toAccountType", "SPOT"),
+                ("asset", "BTCUSDT"),
+                ("amount", "1"),
+            ],
+            "POST",
+            "/sapi/v1/broker/universalTransfer",
+        ),
+        private(
+            "set_broker_coin_futures_commission_adjustment",
+            &[
+                ("subAccountId", "1"),
+                ("pair", "BTCUSD"),
+                ("makerAdjustment", "100"),
+                ("takerAdjustment", "100"),
+            ],
+            "POST",
+            "/sapi/v1/broker/subAccountApi/commission/coinFutures",
+        ),
+        private(
+            "get_broker_coin_futures_commission_adjustment",
+            &[("subAccountId", "1"), ("pair", "BTCUSD")],
+            "GET",
+            "/sapi/v1/broker/subAccountApi/commission/coinFutures",
+        ),
+        private(
+            "set_broker_sub_account_commission",
+            &[
+                ("subAccountId", "1"),
+                ("makerCommission", "0.001"),
+                ("takerCommission", "0.002"),
+            ],
+            "POST",
+            "/sapi/v1/broker/subAccountApi/commission",
+        ),
+        private(
+            "set_broker_futures_commission_adjustment",
+            &[
+                ("subAccountId", "1"),
+                ("product_symbol", "BTC-USDT-SWAP"),
+                ("makerAdjustment", "100"),
+                ("takerAdjustment", "100"),
+            ],
+            "POST",
+            "/sapi/v1/broker/subAccountApi/commission/futures",
+        ),
+        private(
+            "get_broker_futures_commission_adjustment",
+            &[("subAccountId", "1"), ("product_symbol", "BTC-USDT-SWAP")],
+            "GET",
+            "/sapi/v1/broker/subAccountApi/commission/futures",
+        ),
+        private(
+            "get_broker_spot_rebate_records",
+            &[],
+            "GET",
+            "/sapi/v1/broker/rebate/recentRecord",
+        ),
+        private(
+            "get_broker_futures_rebate_records",
+            &[
+                ("futuresType", "1"),
+                ("startTime", "1623319461670"),
+                ("endTime", "1641782889000"),
+            ],
+            "GET",
+            "/sapi/v1/broker/rebate/futures/recentRecord",
+        ),
+    ]);
+}
+
+#[test]
+fn caas_documented_rules_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        (
+            "create_broker_sub_account",
+            &[("tag", "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT")],
+        ),
+        ("get_broker_sub_accounts", &[("size", "501")]),
+        (
+            "enable_broker_sub_account_futures",
+            &[("subAccountId", "1"), ("futures", "false")],
+        ),
+        (
+            "update_broker_sub_account_api_ip_restriction",
+            &[
+                ("subAccountId", "1"),
+                ("subAccountApiKey", "key"),
+                ("status", "3"),
+            ],
+        ),
+        (
+            "create_broker_futures_account_transfer",
+            &[
+                ("subAccountId", "1"),
+                ("asset", "USDT"),
+                ("amount", "1"),
+                ("type", "5"),
+            ],
+        ),
+        ("get_broker_sub_account_deposit_history", &[("status", "2")]),
+        (
+            "get_broker_sub_account_deposit_history",
+            &[("startTime", "1700000000000"), ("endTime", "1700604800000")],
+        ),
+        (
+            "get_broker_sub_account_futures_summary",
+            &[("futuresType", "3")],
+        ),
+        (
+            "get_broker_sub_account_futures_summary",
+            &[("futuresType", "1"), ("size", "21")],
+        ),
+        ("get_broker_sub_account_margin_summary", &[]),
+        ("get_broker_sub_account_spot_summary", &[("page", "1")]),
+        ("get_broker_sub_account_spot_summary", &[("size", "21")]),
+        ("get_broker_transfer_history", &[]),
+        ("get_broker_universal_transfer_history", &[("page", "1")]),
+        (
+            "create_broker_transfer",
+            &[
+                ("asset", "USDT"),
+                ("amount", "1"),
+                ("clientTranId", "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"),
+            ],
+        ),
+        (
+            "set_broker_coin_futures_commission_adjustment",
+            &[
+                ("subAccountId", "1"),
+                ("pair", "BTCUSD"),
+                ("makerAdjustment", "101"),
+                ("takerAdjustment", "100"),
+            ],
+        ),
+        (
+            "set_broker_coin_futures_commission_adjustment",
+            &[
+                ("subAccountId", "1"),
+                ("pair", "BTCUSD"),
+                ("makerAdjustment", "100"),
+                ("takerAdjustment", "501"),
+            ],
+        ),
+        (
+            "set_broker_sub_account_commission",
+            &[
+                ("subAccountId", "1"),
+                ("makerCommission", "0.0009"),
+                ("takerCommission", "0.002"),
+            ],
+        ),
+        (
+            "set_broker_sub_account_commission",
+            &[
+                ("subAccountId", "1"),
+                ("makerCommission", "0.001"),
+                ("takerCommission", "0.002"),
+                ("marginTakerCommission", "0.00201"),
+            ],
+        ),
+        (
+            "set_broker_futures_commission_adjustment",
+            &[
+                ("subAccountId", "1"),
+                ("symbol", "BTCUSDT"),
+                ("makerAdjustment", "201"),
+                ("takerAdjustment", "100"),
+            ],
+        ),
+        (
+            "set_broker_futures_commission_adjustment",
+            &[
+                ("subAccountId", "1"),
+                ("symbol", "BTCUSDT"),
+                ("makerAdjustment", "100"),
+                ("takerAdjustment", "401"),
+            ],
+        ),
+        (
+            "get_broker_spot_rebate_records",
+            &[("startTime", "1700000000000"), ("endTime", "1700604800000")],
+        ),
+        (
+            "get_broker_futures_rebate_records",
+            &[
+                ("futuresType", "1"),
+                ("startTime", "1700000000000"),
+                ("endTime", "1700000001000"),
+                ("size", "101"),
+            ],
+        ),
+    ]);
+}
+
+// HK Stocks Trading REST API: https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn hk_stocks_trading_routes_match_official_paths() {
+    assert_cases(&[
+        public(
+            "get_hk_equity_exchange_info",
+            &[],
+            "GET",
+            "/sapi/v1/equity-hk/market/exchangeInfo",
+        ),
+        public(
+            "get_hk_equity_tokenized_assets",
+            &[],
+            "GET",
+            "/sapi/v1/equity-hk/market/tokenized-assets",
+        ),
+        public(
+            "get_hk_equity_quote",
+            &[("symbol", "00700")],
+            "GET",
+            "/sapi/v1/equity-hk/market/quote",
+        ),
+        private(
+            "get_hk_equity_fx_rates",
+            &[],
+            "GET",
+            "/sapi/v1/equity-hk/fx/rate",
+        ),
+        public(
+            "get_hk_equity_depth",
+            &[("symbol", "00700")],
+            "GET",
+            "/sapi/v1/equity-hk/market/depth",
+        ),
+        private(
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "LIMIT"),
+                ("price", "320.40"),
+                ("quantity", "100"),
+            ],
+            "POST",
+            "/sapi/v1/equity-hk/order/place",
+        ),
+        private(
+            "preview_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "LIMIT"),
+                ("price", "320.40"),
+                ("quantity", "100"),
+            ],
+            "GET",
+            "/sapi/v1/equity-hk/order/preview",
+        ),
+        private(
+            "get_hk_equity_max_buy_quantity",
+            &[
+                ("symbol", "00700"),
+                ("orderType", "LIMIT"),
+                ("price", "320.40"),
+                ("balance", "0"),
+            ],
+            "GET",
+            "/sapi/v1/equity-hk/order/max-quantity",
+        ),
+        private(
+            "cancel_hk_equity_order",
+            &[("orderId", "a1b2c3d4-5678-90ab-cdef-1234567890ab")],
+            "POST",
+            "/sapi/v1/equity-hk/order/cancel",
+        ),
+        private(
+            "cancel_all_hk_equity_orders",
+            &[],
+            "POST",
+            "/sapi/v1/equity-hk/order/cancel-all",
+        ),
+        private(
+            "get_open_hk_equity_orders",
+            &[],
+            "GET",
+            "/sapi/v1/equity-hk/order/open-orders",
+        ),
+        private(
+            "get_hk_equity_order_history",
+            &[("startTime", "1789000000000"), ("endTime", "1790000000000")],
+            "GET",
+            "/sapi/v1/equity-hk/order/history",
+        ),
+        private(
+            "get_hk_equity_order_detail",
+            &[("orderId", "a1b2c3d4-5678-90ab-cdef-1234567890ab")],
+            "GET",
+            "/sapi/v1/equity-hk/order/detail",
+        ),
+        private(
+            "get_hk_equity_trade_history",
+            &[("startTime", "1789000000000"), ("endTime", "1790000000000")],
+            "GET",
+            "/sapi/v1/equity-hk/trade/history",
+        ),
+        private(
+            "mint_hk_equity_token",
+            &[
+                ("underlyingAsset", "03968"),
+                ("underlyingAssetAmount", "100"),
+            ],
+            "POST",
+            "/sapi/v1/equity-hk/tokenized/mint",
+        ),
+        private(
+            "redeem_hk_equity_token",
+            &[
+                ("tokenizedAsset", "03968B"),
+                ("tokenizedAssetAmount", "100"),
+            ],
+            "POST",
+            "/sapi/v1/equity-hk/tokenized/redeem",
+        ),
+        private(
+            "get_hk_equity_convert_status",
+            &[
+                ("clientOrderId", "mint_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a"),
+                ("convertType", "MINT"),
+            ],
+            "GET",
+            "/sapi/v1/equity-hk/tokenized/convert-status",
+        ),
+        private(
+            "get_hk_equity_convert_history",
+            &[],
+            "GET",
+            "/sapi/v1/equity-hk/tokenized/history",
+        ),
+        private(
+            "sign_hk_equity_disclaimer",
+            &[],
+            "POST",
+            "/sapi/v1/equity-hk/account/disclaimer",
+        ),
+        private(
+            "create_or_renew_hk_equity_listen_key",
+            &[],
+            "POST",
+            "/sapi/v1/equity-hk/listenKey",
+        ),
+        private(
+            "create_hk_equity_market_stream_token",
+            &[],
+            "POST",
+            "/sapi/v1/equity-hk/wss-token",
+        ),
+    ]);
+}
+
+#[test]
+fn hk_stock_timed_routes_send_the_key_and_timestamp_without_a_signature() {
+    for (name, method, path) in [
+        (
+            "get_hk_equity_fx_rates",
+            "GET",
+            "/sapi/v1/equity-hk/fx/rate",
+        ),
+        (
+            "create_or_renew_hk_equity_listen_key",
+            "POST",
+            "/sapi/v1/equity-hk/listenKey",
+        ),
+        (
+            "create_hk_equity_market_stream_token",
+            "POST",
+            "/sapi/v1/equity-hk/wss-token",
+        ),
+    ] {
+        let request = capture(&private(name, &[], method, path));
+        assert!(request.contains("timestamp="), "{request}");
+        assert!(request.contains("recvWindow=5000"), "{request}");
+        assert!(!request.contains("signature="), "{request}");
+        assert!(
+            request
+                .to_ascii_lowercase()
+                .contains("x-mbx-apikey: api-key"),
+            "{request}"
+        );
+    }
+}
+
+#[test]
+fn hk_stock_tickers_are_sent_as_written() {
+    let request = capture(&public(
+        "get_hk_equity_quote",
+        &[("symbol", "00700,03968")],
+        "GET",
+        "/sapi/v1/equity-hk/market/quote",
+    ));
+    assert!(request.contains("symbol=00700%2C03968"), "{request}");
+}
+
+#[test]
+fn hk_stocks_documented_rules_are_checked_before_sending() {
+    let tickers: &'static str = vec!["00700"; 101].join(",").leak();
+    let quote: &'static [(&str, &str)] = vec![("symbol", tickers)].leak();
+    assert_rejected_offline(&[
+        ("public get_hk_equity_quote", quote),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "LIMIT"),
+                ("quantity", "100"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "MARKET"),
+                ("quantity", "100"),
+                ("price", "320.40"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "MARKET"),
+                ("quantity", "100"),
+                ("timeInForce", "GTC"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "LIMIT"),
+                ("quantity", "100"),
+                ("price", "320.40"),
+                ("stopPrice", "320.00"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "STOP_LOSS_LIMIT"),
+                ("quantity", "100"),
+                ("price", "320.40"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "STOP_LOSS_LIMIT"),
+                ("quantity", "100"),
+                ("price", "320.40"),
+                ("stopPrice", "320.00"),
+                ("tradingSession", "HK_CTS"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "STOP_LOSS_LIMIT"),
+                ("quantity", "100"),
+                ("price", "319.80"),
+                ("stopPrice", "320.00"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "SELL"),
+                ("orderType", "TAKE_PROFIT_LIMIT"),
+                ("quantity", "100"),
+                ("price", "320.20"),
+                ("stopPrice", "320.00"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "LIMIT"),
+                ("quantity", "100"),
+                ("price", "320.405"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "LIMIT"),
+                ("quantity", "100.5"),
+                ("price", "320.40"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "LIMIT"),
+                ("quantity", "100"),
+                ("price", "320.40"),
+                ("clientOrderId", "abcdefghij0123456789x"),
+            ],
+        ),
+        (
+            "place_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "BUY"),
+                ("orderType", "LIMIT"),
+                ("quantity", "100"),
+                ("price", "320.40"),
+                ("clientOrderId", "order.1"),
+            ],
+        ),
+        (
+            "preview_hk_equity_order",
+            &[
+                ("symbol", "00700"),
+                ("side", "SELL"),
+                ("orderType", "TAKE_PROFIT_LIMIT"),
+                ("quantity", "100"),
+                ("price", "320.40"),
+            ],
+        ),
+        (
+            "get_hk_equity_max_buy_quantity",
+            &[
+                ("symbol", "00700"),
+                ("orderType", "LIMIT"),
+                ("price", "320.405"),
+                ("balance", "10000.00"),
+            ],
+        ),
+        ("get_hk_equity_order_detail", &[]),
+        (
+            "mint_hk_equity_token",
+            &[
+                ("underlyingAsset", "03968"),
+                ("underlyingAssetAmount", "1.5"),
+            ],
+        ),
+        (
+            "redeem_hk_equity_token",
+            &[
+                ("tokenizedAsset", "03968B"),
+                ("tokenizedAssetAmount", "1.5"),
+            ],
+        ),
+        ("get_hk_equity_convert_status", &[("convertType", "MINT")]),
+        (
+            "get_hk_equity_convert_status",
+            &[
+                ("convertType", "MINT"),
+                ("clientOrderId", "mint_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a"),
+                ("tranId", "1230000000001"),
+            ],
+        ),
+        (
+            "get_hk_equity_order_history",
+            &[
+                ("startTime", "1789000000000"),
+                ("endTime", "1790000000000"),
+                ("size", "101"),
+            ],
+        ),
+        ("get_hk_equity_convert_history", &[("limit", "101")]),
+    ]);
+}
+
+// Stock Option Trading REST API: https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn stock_option_trading_routes_match_official_paths() {
+    assert_cases(&[
+        public(
+            "get_equity_option_expirations",
+            &[("underlyingSymbol", "NVDA")],
+            "GET",
+            "/sapi/v1/equity/option/market/expirations",
+        ),
+        public(
+            "get_equity_option_contracts",
+            &[
+                ("underlyingSymbol", "NVDA"),
+                ("expirationDate", "2026-09-30"),
+            ],
+            "GET",
+            "/sapi/v1/equity/option/market/contracts",
+        ),
+        public(
+            "get_equity_option_exchange_info",
+            &[("symbol", "NVDA260930C00100000")],
+            "GET",
+            "/sapi/v1/equity/option/market/exchangeInfo",
+        ),
+        private(
+            "place_equity_option_order",
+            &[
+                ("symbol", "NVDA260930C00100000"),
+                ("side", "BUY"),
+                ("quantity", "1"),
+                ("price", "1.5"),
+            ],
+            "POST",
+            "/sapi/v1/equity/option/order/place",
+        ),
+        private(
+            "cancel_equity_option_order",
+            &[("orderId", "c3c58f49-7b0d-4b9e-a2db-1a2f9a3b8c71")],
+            "POST",
+            "/sapi/v1/equity/option/order/cancel",
+        ),
+        private(
+            "cancel_all_equity_option_orders",
+            &[],
+            "POST",
+            "/sapi/v1/equity/option/order/cancel-all",
+        ),
+        private(
+            "exercise_equity_option",
+            &[("symbol", "NVDA260930C00100000"), ("quantity", "1")],
+            "POST",
+            "/sapi/v1/equity/option/exercise/submit",
+        ),
+        private(
+            "get_open_equity_option_orders",
+            &[],
+            "GET",
+            "/sapi/v1/equity/option/order/open-orders",
+        ),
+        private(
+            "get_equity_option_order_history",
+            &[("startTime", "1790100000000"), ("endTime", "1790200000000")],
+            "GET",
+            "/sapi/v1/equity/option/order/history",
+        ),
+        private(
+            "get_equity_option_order_detail",
+            &[("orderId", "c3c58f49-7b0d-4b9e-a2db-1a2f9a3b8c71")],
+            "GET",
+            "/sapi/v1/equity/option/order/detail",
+        ),
+        private(
+            "get_equity_option_trade_history",
+            &[("startTime", "1790100000000"), ("endTime", "1790200000000")],
+            "GET",
+            "/sapi/v1/equity/option/trade/history",
+        ),
+        private(
+            "get_equity_option_positions",
+            &[],
+            "GET",
+            "/sapi/v1/equity/option/position",
+        ),
+        private(
+            "get_exercisable_equity_options",
+            &[],
+            "GET",
+            "/sapi/v1/equity/option/exercise/exercisable",
+        ),
+        private(
+            "get_equity_option_exercise_detail",
+            &[("tranId", "1234567890")],
+            "GET",
+            "/sapi/v1/equity/option/exercise/detail",
+        ),
+        private(
+            "get_equity_option_exercise_history",
+            &[],
+            "GET",
+            "/sapi/v1/equity/option/exercise/history",
+        ),
+        private(
+            "get_equity_option_settlement_events",
+            &[],
+            "GET",
+            "/sapi/v1/equity/option/event/history",
+        ),
+        private(
+            "get_equity_option_settlement_event_detail",
+            &[("eventId", "a7f3c2e1-4b5d-4e8f-9c0a-1b2c3d4e5f60")],
+            "GET",
+            "/sapi/v1/equity/option/event/detail",
+        ),
+        private(
+            "create_or_renew_equity_option_listen_key",
+            &[],
+            "POST",
+            "/sapi/v1/equity/option/listenKey",
+        ),
+    ]);
+}
+
+#[test]
+fn stock_option_listen_key_sends_the_key_and_timestamp_without_a_signature() {
+    let request = capture(&private(
+        "create_or_renew_equity_option_listen_key",
+        &[],
+        "POST",
+        "/sapi/v1/equity/option/listenKey",
+    ));
+    assert!(request.contains("timestamp="), "{request}");
+    assert!(request.contains("recvWindow=5000"), "{request}");
+    assert!(!request.contains("signature="), "{request}");
+    assert!(
+        request
+            .to_ascii_lowercase()
+            .contains("x-mbx-apikey: api-key"),
+        "{request}"
+    );
+}
+
+#[test]
+fn stock_option_contracts_are_sent_as_written_without_a_timestamp() {
+    let request = capture(&public(
+        "get_equity_option_exchange_info",
+        &[("symbol", "NVDA260930C00100000")],
+        "GET",
+        "/sapi/v1/equity/option/market/exchangeInfo",
+    ));
+    assert!(request.contains("symbol=NVDA260930C00100000"), "{request}");
+    assert!(!request.contains("timestamp="), "{request}");
+}
+
+#[test]
+fn stock_options_documented_rules_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        (
+            "public get_equity_option_contracts",
+            &[
+                ("underlyingSymbol", "NVDA"),
+                ("expirationDate", "2026-9-30"),
+            ],
+        ),
+        (
+            "public get_equity_option_contracts",
+            &[
+                ("underlyingSymbol", "NVDA"),
+                ("expirationDate", "2026/09/30"),
+            ],
+        ),
+        (
+            "place_equity_option_order",
+            &[
+                ("symbol", "NVDA260930C00100000"),
+                ("side", "BUY"),
+                ("positionIntent", "SELL_TO_OPEN"),
+                ("quantity", "1"),
+                ("price", "1.5"),
+            ],
+        ),
+        (
+            "place_equity_option_order",
+            &[
+                ("symbol", "NVDA260930C00100000"),
+                ("side", "BUY"),
+                ("quantity", "1.5"),
+                ("price", "1.5"),
+            ],
+        ),
+        (
+            "place_equity_option_order",
+            &[
+                ("symbol", "NVDA260930C00100000"),
+                ("side", "BUY"),
+                ("quantity", "1"),
+                ("price", "0.009"),
+            ],
+        ),
+        (
+            "place_equity_option_order",
+            &[
+                ("symbol", "NVDA260930C00100000"),
+                ("side", "BUY"),
+                ("quantity", "1"),
+                ("price", "1.5"),
+                ("timeInForce", "GTC"),
+            ],
+        ),
+        (
+            "place_equity_option_order",
+            &[
+                ("symbol", "NVDA260930C00100000"),
+                ("side", "BUY"),
+                ("quantity", "1"),
+                ("price", "1.5"),
+                ("quoteAsset", "USDT"),
+            ],
+        ),
+        (
+            "place_equity_option_order",
+            &[
+                ("symbol", "NVDA260930C00100000"),
+                ("side", "BUY"),
+                ("quantity", "1"),
+                ("price", "1.5"),
+                ("clientOrderId", "web_2c9c92b74f1e4a7c8f3b9e1a2d3"),
+            ],
+        ),
+        (
+            "place_equity_option_order",
+            &[
+                ("symbol", "NVDA260930C00100000"),
+                ("side", "BUY"),
+                ("quantity", "1"),
+                ("price", "1.5"),
+                ("clientOrderId", "web.2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a"),
+            ],
+        ),
+        (
+            "exercise_equity_option",
+            &[("symbol", "NVDA260930C00100000"), ("quantity", "0.5")],
+        ),
+        (
+            "exercise_equity_option",
+            &[
+                ("symbol", "NVDA260930C00100000"),
+                ("quantity", "1"),
+                ("clientOrderId", "web_2c9c92b74f1e4a7c8f3b9e1a2d3c4b5a0"),
+            ],
+        ),
+        ("get_equity_option_order_detail", &[]),
+        ("get_equity_option_exercise_detail", &[]),
+        (
+            "get_equity_option_order_history",
+            &[
+                ("startTime", "1790100000000"),
+                ("endTime", "1790200000000"),
+                ("size", "101"),
+            ],
+        ),
+        (
+            "get_equity_option_trade_history",
+            &[
+                ("startTime", "1790100000000"),
+                ("endTime", "1790200000000"),
+                ("size", "101"),
+            ],
+        ),
+        ("get_equity_option_exercise_history", &[("size", "101")]),
+        ("get_equity_option_settlement_events", &[("size", "101")]),
+    ]);
+}
+
+// VIP CAAS REST API: https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn vip_caas_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "create_vip_caas_fee_group",
+            &[
+                ("groupName", "Premium Tier"),
+                ("makerMarkup", "0.002"),
+                ("takerMarkup", "0.003"),
+            ],
+            "POST",
+            "/sapi/v1/vip/caas/commission/fee-groups",
+        ),
+        private(
+            "get_vip_caas_fee_groups",
+            &[("pageIndex", "1"), ("pageSize", "10")],
+            "GET",
+            "/sapi/v1/vip/caas/commission/fee-groups",
+        ),
+        private(
+            "delete_vip_caas_fee_group",
+            &[("groupCode", "FG001")],
+            "DELETE",
+            "/sapi/v1/vip/caas/commission/fee-groups",
+        ),
+        private(
+            "update_vip_caas_fee_group_commission",
+            &[
+                ("groupCode", "FG001"),
+                ("makerMarkup", "0.003"),
+                ("takerMarkup", "0.004"),
+            ],
+            "PUT",
+            "/sapi/v1/vip/caas/commission/fee-groups/commission",
+        ),
+        private(
+            "assign_vip_caas_fee_group_members",
+            &[
+                ("groupCode", "FG001"),
+                ("subUserIds", "[2000001,2000002,2000003]"),
+            ],
+            "POST",
+            "/sapi/v1/vip/caas/commission/fee-groups/members",
+        ),
+        private(
+            "unassign_vip_caas_fee_group_members",
+            &[("groupCode", "FG001"), ("subUserIds", "[2000001,2000002]")],
+            "DELETE",
+            "/sapi/v1/vip/caas/commission/fee-groups/members",
+        ),
+        private(
+            "get_vip_caas_fee_group_members",
+            &[
+                ("groupCode", "FG001"),
+                ("pageIndex", "1"),
+                ("pageSize", "10"),
+            ],
+            "GET",
+            "/sapi/v1/vip/caas/commission/fee-groups/members",
+        ),
+        private(
+            "get_vip_caas_member_fee_group",
+            &[("subUserId", "2000001")],
+            "GET",
+            "/sapi/v1/vip/caas/commission/member-fee-group",
+        ),
+        private(
+            "get_vip_caas_markup_trade_aggregations",
+            &[
+                ("startTime", "1654560000000"),
+                ("endTime", "1654646400000"),
+                ("pageIndex", "1"),
+                ("pageSize", "10"),
+            ],
+            "GET",
+            "/sapi/v1/vip/caas/commission/markup-trade-aggregations",
+        ),
+        private(
+            "get_vip_caas_markup_trade_details",
+            &[
+                ("startTime", "1654560000000"),
+                ("endTime", "1654646400000"),
+                ("pageIndex", "1"),
+                ("pageSize", "10"),
+            ],
+            "GET",
+            "/sapi/v1/vip/caas/commission/markup-trade-details",
+        ),
+    ]);
+}
+
+/// The signed query of a captured request, and whether its signature covers exactly that query.
+fn query_signature_matches(request: &str) -> bool {
+    let target = request
+        .lines()
+        .next()
+        .and_then(|line| line.split(' ').nth(1))
+        .unwrap_or_default();
+    let query = target
+        .split_once('?')
+        .map(|(_, query)| query)
+        .unwrap_or_default();
+    let Some((unsigned, signature)) = query.rsplit_once("&signature=") else {
+        return false;
+    };
+    crate::crypto::hmac_sha256_hex(b"api-secret", unsigned.as_bytes())
+        .is_ok_and(|expected| expected == signature)
+}
+
+#[test]
+fn vip_caas_json_writes_sign_the_query_and_send_a_json_body() {
+    for (name, params, method, path, body) in [
+        (
+            "update_vip_caas_fee_group_commission",
+            &[
+                ("groupCode", "FG001"),
+                ("makerMarkup", "0.003"),
+                ("takerMarkup", "0.004"),
+            ][..],
+            "PUT",
+            "/sapi/v1/vip/caas/commission/fee-groups/commission",
+            r#"{"makerMarkup":0.003,"takerMarkup":0.004}"#,
+        ),
+        (
+            "assign_vip_caas_fee_group_members",
+            &[("groupCode", "FG001"), ("subUserIds", "[2000001,2000002]")][..],
+            "POST",
+            "/sapi/v1/vip/caas/commission/fee-groups/members",
+            r#"{"subUserIds":[2000001,2000002]}"#,
+        ),
+        (
+            "unassign_vip_caas_fee_group_members",
+            &[("groupCode", "FG001"), ("subUserIds", "[2000001]")][..],
+            "DELETE",
+            "/sapi/v1/vip/caas/commission/fee-groups/members",
+            r#"{"subUserIds":[2000001]}"#,
+        ),
+    ] {
+        let request = capture(&private(name, params, method, path));
+        let line = request.lines().next().unwrap_or_default();
+        assert!(line.contains("groupCode=FG001&timestamp="), "{request}");
+        assert!(query_signature_matches(&request), "{request}");
+        assert!(request.ends_with(body), "{request}");
+        assert!(
+            request
+                .to_ascii_lowercase()
+                .contains("content-type: application/json"),
+            "{request}"
+        );
+    }
+}
+
+#[test]
+fn vip_caas_documented_rules_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        (
+            "assign_vip_caas_fee_group_members",
+            &[
+                ("groupCode", "FG001"),
+                ("subUserIds", "[1,2,3,4,5,6,7,8,9,10,11]"),
+            ],
+        ),
+        (
+            "assign_vip_caas_fee_group_members",
+            &[("groupCode", "FG001"), ("subUserIds", "[\"2000001\"]")],
+        ),
+        (
+            "create_vip_caas_fee_group",
+            &[
+                ("groupName", "a fee group name over 32 characters"),
+                ("makerMarkup", "0.002"),
+                ("takerMarkup", "0.003"),
+            ],
+        ),
+        (
+            "get_vip_caas_fee_groups",
+            &[("pageIndex", "1"), ("pageSize", "101")],
+        ),
+        (
+            "get_vip_caas_fee_group_members",
+            &[
+                ("groupCode", "FG001"),
+                ("pageIndex", "0"),
+                ("pageSize", "10"),
+            ],
+        ),
+    ]);
+}
+
+// Link Plus REST API: https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/1.0.0/schema.yaml
+#[test]
+fn link_plus_routes_match_official_paths() {
+    assert_cases(&[
+        private(
+            "get_link_plus_overview",
+            &[],
+            "GET",
+            "/sapi/v1/vip/link-plus/overview",
+        ),
+        private(
+            "get_link_plus_liquidity_program_overview",
+            &[],
+            "GET",
+            "/sapi/v1/vip/liquidity-programs/subgroups/overview",
+        ),
+        private(
+            "get_link_plus_liquidity_program_performance",
+            &[],
+            "GET",
+            "/sapi/v1/vip/liquidity-programs/subgroups/performance",
+        ),
+        private(
+            "get_link_plus_liquidity_program_weekly_result",
+            &[],
+            "GET",
+            "/sapi/v1/vip/liquidity-programs/subgroups/weekly-result",
+        ),
+        private(
+            "get_link_plus_sub_groups",
+            &[],
+            "GET",
+            "/sapi/v1/vip/link-plus/subgroups/detail",
+        ),
+    ]);
+}
+
+#[test]
+fn link_plus_group_ids_repeat_on_the_wire() {
+    let request = capture(&private(
+        "get_link_plus_sub_groups",
+        &[("groupId", "1001"), ("groupId", "1002")],
+        "GET",
+        "/sapi/v1/vip/link-plus/subgroups/detail",
+    ));
+    assert!(request.contains("groupId=1001&groupId=1002"), "{request}");
+}
+
+#[test]
+fn link_plus_documented_rules_are_checked_before_sending() {
+    assert_rejected_offline(&[
+        (
+            "get_link_plus_sub_groups",
+            &[
+                ("groupId", "1001"),
+                ("groupId", "1002"),
+                ("groupId", "1003"),
+                ("groupId", "1004"),
+                ("groupId", "1005"),
+                ("groupId", "1006"),
+                ("groupId", "1007"),
+                ("groupId", "1008"),
+                ("groupId", "1009"),
+                ("groupId", "1010"),
+                ("groupId", "1011"),
+                ("groupId", "1012"),
+                ("groupId", "1013"),
+                ("groupId", "1014"),
+                ("groupId", "1015"),
+                ("groupId", "1016"),
+                ("groupId", "1017"),
+                ("groupId", "1018"),
+                ("groupId", "1019"),
+                ("groupId", "1020"),
+                ("groupId", "1021"),
+                ("groupId", "1022"),
+                ("groupId", "1023"),
+                ("groupId", "1024"),
+                ("groupId", "1025"),
+                ("groupId", "1026"),
+                ("groupId", "1027"),
+                ("groupId", "1028"),
+                ("groupId", "1029"),
+                ("groupId", "1030"),
+                ("groupId", "1031"),
+                ("groupId", "1032"),
+                ("groupId", "1033"),
+                ("groupId", "1034"),
+                ("groupId", "1035"),
+                ("groupId", "1036"),
+                ("groupId", "1037"),
+                ("groupId", "1038"),
+                ("groupId", "1039"),
+                ("groupId", "1040"),
+                ("groupId", "1041"),
+                ("groupId", "1042"),
+                ("groupId", "1043"),
+                ("groupId", "1044"),
+                ("groupId", "1045"),
+                ("groupId", "1046"),
+                ("groupId", "1047"),
+                ("groupId", "1048"),
+                ("groupId", "1049"),
+                ("groupId", "1050"),
+                ("groupId", "1051"),
+            ],
+        ),
+        (
+            "get_link_plus_liquidity_program_overview",
+            &[("groupId", "group")],
         ),
     ]);
 }

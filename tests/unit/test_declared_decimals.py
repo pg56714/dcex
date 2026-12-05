@@ -61,7 +61,7 @@ def test_existing_explicit_decimal_fields_have_input_declarations():
             for field in row.get("fields", []):
                 if not isinstance(field, dict):
                     continue
-                if field.get("kind", field.get("type")) not in {"decimal", "positive", "d"} and field.get("format") != "decimal":
+                if field.get("kind", field.get("type")) not in {"decimal", "positive", "d", "n"} and field.get("format") != "decimal":
                     continue
                 name = field.get("wire", field.get("name", field.get("key")))
                 if contract.get("properties", {}).get(name, {}).get("format") != "decimal":

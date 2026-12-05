@@ -6,6 +6,7 @@ mod convert;
 mod earn;
 mod endpoints;
 mod equity;
+mod equity_rules;
 
 mod generated;
 mod loan;

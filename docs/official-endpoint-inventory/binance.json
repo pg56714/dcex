@@ -24233,6 +24233,3431 @@
           "name": "recvWindow"
         }
       ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/margin/loan-group/edit-member",
+      "title": "Add Collateral Accounts (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/account#add-collateral-accounts",
+      "parameters": [
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "subEmail"
+        },
+        {
+          "name": "enableSpot"
+        },
+        {
+          "name": "enableMargin"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/sapi/v1/margin/loan-group",
+      "title": "Close Risk Unit (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/account#close-risk-unit",
+      "parameters": [
+        {
+          "name": "groupId"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group",
+      "title": "Query One Risk Unit Detail (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/account#query-one-risk-unit-detail",
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-groups/closed",
+      "title": "Query Closed Risk Unit Record (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/account#query-closed-risk-unit-record",
+      "parameters": [
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-groups/activated",
+      "title": "Query Active Risk Units (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/account#query-active-risk-units",
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/ltv-details",
+      "title": "Query Risk Unit Details (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/account#query-risk-unit-details",
+      "parameters": [
+        {
+          "name": "groupId"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/margin/loan-group/borrow",
+      "title": "Risk Unit Borrow (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/borrow-repay#risk-unit-borrow",
+      "parameters": [
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "assetName"
+        },
+        {
+          "name": "amount"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/borrow-repay",
+      "title": "Risk Unit Borrow/Repay Records (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/borrow-repay#risk-unit-borrow-repay-records",
+      "parameters": [
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "type"
+        },
+        {
+          "name": "asset"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/interest-history",
+      "title": "Risk Unit Interest History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/borrow-repay#risk-unit-interest-history",
+      "parameters": [
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "asset"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/margin/loan-group/repay",
+      "title": "Risk Unit Repay (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/borrow-repay#risk-unit-repay",
+      "parameters": [
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "assetName"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "repayFrom"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/interest-rebate-balance",
+      "title": "Query Interest Rebate Balance (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/borrow-repay#query-interest-rebate-balance",
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/interest-rebate-balance/records",
+      "title": "Query Interest Rebate Balance Records (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/borrow-repay#query-interest-rebate-balance-records",
+      "parameters": [
+        {
+          "name": "type"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/max-borrowable",
+      "title": "Query Loan Group Max Borrowable (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/borrow-repay#query-loan-group-max-borrowable",
+      "parameters": [
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "assetName"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/force-liquidation",
+      "title": "Get Risk Unit Force Liquidation Record (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/trade#get-risk-unit-force-liquidation-record",
+      "parameters": [
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/margin/loan-group/liquidation-transfer-record",
+      "title": "Query Risk Unit Liquidation Transfer Records (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/transfer#query-risk-unit-liquidation-transfer-records",
+      "parameters": [
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/margin/loan-group/transfer-out",
+      "title": "Risk Unit Transfer (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-institutional-loan/api/rest-api/transfer#risk-unit-transfer",
+      "parameters": [
+        {
+          "name": "subEmail"
+        },
+        {
+          "name": "asset"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/block-match/order/cancel",
+      "title": "Order Cancel (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-spot-block-matching/api/rest-api/~#order-cancel",
+      "parameters": [
+        {
+          "name": "orderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/block-match/order/extend",
+      "title": "Order Extend (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-spot-block-matching/api/rest-api/~#order-extend",
+      "parameters": [
+        {
+          "name": "orderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/block-match/order/place",
+      "title": "Order Place (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-spot-block-matching/api/rest-api/~#order-place",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "price"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/block-match/order/take",
+      "title": "Order Take (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-spot-block-matching/api/rest-api/~#order-take",
+      "parameters": [
+        {
+          "name": "settlementKey"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/block-match/order/query-open-order",
+      "title": "Query open order (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-spot-block-matching/api/rest-api/~#query-open-order",
+      "parameters": [
+        {
+          "name": "page"
+        },
+        {
+          "name": "rows"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/block-match/order/query-order-history",
+      "title": "Query Order History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-spot-block-matching/api/rest-api/~#query-order-history",
+      "parameters": [
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "rows"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/block-match/symbols",
+      "title": "Symbols (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-spot-block-matching/api/rest-api/~#symbols",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/accumulator/product/list",
+      "title": "Get Discount Buy product list",
+      "official_source": "https://developers.binance.com/en/docs/catalog/investment-and-services-discount-buy/api/rest-api/market-data#get-discount-buy-product-list",
+      "parameters": [
+        {
+          "name": "targetAsset"
+        },
+        {
+          "name": "investAsset"
+        },
+        {
+          "name": "pageSize"
+        },
+        {
+          "name": "pageIndex"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/accumulator/product/sum-holding",
+      "title": "Check Discount Buy accounts (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/investment-and-services-discount-buy/api/rest-api/trade#check-discount-buy-accounts",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/accumulator/product/position/list",
+      "title": "Get Discount Buy positions (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/investment-and-services-discount-buy/api/rest-api/trade#get-discount-buy-positions",
+      "parameters": [
+        {
+          "name": "status"
+        },
+        {
+          "name": "pageSize"
+        },
+        {
+          "name": "pageIndex"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/accumulator/product/subscribe",
+      "title": "Subscribe Discount Buy products (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/investment-and-services-discount-buy/api/rest-api/trade#subscribe-discount-buy-products",
+      "parameters": [
+        {
+          "name": "projectId"
+        },
+        {
+          "name": "orderId"
+        },
+        {
+          "name": "depositAmount"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v2/portfolio-account/trading-team/portfolio-basic-info",
+      "title": "Query Portfolio Basic Info for Trading Team V2",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/~#query-portfolio-basic-info-for-trading-team-v2",
+      "parameters": [
+        {
+          "name": "portfolioAccountId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v2/portfolio-account/trading-team/portfolio-nav-info",
+      "title": "Query Portfolio NAV History for Trading Team V2",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/~#query-portfolio-nav-history-for-trading-team-v2",
+      "parameters": [
+        {
+          "name": "portfolioAccountId"
+        },
+        {
+          "name": "beginNavDay"
+        },
+        {
+          "name": "endNavDay"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v2/portfolio-account/trading-team/investor-portfolio-his-info",
+      "title": "Query Investor Operation History for Trading Team V2",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/~#query-investor-operation-history-for-trading-team-v2",
+      "parameters": [
+        {
+          "name": "portfolioAccountId"
+        },
+        {
+          "name": "investorId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v2/capital-connect/trading-team/redemption/calendar",
+      "title": "Redemption Calendar for Trading Team V2",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/~#redemption-calendar-v2",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v2/portfolio-account/trading-team/change-api-sharing-switch",
+      "title": "Change API Sharing Switch",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/~#change-api-sharing-switch",
+      "parameters": [
+        {
+          "name": "portfolioAccountId"
+        },
+        {
+          "name": "enabled"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v2/portfolio-account/trading-team/api-sharing-status",
+      "title": "Query API Sharing Status",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/~#query-api-sharing-status",
+      "parameters": [
+        {
+          "name": "portfolioAccountId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/portfolio-account/investor/portfolio-nav-info",
+      "title": "Query Portfolio NAV History for Investor",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/~#query-portfolio-nav-history-for-investor",
+      "parameters": [
+        {
+          "name": "portfolioId"
+        },
+        {
+          "name": "beginNavDay"
+        },
+        {
+          "name": "endNavDay"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/portfolio-account/investor/portfolio-history-info",
+      "title": "Query Investor Portfolio History Info",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/~#query-investor-portfolio-history-info",
+      "parameters": [
+        {
+          "name": "portfolioId"
+        },
+        {
+          "name": "beginDay"
+        },
+        {
+          "name": "endDay"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/portfolio-account/investor/portfolio-realtime-asset-value",
+      "title": "Query Investor Portfolio Realtime Asset Value",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-portfolio-account/api/rest-api/~#query-investor-portfolio-realtime-asset-value",
+      "parameters": [
+        {
+          "name": "portfolioId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/disclaimer",
+      "title": "Get FPSL Disclaimer (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/account#fpsl-disclaimer",
+      "parameters": [
+        {
+          "name": "locale"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity/fpsl/enroll",
+      "title": "Submit FPSL Enroll (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/account#fpsl-enroll",
+      "parameters": [
+        {
+          "name": "q1BalanceDeclared"
+        },
+        {
+          "name": "q2IncomeDeclared"
+        },
+        {
+          "name": "q3LiquidAssetsDeclared"
+        },
+        {
+          "name": "q4ExperienceDeclared"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/status",
+      "title": "Get FPSL Status (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/account#fpsl-status",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity/fpsl/switch/close",
+      "title": "Cancel FPSL (Switch Close) (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/account#fpsl-cancel",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity/fpsl/switch/open",
+      "title": "Reopen FPSL (Switch Open) (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/account#fpsl-reopen",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/overview",
+      "title": "Get FPSL Overview (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/account#fpsl-overview",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/on-loan",
+      "title": "Get FPSL On-Loan (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/account#fpsl-on-loan",
+      "parameters": [
+        {
+          "name": "startDate"
+        },
+        {
+          "name": "endDate"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/fpsl/symbol/history",
+      "title": "Get FPSL Symbol History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-fpsl/api/rest-api/account#fpsl-symbol-history",
+      "parameters": [
+        {
+          "name": "assetCode"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+      "title": "Add Futures IP Whitelists",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#add-futures-ip-whitelists",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "endpoint"
+        },
+        {
+          "name": "ipAddresses"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+      "title": "Query Futures IP Whitelists",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-futures-ip-whitelists",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "endpoint"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/sapi/v1/vip/vip-portal/futures/ip-whitelists",
+      "title": "Remove Futures IP Whitelists",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#remove-futures-ip-whitelists",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "endpoint"
+        },
+        {
+          "name": "ipAddresses"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/compliance/notice/detail",
+      "title": "Query Compliance Notice Detail",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-compliance-notice-detail",
+      "parameters": [
+        {
+          "name": "type"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/ips",
+      "title": "Query Futures IP Rate Limits",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-futures-ip-rate-limits",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "productType"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/ips/pages",
+      "title": "Query Futures IP Rate Limits With Pagination",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-futures-ip-rate-limits-with-pagination",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "productType"
+        },
+        {
+          "name": "pageIndex"
+        },
+        {
+          "name": "pageSize"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/orders",
+      "title": "Query Futures USER ORDER Rate Limits",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-futures-userorder-rate-limits",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "productType"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/vip-portal/futures/rate-limits/orders/pages",
+      "title": "Query Futures USER ORDER Rate Limits With Pagination",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-futures-userorder-rate-limits-with-pagination",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "productType"
+        },
+        {
+          "name": "pageIndex"
+        },
+        {
+          "name": "pageSize"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/overview",
+      "title": "Query Liquidity Program Overview",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-liquidity-program-overview",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/performance",
+      "title": "Query Liquidity Program Performance",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-liquidity-program-performance",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "dt"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/weekly-result",
+      "title": "Query Liquidity Program Weekly Results",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-liquidity-program-weekly-results",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "dt"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/commission/queryCommissionFee",
+      "title": "Query Symbol Commission Fee",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-service/api/rest-api/~#query-symbol-commission-fee",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "userId"
+        },
+        {
+          "name": "symbol"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/apiReferral/userCustomization",
+      "title": "Customize Id For Spot Client (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/spot#customize-id-for-spot-client",
+      "parameters": [
+        {
+          "name": "customerId"
+        },
+        {
+          "name": "apiAgentCode"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/userCustomization",
+      "title": "Get User’s Customize Id (Spot) (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/spot#get-user-scustomize-id",
+      "parameters": [
+        {
+          "name": "apiAgentCode"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/apiReferral/customization",
+      "title": "Partner Customize Id For Client (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/spot#partner-customize-id-for-client",
+      "parameters": [
+        {
+          "name": "customerId"
+        },
+        {
+          "name": "email"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/customization",
+      "title": "Get Client Email Customized Id (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/spot#get-client-email-customized-id",
+      "parameters": [
+        {
+          "name": "customerId"
+        },
+        {
+          "name": "email"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/ifNewUser",
+      "title": "Query Client If The New User (Spot) (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/spot#query-client-if-the-new-user",
+      "parameters": [
+        {
+          "name": "apiAgentCode"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/kickback/recentRecord",
+      "title": "Query Rebate Recent Record",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/spot#query-rebate-recent-record",
+      "parameters": [
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/apiReferral/rebate/recentRecord",
+      "title": "Query Partner Rebate Recent Record",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/spot#query-partner-rebate-recent-record",
+      "parameters": [
+        {
+          "name": "customerId"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/papi/v1/apiReferral/userCustomization",
+      "title": "Customize Id For PAPI Client (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#customize-id-for-papi-client",
+      "parameters": [
+        {
+          "name": "customerId"
+        },
+        {
+          "name": "brokerId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/papi/v1/apiReferral/userCustomization",
+      "title": "Get User Customize Id (PAPI)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#get-user-customize-id",
+      "parameters": [
+        {
+          "name": "brokerId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/fapi/v1/apiReferral/userCustomization",
+      "title": "Customize Id For Futures Client (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#customize-id-for-futures-client",
+      "parameters": [
+        {
+          "name": "customerId"
+        },
+        {
+          "name": "brokerId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/userCustomization",
+      "title": "Get User's Customize Id (Futures) (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#get-users-customize-id",
+      "parameters": [
+        {
+          "name": "brokerId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/fapi/v1/apiReferral/customization",
+      "title": "Partner Customize Id For Futures Client (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#partner-customize-id-for-futures-client",
+      "parameters": [
+        {
+          "name": "customerId"
+        },
+        {
+          "name": "email"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/customization",
+      "title": "Get Futures Client Email Customized Id (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#get-futures-client-email-customized-id",
+      "parameters": [
+        {
+          "name": "customerId"
+        },
+        {
+          "name": "email"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/overview",
+      "title": "Get Rebate Data Overview (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#get-rebate-data-overview",
+      "parameters": [
+        {
+          "name": "type"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/rebateVol",
+      "title": "Get Rebate Volume (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#get-rebate-volume",
+      "parameters": [
+        {
+          "name": "type"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/traderSummary",
+      "title": "Get Trader Detail (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#get-trader-detail",
+      "parameters": [
+        {
+          "name": "customerId"
+        },
+        {
+          "name": "type"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/traderNum",
+      "title": "Get Trader Number (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#get-trader-number",
+      "parameters": [
+        {
+          "name": "type"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/tradeVol",
+      "title": "Get User Trade Volume (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#get-user-trade-volume",
+      "parameters": [
+        {
+          "name": "type"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/papi/v1/apiReferral/ifNewUser",
+      "title": "Query PAPI Client New User Status (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#query-papi-client-new-user-status",
+      "parameters": [
+        {
+          "name": "brokerId"
+        },
+        {
+          "name": "type"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/fapi/v1/apiReferral/ifNewUser",
+      "title": "Query Futures Client New User Status (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/futures#query-futures-client-new-user-status",
+      "parameters": [
+        {
+          "name": "brokerId"
+        },
+        {
+          "name": "type"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/api-key/create",
+      "title": "Create API key for User",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/fast-api#create-api-key-for-user",
+      "parameters": [
+        {
+          "name": "apiName"
+        },
+        {
+          "name": "enableTrade"
+        },
+        {
+          "name": "enableFutureTrade"
+        },
+        {
+          "name": "enableMargin"
+        },
+        {
+          "name": "enableEuropeanOptions"
+        },
+        {
+          "name": "status"
+        },
+        {
+          "name": "ipAddress"
+        },
+        {
+          "name": "thirdPartyName"
+        },
+        {
+          "name": "publicKey"
+        },
+        {
+          "name": "apiKeyPublicKey"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/api-key/user-status",
+      "title": "Get User Status",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-oms/api/rest-api/fast-api#get-user-status",
+      "parameters": []
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/permission",
+      "title": "Change Sub Account API Permission",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#change-sub-account-api-permission",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "subAccountApiKey"
+        },
+        {
+          "name": "canTrade"
+        },
+        {
+          "name": "marginTrade"
+        },
+        {
+          "name": "futuresTrade"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccount",
+      "title": "Create a Sub Account",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#create-asub-account",
+      "parameters": [
+        {
+          "name": "tag"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/sapi/v1/broker/subAccount",
+      "title": "Delete Sub Account",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#delete-sub-account",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount",
+      "title": "Query Sub Account",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#query-sub-account",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi",
+      "title": "Create Api Key for Sub Account",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#create-api-key-for-sub-account",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "publicKey"
+        },
+        {
+          "name": "canTrade"
+        },
+        {
+          "name": "marginTrade"
+        },
+        {
+          "name": "futuresTrade"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/sapi/v1/broker/subAccountApi",
+      "title": "Delete Sub Account Api Key",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#delete-sub-account-api-key",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "subAccountApiKey"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccountApi",
+      "title": "Query Sub Account Api Key",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#query-sub-account-api-key",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "subAccountApiKey"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/sapi/v1/broker/subAccountApi/ipRestriction/ipList",
+      "title": "Delete IP Restriction for Sub Account API Key",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#delete-ip-restriction-for-sub-account-api-key",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "subAccountApiKey"
+        },
+        {
+          "name": "ipAddress"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccount/futures",
+      "title": "Enable Futures for Sub Account",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#enable-futures-for-sub-account",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "futures"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccount/bnbBurn/marginInterest",
+      "title": "Enable Or Disable BNB Burn for Sub Account Margin Interest",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#enable-or-disable-bnb-burn-for-sub-account-margin-interest",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "interestBNBBurn"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccount/bnbBurn/spot",
+      "title": "Enable Or Disable BNB Burn for Sub Account SPOT and MARGIN",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#enable-or-disable-bnb-burn-for-sub-account-spot-and-margin",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "spotBNBBurn"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/permission/universalTransfer",
+      "title": "Enable Universal Transfer Permission for Sub Account API Key",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#enable-universal-transfer-permission-for-sub-account-api-key",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "subAccountApiKey"
+        },
+        {
+          "name": "canUniversalTransfer"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount/bnbBurn/status",
+      "title": "Get BNB Burn Status for Sub Account",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#get-bnb-burn-status-for-sub-account",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccountApi/ipRestriction",
+      "title": "Get IP Restriction for Sub Account API Key",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#get-ip-restriction-for-sub-account-api-key",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "subAccountApiKey"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/info",
+      "title": "Link Account Information (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#link-account-information",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v2/broker/subAccountApi/ipRestriction",
+      "title": "Update IP Restriction for Sub-Account API Key (For Master Account) (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/account#update-ip-restriction-for-sub-account-api-key",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "subAccountApiKey"
+        },
+        {
+          "name": "status"
+        },
+        {
+          "name": "ipAddress"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/futures/accountTransfer",
+      "title": "Futures Transfer for Link Sub Account (For Master Account) (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#futures-transfer-for-link-sub-account",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "asset"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "type"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount/depositHist",
+      "title": "Get Sub Account Deposit History",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#get-sub-account-deposit-history",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "coin"
+        },
+        {
+          "name": "status"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "offset"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v2/broker/subAccount/depositHist",
+      "title": "Get Sub Account Deposit History V2",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#get-sub-account-deposit-history-v2",
+      "parameters": [
+        {
+          "name": "depositId"
+        },
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "offset"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v3/broker/subAccount/futuresSummary",
+      "title": "Query Sub Account Futures Asset Info (V3)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#query-sub-account-futures-asset-info",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "futuresType"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount/marginSummary",
+      "title": "Query Sub Account Margin Asset Info",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#query-sub-account-margin-asset-info",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccount/spotSummary",
+      "title": "Query Sub Account Spot Asset Info",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#query-sub-account-spot-asset-info",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/transfer/futures",
+      "title": "Query Sub Account Transfer History（FUTURES）",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#query-sub-account-transfer-history-futures",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "futuresType"
+        },
+        {
+          "name": "clientTranId"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/transfer/futures",
+      "title": "Sub Account Transfer（FUTURES）",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#sub-account-transfer-futures",
+      "parameters": [
+        {
+          "name": "fromId"
+        },
+        {
+          "name": "toId"
+        },
+        {
+          "name": "futuresType"
+        },
+        {
+          "name": "asset"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "clientTranId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/transfer",
+      "title": "Query Sub Account Transfer History（SPOT）",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#query-sub-account-transfer-history-spot",
+      "parameters": [
+        {
+          "name": "fromId"
+        },
+        {
+          "name": "toId"
+        },
+        {
+          "name": "clientTranId"
+        },
+        {
+          "name": "showAllStatus"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/transfer",
+      "title": "Sub Account Transfer（SPOT）",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#sub-account-transfer-spot",
+      "parameters": [
+        {
+          "name": "fromId"
+        },
+        {
+          "name": "toId"
+        },
+        {
+          "name": "clientTranId"
+        },
+        {
+          "name": "asset"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/universalTransfer",
+      "title": "Query Universal Transfer History",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#query-universal-transfer-history",
+      "parameters": [
+        {
+          "name": "fromId"
+        },
+        {
+          "name": "toId"
+        },
+        {
+          "name": "clientTranId"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "showAllStatus"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/universalTransfer",
+      "title": "Universal Transfer",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/asset#universal-transfer",
+      "parameters": [
+        {
+          "name": "fromId"
+        },
+        {
+          "name": "toId"
+        },
+        {
+          "name": "fromAccountType"
+        },
+        {
+          "name": "toAccountType"
+        },
+        {
+          "name": "clientTranId"
+        },
+        {
+          "name": "asset"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
+      "title": "Change Sub Account COIN-Ⓜ Futures Commission Adjustment",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#change-sub-account-coin-futures-commission-adjustment",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "pair"
+        },
+        {
+          "name": "makerAdjustment"
+        },
+        {
+          "name": "takerAdjustment"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
+      "title": "Query Sub Account COIN-Ⓜ Futures Commission Adjustment",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#query-sub-account-coin-futures-commission-adjustment",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "pair"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/commission",
+      "title": "Change Sub Account Commission",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#change-sub-account-commission",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "makerCommission"
+        },
+        {
+          "name": "takerCommission"
+        },
+        {
+          "name": "marginMakerCommission"
+        },
+        {
+          "name": "marginTakerCommission"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/broker/subAccountApi/commission/futures",
+      "title": "Change Sub Account USDT-Ⓜ Futures Commission Adjustment",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#change-sub-account-usdt-futures-commission-adjustment",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "makerAdjustment"
+        },
+        {
+          "name": "takerAdjustment"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/subAccountApi/commission/futures",
+      "title": "Query Sub Account USDT-Ⓜ Futures Commission Adjustment",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#query-sub-account-usdt-futures-commission-adjustment",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/rebate/recentRecord",
+      "title": "Query Spot Commission Rebate Recent Record",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#query-spot-commission-rebate-recent-record",
+      "parameters": [
+        {
+          "name": "subAccountId"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/broker/rebate/futures/recentRecord",
+      "title": "Query Broker Futures Commission Rebate Record",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#query-broker-futures-commission-rebate-record",
+      "parameters": [
+        {
+          "name": "futuresType"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "filterResult"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/market/exchangeInfo",
+      "title": "Exchange Info (MARKET_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/market-data#exchange-info",
+      "parameters": [
+        {
+          "name": "symbol"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/market/tokenized-assets",
+      "title": "Tokenized Assets (MARKET_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/market-data#tokenized-assets",
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/market/quote",
+      "title": "Latest Quote (MARKET_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/market-data#latest-quote",
+      "parameters": [
+        {
+          "name": "symbol"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/fx/rate",
+      "title": "FX Rate (MARKET_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/market-data#fx-rate",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/market/depth",
+      "title": "Depth Snapshot (L2) (MARKET_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/market-data#depth-snapshot",
+      "parameters": [
+        {
+          "name": "symbol"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/order/place",
+      "title": "Place Order (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/trade#place-order",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "quoteAsset"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "orderType"
+        },
+        {
+          "name": "price"
+        },
+        {
+          "name": "stopPrice"
+        },
+        {
+          "name": "quantity"
+        },
+        {
+          "name": "timeInForce"
+        },
+        {
+          "name": "tradingSession"
+        },
+        {
+          "name": "walletType"
+        },
+        {
+          "name": "tokenize"
+        },
+        {
+          "name": "clientOrderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/preview",
+      "title": "Order Preview (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/trade#order-preview",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "quoteAsset"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "orderType"
+        },
+        {
+          "name": "price"
+        },
+        {
+          "name": "stopPrice"
+        },
+        {
+          "name": "quantity"
+        },
+        {
+          "name": "timeInForce"
+        },
+        {
+          "name": "tradingSession"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/max-quantity",
+      "title": "Max Buy Quantity (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/trade#max-buy-quantity",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "quoteAsset"
+        },
+        {
+          "name": "orderType"
+        },
+        {
+          "name": "price"
+        },
+        {
+          "name": "balance"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/order/cancel",
+      "title": "Cancel Order (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/trade#cancel-order",
+      "parameters": [
+        {
+          "name": "orderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/order/cancel-all",
+      "title": "Cancel All Orders (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/trade#cancel-all-orders",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/open-orders",
+      "title": "Current Open Orders (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/trade#current-open-orders",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/history",
+      "title": "Order History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/trade#order-history",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "orderType"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "orderStatus"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/order/detail",
+      "title": "Order Detail (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/trade#order-detail",
+      "parameters": [
+        {
+          "name": "orderId"
+        },
+        {
+          "name": "clientOrderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/trade/history",
+      "title": "Trade History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/trade#trade-history",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "orderId"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/tokenized/mint",
+      "title": "Mint Tokenized Asset (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/tokenized#mint-tokenized-asset",
+      "parameters": [
+        {
+          "name": "underlyingAsset"
+        },
+        {
+          "name": "underlyingAssetAmount"
+        },
+        {
+          "name": "clientOrderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/tokenized/redeem",
+      "title": "Redeem Tokenized Asset (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/tokenized#redeem-tokenized-asset",
+      "parameters": [
+        {
+          "name": "tokenizedAsset"
+        },
+        {
+          "name": "tokenizedAssetAmount"
+        },
+        {
+          "name": "clientOrderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/tokenized/convert-status",
+      "title": "Convert Status (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/tokenized#convert-status",
+      "parameters": [
+        {
+          "name": "clientOrderId"
+        },
+        {
+          "name": "tranId"
+        },
+        {
+          "name": "convertType"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity-hk/tokenized/history",
+      "title": "Convert History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/tokenized#convert-history",
+      "parameters": [
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "fromId"
+        },
+        {
+          "name": "limit"
+        },
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/account/disclaimer",
+      "title": "Sign Disclaimer (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/account#sign-disclaimer",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/listenKey",
+      "title": "Create / Renew Listen Key (USER_STREAM)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/user-data-streams#create-renew-listen-key",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity-hk/wss-token",
+      "title": "Issue Market Stream Token (USER_STREAM)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-hk-stocks-trading/api/rest-api/market-streams#issue-market-stream-token",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/market/expirations",
+      "title": "Option Expirations (MARKET_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/market-data#option-expirations",
+      "parameters": [
+        {
+          "name": "underlyingSymbol"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/market/contracts",
+      "title": "Option Contracts (MARKET_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/market-data#option-contracts",
+      "parameters": [
+        {
+          "name": "underlyingSymbol"
+        },
+        {
+          "name": "expirationDate"
+        },
+        {
+          "name": "rootSymbol"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/market/exchangeInfo",
+      "title": "Option Exchange Info (MARKET_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/market-data#option-exchange-info",
+      "parameters": [
+        {
+          "name": "symbol"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/order/place",
+      "title": "Place Option Order (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/trade#place-option-order",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "quoteAsset"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "positionIntent"
+        },
+        {
+          "name": "quantity"
+        },
+        {
+          "name": "price"
+        },
+        {
+          "name": "timeInForce"
+        },
+        {
+          "name": "walletType"
+        },
+        {
+          "name": "clientOrderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/order/cancel",
+      "title": "Cancel Option Order (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/trade#cancel-option-order",
+      "parameters": [
+        {
+          "name": "orderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/order/cancel-all",
+      "title": "Cancel All Option Orders (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/trade#cancel-all-option-orders",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/exercise/submit",
+      "title": "Submit Option Exercise (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/trade#submit-option-exercise",
+      "parameters": [
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "quantity"
+        },
+        {
+          "name": "quoteAsset"
+        },
+        {
+          "name": "clientOrderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/order/open-orders",
+      "title": "Current Open Option Orders (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#current-open-option-orders",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/order/history",
+      "title": "Option Order History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#option-order-history",
+      "parameters": [
+        {
+          "name": "underlyingSymbol"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "orderStatus"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/order/detail",
+      "title": "Option Order Detail (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#option-order-detail",
+      "parameters": [
+        {
+          "name": "orderId"
+        },
+        {
+          "name": "clientOrderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/trade/history",
+      "title": "Option Trade History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#option-trade-history",
+      "parameters": [
+        {
+          "name": "underlyingSymbol"
+        },
+        {
+          "name": "side"
+        },
+        {
+          "name": "orderId"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/position",
+      "title": "Option Positions (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#option-positions",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/exercise/exercisable",
+      "title": "Exercisable Options (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#exercisable-options",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/exercise/detail",
+      "title": "Option Exercise Detail (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#option-exercise-detail",
+      "parameters": [
+        {
+          "name": "tranId"
+        },
+        {
+          "name": "clientOrderId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/exercise/history",
+      "title": "Option Exercise History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#option-exercise-history",
+      "parameters": [
+        {
+          "name": "status"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "current"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/event/history",
+      "title": "Option Settlement Event History (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#option-settlement-event-history",
+      "parameters": [
+        {
+          "name": "underlyingSymbol"
+        },
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "eventType"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "lastId"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/equity/option/event/detail",
+      "title": "Option Settlement Event Detail (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data#option-settlement-event-detail",
+      "parameters": [
+        {
+          "name": "eventId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/equity/option/listenKey",
+      "title": "Create / Renew Listen Key (USER_STREAM)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/advanced-trading-stock-option-trading/api/rest-api/user-data-streams#create-renew-listen-key",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups",
+      "title": "Create Fee Group (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/fee-groups#create-fee-group",
+      "parameters": [
+        {
+          "name": "groupName"
+        },
+        {
+          "name": "makerMarkup"
+        },
+        {
+          "name": "takerMarkup"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups",
+      "title": "Query Fee Groups (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/fee-groups#query-fee-groups",
+      "parameters": [
+        {
+          "name": "pageIndex"
+        },
+        {
+          "name": "pageSize"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups",
+      "title": "Delete Fee Group (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/fee-groups#delete-fee-group",
+      "parameters": [
+        {
+          "name": "groupCode"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups/commission",
+      "title": "Update Fee Group Commission (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/fee-groups#update-fee-group-commission",
+      "parameters": [
+        {
+          "name": "groupCode"
+        },
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "makerMarkup"
+        },
+        {
+          "name": "takerMarkup"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups/members",
+      "title": "Assign Members to Fee Group (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/fee-groups#assign-members-to-fee-group",
+      "parameters": [
+        {
+          "name": "groupCode"
+        },
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "subUserIds"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups/members",
+      "title": "Unassign Members from Fee Group (TRADE)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/fee-groups#unassign-members-from-fee-group",
+      "parameters": [
+        {
+          "name": "groupCode"
+        },
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "subUserIds"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/fee-groups/members",
+      "title": "Query Fee Group Members (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/fee-groups#query-fee-group-members",
+      "parameters": [
+        {
+          "name": "groupCode"
+        },
+        {
+          "name": "pageIndex"
+        },
+        {
+          "name": "pageSize"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/member-fee-group",
+      "title": "Query One Member's Fee Group (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/fee-groups#query-one-members-fee-group",
+      "parameters": [
+        {
+          "name": "subUserId"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/markup-trade-aggregations",
+      "title": "Query Markup Trade Commission Aggregation Reportings (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/reportings#query-markup-trade-commission-aggregation-reportings",
+      "parameters": [
+        {
+          "name": "groupCode"
+        },
+        {
+          "name": "subUserId"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "pageIndex"
+        },
+        {
+          "name": "pageSize"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/caas/commission/markup-trade-details",
+      "title": "Query Markup Trade Detail Reportings (USER_DATA)",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-vip-caas/api/rest-api/reportings#query-markup-trade-detail-reportings",
+      "parameters": [
+        {
+          "name": "subUserId"
+        },
+        {
+          "name": "groupCode"
+        },
+        {
+          "name": "symbol"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "pageIndex"
+        },
+        {
+          "name": "pageSize"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/link-plus/overview",
+      "title": "Query Link Plus Overview",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/~#query-link-plus-overview",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/subgroups/overview",
+      "title": "Query Liquidity Program Overview for Sub-Groups",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/~#query-liquidity-program-overview-for-sub-groups",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "groupId"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/subgroups/performance",
+      "title": "Query Liquidity Program Performance for Sub-Groups",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/~#query-liquidity-program-performance-for-sub-groups",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "date"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/liquidity-programs/subgroups/weekly-result",
+      "title": "Query Liquidity Program Weekly Results for Sub-Groups",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/~#query-liquidity-program-weekly-results-for-sub-groups",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "date"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sapi/v1/vip/link-plus/subgroups/detail",
+      "title": "Query Sub-Groups Details",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/~#query-sub-groups-details",
+      "parameters": [
+        {
+          "name": "recvWindow"
+        },
+        {
+          "name": "groupId"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/vip/link-plus/subgroups",
+      "title": "Create New Sub-Groups",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/~#create-new-sub-groups",
+      "parameters": [
+        {
+          "name": "groupName"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/sapi/v1/vip/link-plus/subgroups/{groupId}/accounts",
+      "title": "Add Accounts to Sub-Groups",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/~#add-accounts-to-sub-groups",
+      "parameters": [
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "accountIds"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/sapi/v1/vip/link-plus/subgroups/{groupId}/name",
+      "title": "Update Name of Sub-Groups",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-link-plus/api/rest-api/~#update-name-of-sub-groups",
+      "parameters": [
+        {
+          "name": "groupId"
+        },
+        {
+          "name": "groupName"
+        },
+        {
+          "name": "recvWindow"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/check-kyc-status",
+      "title": "Check KYC Status",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-querying#check-kyc-status",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "entityCustomerId"
+        },
+        {
+          "name": "kycType"
+        },
+        {
+          "name": "brokerMainAccountId"
+        },
+        {
+          "name": "brokerSubAccountId"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/page-query-rfi-records",
+      "title": "Kyc RFI Records Query API",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/request-for-information#kyc-rfi-records-query-api",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "entityCustomerId"
+        },
+        {
+          "name": "kycType"
+        },
+        {
+          "name": "recordId"
+        },
+        {
+          "name": "status"
+        },
+        {
+          "name": "startTime"
+        },
+        {
+          "name": "endTime"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "rows"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/submit-rfi-record",
+      "title": "Kyc RFI Record Submit API",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/request-for-information#kyc-rfi-record-submit-api",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "entityCustomerId"
+        },
+        {
+          "name": "kycType"
+        },
+        {
+          "name": "recordId"
+        },
+        {
+          "name": "fileDataList"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/share-kyc-data",
+      "title": "KYC Sharing",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-integration#kyc-sharing",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "requestNo"
+        },
+        {
+          "name": "kycInfo"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/add-account-info-list",
+      "title": "Link Multiple Accounts",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-integration#link-multiple-accounts",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "accountList"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/query-submit-rfi-result",
+      "title": "Query Kyc RFI Record Submit Result API",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/request-for-information#query-kyc-rfi-record-submit-result-api",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "entityCustomerId"
+        },
+        {
+          "name": "kycType"
+        },
+        {
+          "name": "recordId"
+        },
+        {
+          "name": "requestNo"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/inner-query-kyc-status",
+      "title": "Query KYC status By Broker SubAccountId",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-querying#query-kyc-status-by-broker-sub-account-id",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "brokerMainAccountId"
+        },
+        {
+          "name": "brokerSubAccountId"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/query-kyc-info",
+      "title": "Query KYC status By EntityCustomerId",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-querying#query-kyc-status-by-entity-customer-id",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "entityCustomerId"
+        },
+        {
+          "name": "kycType"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/query-linked-accounts",
+      "title": "Query Linked Accounts Info",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-querying#query-linked-accounts-info",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "entityCustomerId"
+        },
+        {
+          "name": "brokerMainAccountId"
+        },
+        {
+          "name": "openId"
+        },
+        {
+          "name": "oauthClientId"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/query-share-data-status",
+      "title": "Query Share KYC Info Status API",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-querying#query-share-kyc-info-status-api",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "entityCustomerId"
+        },
+        {
+          "name": "requestNo"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/refused-kyc-data",
+      "title": "Refused User KYC Data",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-integration#refused-user-kyc-data",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "entityCustomerId"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/bapi/ekyc/v2/public/ekyc/customer/unlink-kyc-data",
+      "title": "Unlink User KYC Data",
+      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-integration#unlink-user-kyc-data",
+      "parameters": [
+        {
+          "name": "bizEntityKey"
+        },
+        {
+          "name": "entityCustomerId"
+        },
+        {
+          "name": "brokerMainAccountId"
+        },
+        {
+          "name": "brokerSubAccountId"
+        }
+      ]
     }
   ],
   "reviewed": "2026-09-28"

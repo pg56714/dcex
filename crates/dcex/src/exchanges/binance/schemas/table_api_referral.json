@@ -1,0 +1,773 @@
+[
+  {
+    "name": "set_spot_api_referral_user_customization",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/apiReferral/userCustomization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "customerId",
+      "apiAgentCode",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "customerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "apiAgentCode",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_spot_api_referral_user_customization",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/apiReferral/userCustomization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "apiAgentCode",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "apiAgentCode",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "set_spot_api_referral_customization",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/sapi/v1/apiReferral/customization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "customerId",
+      "email",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "customerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "email",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_spot_api_referral_customization",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/apiReferral/customization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "customerId",
+      "email",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "customerId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "email",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_spot_api_referral_new_user_status",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/apiReferral/ifNewUser",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "apiAgentCode",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "apiAgentCode",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_spot_api_referral_kickback_records",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/apiReferral/kickback/recentRecord",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "startTime",
+      "endTime",
+      "limit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 1000
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_spot_api_referral_rebate_records",
+    "market": "BinanceMarket::Spot",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/sapi/v1/apiReferral/rebate/recentRecord",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "customerId",
+      "startTime",
+      "endTime",
+      "limit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "customerId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": true,
+        "choices": [],
+        "max": 500
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "set_pm_api_referral_user_customization",
+    "market": "BinanceMarket::PortfolioMargin",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/papi/v1/apiReferral/userCustomization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "customerId",
+      "brokerId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "customerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "brokerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_pm_api_referral_user_customization",
+    "market": "BinanceMarket::PortfolioMargin",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/papi/v1/apiReferral/userCustomization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "brokerId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "brokerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "set_futures_api_referral_user_customization",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/fapi/v1/apiReferral/userCustomization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "customerId",
+      "brokerId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "customerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "brokerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_futures_api_referral_user_customization",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/fapi/v1/apiReferral/userCustomization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "brokerId",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "brokerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "set_futures_api_referral_customization",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Post",
+    "path": "/fapi/v1/apiReferral/customization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "customerId",
+      "email",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "customerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "email",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_futures_api_referral_customization",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/fapi/v1/apiReferral/customization",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "customerId",
+      "email",
+      "page",
+      "limit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "customerId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "email",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "page",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 1000
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_futures_api_referral_overview",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/fapi/v1/apiReferral/overview",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "type",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "type",
+        "kind": "i",
+        "required": false,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_futures_api_referral_rebate_volume",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/fapi/v1/apiReferral/rebateVol",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "type",
+      "startTime",
+      "endTime",
+      "limit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "type",
+        "kind": "i",
+        "required": false,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 1000
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_futures_api_referral_trader_summary",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/fapi/v1/apiReferral/traderSummary",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "customerId",
+      "type",
+      "startTime",
+      "endTime",
+      "limit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "customerId",
+        "kind": "s",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "type",
+        "kind": "i",
+        "required": false,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 1000
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_futures_api_referral_trader_number",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/fapi/v1/apiReferral/traderNum",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "type",
+      "startTime",
+      "endTime",
+      "limit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "type",
+        "kind": "i",
+        "required": false,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 1000
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_futures_api_referral_trade_volume",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/fapi/v1/apiReferral/tradeVol",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "type",
+      "startTime",
+      "endTime",
+      "limit",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "type",
+        "kind": "i",
+        "required": false,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "startTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "endTime",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      },
+      {
+        "key": "limit",
+        "kind": "i",
+        "required": false,
+        "choices": [],
+        "max": 1000
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_pm_api_referral_new_user_status",
+    "market": "BinanceMarket::PortfolioMargin",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/papi/v1/apiReferral/ifNewUser",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "brokerId",
+      "type",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "brokerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "type",
+        "kind": "i",
+        "required": false,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "get_futures_api_referral_new_user_status",
+    "market": "BinanceMarket::Futures",
+    "symbol_market": "BinanceMarket::Spot",
+    "method": "HttpMethod::Get",
+    "path": "/fapi/v1/apiReferral/ifNewUser",
+    "public": false,
+    "api_key": false,
+    "allowed": [
+      "brokerId",
+      "type",
+      "recvWindow"
+    ],
+    "fields": [
+      {
+        "key": "brokerId",
+        "kind": "s",
+        "required": true,
+        "choices": []
+      },
+      {
+        "key": "type",
+        "kind": "i",
+        "required": false,
+        "choices": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "key": "recvWindow",
+        "kind": "i",
+        "required": false,
+        "choices": []
+      }
+    ]
+  }
+]
