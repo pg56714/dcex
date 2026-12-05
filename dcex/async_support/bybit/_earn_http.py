@@ -3,6 +3,8 @@
 from typing import Any
 
 from ..._native_http import request_native_json_async
+from ...utils.errors import FailedRequestError
+from ...utils.helpers import generate_timestamp
 from ._http_manager import HTTPManager
 
 
@@ -12,9 +14,20 @@ class EarnHTTP(HTTPManager):
     async def _earn_native_public(self, method_name: str, params: list[tuple[str, str]]) -> Any:  # noqa: ANN401
         if self._native_client is None:
             raise RuntimeError("Bybit native client is required for public Earn methods.")
-        response, data = await request_native_json_async(
-            self._native_client, "public_request", method_name, params
-        )
+        try:
+            response, data = await request_native_json_async(
+                self._native_client, "public_request", method_name, params
+            )
+        except RuntimeError as exc:
+            status_code, resp_headers = self._exception_response_details(exc)
+            raise FailedRequestError(
+                request=f"BYBIT {method_name} | Params: {params}",
+                message=str(exc),
+                status_code=status_code,
+                time=str(generate_timestamp(iso_format=True)),
+                resp_headers=resp_headers,
+                response_data=getattr(exc, "response_data", None),
+            ) from exc
         self._store_response_headers(response)
         return data
 

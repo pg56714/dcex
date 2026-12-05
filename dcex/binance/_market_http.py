@@ -8,6 +8,8 @@ from typing import Any
 from dcex._input_codec import normalize_params
 
 from .._native_http import request_native_json
+from ..utils.errors import FailedRequestError
+from ..utils.helpers import generate_timestamp
 from ._http_manager import HTTPManager
 from .enums import BinanceProductType
 
@@ -126,12 +128,22 @@ class MarketHTTP(HTTPManager):
         """Call a Rust-backed Binance public method and decode its JSON body."""
         if self._native_client is None:
             raise RuntimeError("Binance native client is required for public market methods.")
-        response, data = request_native_json(
-            self._native_client,
-            "public_request",
-            method_name,
-            params,
-        )
+        try:
+            response, data = request_native_json(
+                self._native_client,
+                "public_request",
+                method_name,
+                params,
+            )
+        except RuntimeError as exc:
+            raise FailedRequestError(
+                request=f"BINANCE {method_name} | Params: {params}",
+                message=str(exc),
+                status_code=getattr(exc, "status_code", None),
+                response_data=getattr(exc, "response_data", None),
+                resp_headers=dict(getattr(exc, "resp_headers", [])),
+                time=str(generate_timestamp(iso_format=True)),
+            ) from exc
         self._store_response_headers(response)
         return data
 

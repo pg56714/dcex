@@ -38,26 +38,39 @@ class _FailingNative:
         raise AttributeError(name)
 
 
-PRIVATE = ("method", [])
+# A method name and its native params.
+ARGS = ("method", [])
 CASES = [
     ("arcus._http_manager", "HTTPManager", "_call", ("private_request", "method", []), {}),
     ("arcus._http_manager", "SpotHTTPManager", "_call", ("private_request", "method", []), {}),
-    ("aster._http_manager", "HTTPManager", "_native_response", PRIVATE, {"private": True}),
-    ("backpack._http_manager", "HTTPManager", "_native_public", PRIVATE, {}),
-    ("backpack._http_manager", "HTTPManager", "_native_private", PRIVATE, {}),
-    ("binance._account_http", "AccountHTTP", "_native_private", PRIVATE, {}),
-    ("binance._trade_http", "TradeHTTP", "_native_private", PRIVATE, {}),
-    ("bingx._http_manager", "HTTPManager", "_native_private", PRIVATE, {}),
-    ("bitget._http_manager", "HTTPManager", "_native_private", PRIVATE, {}),
-    ("bybit._http_manager", "HTTPManager", "_native_private", PRIVATE, {}),
-    ("extended._http_manager", "HTTPManager", "_native_public", PRIVATE, {}),
-    ("extended._http_manager", "HTTPManager", "_native_private", PRIVATE, {}),
-    ("hyperliquid._http_manager", "HTTPManager", "_native_public", PRIVATE, {}),
-    ("hyperliquid._http_manager", "HTTPManager", "_native_private", PRIVATE, {}),
-    ("kraken._http_manager", "HTTPManager", "_native_private", PRIVATE, {}),
+    ("aster._http_manager", "HTTPManager", "_native_response", ARGS, {"private": True}),
+    ("aster._market_http", "MarketHTTP", "_native_public", ARGS, {}),
+    ("backpack._http_manager", "HTTPManager", "_native_public", ARGS, {}),
+    ("backpack._http_manager", "HTTPManager", "_native_private", ARGS, {}),
+    ("binance._account_http", "AccountHTTP", "_native_private", ARGS, {}),
+    ("binance._market_http", "MarketHTTP", "_native_public", ARGS, {}),
+    ("binance._trade_http", "TradeHTTP", "_native_private", ARGS, {}),
+    ("bingx._http_manager", "HTTPManager", "_native_private", ARGS, {}),
+    ("bingx._market_http", "MarketHTTP", "_native_public", ARGS, {}),
+    ("bitget._http_manager", "HTTPManager", "_native_private", ARGS, {}),
+    ("bitget._market_http", "MarketHTTP", "_native_public", ARGS, {}),
+    ("bybit._earn_http", "EarnHTTP", "_earn_native_public", ARGS, {}),
+    ("bybit._http_manager", "HTTPManager", "_native_private", ARGS, {}),
+    ("bybit._market_http", "MarketHTTP", "_native_public", ARGS, {}),
+    ("bybit._spot_x_http", "SpotXHTTP", "get_launchpool_projects", (1,), {}),
+    ("extended._http_manager", "HTTPManager", "_native_public", ARGS, {}),
+    ("extended._http_manager", "HTTPManager", "_native_private", ARGS, {}),
+    ("hyperliquid._http_manager", "HTTPManager", "_native_public", ARGS, {}),
+    ("hyperliquid._http_manager", "HTTPManager", "_native_private", ARGS, {}),
+    ("kraken._http_manager", "HTTPManager", "_native_private", ARGS, {}),
+    ("kraken._market_http", "MarketHTTP", "_native_public", ARGS, {}),
     ("lighter._http_manager", "HTTPManager", "_native_call", ("method", [], True), {}),
-    ("mexc._http_manager", "HTTPManager", "_native_private", PRIVATE, {}),
-    ("okx._http_manager", "HTTPManager", "_native_private", PRIVATE, {}),
+    ("mexc._http_manager", "HTTPManager", "_native_private", ARGS, {}),
+    ("mexc._market_http", "MarketHTTP", "_native_public", ARGS, {}),
+    ("okx._finance_http", "FinanceHTTP", "_native_finance_public", ARGS, {}),
+    ("okx._http_manager", "HTTPManager", "_native_private", ARGS, {}),
+    ("okx._market_http", "MarketHTTP", "_native_public", ARGS, {}),
+    ("okx._public_http", "PublicHTTP", "_native_public", ARGS, {}),
     ("ondo._http_manager", "HTTPManager", "_call", ("private_request", "method", []), {}),
 ]
 
@@ -86,3 +99,4 @@ async def test_native_errors_keep_status_headers_and_item_results(
     assert raised.value.status_code == 429
     assert raised.value.resp_headers == {"retry-after": "3"}
     assert raised.value.response_data == [{"ordId": "1", "sCode": "0"}]
+    assert isinstance(raised.value.__cause__, _RateLimited)

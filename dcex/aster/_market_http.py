@@ -4,7 +4,6 @@ from typing import Any
 
 from dcex._input_codec import normalize_params
 
-from .._native_http import request_native_json
 from ..utils.common import Common
 from ._http_manager import HTTPManager
 from ._withdrawals_http import MarketHTTPWithdrawalsHTTP
@@ -17,14 +16,7 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, HTTPManager):
         """Call a Rust-backed Aster public method and decode its JSON body."""
         if self._native_client is None:
             raise RuntimeError("Aster native client is required for public market methods.")
-        response, data = request_native_json(
-            self._native_client,
-            "public_request",
-            method_name,
-            params,
-        )
-        self._store_response_headers(response)
-        return data
+        return self._native_response(method_name, params, private=False)
 
     @staticmethod
     def _params(**kwargs: object) -> list[tuple[str, str]]:
