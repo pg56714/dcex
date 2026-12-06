@@ -373,17 +373,19 @@ impl KrakenClient {
             }
             "cancel_futures_all_orders_after" => {
                 params.ensure_allowed(&["timeout"])?;
-                let timeout = params.required("timeout")?.parse::<u32>().map_err(|_| {
-                    crate::DcexError::InvalidInput(
-                        "Kraken Futures timeout must be a non-negative 32-bit integer".to_string(),
-                    )
-                })?;
-                self.private_post(
-                    KrakenAuth::Futures,
-                    FUTURES_CANCEL_ALL_AFTER,
-                    vec![("timeout".to_string(), timeout.to_string())],
-                )
-                .await
+                // Docs: timeout is optional (the Futures OpenAPI marks it required: false).
+                let mut query = Vec::new();
+                if let Some(timeout) = params.get("timeout") {
+                    let timeout = timeout.parse::<u32>().map_err(|_| {
+                        crate::DcexError::InvalidInput(
+                            "Kraken Futures timeout must be a non-negative 32-bit integer"
+                                .to_string(),
+                        )
+                    })?;
+                    query.push(("timeout".to_string(), timeout.to_string()));
+                }
+                self.private_post(KrakenAuth::Futures, FUTURES_CANCEL_ALL_AFTER, query)
+                    .await
             }
             _ => return Ok(None),
         };

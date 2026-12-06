@@ -321,7 +321,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
 
     def keep_alive_spot_listen_key(
         self,
-        listenKey: str,
+        listenKey: str | None = None,
     ) -> dict[str, Any] | list[Any]:
         """Extend an Aster spot listen key."""
         return self._native_private(
@@ -329,7 +329,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
             self._native_params(listenKey=listenKey),
         )
 
-    def close_spot_listen_key(self, listenKey: str) -> dict[str, Any] | list[Any]:
+    def close_spot_listen_key(self, listenKey: str | None = None) -> dict[str, Any] | list[Any]:
         """Close an Aster spot listen key."""
         return self._native_private(
             "close_spot_listen_key",

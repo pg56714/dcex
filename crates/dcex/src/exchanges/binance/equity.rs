@@ -292,8 +292,11 @@ impl BinanceClient {
                 .await
             }
             "get_equity_order_detail" => {
-                params.ensure_allowed(&["orderId", "recvWindow"])?;
-                params.required("orderId")?;
+                // The docs take the exchange or the client order ID.
+                params.ensure_allowed(&["orderId", "clientOrderId", "recvWindow"])?;
+                if params.get("orderId").is_none() {
+                    params.required("clientOrderId")?;
+                }
                 self.equity_signed_request(HttpMethod::Get, EQUITY_ORDER_DETAIL, params, &[])
                     .await
             }

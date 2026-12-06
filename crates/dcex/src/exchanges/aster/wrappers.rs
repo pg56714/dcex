@@ -71,6 +71,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
             quantity_unit => "quantityUnit",
             quantity => "quantity"
         ),
+        modify_futures_chase_order(product_symbol => "product_symbol"),
 
 
         get_futures_order(product_symbol => "product_symbol"),

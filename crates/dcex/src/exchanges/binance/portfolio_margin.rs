@@ -1312,13 +1312,24 @@ impl BinanceClient {
                 )
             }
             "get_pm_margin_oco" | "cancel_pm_margin_oco" => {
+                // GET names the list by orderListId or origClientOrderId; DELETE by orderListId
+                // or listClientOrderId, and newClientOrderId may name the cancel.
+                let get = method_name == "get_pm_margin_oco";
+                let extra = if get {
+                    "origClientOrderId"
+                } else {
+                    "newClientOrderId"
+                };
                 params.ensure_allowed(&[
                     "product_symbol",
                     "orderListId",
                     "listClientOrderId",
+                    extra,
                     "recvWindow",
                 ])?;
-                if params.get("orderListId").is_none() && params.get("listClientOrderId").is_none()
+                if params.get("orderListId").is_none()
+                    && params.get("listClientOrderId").is_none()
+                    && !(get && params.get("origClientOrderId").is_some())
                 {
                     return Err(DcexError::InvalidInput(
                         "Binance PM OCO needs an order list identifier".into(),

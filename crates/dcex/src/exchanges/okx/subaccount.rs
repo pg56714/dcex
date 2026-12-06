@@ -35,8 +35,8 @@ impl OkxClient {
                 self.get_request(SUBACCOUNT_FUNDING_BALANCE, query).await
             }
             "get_subaccount_bills" => {
+                // Docs: subAcct is optional; without it every sub-account's bills return.
                 params.ensure_allowed(&["subAcct", "ccy", "type", "after", "before", "limit"])?;
-                params.required("subAcct")?;
                 self.get_request(
                     SUBACCOUNT_BILLS,
                     params.only(&["ccy", "type", "subAcct", "after", "before", "limit"]),

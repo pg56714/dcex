@@ -209,9 +209,9 @@ impl BinanceClient {
                 (HttpMethod::Get, SIMPLE_EARN_LOCKED_REDEMPTIONS)
             }
             "get_flexible_earn_rewards_history" => {
-                // Official and live (-1102): type is mandatory.
+                // Official and live (-1102): type is mandatory; the docs list ALL as the default.
                 params.required("type")?;
-                params.optional_one_of("type", &["BONUS", "REALTIME", "REWARDS"])?;
+                params.optional_one_of("type", &["BONUS", "REALTIME", "REWARDS", "ALL"])?;
                 (HttpMethod::Get, SIMPLE_EARN_FLEXIBLE_REWARDS)
             }
             "get_locked_earn_rewards_history" => (HttpMethod::Get, SIMPLE_EARN_LOCKED_REWARDS),

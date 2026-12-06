@@ -21,6 +21,7 @@ impl OkxClient {
             ),
             "get_spread_books" => (SPREAD_BOOKS, &["sprdId", "sz"][..]),
             "get_spread_ticker" => (SPREAD_TICKER, &["sprdId"][..]),
+            // Docs: sprdId is optional; without it the latest trades of every spread return.
             "get_spread_public_trades" => (SPREAD_PUBLIC_TRADES, &["sprdId"][..]),
             "get_spread_candles" => (
                 SPREAD_CANDLES,
@@ -37,7 +38,6 @@ impl OkxClient {
             name,
             "get_spread_books"
                 | "get_spread_ticker"
-                | "get_spread_public_trades"
                 | "get_spread_candles"
                 | "get_spread_history_candles"
         ) {

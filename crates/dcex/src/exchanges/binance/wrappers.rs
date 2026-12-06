@@ -97,7 +97,7 @@ mod schema_methods {
     keep_alive_margin_listen_key(listen_key => "listenKey"),
     create_margin_listen_key(),
     close_margin_listen_key_v2(),
-    keep_alive_margin_listen_key_v2(listen_key => "listenKey"),
+    keep_alive_margin_listen_key_v2(),
     create_margin_listen_key_v2(),
     get_account_trading_status(),
     get_account_status(),

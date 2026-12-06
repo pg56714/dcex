@@ -298,6 +298,7 @@ EXTRA: dict[str, dict[str, Any]] = {
     },
     "cancel_swap_order": {"orderId": 1},
     "cancel_swap_batch_order": {"orderIdList": [1, 2]},
+    "cancel_spot_batch_orders": {"orderIds": [1, 2]},
     "get_order_detail": {"orderId": 1},
     "get_asset_transfer_records": {"fromAccount": "fund", "toAccount": "spot"},
     "get_subaccounts": {"page": 1, "limit": 10},

@@ -23,6 +23,26 @@
       ]
     }
   },
+  "aster/modify_futures_chase_order": {
+    "strategyId": {
+      "reason": "strategy identifier",
+      "values": [
+        "12345"
+      ]
+    },
+    "clientStrategyId": {
+      "reason": "client strategy identifier",
+      "values": [
+        "my_chase_1"
+      ]
+    },
+    "quantityUnit": {
+      "reason": "quantity unit selector",
+      "values": [
+        "BASE"
+      ]
+    }
+  },
   "aster/set_futures_margin_type": {
     "marginType": {
       "reason": "margin mode selector",

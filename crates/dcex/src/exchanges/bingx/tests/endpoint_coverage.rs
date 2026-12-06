@@ -982,6 +982,16 @@ fn identifier_lists_and_client_ids_use_official_keys() {
     let recorded = next(&receiver, "cancel_spot_batch_orders");
     assert_eq!(recorded.get("orderIds"), Some("1,2"));
 
+    // Client order IDs alone name the orders too.
+    private_call(
+        &client,
+        "cancel_spot_batch_orders",
+        &[SPOT, ("clientOrderIDs", "[\"a\", \"b\"]")],
+    );
+    let recorded = next(&receiver, "cancel_spot_batch_orders");
+    assert_eq!(recorded.get("clientOrderIDs"), Some("a,b"));
+    assert_eq!(recorded.get("orderIds"), None);
+
     private_call(&client, "get_asset_transfer_records", &[("tranId", "9")]);
     let recorded = next(&receiver, "get_asset_transfer_records");
     assert_eq!(recorded.get("tranId"), Some("9"));
@@ -1009,6 +1019,7 @@ fn invalid_parameters_fail_before_transport() {
         ("set_leverage", &[SWAP, ("side", "UP"), ("leverage", "5")]),
         ("change_margin_type", &[SWAP, ("marginType", "PORTFOLIO")]),
         ("cancel_swap_order", &[SWAP]),
+        ("cancel_spot_batch_orders", &[SPOT]),
         (
             "cancel_swap_batch_order",
             &[SWAP, ("orderIdList", "[1,2,3,4,5,6,7,8,9,10,11]")],
@@ -1018,6 +1029,16 @@ fn invalid_parameters_fail_before_transport() {
             &[SWAP, ("side", "BUY"), ("quantity", "1")],
         ),
         ("place_swap_market_order", &[SWAP, ("side", "BUY")]),
+        // A coin-M MARKET order still requires quantity.
+        (
+            "place_coin_swap_order",
+            &[
+                ("product_symbol", "BTC-USD"),
+                ("side", "BUY"),
+                ("type", "MARKET"),
+                ("positionSide", "LONG"),
+            ],
+        ),
         (
             "place_swap_order",
             &[
@@ -1088,6 +1109,99 @@ fn invalid_parameters_fail_before_transport() {
         assert!(
             matches!(result, Err(crate::DcexError::InvalidInput(_))),
             "{name} must be rejected locally: {result:?}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn catalog_routes_check_the_paging_their_docs_state() {
+    // Each catalog route's docs give its own paging and time rules; Wealth pages from 0.
+    let (url, receiver) = recording_server();
+    let client = signed_client(url);
+    let owned = |pairs: &[(&str, &str)]| {
+        pairs
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect::<Vec<_>>()
+    };
+    #[allow(clippy::type_complexity)]
+    let accepted: [(&str, bool, &[(&str, &str)], &str); 3] = [
+        (
+            "post_wealth_v1_product_dual_currency_invest_asset_list",
+            false,
+            &[("pageIndex", "0"), ("pageSize", "20")],
+            "/openApi/wealth/v1/product/dual-currency/invest-asset-list",
+        ),
+        (
+            "get_activity_v1_get_public_activity_list",
+            true,
+            &[("pageIndex", "1"), ("pageSize", "100")],
+            "/openApi/activity/v1/getPublicActivityList",
+        ),
+        (
+            "get_agent_v1_account_invite_account_list",
+            false,
+            &[
+                ("pageIndex", "1"),
+                ("pageSize", "200"),
+                ("startTime", "1700000000000"),
+                ("endTime", "1702592000000"),
+            ],
+            "/openApi/agent/v1/account/inviteAccountList",
+        ),
+    ];
+    for (name, public, params, path) in accepted {
+        let params = owned(params);
+        if public {
+            client.public_request(name, params).await.expect(name);
+        } else {
+            client.private_request(name, params).await.expect(name);
+        }
+        assert_eq!(next(&receiver, name).path, path, "{name}");
+    }
+    let rejected: [(&str, &[(&str, &str)]); 6] = [
+        ("get_activity_v1_get_activity_list", &[("pageIndex", "0")]),
+        (
+            "get_activity_v1_get_activity_list",
+            &[("pageIndex", "1"), ("pageSize", "101")],
+        ),
+        (
+            "post_wealth_v1_product_dual_currency_invest_asset_list",
+            &[("pageSize", "21")],
+        ),
+        (
+            "get_copy_trading_v1_spot_history_order",
+            &[("pageIndex", "0"), ("pageSize", "10")],
+        ),
+        // Thirty days and one millisecond.
+        (
+            "get_agent_v1_account_invite_account_list",
+            &[
+                ("pageIndex", "1"),
+                ("pageSize", "10"),
+                ("startTime", "1700000000000"),
+                ("endTime", "1702592000001"),
+            ],
+        ),
+        (
+            "get_agent_v1_reward_channel_commission_list",
+            &[
+                ("pageIndex", "1"),
+                ("pageSize", "10"),
+                ("startTime", "2000"),
+                ("endTime", "1000"),
+            ],
+        ),
+    ];
+    let offline = signed_client("http://127.0.0.1:9".to_string());
+    for (name, params) in rejected {
+        let error = offline
+            .private_request(name, owned(params))
+            .await
+            .expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
         );
     }
 }
@@ -1753,6 +1867,19 @@ fn coin_swap_and_oco_routes_match_official_paths() {
         ),
         (
             false,
+            "reverse_swap_position",
+            &[
+                ("confirm", "true"),
+                ("type", "TriggerReverse"),
+                ("product_symbol", "BTC-USDT"),
+                ("triggerPrice", "60000"),
+                ("workingType", "INDEX_PRICE"),
+            ],
+            "POST",
+            "/openApi/swap/v1/trade/reverse",
+        ),
+        (
+            false,
             "adjust_simulated_trading_balance",
             &[],
             "POST",
@@ -1935,6 +2062,21 @@ fn coin_swap_and_oco_routes_match_official_paths() {
                 ("type", "MARKET"),
                 ("positionSide", "SHORT"),
                 ("quantity", "1"),
+            ],
+            "POST",
+            "/openApi/cswap/v2/trade/order",
+        ),
+        // Docs: only LIMIT and MARKET orders require quantity; INDEX_PRICE is a trigger type.
+        (
+            false,
+            "place_coin_swap_order",
+            &[
+                ("product_symbol", "BTC-USD"),
+                ("side", "SELL"),
+                ("type", "STOP_MARKET"),
+                ("positionSide", "LONG"),
+                ("stopPrice", "59000"),
+                ("workingType", "INDEX_PRICE"),
             ],
             "POST",
             "/openApi/cswap/v2/trade/order",

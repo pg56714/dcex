@@ -150,7 +150,12 @@ impl BingxClient {
         validate_enum(params, "positionSide", &["LONG", "SHORT", "BOTH"])?;
         validate_enum(params, "marginType", &["ISOLATED", "CROSSED"])?;
         validate_enum(params, "autoCloseType", &["LIQUIDATION", "ADL"])?;
-        validate_enum(params, "workingType", &["MARK_PRICE", "CONTRACT_PRICE"])?;
+        // Docs (coin-M order, USDT-M reverse): MARK_PRICE, CONTRACT_PRICE or INDEX_PRICE.
+        validate_enum(
+            params,
+            "workingType",
+            &["MARK_PRICE", "CONTRACT_PRICE", "INDEX_PRICE"],
+        )?;
         validate_enum(params, "timeInForce", &["GTC", "IOC", "FOK", "PostOnly"])?;
         if name == "get_deposit_history" {
             validate_enum(params, "status", &["0", "1", "2", "6"])?;
@@ -198,7 +203,10 @@ impl BingxClient {
                     "TAKE_PROFIT",
                 ],
             )?;
-            params.required("quantity")?;
+            // Docs: LIMIT orders require quantity and price; MARKET orders require quantity.
+            if ["LIMIT", "MARKET"].contains(&kind) {
+                params.required("quantity")?;
+            }
             if ["LIMIT", "STOP", "TAKE_PROFIT"].contains(&kind) {
                 params.required("price")?;
             }

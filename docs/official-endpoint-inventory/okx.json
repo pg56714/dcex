@@ -2586,6 +2586,13 @@
     },
     {
       "method": "WS",
+      "path": "/ws/v5/public-sbe",
+      "channel": "order-book-trading-sbe-market-data-general-information",
+      "title": "SBE Market Data: trades, bbo-tbt and books-l2-tbt",
+      "official_source": "https://www.okx.com/docs-v5/en/#order-book-trading-sbe-market-data-general-information"
+    },
+    {
+      "method": "WS",
       "path": "/ws",
       "channel": "order-book-trading-market-data-ws-option-trades-channel",
       "title": "WS / Option trades channel",

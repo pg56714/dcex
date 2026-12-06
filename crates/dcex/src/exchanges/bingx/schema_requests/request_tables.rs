@@ -70,6 +70,7 @@ impl BingxClient {
             }
             f.encode(value)?;
         }
+        documented_ranges(name, p)?;
         let method = match e.method.as_str() {
             "GET" => HttpMethod::Get,
             "POST" => HttpMethod::Post,
@@ -120,6 +121,72 @@ impl BingxClient {
         .await
         .map(Some)
     }
+}
+
+/// Paging and time rules each catalog route's own docs state. The schema routes' shared limits
+/// do not apply here: Wealth's dual-currency asset list pages from 0, and the copy trading and
+/// market data routes give recvWindow no range.
+fn documented_ranges(name: &str, p: &BingxParams) -> Result<()> {
+    // (lowest pageIndex where documented, largest pageSize)
+    let paging = match name {
+        "get_agent_v2_reward_commission_data_list"
+        | "get_agent_v1_reward_third_commission_data_list"
+        | "get_agent_v1_asset_deposit_detail_list"
+        | "get_agent_v1_reward_channel_commission_list"
+        | "get_activity_v1_get_public_activity_list"
+        | "get_activity_v1_get_activity_list"
+        | "get_copy_trading_v1_p_futures_profit_detail"
+        | "get_copy_trading_v1_spot_profit_detail"
+        | "get_copy_trading_v1_spot_history_order" => Some((Some(1), 100)),
+        "get_agent_v1_account_invite_account_list" => Some((Some(1), 200)),
+        "get_agent_v1_asset_partner_data" | "get_agent_v1_commission_data_list_referral_code" => {
+            Some((None, 200))
+        }
+        "post_wealth_v1_product_dual_currency_invest_asset_list" => Some((Some(0), 20)),
+        _ => None,
+    };
+    let number = |key: &str| {
+        p.get(key)
+            .map(|value| {
+                value
+                    .trim()
+                    .parse::<u64>()
+                    .map_err(|_| invalid(format!("{key} must be a non-negative integer")))
+            })
+            .transpose()
+    };
+    if let Some((first_page, max_size)) = paging {
+        if let (Some(first), Some(index)) = (first_page, number("pageIndex")?)
+            && index < first
+        {
+            return Err(invalid(format!("pageIndex starts at {first}")));
+        }
+        if number("pageSize")?.is_some_and(|size| !(1..=max_size).contains(&size)) {
+            return Err(invalid(format!("pageSize must be 1..{max_size}")));
+        }
+    }
+    let (start, end) = (number("startTime")?, number("endTime")?);
+    match name {
+        // Millisecond window of at most 30 days.
+        "get_agent_v1_account_invite_account_list" => {
+            if let (Some(start), Some(end)) = (start, end)
+                && (end < start || end - start > 30 * 86_400_000)
+            {
+                return Err(invalid(
+                    "startTime..endTime must be ordered and at most 30 days",
+                ));
+            }
+        }
+        "get_agent_v1_reward_channel_commission_list" => {
+            if let (Some(start), Some(end)) = (start, end)
+                && end < start
+            {
+                return Err(invalid("endTime must not be before startTime"));
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 fn load_schemas() -> Vec<Endpoint> {

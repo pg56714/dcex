@@ -1867,7 +1867,8 @@ pub(super) const CASES: &[RouteCase] = &[
     RouteCase {
         public: true,
         name: "get_advanced_earn_product_quote",
-        params: &[("category", "DualAssets"), ("productId", "product-1")],
+        // productId is optional; the typed wrapper test sends it.
+        params: &[("category", "DualAssets")],
         verb: "GET",
         path: "/v5/earn/advance/product-extra-info",
     },

@@ -253,7 +253,7 @@ class FinanceHTTP(HTTPManager):
     def get_flexible_loan_max_loan(
         self,
         borrowCcy: str,
-        supCollateral: list[dict[str, Any]],
+        supCollateral: list[dict[str, Any]] | None = None,
         ordId: str | None = None,
     ) -> dict[str, Any]:
         """Estimate the maximum loan; ordId targets one loan order (default: the earliest)."""

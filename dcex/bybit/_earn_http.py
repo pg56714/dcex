@@ -186,8 +186,10 @@ class EarnHTTP(HTTPManager):
             self._native_params(category=category, coin=coin, duration=duration),
         )
 
-    def get_advanced_earn_product_quote(self, category: str, productId: str) -> dict[str, Any]:
-        """Return the current quote for an Advanced Earn product."""
+    def get_advanced_earn_product_quote(
+        self, category: str, productId: str | None = None
+    ) -> dict[str, Any]:
+        """Return the current quote for one Advanced Earn product, or all without productId."""
         return self._earn_native_public(
             "get_advanced_earn_product_quote",
             self._native_params(category=category, productId=productId),

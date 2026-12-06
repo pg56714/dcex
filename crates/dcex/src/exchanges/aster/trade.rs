@@ -24,7 +24,6 @@ pub(in crate::exchanges::aster) const FUTURES_ORDER_KEYS: &[&str] = &[
     "priceProtect",
     "newOrderRespType",
     "pegPriceType",
-    "pegOffset",
     "stpMode",
 ];
 
@@ -57,6 +56,7 @@ pub(in crate::exchanges::aster) const STRATEGY_SUB_ORDER_KEYS: &[&str] = &[
     "type",
     "quantity",
     "price",
+    "pegPriceType",
     "stopPrice",
     "timeInForce",
     "workingType",
@@ -72,6 +72,41 @@ pub(in crate::exchanges::aster) const STRATEGY_SUB_ORDER_KEYS: &[&str] = &[
     "secondDrivenId",
     "secondDrivenOn",
     "secondTrigger",
+];
+
+/// Fields the docs list for an updateStrategyOrder leg: no client ID, triggers or BBO peg.
+pub(in crate::exchanges::aster) const STRATEGY_UPDATE_SUB_ORDER_KEYS: &[&str] = &[
+    "strategySubId",
+    "securityType",
+    "symbol",
+    "product_symbol",
+    "side",
+    "positionSide",
+    "type",
+    "quantity",
+    "price",
+    "stopPrice",
+    "timeInForce",
+    "workingType",
+    "reduceOnly",
+    "closePosition",
+    "priceProtect",
+    "activationPrice",
+    "callbackRate",
+];
+
+/// BBO peg modes the docs list for placeStrategyOrder legs.
+const STRATEGY_PEG_PRICE_TYPES: &[&str] = &[
+    "COUNTERPARTY_1",
+    "COUNTERPARTY_3",
+    "COUNTERPARTY_5",
+    "COUNTERPARTY_10",
+    "COUNTERPARTY_20",
+    "QUEUE_1",
+    "QUEUE_3",
+    "QUEUE_5",
+    "QUEUE_10",
+    "QUEUE_20",
 ];
 
 impl AsterClient {
@@ -234,6 +269,25 @@ impl AsterClient {
                 self.push_required_side(&mut query, params)?;
                 self.signed(HttpMethod::Post, AsterMarket::Futures, FUTURES_CHASE, query)
                     .await
+            }
+            "modify_futures_chase_order" => {
+                let mut query = params.only(&[
+                    "strategyId",
+                    "clientStrategyId",
+                    "quantity",
+                    "quantityUnit",
+                    "chaseOffset",
+                    "maxChaseOffset",
+                    "query",
+                ]);
+                self.push_required_symbol(&mut query, params)?;
+                self.signed(
+                    HttpMethod::Post,
+                    AsterMarket::Futures,
+                    FUTURES_UPDATE_CHASE,
+                    query,
+                )
+                .await
             }
             "place_futures_batch_orders" => {
                 self.signed_at_nonce(
@@ -517,7 +571,12 @@ impl AsterClient {
                 unreachable!("resolve_order_object validated object")
             };
             let order = AsterParams::from_json_object(order)?;
-            order.ensure_allowed(STRATEGY_SUB_ORDER_KEYS, &[])?;
+            let keys = if update {
+                STRATEGY_UPDATE_SUB_ORDER_KEYS
+            } else {
+                STRATEGY_SUB_ORDER_KEYS
+            };
+            order.ensure_allowed(keys, &[])?;
             validate_symbol_alias(&order, true)?;
             validate_strategy_sub_order(&order, update, index + 1)?;
         }
@@ -830,9 +889,8 @@ pub(in crate::exchanges::aster) fn validate_private_params(
             validate_symbol_alias(params, true)
         }
         "keep_alive_spot_listen_key" | "close_spot_listen_key" => {
-            params.ensure_allowed(&["listenKey"], &[])?;
-            params.required("listenKey")?;
-            Ok(())
+            // Docs: listenKey is optional and ignored; the server derives the key from the account.
+            params.ensure_allowed(&["listenKey"], &[])
         }
         "place_spot_order" => {
             params.ensure_allowed(
@@ -989,6 +1047,54 @@ pub(in crate::exchanges::aster) fn validate_private_params(
             params.optional_one_of("maxChaseOffsetType", &["ABSOLUTE", "PERCENTAGE"])?;
             params.optional_one_of("timeInForce", &["GTX"])?;
             validate_client_id(params, "clientStrategyId", 28)
+        }
+        "modify_futures_chase_order" => {
+            params.ensure_allowed(
+                &[
+                    "product_symbol",
+                    "symbol",
+                    "strategyId",
+                    "clientStrategyId",
+                    "quantity",
+                    "quantityUnit",
+                    "chaseOffset",
+                    "maxChaseOffset",
+                    "query",
+                ],
+                &[],
+            )?;
+            validate_symbol_alias(params, true)?;
+            if params.get("strategyId").is_none() && params.get("clientStrategyId").is_none() {
+                return Err(DcexError::InvalidInput(
+                    "Specify strategyId or clientStrategyId.".to_string(),
+                ));
+            }
+            params.u64("strategyId")?;
+            validate_client_id(params, "clientStrategyId", 28)?;
+            params.optional_bool("query")?;
+            let query = params
+                .get("query")
+                .is_some_and(|value| value.eq_ignore_ascii_case("true"));
+            let changes = ["quantity", "chaseOffset", "maxChaseOffset"]
+                .iter()
+                .any(|key| params.get(key).is_some());
+            // Docs: query=true reads the chase back and cannot carry a change; otherwise
+            // at least one of quantity, chaseOffset and maxChaseOffset is sent.
+            if query == changes {
+                return Err(DcexError::InvalidInput(
+                    "Aster updateChase sends quantity, chaseOffset or maxChaseOffset, or query=true alone"
+                        .to_string(),
+                ));
+            }
+            if params.get("quantity").is_some() {
+                params.required_positive_decimal("quantity")?;
+                // Docs: quantityUnit is mandatory when quantity is sent.
+                params.required("quantityUnit")?;
+            }
+            params.optional_one_of("quantityUnit", &["BASE", "QUOTE"])?;
+            params.optional_non_negative_decimal("chaseOffset")?;
+            // Docs: maxChaseOffset 0 removes the boundary.
+            params.optional_non_negative_decimal("maxChaseOffset")
         }
         "modify_futures_batch_orders" => {
             params.ensure_allowed(&["batchOrders"], &[])?;
@@ -1195,7 +1301,6 @@ pub(in crate::exchanges::aster) fn validate_futures_order(
             params.required_positive_decimal(key)?;
         }
     }
-    params.optional_decimal("pegOffset")?;
     params.optional_decimal_range("callbackRate", 0.1, if batch { 4.0 } else { 5.0 })?;
     validate_client_id(params, "newClientOrderId", 36)?;
 
@@ -1340,6 +1445,22 @@ pub(in crate::exchanges::aster) fn validate_strategy_sub_order(
     if order_type == "LIMIT" {
         params.required("timeInForce")?;
     }
+    // Docs: a BBO peg is only for LIMIT, STOP and TAKE_PROFIT legs, which send price "0".
+    if params.get("pegPriceType").is_some() {
+        params.required_one_of("pegPriceType", STRATEGY_PEG_PRICE_TYPES)?;
+        if !matches!(order_type, "LIMIT" | "STOP" | "TAKE_PROFIT") {
+            return Err(DcexError::InvalidInput(
+                "Aster pegPriceType is only for LIMIT, STOP and TAKE_PROFIT strategy legs"
+                    .to_string(),
+            ));
+        }
+        if params.get("price") != Some("0") {
+            return Err(DcexError::InvalidInput(
+                "Aster pegged strategy legs send price \"0\"; the engine resolves the price"
+                    .to_string(),
+            ));
+        }
+    }
     Ok(())
 }
 
@@ -1413,7 +1534,8 @@ mod tests {
         ]);
         let query = params.only(FUTURES_ORDER_KEYS);
         assert!(query.contains(&("pegPriceType".to_string(), "QUEUE_1".to_string())));
-        assert!(query.contains(&("pegOffset".to_string(), "-0.5".to_string())));
+        // The docs dropped pegOffset from New Order on 2026-10-21; it is not forwarded.
+        assert!(!query.iter().any(|(key, _)| key == "pegOffset"));
     }
 
     #[test]

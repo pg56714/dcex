@@ -42,7 +42,7 @@ class SubaccountHTTP(SubaccountHTTPTransfersHTTP, HTTPManager):
 
     def get_subaccount_bills(
         self,
-        subAcct: str,
+        subAcct: str | None = None,
         *,
         ccy: str | None = None,
         type: str | None = None,

@@ -125,10 +125,12 @@ impl LighterClient {
                         query.push(("pub_data_type".into(), value));
                     }
                 }
-                p.required("limit")?;
+                // limit and offset are optional; the explorer defaults them to 100 and 0.
                 p.optional_u64_range("limit", 0, 100)?;
                 query.extend(p.query(&["limit"]));
-                p.required("offset")?;
+                if p.get("offset").is_some() {
+                    p.required("offset")?;
+                }
                 query.extend(p.query(&["offset"]));
                 (path, true, false)
             }

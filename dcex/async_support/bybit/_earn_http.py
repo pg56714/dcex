@@ -187,9 +187,9 @@ class EarnHTTP(HTTPManager):
         )
 
     async def get_advanced_earn_product_quote(
-        self, category: str, productId: str
+        self, category: str, productId: str | None = None
     ) -> dict[str, Any]:
-        """Return the current quote for an Advanced Earn product."""
+        """Return the current quote for one Advanced Earn product, or all without productId."""
         return await self._earn_native_public(
             "get_advanced_earn_product_quote",
             self._native_params(category=category, productId=productId),

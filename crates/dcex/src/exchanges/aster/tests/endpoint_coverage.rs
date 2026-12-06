@@ -611,6 +611,21 @@ fn spot_account_and_trade_routes_match_official_paths() {
             "/api/v3/listenKey",
             &[],
         ),
+        // The docs make listenKey optional: the server derives the key from the account.
+        private(
+            "keep_alive_spot_listen_key",
+            &[],
+            "PUT",
+            "/api/v3/listenKey",
+            &[],
+        ),
+        private(
+            "close_spot_listen_key",
+            &[],
+            "DELETE",
+            "/api/v3/listenKey",
+            &[],
+        ),
     ]);
 }
 
@@ -866,6 +881,40 @@ fn futures_trade_routes_match_official_paths() {
             "POST",
             "/fapi/v3/chase",
             &["symbol=BTCUSDT", "side=BUY", "quantityUnit=BASE"],
+        ),
+        private(
+            "modify_futures_chase_order",
+            &[
+                ("product_symbol", SWAP),
+                ("strategyId", "12345"),
+                ("quantity", "0.002"),
+                ("quantityUnit", "BASE"),
+                ("maxChaseOffset", "0"),
+            ],
+            "POST",
+            "/fapi/v3/updateChase",
+            &[
+                "symbol=BTCUSDT",
+                "strategyId=12345",
+                "quantity=0.002",
+                "quantityUnit=BASE",
+                "maxChaseOffset=0",
+            ],
+        ),
+        private(
+            "modify_futures_chase_order",
+            &[
+                ("product_symbol", SWAP),
+                ("clientStrategyId", "my_chase_1"),
+                ("query", "true"),
+            ],
+            "POST",
+            "/fapi/v3/updateChase",
+            &[
+                "symbol=BTCUSDT",
+                "clientStrategyId=my_chase_1",
+                "query=true",
+            ],
         ),
         private(
             "place_futures_batch_orders",
@@ -1231,6 +1280,114 @@ fn unsafe_orders_are_rejected_before_any_request() {
     // Unknown dispatch names never reach the wire.
     assert_rejected_offline(Kind::Private, "withdraw", &[("amount", "1")]);
     assert_rejected_offline(Kind::Public, "get_unknown", &[]);
+}
+
+const PEGGED_OTO_LEGS: &str = r#"[{"strategySubId":1,"securityType":"USDT_FUTURES","symbol":"BTCUSDT","side":"BUY","type":"LIMIT","quantity":"1","price":"0","timeInForce":"GTC","pegPriceType":"QUEUE_5"},{"strategySubId":2,"securityType":"USDT_FUTURES","symbol":"BTCUSDT","side":"SELL","type":"TAKE_PROFIT_MARKET","quantity":"1","stopPrice":"120","firstDrivenId":1,"firstDrivenOn":"FILLED","firstTrigger":"PLACE_ORDER"}]"#;
+
+#[test]
+fn strategy_peg_legs_follow_the_docs() {
+    assert_cases(&[private(
+        "place_futures_strategy_order",
+        &[("strategyType", "OTO"), ("subOrderList", PEGGED_OTO_LEGS)],
+        "POST",
+        "/fapi/v3/placeStrategyOrder",
+        &["strategyType=OTO", "subOrderList=", "QUEUE_5"],
+    )]);
+    // A peg is only for LIMIT, STOP and TAKE_PROFIT legs, which send price "0".
+    for (from, to) in [
+        (
+            r#""pegPriceType":"QUEUE_5""#,
+            r#""pegPriceType":"MID_PRICE""#,
+        ),
+        (r#""price":"0""#, r#""price":"100""#),
+        (
+            r#""type":"LIMIT","quantity":"1","price":"0","timeInForce":"GTC""#,
+            r#""type":"MARKET","quantity":"1""#,
+        ),
+    ] {
+        let legs = PEGGED_OTO_LEGS.replace(from, to);
+        assert_ne!(legs, PEGGED_OTO_LEGS);
+        assert_rejected_offline(
+            Kind::Private,
+            "place_futures_strategy_order",
+            &[("strategyType", "OTO"), ("subOrderList", &legs)],
+        );
+    }
+    // updateStrategyOrder legs take only the fields its docs list.
+    for extra in [
+        r#","pegPriceType":"QUEUE_1""#,
+        r#","clientOrderId":"leg2""#,
+        r#","firstTrigger":"PLACE_ORDER""#,
+    ] {
+        let legs = OCO_UPDATE.replace(
+            r#""stopPrice":"85""#,
+            &format!(r#""stopPrice":"85"{extra}"#),
+        );
+        assert_rejected_offline(
+            Kind::Private,
+            "update_futures_strategy_order",
+            &[
+                ("strategyId", "9"),
+                ("strategyType", "OCO"),
+                ("subOrderList", &legs),
+            ],
+        );
+    }
+    // New Order no longer documents pegOffset (asterdex/api-docs, 2026-10-21).
+    assert_rejected_offline(
+        Kind::Private,
+        "place_futures_order",
+        &[
+            ("product_symbol", SWAP),
+            ("side", "BUY"),
+            ("type", "LIMIT"),
+            ("quantity", "1"),
+            ("price", "100"),
+            ("timeInForce", "GTC"),
+            ("pegPriceType", "QUEUE_1"),
+            ("pegOffset", "-0.5"),
+        ],
+    );
+}
+
+#[test]
+fn chase_modifies_follow_the_docs() {
+    // updateChase names the chase and sends a change, or query=true alone.
+    for params in [
+        &[("product_symbol", SWAP), ("chaseOffset", "1")][..],
+        &[("product_symbol", SWAP), ("strategyId", "1")],
+        &[
+            ("product_symbol", SWAP),
+            ("strategyId", "1"),
+            ("query", "true"),
+            ("chaseOffset", "1"),
+        ],
+        &[
+            ("product_symbol", SWAP),
+            ("strategyId", "1"),
+            ("quantity", "1"),
+        ],
+        &[
+            ("product_symbol", SWAP),
+            ("strategyId", "1"),
+            ("chaseOffset", "-1"),
+        ],
+        &[
+            ("product_symbol", SWAP),
+            ("strategyId", "1"),
+            ("quantity", "1"),
+            ("quantityUnit", "COIN"),
+        ],
+        &[
+            ("product_symbol", SWAP),
+            ("strategyId", "1"),
+            ("maxChaseOffset", "1"),
+            ("maxChaseOffsetType", "PERCENTAGE"),
+        ],
+        &[("strategyId", "1"), ("chaseOffset", "1")],
+    ] {
+        assert_rejected_offline(Kind::Private, "modify_futures_chase_order", params);
+    }
 }
 
 #[test]

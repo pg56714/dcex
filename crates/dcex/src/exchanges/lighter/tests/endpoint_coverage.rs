@@ -2034,6 +2034,20 @@ fn documented_filters_and_enum_values_reach_the_wire() {
     })
     .expect("explorer logs");
     let logs = server.join().expect("server").pop().expect("request");
+    // limit and offset are optional; the explorer defaults them.
+    let (url, server) = serve(vec!["{\"code\":200}"]);
+    let client = public_client("http://127.0.0.1:1".into())
+        .with_explorer_base_url(url)
+        .expect("explorer URL");
+    block_on(async move {
+        client
+            .public_request("get_explorer_account_logs", pairs(&[("param", "1")]))
+            .await
+    })
+    .expect("explorer logs without paging");
+    let unpaged = server.join().expect("server").pop().expect("request");
+    assert_eq!(unpaged.path, "/accounts/1/logs");
+    assert!(unpaged.query.is_empty(), "{:?}", unpaged.query);
     assert!(has(&logs, "pub_data_type", "L2UpdateAccountAssetConfig"));
 
     let client = public_client("http://127.0.0.1:9".to_string());

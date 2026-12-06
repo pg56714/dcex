@@ -219,7 +219,10 @@ def test_dispatch_key_table_matches_the_python_wrappers() -> None:
     """The committed table lists exactly what the Python wrappers dispatch."""
     current = _current()
     if os.environ.get("DCEX_WRITE_DISPATCH_KEYS") == "1":
-        TABLE.write_text(_render(current), encoding="utf-8", newline="\n")
+        rendered = _render(current)
+        # Rewriting a current table with LF would show a CRLF checkout as modified.
+        if not TABLE.exists() or TABLE.read_text(encoding="utf-8") != rendered:
+            TABLE.write_text(rendered, encoding="utf-8", newline="\n")
     committed = json.loads(TABLE.read_text(encoding="utf-8"))
     assert committed == current, (
         "python_dispatch_keys.json is stale; rerun with DCEX_WRITE_DISPATCH_KEYS=1"

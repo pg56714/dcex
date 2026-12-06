@@ -160,8 +160,11 @@ async def test_native_private_profile_lifecycle(profile: str, http_path: str, ws
         assert await client.connect() == "listen-key"
         assert (await client.recv())["e"] == "ACCOUNT_UPDATE"
         await client.keep_alive()
-        if profile in {"margin_risk", "margin"}:
+        if profile == "margin_risk":
             assert payloads[-1]["listenKey"] == "listen-key"
+        elif profile == "margin":
+            # PUT /sapi/v2/margin/listen-key takes no listenKey; the API key names it.
+            assert "listenKey" not in payloads[-1]
         await client.close()
         assert client.listen_key() is None
         assert requests == [

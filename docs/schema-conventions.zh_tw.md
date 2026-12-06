@@ -110,8 +110,6 @@ Kraken V1 `amendOrder` 的限價／觸發價也允許相對價格。
 [Backpack 官方 Rust client](https://github.com/backpack-exchange/bpx-api-client/blob/master/types/src/order.rs)
 將 `TriggerQuantity::Percent` 序列化為附百分比後綴的字串，因此 `triggerQuantity`
 以 `x-percent` 明確允許 `50%` 等精確值。
-[Aster 期貨 pegOffset](https://asterdex.github.io/aster-api-website/futures-v3/account%26trades/)
-明確為有號偏移，BUY 偏移可為負數；契約保留此既有行為。
 
 完整性檢查會將擷取的 OKX 批次／修改封包欄位名與巢狀宣告比較；只改宣告名稱、
 未改實際 wire 欄位時測試必須失敗。符合數值名稱模式的豁免須有 bool/int 型別註記，

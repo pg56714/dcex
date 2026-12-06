@@ -27,12 +27,12 @@ class TradeHTTPBatchHTTP(HTTPManager):
     async def cancel_spot_batch_orders(
         self,
         product_symbol: str,
-        order_ids: list[int | str] | str,
+        order_ids: list[int | str] | str | None = None,
         client_order_ids: list[str] | str | None = None,
         process: int | None = None,
         recv_window: int | None = None,
     ) -> dict[str, Any]:
-        """Cancel spot batch orders."""
+        """Cancel spot batch orders by order IDs, client order IDs, or both."""
         return await self._native_private(
             "cancel_spot_batch_orders",
             self._native_call_params(

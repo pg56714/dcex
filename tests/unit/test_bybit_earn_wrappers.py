@@ -236,3 +236,34 @@ async def test_async_bybit_earn_wrappers_forward_official_fields() -> None:
     assert native.calls[19][1] == "get_earn_apr_history"
     assert native.calls[20][2] == [("category", "DualAssets")]
     assert ("autoReinvest", "0") in native.calls[21][2]
+
+
+def test_sync_bybit_advanced_earn_quote_omits_the_optional_product() -> None:
+    """Without productId the docs return the quotes of every product."""
+    from dcex.bybit.client import Client
+
+    client = object.__new__(Client)
+    native = _SyncNative()
+    client._native_client = native
+
+    client.get_advanced_earn_product_quote("DualAssets")
+
+    assert native.calls == [
+        ("public", "get_advanced_earn_product_quote", [("category", "DualAssets")])
+    ]
+
+
+@pytest.mark.asyncio
+async def test_async_bybit_advanced_earn_quote_omits_the_optional_product() -> None:
+    """Without productId the docs return the quotes of every product."""
+    from dcex.async_support.bybit.client import Client
+
+    client = object.__new__(Client)
+    native = _AsyncNative()
+    client._native_client = native
+
+    await client.get_advanced_earn_product_quote("DualAssets")
+
+    assert native.calls == [
+        ("public", "get_advanced_earn_product_quote", [("category", "DualAssets")])
+    ]

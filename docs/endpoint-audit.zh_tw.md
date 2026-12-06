@@ -2,7 +2,7 @@
 
 [English](endpoint-audit.md) | **繁體中文**
 
-核對日期：2026-09-30。原始報表有 3,180 列；目前清冊共 4,756 列，另保存 14 家交易所的官方文件清冊。
+核對日期：2026-09-30。原始報表有 3,180 列；目前清冊共 4,758 列，另保存 14 家交易所的官方文件清冊。
 
 所有官方端點均納入範圍，包含提款、地址管理、做市商、RFQ、經紀商、推薦與合作夥伴操作。原先 111 個 excluded 列已處理，沒有保留範圍排除；這不代表所有新發現端點均已實作。
 
@@ -16,14 +16,14 @@ API 提款沒有第二次確認，送出即執行。建議交易用 API 金鑰�
 
 | 狀態 | 列數 | 定義 |
 | --- | ---: | --- |
-| `implemented` | 3,410 | 具備精確離線 HTTP 路由證據及 Rust／Python 公開方法 |
+| `implemented` | 3,411 | 具備精確離線 HTTP 路由證據及 Rust／Python 公開方法 |
 | `protocol` | 362 | 非同步 WebSocket 協定支援，附離線驗證證據；不代表線上認證 |
 | `superseded` | 846 | 歷史端點或群組列，已由目前的明確列取代 |
 | `unavailable` | 83 | 官方停用、目前不可用的操作，或沒有獨立端點的文件章節 |
 | `unverified` | 9 | 已有包裝，但部分官方規格不完整 |
 | `blocked` | 46 | 缺少必要簽章或授權規格 |
 | `partial` | 0 | 群組能力仍有明確記錄的缺口 |
-| `pending` | 0 | 已列入官方清冊，待實作或專屬驗證 |
+| `pending` | 1 | 已列入官方清冊，待實作或專屬驗證 |
 
 ## 交易所與 Python 方法
 
@@ -33,7 +33,7 @@ API 提款沒有第二次確認，送出即執行。建議交易用 API 金鑰�
 | --- | ---: | ---: | ---: |
 | [binance](official-endpoint-inventory/binance.json) | 927 | 928 | 0 |
 | [bybit](official-endpoint-inventory/bybit.json) | 462 | 448 | 0 |
-| [okx](official-endpoint-inventory/okx.json) | 417 | 403 | 0 |
+| [okx](official-endpoint-inventory/okx.json) | 417 | 403 | 1 |
 | [bitget](official-endpoint-inventory/bitget.json) | 387 | 387 | 0 |
 | [bingx](official-endpoint-inventory/bingx.json) | 209 | 192 | 0 |
 | [kraken](official-endpoint-inventory/kraken.json) | 176 | 160 | 0 |
@@ -41,7 +41,7 @@ API 提款沒有第二次確認，送出即執行。建議交易用 API 金鑰�
 | [hyperliquid](official-endpoint-inventory/hyperliquid.json) | 145 | 119 | 0 |
 | [lighter](official-endpoint-inventory/lighter.json) | 151 | 127 | 0 |
 | [backpack](official-endpoint-inventory/backpack.json) | 81 | 78 | 0 |
-| [aster](official-endpoint-inventory/aster.json) | 173 | 169 | 0 |
+| [aster](official-endpoint-inventory/aster.json) | 174 | 170 | 0 |
 | [extended](official-endpoint-inventory/extended.json) | 76 | 77 | 0 |
 | [ondo](official-endpoint-inventory/ondo.json) | 96 | 94 | 0 |
 | [arcus](official-endpoint-inventory/arcus.json) | 83 | 69 | 0 |

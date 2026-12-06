@@ -3189,6 +3189,35 @@ async fn every_dispatch_name_hits_documented_route() {
     );
 }
 
+#[tokio::test]
+async fn documented_optional_filters_can_be_omitted() {
+    // Docs: sprdId, subAcct and supCollateral are optional; each call still reaches its route.
+    for case in [
+        public(
+            "get_spread_public_trades",
+            &[],
+            "/api/v5/sprd/public-trades",
+            &[],
+        ),
+        get(
+            "get_subaccount_bills",
+            &[],
+            "/api/v5/asset/subaccount/bills",
+            &[],
+        ),
+        post(
+            "get_flexible_loan_max_loan",
+            &[("borrowCcy", "USDT")],
+            "/api/v5/finance/flexible-loan/max-loan",
+            &[r#"{"borrowCcy":"USDT"}"#],
+        ),
+    ] {
+        if let Err(message) = run_case(&case).await {
+            panic!("{message}");
+        }
+    }
+}
+
 #[test]
 fn case_table_has_unique_names() {
     let mut names = CASES.iter().map(|case| case.name).collect::<Vec<_>>();

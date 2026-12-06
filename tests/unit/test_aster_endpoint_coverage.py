@@ -614,6 +614,9 @@ CASES = [
         listenKey="abc",
     ),
     priv("close_spot_listen_key", "/api/v3/listenKey", {"listenKey": "abc"}, listenKey="abc"),
+    # The docs make listenKey optional: the server derives the key from the account.
+    priv("keep_alive_spot_listen_key", "/api/v3/listenKey"),
+    priv("close_spot_listen_key", "/api/v3/listenKey"),
     # Futures account
     priv(
         "transfer_spot_futures",
@@ -1101,6 +1104,30 @@ CASES = [
         side="BUY",
         quantityUnit="BASE",
         quantity="0.001",
+    ),
+    priv(
+        "modify_futures_chase_order",
+        "/fapi/v3/updateChase",
+        {
+            "symbol": "BTCUSDT",
+            "strategyId": "12345",
+            "quantity": "0.002",
+            "quantityUnit": "BASE",
+            "maxChaseOffset": "0",
+        },
+        product_symbol=SWAP,
+        strategyId=12345,
+        quantity="0.002",
+        quantityUnit="BASE",
+        maxChaseOffset="0",
+    ),
+    priv(
+        "modify_futures_chase_order",
+        "/fapi/v3/updateChase",
+        {"symbol": "BTCUSDT", "clientStrategyId": "my_chase_1", "query": "true"},
+        product_symbol=SWAP,
+        clientStrategyId="my_chase_1",
+        query=True,
     ),
     priv(
         "place_futures_batch_orders",

@@ -157,9 +157,14 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """Cancel all open stock orders."""
         return self._native_private("cancel_all_equity_orders", [])
 
-    def get_equity_order_detail(self, order_id: str) -> dict:
-        """Get one stock order."""
-        return self._native_private("get_equity_order_detail", self._params(orderId=order_id))
+    def get_equity_order_detail(
+        self, order_id: str | None = None, *, client_order_id: str | None = None
+    ) -> dict:
+        """Get one stock order by orderId or clientOrderId."""
+        return self._native_private(
+            "get_equity_order_detail",
+            self._params(orderId=order_id, clientOrderId=client_order_id),
+        )
 
     def get_open_equity_orders(self) -> dict:
         """Get open stock orders."""
@@ -2133,19 +2138,32 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             ),
         )
 
-    def get_pm_margin_oco(self, order_list_id: int) -> dict:
-        """Get a Portfolio Margin OCO order list."""
-        return self._native_private("get_pm_margin_oco", self._params(orderListId=order_list_id))
+    def get_pm_margin_oco(
+        self, order_list_id: int | None = None, *, orig_client_order_id: str | None = None
+    ) -> dict:
+        """Get a Portfolio Margin OCO order list by orderListId or origClientOrderId."""
+        return self._native_private(
+            "get_pm_margin_oco",
+            self._params(orderListId=order_list_id, origClientOrderId=orig_client_order_id),
+        )
 
     def cancel_pm_margin_oco(
         self,
         product_symbol: str,
-        order_list_id: int,
+        order_list_id: int | None = None,
+        *,
+        list_client_order_id: str | None = None,
+        new_client_order_id: str | None = None,
     ) -> dict:
-        """Cancel a Portfolio Margin OCO order list."""
+        """Cancel a Portfolio Margin OCO order list by orderListId or listClientOrderId."""
         return self._native_private(
             "cancel_pm_margin_oco",
-            self._params(product_symbol=product_symbol, orderListId=order_list_id),
+            self._params(
+                product_symbol=product_symbol,
+                orderListId=order_list_id,
+                listClientOrderId=list_client_order_id,
+                newClientOrderId=new_client_order_id,
+            ),
         )
 
     def get_pm_margin_open_oco(self) -> dict:
@@ -3392,17 +3410,16 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """
         return self._native_private("close_margin_listen_key_v2", self._params())
 
-    def keep_alive_margin_listen_key_v2(self, *, listen_key: str) -> Any:  # noqa: ANN401
+    def keep_alive_margin_listen_key_v2(self) -> Any:  # noqa: ANN401
         """
         PUT /sapi/v2/margin/listen-key: extend the V2 margin listen key by 60 minutes.
 
+        The request takes no listenKey; Binance dropped it on 2026-12-02.
         Source:
         https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#keepalive-user-data-stream-v2
 
         """
-        return self._native_private(
-            "keep_alive_margin_listen_key_v2", self._params(listenKey=listen_key)
-        )
+        return self._native_private("keep_alive_margin_listen_key_v2", self._params())
 
     def create_margin_listen_key_v2(self) -> Any:  # noqa: ANN401
         """

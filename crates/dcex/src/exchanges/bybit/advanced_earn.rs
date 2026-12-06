@@ -39,9 +39,9 @@ impl BybitClient {
                 .await
             }
             "get_advanced_earn_product_quote" => {
+                // Docs: without productId the quotes of every product return.
                 params.ensure_allowed(&["category", "productId"])?;
                 validate_category(params.required("category")?)?;
-                params.required("productId")?;
                 self.request(
                     HttpMethod::Get,
                     ADVANCED_EARN_PRODUCT_QUOTE,

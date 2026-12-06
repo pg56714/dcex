@@ -26,11 +26,6 @@ def test_audited_positive_fields_reject_zero(exchange, method, field):
     assert normalize({field: "1.125"}, schema=schema) == {field: "1.125"}
 
 
-def test_aster_offset_aliases_have_identical_signed_rules():
-    properties = CATALOG["exchanges"]["aster"]["place_futures_order"]["properties"]
-    assert properties["peg_offset"] == properties["pegOffset"]
-
-
 def test_bybit_margin_is_explicitly_signed():
     schema = CATALOG["exchanges"]["bybit"]["add_position_margin"]
     assert normalize({"margin": "-0.125"}, schema=schema) == {"margin": "-0.125"}

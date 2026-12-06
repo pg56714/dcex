@@ -49,11 +49,10 @@ impl BinanceClient {
         let (method, path, required): (HttpMethod, &str, &[&str]) = match method_name {
             "get_subaccounts" => (HttpMethod::Get, SUBACCOUNT_LIST, &[]),
             "get_subaccount_status" => (HttpMethod::Get, SUBACCOUNT_STATUS, &[]),
-            "get_subaccount_transaction_statistics" => (
-                HttpMethod::Get,
-                SUBACCOUNT_TRANSACTION_STATISTICS,
-                &["email"],
-            ),
+            // email is optional in the docs.
+            "get_subaccount_transaction_statistics" => {
+                (HttpMethod::Get, SUBACCOUNT_TRANSACTION_STATISTICS, &[])
+            }
             "get_subaccount_futures_position_risk" => (
                 HttpMethod::Get,
                 SUBACCOUNT_FUTURES_POSITION_RISK,

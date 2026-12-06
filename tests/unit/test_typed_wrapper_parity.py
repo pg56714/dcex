@@ -59,6 +59,17 @@ KNOWN: dict[tuple[str, str], tuple[set[str], set[str]]] = {
     ("kraken", "amend_spot_order"): ({"txid"}, set()),
     ("okx", "cancel_spread_order"): ({"ordId"}, set()),
     ("okx", "get_spread_order"): ({"ordId"}, set()),
+    ("bingx", "cancel_spot_batch_orders"): ({"orderIds"}, set()),
+    # The typed wrapper names one filter the docs make optional; Python can omit it.
+    ("okx", "get_spread_public_trades"): ({"sprdId"}, set()),
+    ("okx", "get_subaccount_bills"): ({"subAcct"}, set()),
+    ("okx", "get_flexible_loan_max_loan"): ({"supCollateral"}, set()),
+    ("bybit", "get_advanced_earn_product_quote"): ({"productId"}, set()),
+    # The typed wrapper sends the spot listenKey; the docs accept it but ignore it.
+    ("aster", "keep_alive_spot_listen_key"): ({"listenKey"}, set()),
+    ("aster", "close_spot_listen_key"): ({"listenKey"}, set()),
+    # The typed wrapper arms the timer; the Kraken Futures docs make timeout optional.
+    ("kraken", "cancel_futures_all_orders_after"): ({"timeout"}, set()),
     # Python keeps its positional order (type_ precedes size); dispatch requires both.
     # Python takes the documented order body as keyword arguments.
     ("ondo", "place_order"): ({"market", "side"}, set()),
@@ -74,6 +85,8 @@ KNOWN: dict[tuple[str, str], tuple[set[str], set[str]]] = {
     ),
     # The typed wrapper acks one notification; Python can also ack all of them.
     ("lighter", "acknowledge_notification"): ({"notif_id"}, set()),
+    # The typed wrapper pages explicitly; the explorer defaults limit and offset.
+    ("lighter", "get_explorer_account_logs"): ({"limit", "offset"}, set()),
 }
 
 

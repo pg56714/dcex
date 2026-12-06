@@ -70,6 +70,7 @@ pub(super) const FUTURES_LISTEN_KEY: &str = "/fapi/v3/listenKey";
 
 pub(super) const FUTURES_ORDER: &str = "/fapi/v3/order";
 pub(super) const FUTURES_CHASE: &str = "/fapi/v3/chase";
+pub(super) const FUTURES_UPDATE_CHASE: &str = "/fapi/v3/updateChase";
 pub(super) const FUTURES_BATCH_ORDERS: &str = "/fapi/v3/batchOrders";
 pub(super) const FUTURES_ALL_OPEN_ORDERS: &str = "/fapi/v3/allOpenOrders";
 pub(super) const FUTURES_COUNTDOWN_CANCEL_ALL: &str = "/fapi/v3/countdownCancelAll";

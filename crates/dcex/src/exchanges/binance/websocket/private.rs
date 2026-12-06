@@ -163,11 +163,8 @@ impl BinancePrivateWebSocket {
                     .await?
             }
             "margin" => {
-                self.http_client
-                    .keep_alive_margin_listen_key_v2(
-                        self.listen_key.as_deref().expect("checked key"),
-                    )
-                    .await?
+                // PUT /sapi/v2/margin/listen-key takes no listenKey; the API key names it.
+                self.http_client.keep_alive_margin_listen_key_v2().await?
             }
             _ => self.http_client.keep_alive_futures_listen_key().await?,
         };

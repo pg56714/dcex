@@ -2445,10 +2445,10 @@ CASES = [
     ("close_margin_listen_key_v2", {}, "DELETE", "/sapi/v2/margin/listen-key", {}, False, True),
     (
         "keep_alive_margin_listen_key_v2",
-        {"listen_key": "listen-token"},
+        {},
         "PUT",
         "/sapi/v2/margin/listen-key",
-        {"listenKey": "listen-token"},
+        {},
         False,
         True,
     ),

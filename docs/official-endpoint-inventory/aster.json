@@ -126,21 +126,21 @@
       "path": "/aster-chain/v3/spot/user-withdraw",
       "host": "fapi",
       "title": "User Withdraw (WITHDRAW)",
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw"
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw-1"
     },
     {
       "method": "POST",
       "path": "/aster-chain/v3/spot/user-solana-withdraw",
       "host": "fapi",
       "title": "User Solana Withdraw (WITHDRAW)",
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw"
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw-1"
     },
     {
       "method": "POST",
       "path": "/aster-chain/v3/spot/wallet/transfer",
       "host": "fapi",
       "title": "Wallet Transfer (TRADE)",
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#wallet-transfer-trade"
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#wallet-transfer-trade-1"
     },
     {
       "method": "GET",
@@ -339,18 +339,32 @@
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#new-order--trade"
     },
     {
-      "method": "POST",
-      "path": "/fapi/v3/chase",
+      "method": "PUT",
+      "path": "/fapi/v3/order",
       "host": "fapi",
       "title": "Modify Order (TRADE)",
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#modify-order-trade"
     },
     {
-      "method": "DELETE",
-      "path": "/fapi/v3/order",
+      "method": "POST",
+      "path": "/fapi/v3/chase",
       "host": "fapi",
       "title": "Place Chase Order (TRADE)",
       "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#place-chase-order-trade"
+    },
+    {
+      "method": "POST",
+      "path": "/fapi/v3/updateChase",
+      "host": "fapi",
+      "title": "Modify Chase Order (TRADE)",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#modify-chase-order-trade"
+    },
+    {
+      "method": "DELETE",
+      "path": "/fapi/v3/order",
+      "host": "fapi",
+      "title": "Cancel Order (TRADE)",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#cancel-order-trade"
     },
     {
       "method": "POST",
@@ -629,8 +643,8 @@
       "method": "POST",
       "path": "/fapi/v3/registerAndApproveAgent",
       "host": "fapi",
-      "title": "Important Notes",
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#important-notes"
+      "title": "Register and Approve Agent (PUBLIC)",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#register-and-approve-agent-public"
     },
     {
       "method": "POST",
@@ -972,8 +986,8 @@
       "method": "POST",
       "path": "/api/v3/order",
       "host": "sapi",
-      "title": "Enumeration definition",
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-spot-api-v3.md#enumeration-definition"
+      "title": "Place order (TRADE)",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-spot-api-v3.md#place-order-trade"
     },
     {
       "method": "POST",

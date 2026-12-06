@@ -223,19 +223,21 @@ impl OkxClient {
             }
             "get_flexible_loan_max_loan" => {
                 params.ensure_allowed(&["borrowCcy", "supCollateral", "ordId"])?;
-                params.required("borrowCcy")?;
-                let supported_collateral = params.json_required("supCollateral")?;
-                if !supported_collateral.is_array() {
-                    return Err(DcexError::InvalidInput(
-                        "supCollateral must be a JSON array".to_string(),
-                    ));
-                }
                 let mut body = Map::new();
                 body.insert(
                     "borrowCcy".to_string(),
                     Value::String(params.required("borrowCcy")?.to_string()),
                 );
-                body.insert("supCollateral".to_string(), supported_collateral);
+                // Docs: supCollateral is optional (the example sends borrowCcy alone).
+                if params.get("supCollateral").is_some() {
+                    let supported_collateral = params.json_required("supCollateral")?;
+                    if !supported_collateral.is_array() {
+                        return Err(DcexError::InvalidInput(
+                            "supCollateral must be a JSON array".to_string(),
+                        ));
+                    }
+                    body.insert("supCollateral".to_string(), supported_collateral);
+                }
                 // Docs: without ordId the estimate uses the loan order that started first.
                 if let Some(order_id) = params.get("ordId") {
                     body.insert("ordId".to_string(), Value::String(order_id.to_string()));

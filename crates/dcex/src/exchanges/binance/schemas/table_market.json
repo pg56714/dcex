@@ -66,6 +66,7 @@
         "kind": "s",
         "required": true,
         "choices": [
+          "1s",
           "1m",
           "3m",
           "5m",
@@ -436,7 +437,8 @@
         "choices": [
           "TRADING",
           "HALT",
-          "BREAK"
+          "BREAK",
+          "CANCEL_ONLY"
         ]
       }
     ]
@@ -475,7 +477,8 @@
         "choices": [
           "TRADING",
           "HALT",
-          "BREAK"
+          "BREAK",
+          "CANCEL_ONLY"
         ]
       }
     ]
@@ -717,7 +720,8 @@
         "choices": [
           "TRADING",
           "HALT",
-          "BREAK"
+          "BREAK",
+          "CANCEL_ONLY"
         ]
       }
     ]
@@ -779,7 +783,8 @@
         "choices": [
           "TRADING",
           "HALT",
-          "BREAK"
+          "BREAK",
+          "CANCEL_ONLY"
         ]
       }
     ]
@@ -924,7 +929,8 @@
         "choices": [
           "TRADING",
           "HALT",
-          "BREAK"
+          "BREAK",
+          "CANCEL_ONLY"
         ]
       }
     ],
@@ -992,7 +998,8 @@
         "choices": [
           "TRADING",
           "HALT",
-          "BREAK"
+          "BREAK",
+          "CANCEL_ONLY"
         ]
       }
     ]

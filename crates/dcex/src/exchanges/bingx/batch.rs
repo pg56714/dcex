@@ -42,15 +42,15 @@ mod trade_requests {
                     "process",
                     "recvWindow",
                 ])?;
-                params.required("orderIds")?;
+                // The docs make both ID lists optional; one of them names the orders.
+                require_one_identifier(params, &["orderIds", "clientOrderIDs"])?;
                 validate_enum(params, "process", &["0", "1"])?;
                 validate_u64_range(params, "recvWindow", 1, 5000)?;
                 let mut query = Vec::new();
                 self.push_required_symbol(&mut query, params)?;
-                query.push((
-                    "orderIds".to_string(),
-                    comma_list(params.required("orderIds")?),
-                ));
+                if let Some(value) = params.get("orderIds") {
+                    query.push(("orderIds".to_string(), comma_list(value)));
+                }
                 push_optional(&mut query, "process", params.get("process"));
                 if let Some(value) = params.get("clientOrderIDs") {
                     query.push(("clientOrderIDs".to_string(), comma_list(value)));

@@ -366,6 +366,43 @@
           }
         }
       },
+      "modify_futures_chase_order": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "chaseOffset": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "maxChaseOffset": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "chase_offset": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "max_chase_offset": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "quantityUnit": {
+            "type": "string",
+            "description": "modify_futures_chase_order/quantityUnit: selects the documented mode, unit, or reference used by this operation."
+          },
+          "strategyId": {
+            "type": "integer",
+            "description": "modify_futures_chase_order/strategyId: identifies a strategy rather than specifying its investment."
+          },
+          "clientStrategyId": {
+            "type": "string",
+            "description": "modify_futures_chase_order/clientStrategyId: identifies a strategy rather than specifying its investment."
+          }
+        }
+      },
       "place_futures_order": {
         "type": "object",
         "properties": {
@@ -400,16 +437,6 @@
           "stop_price": {
             "type": "string",
             "format": "decimal"
-          },
-          "pegOffset": {
-            "type": "string",
-            "format": "decimal",
-            "x-signed": true
-          },
-          "peg_offset": {
-            "type": "string",
-            "format": "decimal",
-            "x-signed": true
           },
           "pegPriceType": {
             "type": "string",

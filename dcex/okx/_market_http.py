@@ -65,8 +65,8 @@ class MarketHTTP(HTTPManager):
             self._params(sprdId=sprd_id, bar=bar, limit=limit, after=after, before=before),
         )
 
-    def get_spread_public_trades(self, sprd_id: str) -> dict[str, Any]:
-        """Get public Nitro Spread trades."""
+    def get_spread_public_trades(self, sprd_id: str | None = None) -> dict[str, Any]:
+        """Get public Nitro Spread trades; without sprd_id, the latest trades of every spread."""
         return self._native_public("get_spread_public_trades", self._params(sprdId=sprd_id))
 
     """HTTP client for OKX market data operations."""

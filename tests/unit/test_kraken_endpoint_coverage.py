@@ -1045,6 +1045,32 @@ def test_kraken_dead_man_switch_bodies_carry_timeout() -> None:
     assert futures_params["timeout"] == "45"
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+async def test_kraken_futures_dead_man_switch_timeout_is_optional(asynchronous: bool) -> None:
+    """The Futures OpenAPI marks timeout required: false."""
+    import importlib
+    import inspect
+
+    prefix = "dcex.async_support" if asynchronous else "dcex"
+    client_cls = importlib.import_module(f"{prefix}.kraken.client").Client
+    with _route_server() as (base_url, received):
+        client = client_cls(**_client_kwargs(base_url))
+        if asynchronous:
+            client = await client.async_init()
+        try:
+            result = client.cancel_futures_all_orders_after()
+            if inspect.isawaitable(result):
+                await result
+            request = received.get(timeout=10)
+        finally:
+            result = client.close()
+            if inspect.isawaitable(result):
+                await result
+    assert urlsplit(request["path"]).path == "/derivatives/api/v3/cancelallordersafter"
+    assert "timeout" not in dict(parse_qsl(request["body"] or urlsplit(request["path"]).query))
+
+
 @pytest.mark.parametrize(
     ("method_name", "kwargs"),
     [

@@ -1159,7 +1159,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
         )
 
     async def get_subaccount_transaction_statistics(
-        self, email: str, recvWindow: int | None = None
+        self, email: str | None = None, recvWindow: int | None = None
     ) -> dict[str, Any]:
         """Return transaction statistics for one sub-account."""
         return await self._subaccount_query(

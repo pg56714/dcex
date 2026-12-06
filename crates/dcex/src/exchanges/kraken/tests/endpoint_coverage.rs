@@ -1068,6 +1068,14 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
         "POST",
         "/derivatives/api/v3/cancelallordersafter",
     ),
+    // The Futures OpenAPI marks timeout optional.
+    (
+        false,
+        "cancel_futures_all_orders_after",
+        &[],
+        "POST",
+        "/derivatives/api/v3/cancelallordersafter",
+    ),
 ];
 
 fn serve_one(

@@ -186,7 +186,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         priceProtect: bool | None = None,
         newOrderRespType: str | None = None,
         pegPriceType: str | None = None,
-        pegOffset: str | None = None,
         stpMode: str | None = None,
         nonce: int | None = None,
     ) -> dict[str, Any] | list[Any]:
@@ -212,7 +211,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 priceProtect=priceProtect,
                 newOrderRespType=newOrderRespType,
                 pegPriceType=pegPriceType,
-                pegOffset=pegOffset,
                 stpMode=stpMode,
             ),
         )
@@ -272,6 +270,32 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 maxChaseOffsetType=maxChaseOffsetType,
                 timeInForce=timeInForce,
                 clientStrategyId=clientStrategyId,
+            ),
+        )
+
+    def modify_futures_chase_order(
+        self,
+        product_symbol: str,
+        strategyId: int | None = None,
+        clientStrategyId: str | None = None,
+        quantity: str | None = None,
+        quantityUnit: str | None = None,
+        chaseOffset: str | None = None,
+        maxChaseOffset: str | None = None,
+        query: bool | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """Modify an active Aster futures chase order, or read it back with query=True."""
+        return self._native_private(
+            "modify_futures_chase_order",
+            self._native_params(
+                product_symbol=product_symbol,
+                strategyId=strategyId,
+                clientStrategyId=clientStrategyId,
+                quantity=quantity,
+                quantityUnit=quantityUnit,
+                chaseOffset=chaseOffset,
+                maxChaseOffset=maxChaseOffset,
+                query=query,
             ),
         )
 

@@ -34,6 +34,22 @@ from tests.unit.native_http_helpers import _http_server
             {"strategyType", "subOrderList", "clientStrategyId", "builder", "feeRate"},
             set(),
         ),
+        # New Order documents pegPriceType without pegOffset since 2026-10-21.
+        ("place_futures_order", {"pegPriceType", "stpMode"}, {"pegOffset"}),
+        (
+            "modify_futures_chase_order",
+            {
+                "product_symbol",
+                "strategyId",
+                "clientStrategyId",
+                "quantity",
+                "quantityUnit",
+                "chaseOffset",
+                "maxChaseOffset",
+                "query",
+            },
+            {"maxChaseOffsetType"},
+        ),
     ],
 )
 def test_aster_sync_and_async_expose_current_official_fields(
@@ -47,6 +63,42 @@ def test_aster_sync_and_async_expose_current_official_fields(
     assert expected <= sync_fields
     assert absent.isdisjoint(sync_fields)
     assert sync_fields == async_fields
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    ("method_name", "verb"),
+    [("keep_alive_spot_listen_key", "PUT"), ("close_spot_listen_key", "DELETE")],
+)
+async def test_aster_spot_listen_key_calls_need_no_key(
+    asynchronous: bool, method_name: str, verb: str
+) -> None:
+    """The docs accept listenKey but ignore it: the server derives the key from the account."""
+    import importlib
+    from urllib.parse import parse_qs, urlsplit
+
+    from tests.unit.test_aster_endpoint_coverage import _client_kwargs
+
+    prefix = "dcex.async_support" if asynchronous else "dcex"
+    cls = importlib.import_module(f"{prefix}.aster.client").Client
+    with _http_server({}) as (base, received):
+        client = cls(**_client_kwargs(base))
+        if asynchronous:
+            await client.async_init()
+        try:
+            result = getattr(client, method_name)()
+            if inspect.isawaitable(result):
+                await result
+            request = received.get(timeout=10)
+        finally:
+            result = client.close()
+            if inspect.isawaitable(result):
+                await result
+    assert request["method"] == verb
+    assert urlsplit(request["path"]).path == "/api/v3/listenKey"
+    sent = parse_qs(urlsplit(request["path"]).query or request.get("body") or "")
+    assert "listenKey" not in sent
 
 
 def test_aster_spot_exchange_info_has_no_documented_query_parameters() -> None:

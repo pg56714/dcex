@@ -815,17 +815,8 @@
     "path": "/sapi/v2/margin/listen-key",
     "public": false,
     "api_key": true,
-    "allowed": [
-      "listenKey"
-    ],
-    "fields": [
-      {
-        "key": "listenKey",
-        "kind": "s",
-        "required": true,
-        "choices": []
-      }
-    ]
+    "allowed": [],
+    "fields": []
   },
   {
     "name": "create_margin_listen_key_v2",

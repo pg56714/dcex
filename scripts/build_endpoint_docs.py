@@ -99,14 +99,18 @@ def main() -> int:
 
     ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
     html = build_html(ledger)
+    current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
     if args.check:
-        current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
         if current != html:
             print(
                 f"{OUTPUT.relative_to(ROOT)} is out of date; "
                 "run scripts/build_endpoint_docs.py --write"
             )
             return 1
+        return 0
+    if current == html:
+        # Rewriting a current file with LF would show a CRLF checkout as modified.
+        print(f"{OUTPUT.relative_to(ROOT)} is current ({len(ledger['rows'])} rows)")
         return 0
     OUTPUT.write_text(html, encoding="utf-8", newline="\n")
     print(f"wrote {OUTPUT.relative_to(ROOT)} ({len(ledger['rows'])} rows)")

@@ -175,9 +175,8 @@ ORDER_FIELD_CASES: tuple[tuple[str, str, dict[str, Any], set[str]], ...] = (
             "type_": "LIMIT",
             "quantity": "1",
             "pegPriceType": "QUEUE_1",
-            "pegOffset": "-0.5",
         },
-        {"pegPriceType", "pegOffset"},
+        {"pegPriceType"},
     ),
 )
 

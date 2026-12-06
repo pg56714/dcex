@@ -130,8 +130,6 @@ The [official Backpack Rust client](https://github.com/backpack-exchange/bpx-api
 serializes `TriggerQuantity::Percent` with a percent suffix. The `triggerQuantity`
 declaration permits exact values such as `50%` through `x-percent`; `x-percent-range`
 requires percentages greater than 0 and at most 100, compared without binary floats.
-[Aster futures pegOffset](https://asterdex.github.io/aster-api-website/futures-v3/account%26trades/)
-is explicitly signed: BUY offsets can be negative. Its declaration preserves this existing behavior.
 
 The completeness guard compares captured payload names from all 14 exchange
 endpoint-coverage suites with nested declarations; renaming a declaration while leaving the actual wire field unchanged

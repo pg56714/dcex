@@ -167,7 +167,8 @@
     "withdraw_chain_perp_signed": "POST",
     "withdraw_chain_perp_solana_signed": "POST",
     "withdraw_chain_spot_signed": "POST",
-    "withdraw_chain_spot_solana_signed": "POST"
+    "withdraw_chain_spot_solana_signed": "POST",
+    "modify_futures_chase_order": "POST"
   },
   "arcus": {
     "adjust_isolated_margin": "POST",

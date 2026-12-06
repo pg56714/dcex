@@ -1489,6 +1489,49 @@ fn retired_dual_investment_and_repay_fields_are_rejected() {
 }
 
 #[test]
+fn documented_client_ids_and_optional_email_reach_the_wire() {
+    // The docs name a list or order by either ID, and make the sub-account email optional.
+    let get = capture(&private(
+        "get_pm_margin_oco",
+        &[("origClientOrderId", "my-list")],
+        "GET",
+        "/papi/v1/margin/orderList",
+    ));
+    assert!(get.contains("origClientOrderId=my-list"), "{get}");
+    let cancel = capture(&private(
+        "cancel_pm_margin_oco",
+        &[
+            ("product_symbol", SPOT),
+            ("listClientOrderId", "my-list"),
+            ("newClientOrderId", "my-cancel"),
+        ],
+        "DELETE",
+        "/papi/v1/margin/orderList",
+    ));
+    assert!(cancel.contains("listClientOrderId=my-list"), "{cancel}");
+    assert!(cancel.contains("newClientOrderId=my-cancel"), "{cancel}");
+    let detail = capture(&private(
+        "get_equity_order_detail",
+        &[("clientOrderId", "my-order")],
+        "GET",
+        "/sapi/v1/equity/order/detail",
+    ));
+    assert!(detail.contains("clientOrderId=my-order"), "{detail}");
+    let statistics = capture(&private(
+        "get_subaccount_transaction_statistics",
+        &[],
+        "GET",
+        "/sapi/v1/sub-account/transaction-statistics",
+    ));
+    assert!(!statistics.contains("email="), "{statistics}");
+    assert_rejected_offline(&[
+        ("get_pm_margin_oco", &[]),
+        ("cancel_pm_margin_oco", &[("product_symbol", SPOT)]),
+        ("get_equity_order_detail", &[]),
+    ]);
+}
+
+#[test]
 fn stock_settle_wallets_and_corporate_action_pages_are_checked() {
     assert_rejected_offline(&[
         (
@@ -1737,6 +1780,13 @@ fn simple_earn_and_loan_routes_match_official_paths() {
         private(
             "get_flexible_earn_rewards_history",
             &[("type", "BONUS")],
+            "GET",
+            "/sapi/v1/simple-earn/flexible/history/rewardsRecord",
+        ),
+        // The docs list ALL as the default reward type.
+        private(
+            "get_flexible_earn_rewards_history",
+            &[("type", "ALL")],
             "GET",
             "/sapi/v1/simple-earn/flexible/history/rewardsRecord",
         ),
@@ -3090,6 +3140,17 @@ fn additional_risk_endpoints_use_documented_routes() {
             "GET",
             "/fapi/v1/continuousKlines",
         ),
+        // Binance's USD-M connector lists 1s for continuous klines only.
+        public(
+            "get_futures_continuous_klines",
+            &[
+                ("pair", "BTCUSDT"),
+                ("contractType", "PERPETUAL"),
+                ("interval", "1s"),
+            ],
+            "GET",
+            "/fapi/v1/continuousKlines",
+        ),
         public(
             "get_futures_funding_info",
             &[],
@@ -3261,7 +3322,7 @@ fn additional_risk_endpoints_use_documented_routes() {
         ),
         private(
             "keep_alive_margin_listen_key_v2",
-            &[("listenKey", "listen-token")],
+            &[],
             "PUT",
             "/sapi/v2/margin/listen-key",
         ),
@@ -4046,6 +4107,19 @@ fn remaining_account_and_market_endpoints_use_documented_routes() {
             &[],
             "GET",
             "/api/v3/ticker/tradingDay",
+        ),
+        // CANCEL_ONLY joined the symbol status enum on 2026-07-07.
+        public(
+            "spot_ticker_trading_day",
+            &[("symbolStatus", "CANCEL_ONLY")],
+            "GET",
+            "/api/v3/ticker/tradingDay",
+        ),
+        public(
+            "get_spot_24h_ticker",
+            &[("symbolStatus", "CANCEL_ONLY")],
+            "GET",
+            "/api/v3/ticker/24hr",
         ),
         public(
             "spot_ui_klines",
@@ -5079,6 +5153,16 @@ fn institutional_loan_routes_match_official_paths() {
             "/sapi/v1/margin/loan-group/transfer-out",
         ),
     ]);
+}
+
+#[test]
+fn margin_listen_key_v2_keepalive_takes_no_listen_key() {
+    // The margin SDK 9.0.0 (2026-12-02) deleted listenKey from PUT /sapi/v2/margin/listen-key;
+    // the docs list only the API key header.
+    assert_rejected_offline(&[(
+        "keep_alive_margin_listen_key_v2",
+        &[("listenKey", "listen-token")],
+    )]);
 }
 
 #[test]

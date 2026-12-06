@@ -488,9 +488,14 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
         )
 
     async def get_explorer_account_logs(
-        self, *, param: str, limit: int, offset: str, pub_data_type: list[str] | None = None
+        self,
+        *,
+        param: str,
+        limit: int | None = None,
+        offset: int | str | None = None,
+        pub_data_type: list[str] | None = None,
     ) -> dict[str, Any] | list[Any]:
-        """Query the official Lighter explorer API."""
+        """Query an account's explorer logs; limit (up to 100) and offset default to 100 and 0."""
         return await self._native_public(
             "get_explorer_account_logs",
             self._native_params(

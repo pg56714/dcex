@@ -2,15 +2,16 @@
   "reviewed": "2026-09-30",
   "source_file": "dcex 端點覆蓋表.html",
   "source_sha256": "6479d7c578f35b2bd9b6a243c37b239dbea399f17054dbecd1edfe98ffd92e07",
-  "row_count": 4756,
-  "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; no pending rows remain. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
+  "row_count": 4758,
+  "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; pending rows name documented operations dcex does not implement yet. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
   "counts": {
     "protocol": 362,
-    "implemented": 3410,
+    "implemented": 3411,
     "superseded": 846,
     "unavailable": 83,
     "unverified": 9,
-    "blocked": 46
+    "blocked": 46,
+    "pending": 1
   },
   "rows": [
     {
@@ -60976,7 +60977,7 @@
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
       ],
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-spot-api-v3.md#enumeration-definition",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-spot-api-v3.md#place-order-trade",
       "host": "sapi",
       "path": "/api/v3/order",
       "http_method": "POST"
@@ -62164,7 +62165,7 @@
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
       ],
-      "official_source": "https://github.com/asterdex/api-docs/blob/eeddec8d97cd1250351f62b976973ae2a0d583c5/V3%28Recommended%29/EN/aster-finance-futures-api-testnet.md#L14",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#modify-order-trade",
       "host": "fapi",
       "path": "/fapi/v3/order",
       "http_method": "PUT"
@@ -62189,7 +62190,7 @@
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
       ],
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#modify-order-trade",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#place-chase-order-trade",
       "host": "fapi",
       "path": "/fapi/v3/chase",
       "http_method": "POST"
@@ -62314,7 +62315,7 @@
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
       ],
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#place-chase-order-trade",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#cancel-order-trade",
       "host": "fapi",
       "path": "/fapi/v3/order",
       "http_method": "DELETE"
@@ -63261,7 +63262,7 @@
         "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs",
         "tests/unit/test_aster_endpoint_coverage.py"
       ],
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#important-notes",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#register-and-approve-agent-public",
       "host": "fapi",
       "path": "/fapi/v3/registerAndApproveAgent",
       "http_method": "POST"
@@ -77854,7 +77855,7 @@
         "tests/unit/test_aster_endpoint_coverage.py",
         "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-withdraw-withdraw-1",
       "http_method": "POST",
       "path": "/aster-chain/v3/spot/user-withdraw",
       "host": "fapi"
@@ -77879,7 +77880,7 @@
         "tests/unit/test_aster_endpoint_coverage.py",
         "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#user-solana-withdraw-withdraw-1",
       "http_method": "POST",
       "path": "/aster-chain/v3/spot/user-solana-withdraw",
       "host": "fapi"
@@ -77904,7 +77905,7 @@
         "tests/unit/test_aster_endpoint_coverage.py",
         "crates/dcex/src/exchanges/aster/transfers.rs"
       ],
-      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#wallet-transfer-trade",
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-chain.md#wallet-transfer-trade-1",
       "http_method": "POST",
       "path": "/aster-chain/v3/spot/wallet/transfer",
       "host": "fapi"
@@ -107197,7 +107198,7 @@
       "methods": [
         "keep_alive_margin_listen_key_v2"
       ],
-      "note": "Added 2026-11-23 (margin trading change log 2026-09-25, effective 2026-10-14): keep alive the dedicated margin user data stream (V2), used by the WebSocket PrivateClient profile margin. Migrated or new accounts get -3086 from the V1 listen key and userListenToken. Offline wire tests cover verb, path and API-key header; not tested with a live account.",
+      "note": "Added 2026-11-23 (margin trading change log 2026-09-25, effective 2026-10-14): keep alive the dedicated margin user data stream (V2), used by the WebSocket PrivateClient profile margin. Migrated or new accounts get -3086 from the V1 listen key and userListenToken. The request carries no listenKey: Binance deleted the parameter on 2026-12-02 (margin SDK 9.0.0), and the docs list only the X-MBX-APIKEY header. Offline wire tests cover verb, path and API-key header; not tested with a live account.",
       "evidence": [
         "tests/unit/test_binance_risk_endpoints.py",
         "tests/unit/test_ws_binance_profiles.py::test_native_private_profile_lifecycle"
@@ -113747,6 +113748,51 @@
       "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-kyc-saas/api/rest-api/kyc-integration#unlink-user-kyc-data",
       "path": "/bapi/ekyc/v2/public/ekyc/customer/unlink-kyc-data",
       "http_method": "POST"
+    },
+    {
+      "row": 5683,
+      "source_index": null,
+      "exchange": "aster",
+      "kind": "REST",
+      "category": "Futures/Trade",
+      "endpoint": "POST /fapi/v3/updateChase",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "modify_futures_chase_order"
+      ],
+      "note": "Added 2026-12-03. V3 EIP-712 signed POST; verb, path and every documented field verified offline in Rust and Python sync/async. strategyId or clientStrategyId names the chase; the request sends quantity, chaseOffset or maxChaseOffset (0 removes the boundary), or query=true alone, and quantityUnit goes with quantity. Not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_aster_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/aster/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://github.com/asterdex/api-docs/blob/master/V3%28Recommended%29/EN/aster-finance-futures-api-v3.md#modify-chase-order-trade",
+      "http_method": "POST",
+      "path": "/fapi/v3/updateChase",
+      "host": "fapi"
+    },
+    {
+      "row": 5684,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "WS",
+      "category": "SBE Market Data",
+      "endpoint": "WS /ws/v5/public-sbe (channel=order-book-trading-sbe-market-data-general-information)",
+      "source_status": "official inventory",
+      "status": "pending",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "OKX streams trades, bbo-tbt and books-l2-tbt as SBE binary frames (opcode 2, next to JSON opcode 1) on wss://ws.okx.com/ws/v5/public-sbe. The connection logs in through OK-ACCESS-KEY/SIGN/TIMESTAMP/PASSPHRASE handshake headers, subscriptions name instIdCode instead of instId, bbo-tbt needs login at any fee tier, and trades and books-l2-tbt need VIP4 or above in live trading. dcex's OKX WebSocket client neither opens this URL nor passes binary frames yet; GET /api/v5/market/books-sbe (raw SBE snapshot) is implemented.",
+      "evidence": [],
+      "official_source": "https://www.okx.com/docs-v5/en/#order-book-trading-sbe-market-data-general-information",
+      "http_method": "WS",
+      "path": "/ws/v5/public-sbe",
+      "channel": "order-book-trading-sbe-market-data-general-information"
     }
   ],
   "verification": {
