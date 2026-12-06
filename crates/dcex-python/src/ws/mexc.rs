@@ -514,6 +514,27 @@ impl PythonMexcFuturesWebSocketClient {
                 .map_err(to_py_runtime_error)
         })
     }
+    #[pyo3(signature=(product_symbol, compress=None))]
+    fn subscribe_trades<'py>(
+        &self,
+        py: Python<'py>,
+        product_symbol: String,
+        compress: Option<bool>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            let mut client = client.lock().await;
+            match compress {
+                Some(compress) => {
+                    client
+                        .subscribe_trades_with_options(&product_symbol, compress)
+                        .await
+                }
+                None => client.subscribe_trades(&product_symbol).await,
+            }
+            .map_err(to_py_runtime_error)
+        })
+    }
     fn set_private_filters<'py>(
         &self,
         py: Python<'py>,

@@ -36,6 +36,7 @@ pub(super) const ORDER_BOOK_DETAILS: &str = "/api/v1/orderBookDetails";
 pub(super) const ORDER_BOOK_ORDERS: &str = "/api/v1/orderBookOrders";
 pub(super) const ORDER_BOOKS: &str = "/api/v1/orderBooks";
 pub(super) const PARTNER_STATS: &str = "/api/v1/partnerStats";
+pub(super) const PARTNER_STATS_V2: &str = "/api/v2/partnerStats";
 pub(super) const PNL: &str = "/api/v1/pnl";
 pub(super) const POSITION_FUNDING: &str = "/api/v1/positionFunding";
 pub(super) const PUBLIC_POOLS_METADATA: &str = "/api/v1/publicPoolsMetadata";

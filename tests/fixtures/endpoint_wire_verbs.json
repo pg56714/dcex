@@ -485,6 +485,7 @@
     "get_order_book_orders": "GET",
     "get_order_books": "GET",
     "get_partner_stats": "GET",
+    "get_partner_stats_v2": "GET",
     "get_pnl": "GET",
     "get_pnl_leaderboard": "GET",
     "get_points_leaderboard": "GET",

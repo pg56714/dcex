@@ -74,6 +74,12 @@
       "official_source": "https://docs.kraken.com/api-reference/market-data/get-recent-spreads"
     },
     {
+      "spec": "/openapi/us-perps-rest.yaml",
+      "method": "PUT",
+      "path": "/0/public/InstrumentDefinitions",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/instrument-definitions"
+    },
+    {
       "spec": "/openapi/spot-rest.yaml",
       "method": "POST",
       "path": "/0/private/Balance",

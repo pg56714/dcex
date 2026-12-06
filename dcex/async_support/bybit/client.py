@@ -8,6 +8,7 @@ from ._asset_http import AssetHTTP
 from ._earn_http import EarnHTTP
 from ._generated import GeneratedHTTP
 from ._market_http import MarketHTTP
+from ._p2p_http import P2PHTTP
 from ._position_http import PositionHTTP
 from ._rfq_http import RFQHTTP
 from ._spot_x_http import SpotXHTTP
@@ -21,6 +22,7 @@ class Client(
     EarnHTTP,
     SpotXHTTP,
     RFQHTTP,
+    P2PHTTP,
     AssetHTTP,
     PositionHTTP,
     MarketHTTP,

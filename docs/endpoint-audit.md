@@ -2,7 +2,7 @@
 
 **English** | [繁體中文](endpoint-audit.zh_tw.md)
 
-Reviewed: 2026-09-30. The original report contained 3,180 rows; the reconciled ledger contains 4,758 rows, with official documentation inventories for all 14 exchanges.
+Reviewed: 2026-09-30. The original report contained 3,180 rows; the reconciled ledger contains 4,840 rows, with official documentation inventories for all 14 exchanges.
 
 All documented endpoints are in scope, including withdrawals, address management, market making, RFQ, broker, referral and partner operations. All 111 originally excluded rows have been addressed; there are no scope exclusions. This does not mean every newly discovered endpoint is implemented.
 
@@ -16,14 +16,14 @@ Historical, grouped and overlapping rows prevent converting these counts into an
 
 | Status | Rows | Definition |
 | --- | ---: | --- |
-| `implemented` | 3,411 | Exact offline HTTP route and public Rust/Python wrappers |
-| `protocol` | 362 | Asynchronous WebSocket protocol support with cited offline evidence; no live certification |
-| `superseded` | 846 | Historical or grouped row replaced by explicit current rows |
-| `unavailable` | 83 | Retired/unavailable operation, or documentation-only section with no endpoint |
+| `implemented` | 3,477 | Exact offline HTTP route and public Rust/Python wrappers |
+| `protocol` | 363 | Asynchronous WebSocket protocol support with cited offline evidence; no live certification |
+| `superseded` | 855 | Historical or grouped row replaced by explicit current rows |
+| `unavailable` | 84 | Retired/unavailable operation, or documentation-only section with no endpoint |
 | `unverified` | 9 | Wrapper exists, but part of the official specification is incomplete |
-| `blocked` | 46 | Required signing or authorization specification is missing |
+| `blocked` | 48 | Required signing or authorization specification is missing |
 | `partial` | 0 | Grouped capability still has a documented gap |
-| `pending` | 1 | Documented operation awaiting implementation or dedicated verification |
+| `pending` | 4 | Documented operation awaiting implementation or dedicated verification |
 
 ## Exchanges and Python methods
 
@@ -32,14 +32,14 @@ Method counts include aliases and signing helpers, not endpoints.
 | Exchange | Public methods | Implemented rows | Pending rows |
 | --- | ---: | ---: | ---: |
 | [binance](official-endpoint-inventory/binance.json) | 927 | 928 | 0 |
-| [bybit](official-endpoint-inventory/bybit.json) | 462 | 448 | 0 |
-| [okx](official-endpoint-inventory/okx.json) | 417 | 403 | 1 |
+| [bybit](official-endpoint-inventory/bybit.json) | 486 | 472 | 0 |
+| [okx](official-endpoint-inventory/okx.json) | 417 | 403 | 3 |
 | [bitget](official-endpoint-inventory/bitget.json) | 387 | 387 | 0 |
-| [bingx](official-endpoint-inventory/bingx.json) | 209 | 192 | 0 |
-| [kraken](official-endpoint-inventory/kraken.json) | 176 | 160 | 0 |
-| [mexc](official-endpoint-inventory/mexc.json) | 179 | 159 | 0 |
+| [bingx](official-endpoint-inventory/bingx.json) | 211 | 194 | 0 |
+| [kraken](official-endpoint-inventory/kraken.json) | 178 | 162 | 0 |
+| [mexc](official-endpoint-inventory/mexc.json) | 215 | 195 | 1 |
 | [hyperliquid](official-endpoint-inventory/hyperliquid.json) | 145 | 119 | 0 |
-| [lighter](official-endpoint-inventory/lighter.json) | 151 | 127 | 0 |
+| [lighter](official-endpoint-inventory/lighter.json) | 153 | 129 | 0 |
 | [backpack](official-endpoint-inventory/backpack.json) | 81 | 78 | 0 |
 | [aster](official-endpoint-inventory/aster.json) | 174 | 170 | 0 |
 | [extended](official-endpoint-inventory/extended.json) | 76 | 77 | 0 |

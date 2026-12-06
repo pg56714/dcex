@@ -459,5 +459,767 @@
       "subAccount": "desk-02"
     },
     "official_source": "https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-mode"
+  },
+  {
+    "name": "create_broker_sub_account",
+    "method": "POST",
+    "path": "/api/v3/broker/sub-account/virtualSubAccount",
+    "kwargs": {
+      "sub_account": "mexc1",
+      "note": "1",
+      "password": "0123456789abcdef0123456789ABCDEF",
+      "recv_window": 5000
+    },
+    "wire": {
+      "subAccount": "mexc1",
+      "note": "1",
+      "password": "0123456789abcdef0123456789ABCDEF",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/create-a-sub-account"
+  },
+  {
+    "name": "get_broker_sub_accounts",
+    "method": "GET",
+    "path": "/api/v3/broker/sub-account/list",
+    "kwargs": {
+      "sub_account": "mexc1",
+      "page": 1,
+      "limit": 200,
+      "recv_window": 5000
+    },
+    "wire": {
+      "subAccount": "mexc1",
+      "page": 1,
+      "limit": 200,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-sub-account-list"
+  },
+  {
+    "name": "get_broker_sub_account_status",
+    "method": "GET",
+    "path": "/api/v3/broker/sub-account/status",
+    "kwargs": {
+      "sub_account": "mexc1",
+      "recv_window": 5000
+    },
+    "wire": {
+      "subAccount": "mexc1",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-sub-account-status"
+  },
+  {
+    "name": "create_broker_sub_account_api_key",
+    "method": "POST",
+    "path": "/api/v3/broker/sub-account/apiKey",
+    "kwargs": {
+      "sub_account": "mexc1",
+      "permissions": "SPOT_ACCOUNT_READ,SPOT_ACCOUNT_WRITE",
+      "ip": "1.1.1.1,2.2.2.2",
+      "note": "note2",
+      "recv_window": 5000
+    },
+    "wire": {
+      "subAccount": "mexc1",
+      "permissions": "SPOT_ACCOUNT_READ,SPOT_ACCOUNT_WRITE",
+      "ip": "1.1.1.1,2.2.2.2",
+      "note": "note2",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/create-an-apikey-for-a-sub-account"
+  },
+  {
+    "name": "get_broker_sub_account_api_keys",
+    "method": "GET",
+    "path": "/api/v3/broker/sub-account/apiKey",
+    "kwargs": {
+      "sub_account": "mexc1",
+      "recv_window": 5000
+    },
+    "wire": {
+      "subAccount": "mexc1",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-the-apikey-of-a-sub-account"
+  },
+  {
+    "name": "delete_broker_sub_account_api_key",
+    "method": "DELETE",
+    "path": "/api/v3/broker/sub-account/apiKey",
+    "kwargs": {
+      "sub_account": "mexc1",
+      "api_key": "mx0npKfh57kEEVmyLa",
+      "recv_window": 5000
+    },
+    "wire": {
+      "subAccount": "mexc1",
+      "apiKey": "mx0npKfh57kEEVmyLa",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/delete-the-apikey-of-a-sub-account"
+  },
+  {
+    "name": "create_broker_sub_account_deposit_address",
+    "method": "POST",
+    "path": "/api/v3/broker/capital/deposit/subAddress",
+    "kwargs": {
+      "coin": "USDT",
+      "network": "TRC20",
+      "recv_window": 5000
+    },
+    "wire": {
+      "coin": "USDT",
+      "network": "TRC20",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/generate-deposit-address-of-sub-account"
+  },
+  {
+    "name": "get_broker_sub_account_deposit_address",
+    "method": "GET",
+    "path": "/api/v3/broker/capital/deposit/subAddress",
+    "kwargs": {
+      "coin": "USDT",
+      "recv_window": 5000
+    },
+    "wire": {
+      "coin": "USDT",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/deposit-address-of-sub-account"
+  },
+  {
+    "name": "get_broker_sub_account_deposit_history",
+    "method": "GET",
+    "path": "/api/v3/broker/capital/deposit/subHisrec",
+    "kwargs": {
+      "coin": "USDT",
+      "status": 5,
+      "start_time": 1700000000000,
+      "end_time": 1700086400000,
+      "limit": 20,
+      "page": 1,
+      "recv_window": 5000
+    },
+    "wire": {
+      "coin": "USDT",
+      "status": 5,
+      "startTime": 1700000000000,
+      "endTime": 1700086400000,
+      "limit": 20,
+      "page": 1,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-sub-account-deposit-history"
+  },
+  {
+    "name": "get_broker_all_sub_account_deposit_history",
+    "method": "GET",
+    "path": "/api/v3/broker/capital/deposit/subHisrec/getall",
+    "kwargs": {
+      "coin": "USDT-BSC",
+      "status": 5,
+      "start_time": 1700000000000,
+      "end_time": 1700086400000,
+      "limit": 100,
+      "page": 1,
+      "recv_window": 5000
+    },
+    "wire": {
+      "coin": "USDT-BSC",
+      "status": 5,
+      "startTime": 1700000000000,
+      "endTime": 1700086400000,
+      "limit": 100,
+      "page": 1,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-all-sub-account-deposit-historyrecent-3-days"
+  },
+  {
+    "name": "create_broker_withdrawal",
+    "method": "POST",
+    "path": "/api/v3/broker/capital/withdraw/apply",
+    "kwargs": {
+      "coin": "USDT",
+      "network": "TRC20",
+      "address": "TDunhSa7jkTNuKrusUTU1MUHtqXoBPKETV",
+      "amount": "1.000000000000000001",
+      "password": "0123456789abcdef0123456789abcdef",
+      "remark": "offline test",
+      "recv_window": 5000
+    },
+    "wire": {
+      "coin": "USDT",
+      "network": "TRC20",
+      "address": "TDunhSa7jkTNuKrusUTU1MUHtqXoBPKETV",
+      "amount": "1.000000000000000001",
+      "password": "0123456789abcdef0123456789abcdef",
+      "remark": "offline test",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/withdraw"
+  },
+  {
+    "name": "create_broker_universal_transfer",
+    "method": "POST",
+    "path": "/api/v3/broker/sub-account/universalTransfer",
+    "kwargs": {
+      "client_tran_id": "0123456789abcdefABCDEF0123456789",
+      "from_account": "mexc1",
+      "to_account": "mexc2",
+      "from_account_type": "SPOT",
+      "to_account_type": "FUTURES",
+      "asset": "USDT",
+      "amount": "1.82938475",
+      "recv_window": 5000
+    },
+    "wire": {
+      "clientTranId": "0123456789abcdefABCDEF0123456789",
+      "fromAccount": "mexc1",
+      "toAccount": "mexc2",
+      "fromAccountType": "SPOT",
+      "toAccountType": "FUTURES",
+      "asset": "USDT",
+      "amount": "1.82938475",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/universal-transfer"
+  },
+  {
+    "name": "get_broker_universal_transfer_history",
+    "method": "GET",
+    "path": "/api/v3/broker/sub-account/universalTransfer",
+    "kwargs": {
+      "client_tran_id": "0123456789abcdefABCDEF0123456789",
+      "from_account": "mexc1",
+      "to_account": "mexc2",
+      "from_account_type": "SPOT",
+      "to_account_type": "FUTURES",
+      "start_time": 1700000000000,
+      "end_time": 1700086400000,
+      "page": 1,
+      "limit": 500,
+      "recv_window": 5000
+    },
+    "wire": {
+      "clientTranId": "0123456789abcdefABCDEF0123456789",
+      "fromAccount": "mexc1",
+      "toAccount": "mexc2",
+      "fromAccountType": "SPOT",
+      "toAccountType": "FUTURES",
+      "startTime": 1700000000000,
+      "endTime": 1700086400000,
+      "page": 1,
+      "limit": 500,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-universal-transfer-history-broker-user"
+  },
+  {
+    "name": "enable_broker_sub_account_futures",
+    "method": "POST",
+    "path": "/api/v3/broker/sub-account/futures",
+    "kwargs": {
+      "sub_account": "mexc1",
+      "recv_window": 5000
+    },
+    "wire": {
+      "subAccount": "mexc1",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/enable-futures-for-sub-account"
+  },
+  {
+    "name": "get_broker_rebate_history",
+    "method": "GET",
+    "path": "/api/v3/broker/rebate/taxQuery",
+    "kwargs": {
+      "start_time": 1700000000000,
+      "end_time": 1700086400000,
+      "page": 1,
+      "page_size": 10,
+      "recv_window": 5000
+    },
+    "wire": {
+      "startTime": 1700000000000,
+      "endTime": 1700086400000,
+      "page": 1,
+      "pageSize": 10,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/broker/endpoints/get-broker-rebate-history-records"
+  },
+  {
+    "name": "get_p2p_my_ads",
+    "method": "GET",
+    "path": "/api/v3/fiat/merchant/ads/pagination",
+    "kwargs": {
+      "adv_no": "a1375750128856004608",
+      "merchant_id": "m1",
+      "coin_id": "USDT",
+      "fiat_unit": "BRL",
+      "side": "SELL",
+      "adv_status": "OPEN,LOW_STOCK",
+      "kyc_level": "PRIMARY",
+      "support_kyc_country": "MX,GB",
+      "start_time": 1700000000000,
+      "end_time": 1700086400000,
+      "page": 1,
+      "limit": 10,
+      "recv_window": 5000
+    },
+    "wire": {
+      "advNo": "a1375750128856004608",
+      "merchantId": "m1",
+      "coinId": "USDT",
+      "fiatUnit": "BRL",
+      "side": "SELL",
+      "advStatus": "OPEN,LOW_STOCK",
+      "kycLevel": "PRIMARY",
+      "supportKycCountry": "MX,GB",
+      "startTime": 1700000000000,
+      "endTime": 1700086400000,
+      "page": 1,
+      "limit": 10,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-my-ads-pagination"
+  },
+  {
+    "name": "get_p2p_ads",
+    "method": "GET",
+    "path": "/api/v3/fiat/market/ads/pagination",
+    "kwargs": {
+      "fiat_unit": "BRL",
+      "country_code": "BR",
+      "side": "BUY",
+      "amount": "100.5",
+      "quantity": "20",
+      "coin_id": "USDT",
+      "pay_method": "1,2",
+      "allow_trade": true,
+      "have_trade": false,
+      "follow": false,
+      "page": 1,
+      "recv_window": 5000
+    },
+    "wire": {
+      "fiatUnit": "BRL",
+      "countryCode": "BR",
+      "side": "BUY",
+      "amount": "100.5",
+      "quantity": "20",
+      "coinId": "USDT",
+      "payMethod": "1,2",
+      "allowTrade": "true",
+      "haveTrade": "false",
+      "follow": "false",
+      "page": 1,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-market-ads-pagination"
+  },
+  {
+    "name": "get_p2p_maker_orders",
+    "method": "GET",
+    "path": "/api/v3/fiat/merchant/order/paginationV2",
+    "kwargs": {
+      "coin_id": "USDT",
+      "adv_order_no": "d1374993604725850112",
+      "side": "BUY",
+      "order_deal_state": "WAIT_PROCESS,PROCESSING,DONE",
+      "start_time": 1700000000000,
+      "end_time": 1700086400000,
+      "last_create_time": 1700000500000,
+      "last_id": "d1374993604725850111",
+      "limit": 20,
+      "recv_window": 5000
+    },
+    "wire": {
+      "coinId": "USDT",
+      "advOrderNo": "d1374993604725850112",
+      "side": "BUY",
+      "orderDealState": "WAIT_PROCESS,PROCESSING,DONE",
+      "startTime": 1700000000000,
+      "endTime": 1700086400000,
+      "lastCreateTime": 1700000500000,
+      "lastId": "d1374993604725850111",
+      "limit": 20,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-merchant-order-pagination-v2"
+  },
+  {
+    "name": "get_p2p_orders",
+    "method": "GET",
+    "path": "/api/v3/fiat/market/order/paginationV2",
+    "kwargs": {
+      "coin_id": "USDT",
+      "adv_order_no": "d1374993604725850112",
+      "side": "SELL",
+      "order_deal_state": "DONE",
+      "start_time": 1700000000000,
+      "end_time": 1700086400000,
+      "last_create_time": 1700000500000,
+      "last_id": "d1374993604725850111",
+      "limit": 20,
+      "recv_window": 5000
+    },
+    "wire": {
+      "coinId": "USDT",
+      "advOrderNo": "d1374993604725850112",
+      "side": "SELL",
+      "orderDealState": "DONE",
+      "startTime": 1700000000000,
+      "endTime": 1700086400000,
+      "lastCreateTime": 1700000500000,
+      "lastId": "d1374993604725850111",
+      "limit": 20,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-market-order-pagination-v2"
+  },
+  {
+    "name": "get_p2p_order_detail",
+    "method": "GET",
+    "path": "/api/v3/fiat/order/detail",
+    "kwargs": {
+      "adv_order_no": "d1374993604725850112",
+      "recv_window": 5000
+    },
+    "wire": {
+      "advOrderNo": "d1374993604725850112",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-order-detail"
+  },
+  {
+    "name": "get_p2p_payment_methods",
+    "method": "GET",
+    "path": "/api/v3/fiat/merchant/payment/methods",
+    "kwargs": {
+      "recv_window": 5000
+    },
+    "wire": {
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-account-payment-methods"
+  },
+  {
+    "name": "get_p2p_reference_price",
+    "method": "GET",
+    "path": "/api/v3/fiat/market/reference_price",
+    "kwargs": {
+      "coin_id": "USDT",
+      "fiat_unit": "BRL",
+      "recv_window": 5000
+    },
+    "wire": {
+      "coinId": "USDT",
+      "fiatUnit": "BRL",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-reference-price"
+  },
+  {
+    "name": "get_p2p_ad_limits",
+    "method": "GET",
+    "path": "/api/v3/fiat/merchant/ads/limit",
+    "kwargs": {
+      "coin_id": "USDT",
+      "fiat_unit": "BRL",
+      "side": "BUY",
+      "recv_window": 5000
+    },
+    "wire": {
+      "coinId": "USDT",
+      "fiatUnit": "BRL",
+      "side": "BUY",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-ads-limit"
+  },
+  {
+    "name": "get_p2p_fiat_balance",
+    "method": "GET",
+    "path": "/api/v3/fiat/merchant/asset",
+    "kwargs": {
+      "recv_window": 5000
+    },
+    "wire": {
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-fiat-wallet-asset"
+  },
+  {
+    "name": "create_p2p_order",
+    "method": "POST",
+    "path": "/api/v3/fiat/merchant/order/deal",
+    "kwargs": {
+      "adv_no": "a1375750128856004608",
+      "amount": "100",
+      "tradable_quantity": "20.5",
+      "user_confirm_payment_id": 123456,
+      "user_confirm_pay_method_id": 7,
+      "recv_window": 5000
+    },
+    "wire": {
+      "advNo": "a1375750128856004608",
+      "amount": "100",
+      "tradableQuantity": "20.5",
+      "userConfirmPaymentId": 123456,
+      "userConfirmPayMethodId": 7,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/order-management/create-order"
+  },
+  {
+    "name": "mark_p2p_order_paid",
+    "method": "POST",
+    "path": "/api/v3/fiat/confirm_paid",
+    "kwargs": {
+      "adv_order_no": "d1374993604725850112",
+      "user_confirm_payment_id": 123456,
+      "recv_window": 5000
+    },
+    "wire": {
+      "advOrderNo": "d1374993604725850112",
+      "userConfirmPaymentId": 123456,
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/order-management/confirm-paid"
+  },
+  {
+    "name": "release_p2p_order_assets",
+    "method": "POST",
+    "path": "/api/v3/fiat/release_coin",
+    "kwargs": {
+      "adv_order_no": "d1374993604725850112",
+      "notify_type": "GA",
+      "notify_code": "123456",
+      "recv_window": 5000
+    },
+    "wire": {
+      "advOrderNo": "d1374993604725850112",
+      "notifyType": "GA",
+      "notifyCode": "123456",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/order-management/release-coin"
+  },
+  {
+    "name": "cancel_p2p_order",
+    "method": "POST",
+    "path": "/api/v3/fiat/customer/order/cancel",
+    "kwargs": {
+      "adv_order_no": "d1374993604725850112",
+      "cancel_type": "1",
+      "cancel_remark": "test",
+      "recv_window": 5000
+    },
+    "wire": {
+      "advOrderNo": "d1374993604725850112",
+      "cancelType": "1",
+      "cancelRemark": "test",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/order-management/cancel-order"
+  },
+  {
+    "name": "reject_p2p_order_verification",
+    "method": "POST",
+    "path": "/api/v3/fiat/merchant/over/verify/fail",
+    "kwargs": {
+      "adv_order_no": "d1374993604725850112",
+      "recv_window": 5000
+    },
+    "wire": {
+      "advOrderNo": "d1374993604725850112",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/order-management/reject-additional-verification"
+  },
+  {
+    "name": "save_p2p_ad",
+    "method": "POST",
+    "path": "/api/v3/fiat/merchant/ads/save_or_update",
+    "kwargs": {
+      "adv_no": "a1375750128856004608",
+      "pay_time_limit": 15,
+      "init_quantity": "2",
+      "supply_quantity": "1",
+      "reduce_quantity": "0.5",
+      "price": "5.5",
+      "coin_id": "USDT",
+      "country_code": "GB",
+      "side": "SELL",
+      "adv_status": "OPEN",
+      "fiat_unit": "GBP",
+      "pay_method": "101,102",
+      "auto_reply_msg": "hello",
+      "trade_terms": "terms",
+      "min_single_trans_amount": "10",
+      "max_single_trans_amount": "1000",
+      "kyc_level": "ADVANCED",
+      "user_all_trade_count_min": 0,
+      "user_all_trade_count_max": 100,
+      "max_pay_limit": 3,
+      "buyer_reg_days_limit": 30,
+      "price_type": 1,
+      "price_ratio": "1.05",
+      "over_verify": {
+        "types": [
+          1,
+          6
+        ],
+        "otherText": "Please provide proof"
+      },
+      "support_kyc_country": "US,GB,JP",
+      "merchant_trade_enable": true,
+      "only_trade_kyb_user": false,
+      "display": 1,
+      "ads_type": 2,
+      "ad_display_area_type": 2,
+      "security_order_paymethod_ids": "1,2",
+      "security_order_payment_info": "101",
+      "recv_window": 5000
+    },
+    "wire": {
+      "advNo": "a1375750128856004608",
+      "payTimeLimit": 15,
+      "initQuantity": "2",
+      "supplyQuantity": "1",
+      "reduceQuantity": "0.5",
+      "price": "5.5",
+      "coinId": "USDT",
+      "countryCode": "GB",
+      "side": "SELL",
+      "advStatus": "OPEN",
+      "fiatUnit": "GBP",
+      "payMethod": "101,102",
+      "autoReplyMsg": "hello",
+      "tradeTerms": "terms",
+      "minSingleTransAmount": "10",
+      "maxSingleTransAmount": "1000",
+      "kycLevel": "ADVANCED",
+      "userAllTradeCountMin": 0,
+      "userAllTradeCountMax": 100,
+      "maxPayLimit": 3,
+      "buyerRegDaysLimit": 30,
+      "priceType": 1,
+      "priceRatio": "1.05",
+      "overVerify": "{\"types\":[1,6],\"otherText\":\"Please provide proof\"}",
+      "supportKycCountry": "US,GB,JP",
+      "merchantTradeEnable": "true",
+      "onlyTradeKybUser": "false",
+      "display": 1,
+      "adsType": 2,
+      "adDisplayAreaType": 2,
+      "securityOrderPaymethodIds": "1,2",
+      "securityOrderPaymentInfo": "101",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/save-or-update-ad"
+  },
+  {
+    "name": "switch_p2p_merchant_service",
+    "method": "POST",
+    "path": "/api/v3/fiat/merchant/service/switch",
+    "kwargs": {
+      "open": true,
+      "recv_window": 5000
+    },
+    "wire": {
+      "open": "true",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/merchant-service-switch"
+  },
+  {
+    "name": "adjust_p2p_ad_quantity",
+    "method": "POST",
+    "path": "/api/v3/fiat/merchant/ads/quantity/adjust",
+    "kwargs": {
+      "adv_no": "a1375750128856004608",
+      "target_quantity": "50",
+      "recv_window": 5000
+    },
+    "wire": {
+      "advNo": "a1375750128856004608",
+      "targetQuantity": "50",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/adjust-ad-quantity"
+  },
+  {
+    "name": "set_p2p_ad_state",
+    "method": "POST",
+    "path": "/api/v3/fiat/merchant/ads/state",
+    "kwargs": {
+      "adv_no": "a1375750128856004608",
+      "open": false,
+      "recv_window": 5000
+    },
+    "wire": {
+      "advNo": "a1375750128856004608",
+      "open": "false",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/toggle-ad-state"
+  },
+  {
+    "name": "get_p2p_chat_conversation",
+    "method": "GET",
+    "path": "/api/v3/fiat/retrieveChatConversation",
+    "kwargs": {
+      "order_no": "d1374993604725850112",
+      "recv_window": 5000
+    },
+    "wire": {
+      "orderNo": "d1374993604725850112",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/chat/retrieve-chat-conversation"
+  },
+  {
+    "name": "get_p2p_chat_messages",
+    "method": "GET",
+    "path": "/api/v3/fiat/retrieveChatMessageWithPagination",
+    "kwargs": {
+      "conversation_id": 123456,
+      "page": 1,
+      "limit": 50,
+      "chat_message_type": "image",
+      "id": 42,
+      "sort": "ASC",
+      "recv_window": 5000
+    },
+    "wire": {
+      "conversationId": 123456,
+      "page": 1,
+      "limit": 50,
+      "chatMessageType": "image",
+      "id": 42,
+      "sort": "ASC",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/chat/retrieve-chat-message-with-pagination"
+  },
+  {
+    "name": "get_p2p_chat_file_url",
+    "method": "GET",
+    "path": "/api/v3/fiat/downloadFile",
+    "kwargs": {
+      "file_id": "f123",
+      "recv_window": 5000
+    },
+    "wire": {
+      "fileId": "f123",
+      "recvWindow": 5000
+    },
+    "official_source": "https://www.mexc.com/api-docs/p2p/chat/download-file"
   }
 ]

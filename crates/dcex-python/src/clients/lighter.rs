@@ -268,6 +268,19 @@ impl PythonLighterHttpClient {
         .map_err(to_py_runtime_error)
     }
 
+    #[pyo3(signature = (new_pubkey, nonce, api_key_index=None, expired_at=None))]
+    fn change_api_key_message(
+        &self,
+        new_pubkey: &str,
+        nonce: u64,
+        api_key_index: Option<u64>,
+        expired_at: Option<u64>,
+    ) -> PyResult<String> {
+        self.client
+            .change_api_key_message(new_pubkey, nonce, api_key_index, expired_at)
+            .map_err(to_py_runtime_error)
+    }
+
     fn check_client(&self, py: Python<'_>) -> PyResult<Option<String>> {
         py.detach(|| self.client.check_client_blocking())
             .map_err(to_py_runtime_error)

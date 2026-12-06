@@ -247,9 +247,11 @@ fn normalize_topic(topic: &str) -> Result<String> {
             "Bybit private WebSocket topic must not be empty.".to_string(),
         ));
     }
+    // Topics are dotted names such as order.linear, and the P2P order stream is
+    // p2p_order_open_api.
     if !topic
         .chars()
-        .all(|character| character.is_ascii_alphanumeric() || character == '.')
+        .all(|character| character.is_ascii_alphanumeric() || matches!(character, '.' | '_'))
     {
         return Err(DcexError::InvalidInput(format!(
             "unsupported Bybit private WebSocket topic: {topic}"
@@ -315,7 +317,13 @@ mod tests {
     #[test]
     fn rejects_invalid_topic() {
         assert!(normalize_topic("order").is_ok());
+        assert!(normalize_topic("execution.fast.linear").is_ok());
+        assert_eq!(
+            normalize_topic(" p2p_order_open_api ").expect("P2P order stream"),
+            "p2p_order_open_api"
+        );
         assert!(normalize_topic("bad/topic").is_err());
+        assert!(normalize_topic("bad topic").is_err());
     }
 
     #[test]

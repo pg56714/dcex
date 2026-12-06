@@ -32,6 +32,7 @@ ENDPOINT_FILE_SUFFIXES = (
 )
 NO_REQUEST_METHODS = {
     "api_key_restrictions_message",
+    "change_api_key_message",
     "check_client",
     "create_auth_token",
     "get_listen_key",
@@ -123,6 +124,12 @@ class FakeSyncNativePublicClient(FakeArcusSigning):
         )
         return b"binary-response"
 
+    def get_swap_position_share_image(self, params: list[tuple[str, str]]) -> bytes:
+        self.calls.append(
+            {"method": "NATIVE_BYTES", "path": "get_swap_position_share_image", "params": params}
+        )
+        return b"binary-response"
+
     def retrieve_spot_export(self, id: str) -> bytes:
         self.calls.append({"method": "NATIVE_BYTES", "path": "retrieve_spot_export", "params": id})
         return b"binary-response"
@@ -176,6 +183,24 @@ class FakeSyncNativePublicClient(FakeArcusSigning):
         )
         return "test-auth-token"
 
+    def change_api_key_message(
+        self,
+        new_pubkey: str,
+        nonce: int,
+        api_key_index: int | None = None,
+        expired_at: int | None = None,
+    ) -> str:
+        self.calls.append(
+            {
+                "method": "NATIVE_CHANGE_API_KEY_MESSAGE",
+                "new_pubkey": new_pubkey,
+                "nonce": nonce,
+                "api_key_index": api_key_index,
+                "expired_at": expired_at,
+            }
+        )
+        return "test-l1-message"
+
     def check_client(self) -> None:
         self.calls.append({"method": "NATIVE_CHECK_CLIENT"})
         return None
@@ -193,6 +218,14 @@ class FakeAsyncNativePublicClient(FakeArcusSigning):
     async def export_swap_income_async(self, params: list[tuple[str, str]]) -> bytes:
         self.calls.append(
             {"method": "NATIVE_BYTES", "path": "export_swap_income", "params": params}
+        )
+        return b"binary-response"
+
+    async def get_swap_position_share_image_async(
+        self, params: list[tuple[str, str]]
+    ) -> bytes:
+        self.calls.append(
+            {"method": "NATIVE_BYTES", "path": "get_swap_position_share_image", "params": params}
         )
         return b"binary-response"
 
@@ -248,6 +281,24 @@ class FakeAsyncNativePublicClient(FakeArcusSigning):
             }
         )
         return "test-auth-token"
+
+    def change_api_key_message(
+        self,
+        new_pubkey: str,
+        nonce: int,
+        api_key_index: int | None = None,
+        expired_at: int | None = None,
+    ) -> str:
+        self.calls.append(
+            {
+                "method": "NATIVE_CHANGE_API_KEY_MESSAGE",
+                "new_pubkey": new_pubkey,
+                "nonce": nonce,
+                "api_key_index": api_key_index,
+                "expired_at": expired_at,
+            }
+        )
+        return "test-l1-message"
 
     async def check_client_async(self) -> None:
         self.calls.append({"method": "NATIVE_CHECK_CLIENT"})
@@ -901,6 +952,7 @@ def _case_kwargs(case: EndpointCase, method: Any) -> dict[str, Any]:
         ("hyperliquid", "send_to_evm_with_data_signed"): "action",
         ("kraken", "create_funding_withdrawal"): "body",
         ("kraken", "create_user_rfq"): "request",
+        ("kraken", "simulate_futures_option_iv"): "request",
         ("kraken", "simulate_futures_portfolio"): "portfolio",
         ("okx", "trading_bot_signal_amend_tpsl"): "exit_setting_param",
     }

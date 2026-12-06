@@ -32,8 +32,12 @@ def field_kind(field: dict[str, Any]) -> str:
     return "str"
 
 
-# Documented but absent live: BingX answers 100400 "this api is not exist" (2026-10-05).
-UNAVAILABLE_PATHS = {"/openApi/copyTrading/v1/swap/trace/currentTrack"}
+# Absent live: BingX answers 100400 "this api is not exist" (currentTrack since 2026-10-05).
+# The change log of 2026-05-28 lists closeTrackOrder as offline (route checked 2026-12-06).
+UNAVAILABLE_PATHS = {
+    "/openApi/copyTrading/v1/swap/trace/currentTrack",
+    "/openApi/copyTrading/v1/swap/trace/closeTrackOrder",
+}
 # Routes the hand-written methods already send (with product_symbol mapping).
 HAND_WRITTEN_PATHS = {
     *(
@@ -50,6 +54,8 @@ HAND_WRITTEN_PATHS = {
     ),
     "/openApi/cswap/v2/trade/order",
     "/openApi/cswap/v1/trade/allOpenOrders",
+    # Answers with PNG bytes rather than JSON.
+    "/openApi/swap/v1/user/positionShareImage",
 }
 # Documented as optional but required live (100400 "Missing required parameter", 2026-10-05).
 REQUIRED_LIVE = {

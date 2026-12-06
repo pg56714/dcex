@@ -138,3 +138,5 @@ def test_mexc_open_order_count_uses_get() -> None:
 def test_bingx_unavailable_copy_trading_route_is_removed(mode: str) -> None:
     client = pytest.importorskip(f"{mode}.bingx.client").Client
     assert not hasattr(client, "get_copy_trading_v1_swap_trace_current_track")
+    # Listed as offline in BingX's change log of 2026-05-28.
+    assert not hasattr(client, "post_copy_trading_v1_swap_trace_close_track_order")

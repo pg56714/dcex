@@ -7,24 +7,13 @@ mod account_requests {
 
     use crate::Result;
     use crate::exchanges::mexc::params::{
-        MexcParams, add_pagination_defaults, validate_enum, validate_u64_range,
+        MexcParams, add_pagination_defaults, validate_client_tran_id, validate_enum,
+        validate_u64_range,
     };
     use crate::http::HttpMethod;
 
     /// Accounts of the user universal transfer (`/api/v3/capital/transfer`).
     const USER_TRANSFER_ACCOUNTS: &[&str] = &["SPOT", "FUTURES", "OTC"];
-
-    /// `clientTranId` is a 32-character alphanumeric string.
-    fn validate_client_tran_id(params: &MexcParams) -> Result<()> {
-        match params.get("clientTranId") {
-            Some(id) if id.len() != 32 || !id.chars().all(|c| c.is_ascii_alphanumeric()) => {
-                Err(crate::DcexError::InvalidInput(
-                    "MEXC clientTranId must be 32 ASCII letters or digits".to_string(),
-                ))
-            }
-            _ => Ok(()),
-        }
-    }
 
     impl MexcClient {
         pub(in crate::exchanges::mexc) async fn dispatch_transfer_subaccount_assets(
@@ -261,7 +250,10 @@ mod wrappers {
     get_user_universal_transfer_by_id(tran_id => "tranId"),
     get_user_universal_transfer_history(from_account_type => "fromAccountType", to_account_type => "toAccountType"),
     transfer_subaccount_assets(from_account_type => "fromAccountType", to_account_type => "toAccountType", asset => "asset", amount => "amount"),
-    user_universal_transfer(from_account_type => "fromAccountType", to_account_type => "toAccountType", asset => "asset", amount => "amount")
+    user_universal_transfer(from_account_type => "fromAccountType", to_account_type => "toAccountType", asset => "asset", amount => "amount"),
+    /// Broker Universal Transfer between the broker account and its sub-accounts.
+    create_broker_universal_transfer(from_account_type => "fromAccountType", to_account_type => "toAccountType", asset => "asset", amount => "amount"),
+    get_broker_universal_transfer_history(from_account_type => "fromAccountType", to_account_type => "toAccountType")
      ];
     }
 }

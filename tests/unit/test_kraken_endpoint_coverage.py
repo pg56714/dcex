@@ -116,6 +116,18 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
         "/derivatives/api/v3/portfolio-margining/simulate",
         FUTURES,
     ),
+    "simulate_futures_option_iv": (
+        {
+            "request": {
+                "options": [
+                    {"instrument": "OK_XBTUSD_251226_C_100000", "price": Decimal("1250.50")}
+                ]
+            }
+        },
+        "POST",
+        "/derivatives/api/v3/portfolio-margining/simulate-iv",
+        FUTURES,
+    ),
     "get_futures_market_analytics": (
         {
             "symbol": "PF_XBTUSD",
@@ -399,6 +411,12 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
     # Spot market data
     "get_server_time": ({}, "GET", "/0/public/Time", SPOT),
     "get_spot_system_status": ({}, "GET", "/0/public/SystemStatus", SPOT),
+    "get_instrument_definitions": (
+        {"limit": 500, "instrument_ids": ["411418695325365121"]},
+        "PUT",
+        "/0/public/InstrumentDefinitions",
+        SPOT,
+    ),
     "get_spot_assets": ({}, "GET", "/0/public/Assets", SPOT),
     "get_spot_asset_pairs": ({}, "GET", "/0/public/AssetPairs", SPOT),
     "get_spot_ticker": ({"product_symbol": "BTC-USD-SPOT"}, "GET", "/0/public/Ticker", SPOT),
@@ -770,6 +788,7 @@ def _client_kwargs(base_url: str) -> dict[str, Any]:
 
 def _assert_route(request: dict[str, Any], method_name: str) -> None:
     from tests.unit.wire_contracts import assert_wire_contract
+
     assert_wire_contract("kraken", method_name, request)
     _kwargs, http_method, path, family = CASES[method_name]
     completion = next((c for c in COMPLETION_CASES if c["name"] == method_name), None)
@@ -1094,6 +1113,60 @@ def test_kraken_amend_wrappers_work_without_product_table(
     assert "self" not in dict(sent)
 
 
+def test_spot_ohlc_accepts_synthetic_pairs() -> None:
+    from dcex.kraken.client import Client
+
+    # Spot OpenAPI (2026-12-05): OHLC asset_class lists tokenized_asset and synthetic_pair.
+    with _route_server() as (base_url, received):
+        client = Client(**_client_kwargs(base_url))
+        try:
+            _call_checked_native(
+                client.get_spot_kline,
+                {"product_symbol": "BTC-USD-SPOT", "asset_class": "synthetic_pair"},
+            )
+            request = received.get(timeout=10)
+        finally:
+            client.close()
+    assert dict(parse_qsl(urlsplit(request["path"]).query))["asset_class"] == "synthetic_pair"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+async def test_instrument_definitions_send_an_unsigned_json_body(asynchronous: bool) -> None:
+    # US Perps REST: a public PUT whose optional JSON body holds cursor, limit and instrument_ids.
+    from dcex.async_support.kraken.client import Client as AsyncClient
+    from dcex.kraken.client import Client
+
+    kwargs = {"cursor": "token-1", "limit": 2, "instrument_ids": ["1", "22"]}
+    with _route_server() as (base_url, received):
+        if asynchronous:
+            client = await AsyncClient(**_client_kwargs(base_url)).async_init()
+            try:
+                await client.get_instrument_definitions(**kwargs)
+                await client.get_instrument_definitions()
+            finally:
+                await client.close()
+        else:
+            client = Client(**_client_kwargs(base_url))
+            try:
+                client.get_instrument_definitions(**kwargs)
+                client.get_instrument_definitions()
+            finally:
+                client.close()
+        first, second = received.get(timeout=10), received.get(timeout=10)
+    assert (first["method"], urlsplit(first["path"]).path) == (
+        "PUT",
+        "/0/public/InstrumentDefinitions",
+    )
+    assert json.loads(first["body"]) == {
+        "cursor": "token-1",
+        "limit": 2,
+        "instrument_ids": ["1", "22"],
+    }
+    assert json.loads(second["body"]) == {}
+    assert first["api_sign"] is None and first["authent"] is None
+
+
 _TWAP = {
     "strategy_type": "twap",
     "symbol": "XBTUSD",
@@ -1127,6 +1200,11 @@ _TWAP = {
         ("add_spot_strategy", {**_TWAP, "volume": "0"}),
         ("query_spot_strategies", {"strategy_ids": ",".join(["AS1"] * 21)}),
         ("get_spot_closed_strategies", {"status": "open"}),
+        # InstrumentDefinitions: limit 1..1000 and numeric instrument ids only.
+        ("get_instrument_definitions", {"limit": 0}),
+        ("get_instrument_definitions", {"limit": 1001}),
+        ("get_instrument_definitions", {"instrument_ids": ["12a"]}),
+        ("get_instrument_definitions", {"cursor": ""}),
     ],
 )
 @pytest.mark.parametrize("mode", ["sync", "async"])
@@ -1197,6 +1275,12 @@ RISK_FIELDS.update(
             (
                 "json",
                 '{"positions":[{"instrument":"PF_XBTUSD","size":-1.25,"entryPrice":60000.25}]}',
+            )
+        ],
+        "simulate_futures_option_iv": [
+            (
+                "json",
+                '{"options":[{"instrument":"OK_XBTUSD_251226_C_100000","price":1250.50}]}',
             )
         ],
         "get_futures_market_analytics": [("since", "1700000000"), ("interval", "60")],

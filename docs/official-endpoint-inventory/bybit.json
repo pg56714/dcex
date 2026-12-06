@@ -2802,6 +2802,13 @@
     },
     {
       "method": "WS",
+      "path": "/v5/private",
+      "channel": "p2p_order_open_api",
+      "title": "P2P Order WebSocket",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/order-websocket"
+    },
+    {
+      "method": "WS",
       "path": "/v5/public",
       "channel": "adl-alert",
       "title": "ADL Alert",
@@ -2971,6 +2978,24 @@
       "official_source": "https://bybit-exchange.github.io/docs/v5/tax/register-time"
     },
     {
+      "method": "POST",
+      "path": "/fht/compliance/tax/v3/private/create",
+      "title": "Request Export Report",
+      "official_source": "https://bybit-exchange.github.io/docs/tax/report"
+    },
+    {
+      "method": "POST",
+      "path": "/fht/compliance/tax/v3/private/status",
+      "title": "Get Export Report Status",
+      "official_source": "https://bybit-exchange.github.io/docs/tax/status"
+    },
+    {
+      "method": "POST",
+      "path": "/fht/compliance/tax/v3/private/url",
+      "title": "Retrieve Data Export",
+      "official_source": "https://bybit-exchange.github.io/docs/tax/data-export"
+    },
+    {
       "method": "GET",
       "path": "/v5/ins/connection-limit",
       "title": "Get Institution Connection Limit",
@@ -3053,6 +3078,132 @@
       "path": "/v5/card/limit/get",
       "title": "Query Card Limits",
       "official_source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-limit"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/item/info",
+      "title": "Get My Ad Details",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/ad-detail"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/item/personal/list",
+      "title": "Get My Ads",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/ad-list"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/item/online",
+      "title": "Get Ads",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/online-ad-list"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/item/create",
+      "title": "Post Ad",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/post-new-ad"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/item/cancel",
+      "title": "Remove Ad",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/remove-ad"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/item/update",
+      "title": "Update / Relist Ad",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/update-list-ad"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/chat/session/list_v1",
+      "title": "Get Chat Session List",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/get-chat-session-list"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/chat/message/listpage_v1",
+      "title": "Get Chat Message List",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/get-message-list"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/chat/session/getSessionId",
+      "title": "Get Session ID",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/get-session-id"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/chat/message/read_v1",
+      "title": "Mark Chat Messages as Read",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/mark-chat-messages-as-read"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/chat/message/send_v1",
+      "title": "Send Chat Message",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/send-chat-msg"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/oss/upload_file",
+      "title": "Upload Chat File",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/upload-chat-file"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/order/pay",
+      "title": "Mark Order as Paid",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/mark-order-as-paid"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/order/info",
+      "title": "Get Order Detail",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/order-detail"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/order/simplifyList",
+      "title": "Get All Orders",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/order-list"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/order/pending/simplifyList",
+      "title": "Get Pending Orders",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/pending-order"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/order/finish",
+      "title": "Release Assets",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/release-digital-asset"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/order/buyer/examine/sellerCancelOrderApply",
+      "title": "Review Seller Cancel Order Apply",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/review-seller-cancel-order-apply"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/user/personal/info",
+      "title": "Get Account Information",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/user/acct-info"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/user/order/personal/info",
+      "title": "Get Counterparty User Info",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/user/counterparty-user-info"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/p2p/user/payment/list",
+      "title": "Get User Payment",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/user/user-payment"
     }
   ]
 }

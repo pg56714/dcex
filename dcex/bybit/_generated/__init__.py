@@ -16,6 +16,7 @@ from .file_upload_http import GeneratedFileUploadHTTP
 from .loan_http import GeneratedLoanHTTP
 from .margin_http import GeneratedMarginHTTP
 from .market_http import GeneratedMarketHTTP
+from .p2p_http import GeneratedP2pHTTP
 from .pwm_http import GeneratedPwmHTTP
 from .referral_http import GeneratedReferralHTTP
 from .stocks_http import GeneratedStocksHTTP
@@ -42,6 +43,7 @@ class GeneratedHTTP(
     GeneratedLoanHTTP,
     GeneratedMarginHTTP,
     GeneratedMarketHTTP,
+    GeneratedP2pHTTP,
     GeneratedPwmHTTP,
     GeneratedReferralHTTP,
     GeneratedStocksHTTP,

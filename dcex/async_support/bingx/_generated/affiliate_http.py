@@ -142,6 +142,7 @@ class GeneratedAffiliateHTTP(MarketHTTP):
         start_time: int | None = None,
         end_time: int | None = None,
         last_uid: int | None = None,
+        recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """1. Query Invited Users.
 
@@ -157,6 +158,7 @@ class GeneratedAffiliateHTTP(MarketHTTP):
                     "startTime": start_time,
                     "endTime": end_time,
                     "lastUid": last_uid,
+                    "recvWindow": recv_window,
                 }
             ),
         )
@@ -180,6 +182,7 @@ class GeneratedAffiliateHTTP(MarketHTTP):
         end_time: int,
         page_index: int,
         page_size: int,
+        recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """6. Query Deposit Details of Invited Users.
 
@@ -196,6 +199,7 @@ class GeneratedAffiliateHTTP(MarketHTTP):
                     "endTime": end_time,
                     "pageIndex": page_index,
                     "pageSize": page_size,
+                    "recvWindow": recv_window,
                 }
             ),
         )

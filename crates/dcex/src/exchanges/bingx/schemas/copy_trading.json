@@ -339,27 +339,5 @@
     "source": "https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/Spot%20Trading/Profit%20Summary",
     "summary": "Profit Summary",
     "scoped": false
-  },
-  {
-    "name": "post_copy_trading_v1_swap_trace_close_track_order",
-    "method": "POST",
-    "path": "/openApi/copyTrading/v1/swap/trace/closeTrackOrder",
-    "signed": true,
-    "fields": [
-      {
-        "name": "positionId",
-        "type": "int64",
-        "required": true,
-        "description": "Order number with order",
-        "kind": "int"
-      }
-    ],
-    "source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/copytrade-swap/api-reference.md#L91",
-    "summary": "2. Close Position by Order Number",
-    "scoped": false,
-    "input_schema": {
-      "type": "object",
-      "properties": {}
-    }
   }
 ]

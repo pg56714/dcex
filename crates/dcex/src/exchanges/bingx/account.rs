@@ -236,6 +236,66 @@ pub(in crate::exchanges::bingx) fn validate_recv_window(params: &BingxParams) ->
 }
 
 impl BingxClient {
+    /// `GET /openApi/swap/v1/user/positionShareImage`: the share image of an open position, or
+    /// of one fully closed in the past 90 days, as PNG bytes. Errors come back as JSON.
+    pub async fn get_swap_position_share_image(
+        &self,
+        params: Vec<(String, String)>,
+    ) -> Result<Vec<u8>> {
+        const FIELDS: &[&str] = &[
+            "symbol",
+            "positionId",
+            "templateId",
+            "showPnlRate",
+            "showPnlAmount",
+            "showPersonalInfo",
+            "showReferralCode",
+            "showVipInfo",
+            "showHoldingTime",
+            "showCommunityInfo",
+            "recvWindow",
+        ];
+        let params = BingxParams::from_pairs(params);
+        params.ensure_allowed(FIELDS)?;
+        params.required("symbol")?;
+        params.required("positionId")?;
+        super::params::validate_position_share(&params)?;
+        for key in FIELDS.iter().filter(|key| key.starts_with("show")) {
+            validate_enum(&params, key, &["true", "false"])?;
+        }
+        let response = self
+            .request_raw(
+                crate::http::HttpMethod::Get,
+                "/openApi/swap/v1/user/positionShareImage",
+                params.only(FIELDS),
+                true,
+                vec![],
+                None,
+            )
+            .await?;
+        response.ensure_success("BingX")?;
+        if response
+            .headers
+            .iter()
+            .any(|(k, v)| k.eq_ignore_ascii_case("content-type") && v.contains("json"))
+            || response.body.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{')
+        {
+            crate::exchange::ResponseValidator::validate(
+                &super::signing::BingxResponseValidator,
+                &response,
+            )?;
+            return Err(DcexError::Decode(
+                "BingX position share image returned JSON instead of a PNG image".into(),
+            ));
+        }
+        if !response.body.starts_with(b"\x89PNG\r\n\x1a\n") {
+            return Err(DcexError::Decode(
+                "BingX position share image is not a PNG image".into(),
+            ));
+        }
+        Ok(response.body)
+    }
+
     /// Export swap income as the original Excel bytes. JSON errors are validated.
     pub async fn export_swap_income(&self, params: Vec<(String, String)>) -> Result<Vec<u8>> {
         let params = BingxParams::from_pairs(params);

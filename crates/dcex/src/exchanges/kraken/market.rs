@@ -34,6 +34,11 @@ impl KrakenClient {
                 )
                 .await;
         }
+        if method_name == "get_instrument_definitions" {
+            return self
+                .instrument_definitions(KrakenParams::from_pairs(params))
+                .await;
+        }
         let mut params = KrakenParams::from_pairs(params).into_inner();
         if matches!(
             method_name,
@@ -155,6 +160,68 @@ impl KrakenClient {
             .await
     }
 
+    /// One page of instrument reference data, ordered by instrument_id. The body is optional;
+    /// cursor is the opaque `cursor.next` token, limit is 1..=1000 and instrument_ids takes up
+    /// to 1,000 numeric strings (an empty list means all instruments).
+    async fn instrument_definitions(&self, params: KrakenParams) -> Result<ValidatedResponse> {
+        params.ensure_allowed(&["cursor", "limit", "instrument_ids"])?;
+        let pairs = params.into_inner();
+        let single = |key: &str| {
+            let mut values = pairs.iter().filter(|(k, _)| k == key).map(|(_, v)| v);
+            match (values.next(), values.next()) {
+                (_, Some(_)) => Err(DcexError::InvalidInput(format!(
+                    "Kraken {key} must be given once"
+                ))),
+                (value, None) => Ok(value),
+            }
+        };
+        let mut body = serde_json::Map::new();
+        if let Some(cursor) = single("cursor")? {
+            if !(1..=1000).contains(&cursor.chars().count()) {
+                return Err(DcexError::InvalidInput(
+                    "Kraken cursor takes 1 to 1000 characters".into(),
+                ));
+            }
+            body.insert("cursor".into(), cursor.as_str().into());
+        }
+        if let Some(limit) = single("limit")? {
+            let limit = limit
+                .parse::<u32>()
+                .ok()
+                .filter(|limit| (1..=1000).contains(limit))
+                .ok_or_else(|| DcexError::InvalidInput("Kraken limit must be 1 to 1000".into()))?;
+            body.insert("limit".into(), limit.into());
+        }
+        let ids = pairs
+            .iter()
+            .filter(|(key, _)| key == "instrument_ids")
+            .map(|(_, value)| value.clone())
+            .collect::<Vec<_>>();
+        if ids.len() > 1000
+            || ids
+                .iter()
+                .any(|id| id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()))
+        {
+            return Err(DcexError::InvalidInput(
+                "Kraken instrument_ids takes up to 1000 numeric ids".into(),
+            ));
+        }
+        if !ids.is_empty() {
+            body.insert("instrument_ids".into(), ids.into());
+        }
+        let body = serde_json::to_vec(&serde_json::Value::Object(body))
+            .map_err(|error| DcexError::InvalidInput(error.to_string()))?;
+        self.request(
+            HttpMethod::Put,
+            KrakenAuth::Spot,
+            INSTRUMENT_DEFINITIONS,
+            Vec::new(),
+            Some(body),
+            false,
+        )
+        .await
+    }
+
     fn take_symbol(
         &self,
         params: &mut Vec<(String, String)>,
@@ -249,7 +316,12 @@ fn validate_public_params(method_name: &str, params: &[(String, String)]) -> Res
             validate_optional_range(params, "count", 1, 1_000)?;
         }
         "get_spot_kline" => {
-            validate_optional_values(params, "asset_class", &["tokenized_asset"])?;
+            // Spot OpenAPI: OHLC also takes synthetic_pair (synthetic pairs such as KSM/USDT).
+            validate_optional_values(
+                params,
+                "asset_class",
+                &["tokenized_asset", "synthetic_pair"],
+            )?;
             validate_optional_values(
                 params,
                 "interval",

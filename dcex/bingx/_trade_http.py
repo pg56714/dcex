@@ -2341,3 +2341,42 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 recvWindow=recv_window,
             )
         )
+
+    def get_swap_position_share_image(
+        self,
+        *,
+        symbol: str,
+        position_id: int,
+        template_id: str | None = None,
+        show_pnl_rate: bool | None = None,
+        show_pnl_amount: bool | None = None,
+        show_personal_info: bool | None = None,
+        show_referral_code: bool | None = None,
+        show_vip_info: bool | None = None,
+        show_holding_time: bool | None = None,
+        show_community_info: bool | None = None,
+        recv_window: int | None = None,
+    ) -> bytes:
+        """Render a perpetual position's share image as PNG bytes.
+
+        Takes a native BingX symbol such as BTC-USDT and a position that is open or was fully
+        closed in the past 90 days. BingX shows every element whose show_* flag is unset.
+        Source: https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareImage
+        """
+        if self._native_client is None:
+            raise RuntimeError("BingX native client is required.")
+        return self._native_client.get_swap_position_share_image(
+            self._native_params(
+                symbol=symbol,
+                positionId=position_id,
+                templateId=template_id,
+                showPnlRate=show_pnl_rate,
+                showPnlAmount=show_pnl_amount,
+                showPersonalInfo=show_personal_info,
+                showReferralCode=show_referral_code,
+                showVipInfo=show_vip_info,
+                showHoldingTime=show_holding_time,
+                showCommunityInfo=show_community_info,
+                recvWindow=recv_window,
+            )
+        )

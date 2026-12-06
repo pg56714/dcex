@@ -394,8 +394,9 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         offset: int | None = None,
         marketType: list[str] | None = None,
         sortDirection: str | None = None,
+        assetClass: str | None = None,
     ) -> dict[str, Any] | list[Any] | str:
-        """Retrieve Backpack order history."""
+        """Retrieve Backpack order history; assetClass STOCK or CRYPTO filters tokenized stocks."""
         return self._native_private(
             "get_order_history",
             self._native_params(**locals()),

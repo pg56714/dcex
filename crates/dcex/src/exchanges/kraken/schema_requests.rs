@@ -184,15 +184,19 @@ impl KrakenClient {
                 return Err(invalid(format!("{start} must not exceed {end}")));
             }
         }
-        if name == "simulate_futures_portfolio" {
+        if let Some((label, index)) = match name {
+            "simulate_futures_portfolio" => Some(("portfolio", 0)),
+            "simulate_futures_option_iv" => Some(("request", 1)),
+            _ => None,
+        } {
             let body: serde_json::Value = serde_json::from_str(params.required("json")?)
-                .map_err(|_| invalid("portfolio must be valid JSON"))?;
+                .map_err(|_| invalid(format!("{label} must be valid JSON")))?;
             static SHAPES: std::sync::LazyLock<serde_json::Value> =
                 std::sync::LazyLock::new(|| {
                     serde_json::from_str(include_str!("schemas/payloads.json"))
                         .expect("checked payload schemas")
                 });
-            let shape = &SHAPES[0]["schema"];
+            let shape = &SHAPES[index]["schema"];
             let body = crate::exchanges::schema::encode_shape(body, shape, "json")?;
             crate::exchanges::schema::validate(&body, shape, "json")?;
             for (key, value) in &mut query {

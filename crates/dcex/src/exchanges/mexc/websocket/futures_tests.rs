@@ -16,6 +16,9 @@ async fn public_contract_channels() {
     ws.subscribe_tickers().await.unwrap();
     ws.subscribe_ticker("BTC_USDT").await.unwrap();
     ws.subscribe_trades("BTC_USDT").await.unwrap();
+    ws.subscribe_trades_with_options("BTC_USDT", false)
+        .await
+        .unwrap();
     ws.subscribe_orderbook_step("BTC_USDT", "0.5")
         .await
         .unwrap();
@@ -32,6 +35,7 @@ async fn public_contract_channels() {
         json!({"method": "sub.tickers", "param": {}, "gzip": false}),
         json!({"method": "sub.ticker", "param": btc, "gzip": false}),
         json!({"method": "sub.deal", "param": btc, "gzip": false}),
+        json!({"method": "sub.deal", "param": {"symbol": "BTC_USDT", "compress": false}, "gzip": false}),
         json!({"method": "sub.depth.step", "param": {"symbol": "BTC_USDT", "step": "0.5"}, "gzip": false}),
         json!({"method": "sub.kline", "param": {"symbol": "BTC_USDT", "interval": "Hour4"}, "gzip": false}),
         json!({"method": "sub.funding.rate", "param": btc, "gzip": false}),

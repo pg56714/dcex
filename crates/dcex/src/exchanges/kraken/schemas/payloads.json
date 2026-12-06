@@ -37,5 +37,39 @@
         }
       }
     }
+  },
+  {
+    "name": "simulate_futures_option_iv_payload",
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "options"
+      ],
+      "properties": {
+        "options": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "instrument",
+              "price"
+            ],
+            "properties": {
+              "instrument": {
+                "type": "string",
+                "minLength": 1
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
   }
 ]

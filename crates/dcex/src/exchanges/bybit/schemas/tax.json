@@ -108,5 +108,98 @@
     "has_example": true,
     "source_file": "v5/tax/register-time.mdx",
     "spec_commit": "59e3d457dea6b419a14987c19a3aabf4ffb38238"
+  },
+  {
+    "method": "POST",
+    "path": "/fht/compliance/tax/v3/private/create",
+    "title": "Request Export Report",
+    "official_source": "https://bybit-exchange.github.io/docs/tax/report",
+    "name": "create_tax_report",
+    "public": false,
+    "fields": [
+      {
+        "name": "type",
+        "python_name": "type_",
+        "type": "string",
+        "required": true,
+        "description": "Report type: TRADE, P&L, EARN, DEPOSIT&WITHDRAWAL, BONUS or AIRDROP"
+      },
+      {
+        "name": "number",
+        "python_name": "number",
+        "type": "string",
+        "required": true,
+        "description": "Report number within the type, as listed on the Tax API V3 enum page"
+      },
+      {
+        "name": "startTime",
+        "python_name": "start_time",
+        "type": "string",
+        "required": true,
+        "description": "Report start, UNIX seconds; included, read as 00:00 UTC of its day"
+      },
+      {
+        "name": "endTime",
+        "python_name": "end_time",
+        "type": "string",
+        "required": true,
+        "description": "Report end, UNIX seconds; excluded, read as 00:00 UTC of its day; at most 60 days after startTime"
+      }
+    ],
+    "example": {
+      "startTime": "1667264621",
+      "endTime": "1669261057",
+      "type": "TRADE",
+      "number": "2"
+    },
+    "has_example": true,
+    "source_file": "v3/tax/request-report.mdx",
+    "spec_commit": "617841ecd9dc2c7bf7ab00bd88dace5067a50878"
+  },
+  {
+    "method": "POST",
+    "path": "/fht/compliance/tax/v3/private/status",
+    "title": "Get Export Report Status",
+    "official_source": "https://bybit-exchange.github.io/docs/tax/status",
+    "name": "get_tax_report_status",
+    "public": false,
+    "fields": [
+      {
+        "name": "queryId",
+        "python_name": "query_id",
+        "type": "string",
+        "required": true,
+        "description": "Report request ID returned by create_tax_report"
+      }
+    ],
+    "example": {
+      "queryId": "12312312415325325"
+    },
+    "has_example": true,
+    "source_file": "v3/tax/report-status.mdx",
+    "spec_commit": "617841ecd9dc2c7bf7ab00bd88dace5067a50878"
+  },
+  {
+    "method": "POST",
+    "path": "/fht/compliance/tax/v3/private/url",
+    "title": "Retrieve Data Export",
+    "official_source": "https://bybit-exchange.github.io/docs/tax/data-export",
+    "name": "get_tax_report_url",
+    "public": false,
+    "fields": [
+      {
+        "name": "queryId",
+        "python_name": "query_id",
+        "type": "string",
+        "required": true,
+        "description": "Report request ID returned by create_tax_report"
+      }
+    ],
+    "example": {
+      "queryId": "12312312415325325"
+    },
+    "has_example": true,
+    "source_file": "v3/tax/data-export.mdx",
+    "spec_commit": "617841ecd9dc2c7bf7ab00bd88dace5067a50878"
   }
 ]

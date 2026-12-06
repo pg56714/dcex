@@ -38,6 +38,39 @@ impl PythonBingxHttpClient {
             Python::attach(|py| Ok(PyBytes::new(py, &bytes).unbind()))
         })
     }
+    #[pyo3(signature = (params=None))]
+    fn get_swap_position_share_image(
+        &self,
+        py: Python<'_>,
+        params: Option<PythonRequestParams>,
+    ) -> PyResult<Py<PyBytes>> {
+        let client = self.client.clone();
+        let bytes = py
+            .detach(move || {
+                dcex::http::block_on(async move {
+                    client
+                        .get_swap_position_share_image(params.unwrap_or_default())
+                        .await
+                })
+            })
+            .map_err(to_py_runtime_error)?;
+        Ok(PyBytes::new(py, &bytes).unbind())
+    }
+    #[pyo3(signature = (params=None))]
+    fn get_swap_position_share_image_async<'py>(
+        &self,
+        py: Python<'py>,
+        params: Option<PythonRequestParams>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            let bytes = client
+                .get_swap_position_share_image(params.unwrap_or_default())
+                .await
+                .map_err(to_py_runtime_error)?;
+            Python::attach(|py| Ok(PyBytes::new(py, &bytes).unbind()))
+        })
+    }
     #[new]
     #[pyo3(signature = (api_key=None, api_secret=None, timeout=10.0, base_url=None))]
     fn new(

@@ -5,12 +5,10 @@ fn lighter_poseidon_hash_bytes(values: Vec<u64>) -> PyResult<Vec<u8>> {
     Ok(lighter::poseidon_hash_bytes(&values).to_vec())
 }
 
+/// The 33-byte compressed key of a 32-byte ECDSA API key, or the 40-byte key of a Schnorr one.
 #[pyfunction]
 fn lighter_public_key_bytes(private_key: &[u8]) -> PyResult<Vec<u8>> {
-    let scalar = lighter::private_key_from_bytes(private_key).map_err(to_py_value_error)?;
-    lighter::public_key_bytes(&scalar)
-        .map(|value| value.to_vec())
-        .map_err(to_py_value_error)
+    lighter::api_public_key(private_key).map_err(to_py_value_error)
 }
 
 #[pyfunction]

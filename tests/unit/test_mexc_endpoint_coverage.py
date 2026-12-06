@@ -1096,3 +1096,191 @@ def test_external_order_batches_keep_root_array_and_each_symbol(method: str) -> 
         {"symbol": "BTC_USDT", "externalOid": "001"},
         {"symbol": "ETH_USDT", "externalOid": "002"},
     ]
+
+
+# Each case breaks one rule of the MEXC Broker pages; nothing may reach the exchange.
+_BROKER_TRANSFER = {"from_account_type": "SPOT", "to_account_type": "FUTURES"}
+_BROKER_REJECTIONS = [
+    ("get_broker_sub_accounts", {"limit": 201}, "limit must be between 1 and 200"),
+    (
+        "get_broker_universal_transfer_history",
+        {**_BROKER_TRANSFER, "limit": 501},
+        "limit must be between 1 and 500",
+    ),
+    (
+        "get_broker_universal_transfer_history",
+        {"from_account_type": "MARGIN", "to_account_type": "SPOT"},
+        "fromAccountType",
+    ),
+    (
+        "create_broker_universal_transfer",
+        {**_BROKER_TRANSFER, "client_tran_id": "short", "asset": "USDT", "amount": "1"},
+        "clientTranId",
+    ),
+    ("get_broker_sub_account_deposit_history", {"status": 13}, "status must be between 1 and 12"),
+    (
+        "get_broker_all_sub_account_deposit_history",
+        {"start_time": 2000, "end_time": 1000},
+        "startTime must not be after endTime",
+    ),
+    (
+        "create_broker_sub_account_api_key",
+        {"sub_account": "mexc1", "permissions": "SPOT_ACCOUNT_READ,READ_ONLY", "note": "n"},
+        "Broker permissions",
+    ),
+    (
+        "create_broker_sub_account_api_key",
+        {
+            "sub_account": "mexc1",
+            "permissions": "SPOT_ACCOUNT_READ",
+            "ip": ",".join(f"10.0.0.{n}" for n in range(1, 22)),
+            "note": "n",
+        },
+        "at most 20",
+    ),
+    (
+        "create_broker_sub_account",
+        {"sub_account": "mexc1", "note": "n", "password": "plain-text-secret"},
+        "MD5 digest",
+    ),
+    (
+        "create_broker_withdrawal",
+        {"coin": "USDT", "network": "TRC20", "address": "T1", "amount": "0"},
+        "amount",
+    ),
+    ("get_broker_rebate_history", {"page_size": 0}, "pageSize must be between 1"),
+]
+_BROKER_REJECTION_IDS = [f"{name}-{index}" for index, (name, _, _) in enumerate(_BROKER_REJECTIONS)]
+
+
+@pytest.mark.parametrize(
+    ("method_name", "kwargs", "message"), _BROKER_REJECTIONS, ids=_BROKER_REJECTION_IDS
+)
+def test_sync_broker_values_outside_the_docs_are_rejected(
+    method_name: str, kwargs: dict[str, Any], message: str
+) -> None:
+    from dcex.mexc.client import Client
+
+    with _route_server() as (base_url, received):
+        client = Client(**_client_kwargs(base_url))
+        try:
+            with pytest.raises(ValueError, match=message) as error:
+                getattr(client, method_name)(**kwargs)
+        finally:
+            client.close()
+        requests = [request for request in _endpoint_requests(received) if not request["sync"]]
+    assert requests == []
+    assert "plain-text-secret" not in str(error.value)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("method_name", "kwargs", "message"), _BROKER_REJECTIONS, ids=_BROKER_REJECTION_IDS
+)
+async def test_async_broker_values_outside_the_docs_are_rejected(
+    method_name: str, kwargs: dict[str, Any], message: str
+) -> None:
+    from dcex.async_support.mexc.client import Client
+
+    with _route_server() as (base_url, received):
+        client = await Client(**_client_kwargs(base_url)).async_init()
+        try:
+            with pytest.raises(ValueError, match=message) as error:
+                await getattr(client, method_name)(**kwargs)
+        finally:
+            await client.close()
+        requests = [request for request in _endpoint_requests(received) if not request["sync"]]
+    assert requests == []
+    assert "plain-text-secret" not in str(error.value)
+
+
+# Each case breaks one rule of the MEXC P2P pages; nothing may reach the exchange.
+_P2P_AD = {
+    "pay_time_limit": 15,
+    "price": "5.5",
+    "coin_id": "USDT",
+    "fiat_unit": "GBP",
+    "min_single_trans_amount": "10",
+    "max_single_trans_amount": "1000",
+    "user_all_trade_count_min": 0,
+    "user_all_trade_count_max": 100,
+}
+_P2P_SELL = {**_P2P_AD, "side": "SELL", "pay_method": "101", "init_quantity": "2"}
+_P2P_BUY = {**_P2P_AD, "side": "BUY", "paymethod_ids": "1,2", "init_quantity": "2"}
+_P2P_REJECTIONS = [
+    ("get_p2p_my_ads", {"limit": 11}, "limit must be between 1 and 10"),
+    ("get_p2p_my_ads", {"adv_status": "OPEN,SOLD"}, "P2P enum"),
+    ("get_p2p_ads", {"fiat_unit": "BRL", "coin_id": "USDT", "amount": "0"}, "amount"),
+    (
+        "get_p2p_maker_orders",
+        {"start_time": 2000, "end_time": 1000},
+        "startTime must not be after endTime",
+    ),
+    ("get_p2p_orders", {"last_id": "d1"}, "lastCreateTime and lastId must be provided together"),
+    ("create_p2p_order", {"adv_no": "a1", "tradable_quantity": "-1"}, "tradable"),
+    ("release_p2p_order_assets", {"adv_order_no": "d1", "notify_type": "EMAIL"}, "notifyType"),
+    ("save_p2p_ad", {**_P2P_BUY, "pay_method": "101"}, "mutually exclusive"),
+    ("save_p2p_ad", {**_P2P_BUY, "price_type": 1}, "priceRatio is required"),
+    ("save_p2p_ad", {**_P2P_BUY, "over_verify": {"types": [1]}}, "SELL ads only"),
+    (
+        "save_p2p_ad",
+        {**_P2P_SELL, "over_verify": {"types": [1, 6]}},
+        "otherText is required with type 6",
+    ),
+    (
+        "save_p2p_ad",
+        {**_P2P_SELL, "over_verify": '{"types":[1,2,3,4]}'},
+        "1 to 3 distinct values",
+    ),
+    (
+        "save_p2p_ad",
+        {**_P2P_SELL, "support_kyc_country": ",".join(f"C{n}" for n in range(11))},
+        "at most 10",
+    ),
+    ("adjust_p2p_ad_quantity", {"adv_no": "a1", "target_quantity": "0"}, "target"),
+    (
+        "get_p2p_chat_messages",
+        {"conversation_id": 1, "page": 1, "limit": 51},
+        "limit must be between 1 and 50",
+    ),
+]
+_P2P_REJECTION_IDS = [f"{name}-{index}" for index, (name, _, _) in enumerate(_P2P_REJECTIONS)]
+
+
+@pytest.mark.parametrize(
+    ("method_name", "kwargs", "message"), _P2P_REJECTIONS, ids=_P2P_REJECTION_IDS
+)
+def test_sync_p2p_values_outside_the_docs_are_rejected(
+    method_name: str, kwargs: dict[str, Any], message: str
+) -> None:
+    from dcex.mexc.client import Client
+
+    with _route_server() as (base_url, received):
+        client = Client(**_client_kwargs(base_url))
+        try:
+            with pytest.raises(ValueError, match=message):
+                getattr(client, method_name)(**kwargs)
+        finally:
+            client.close()
+        requests = [request for request in _endpoint_requests(received) if not request["sync"]]
+    assert requests == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("method_name", "kwargs", "message"), _P2P_REJECTIONS, ids=_P2P_REJECTION_IDS
+)
+async def test_async_p2p_values_outside_the_docs_are_rejected(
+    method_name: str, kwargs: dict[str, Any], message: str
+) -> None:
+    from dcex.async_support.mexc.client import Client
+
+    with _route_server() as (base_url, received):
+        client = await Client(**_client_kwargs(base_url)).async_init()
+        try:
+            with pytest.raises(ValueError, match=message):
+                await getattr(client, method_name)(**kwargs)
+        finally:
+            await client.close()
+        requests = [request for request in _endpoint_requests(received) if not request["sync"]]
+    assert requests == []

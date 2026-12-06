@@ -10244,10 +10244,6 @@
         "type": "object",
         "properties": {}
       },
-      "post_copy_trading_v1_swap_trace_close_track_order": {
-        "type": "object",
-        "properties": {}
-      },
       "get_wealth_v1_product_dual_currency_order_records": {
         "type": "object",
         "properties": {
@@ -10571,6 +10567,27 @@
           "ratio_type": {
             "type": "string",
             "description": "get_swap_v1_long_short_ratio_history/ratio_type: selects the ACCOUNT, USER or POSITION series rather than giving a ratio value."
+          }
+        }
+      },
+      "get_swap_position_share_image": {
+        "type": "object",
+        "properties": {
+          "show_pnl_rate": {
+            "type": "boolean",
+            "description": "get_swap_position_share_image/show_pnl_rate: true or false flag choosing whether the share image shows the PnL rate."
+          },
+          "show_pnl_amount": {
+            "type": "boolean",
+            "description": "get_swap_position_share_image/show_pnl_amount: true or false flag choosing whether the share image shows the PnL amount."
+          },
+          "showPnlRate": {
+            "type": "boolean",
+            "description": "get_swap_position_share_image/showPnlRate: true or false flag choosing whether the share image shows the PnL rate."
+          },
+          "showPnlAmount": {
+            "type": "boolean",
+            "description": "get_swap_position_share_image/showPnlAmount: true or false flag choosing whether the share image shows the PnL amount."
           }
         }
       }
@@ -15942,6 +15959,127 @@
             "description": "limits the number of referral invitation records per response page; this integer counts records."
           }
         }
+      },
+      "get_p2p_my_ads": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "description": "limits the number of your P2P ads per response page; this string counts records."
+          }
+        }
+      },
+      "get_p2p_ads": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "description": "limits the number of online P2P ads per response page; this string counts records."
+          }
+        }
+      },
+      "create_p2p_ad": {
+        "type": "object",
+        "properties": {
+          "price_type": {
+            "type": "string",
+            "description": "create_p2p_ad/price_type: selects the documented pricing model, 0 for a fixed rate or 1 for a variable rate."
+          },
+          "premium": {
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-sentinels": [
+              ""
+            ]
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "min_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "max_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "update_p2p_ad": {
+        "type": "object",
+        "properties": {
+          "price_type": {
+            "type": "string",
+            "description": "update_p2p_ad/price_type: selects the documented pricing model, 0 for a fixed rate or 1 for a variable rate."
+          },
+          "premium": {
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-sentinels": [
+              ""
+            ]
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "min_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "max_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "get_p2p_chat_sessions": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of P2P chat sessions per response page; this integer counts records."
+          }
+        }
+      },
+      "mark_p2p_order_paid": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_p2p_order_detail": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_p2p_orders": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of P2P orders per response page; this integer counts records."
+          }
+        }
+      },
+      "get_p2p_pending_orders": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of pending P2P orders per response page; this integer counts records."
+          }
+        }
+      },
+      "release_p2p_order_assets": {
+        "type": "object",
+        "properties": {}
       }
     },
     "extended": {
@@ -17864,6 +18002,75 @@
                       "format": "decimal"
                     },
                     "entryPrice": {
+                      "type": "number",
+                      "minimum": 0,
+                      "format": "decimal"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "simulate_futures_option_iv": {
+        "type": "object",
+        "properties": {
+          "json": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "options"
+            ],
+            "properties": {
+              "options": {
+                "type": "array",
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "instrument",
+                    "price"
+                  ],
+                  "properties": {
+                    "instrument": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "price": {
+                      "type": "number",
+                      "minimum": 0,
+                      "format": "decimal"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "request": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "options"
+            ],
+            "properties": {
+              "options": {
+                "type": "array",
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "instrument",
+                    "price"
+                  ],
+                  "properties": {
+                    "instrument": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "price": {
                       "type": "number",
                       "minimum": 0,
                       "format": "decimal"
@@ -20294,6 +20501,185 @@
           },
           "pageSize": {
             "type": "integer"
+          }
+        }
+      },
+      "create_broker_withdrawal": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "create_broker_universal_transfer": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "get_broker_universal_transfer_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_broker_rebate_history": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of broker rebate history records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_p2p_ads": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "quantity": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "get_p2p_maker_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_p2p_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_p2p_order_detail": {
+        "type": "object",
+        "properties": {}
+      },
+      "create_p2p_order": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "tradable_quantity": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "tradableQuantity": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "mark_p2p_order_paid": {
+        "type": "object",
+        "properties": {}
+      },
+      "release_p2p_order_assets": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_p2p_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "reject_p2p_order_verification": {
+        "type": "object",
+        "properties": {}
+      },
+      "save_p2p_ad": {
+        "type": "object",
+        "properties": {
+          "init_quantity": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "initQuantity": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "supply_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "supplyQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "reduce_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "reduceQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "min_single_trans_amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "minSingleTransAmount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "max_single_trans_amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "maxSingleTransAmount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "price_type": {
+            "type": "integer",
+            "description": "selects fixed (0, the default) or floating (1) ad pricing; this integer is a mode, not a price."
+          },
+          "price_ratio": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "priceRatio": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "adjust_p2p_ad_quantity": {
+        "type": "object",
+        "properties": {
+          "target_quantity": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "targetQuantity": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
           }
         }
       }

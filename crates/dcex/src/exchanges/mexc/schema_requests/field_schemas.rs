@@ -180,6 +180,12 @@ impl MexcClient {
         {
             return Err(invalid("amount requires a positive plain decimal string"));
         }
+        if e.path.starts_with("/api/v3/broker/") {
+            crate::exchanges::mexc::broker::validate_broker_fields(name, p)?;
+        }
+        if e.path.starts_with("/api/v3/fiat/") {
+            crate::exchanges::mexc::p2p::validate_p2p_fields(name, p)?;
+        }
         if e.path.starts_with("/api/v1/") && e.method == "POST" {
             return self
                 .contract_post_json(&e.path, Value::Object(body))
@@ -212,6 +218,8 @@ fn load_schemas() -> Vec<Endpoint> {
         include_str!("../schemas/referral.json"),
         include_str!("../schemas/withdrawals.json"),
         include_str!("../schemas/transfers.json"),
+        include_str!("../schemas/broker.json"),
+        include_str!("../schemas/p2p.json"),
     ]
     .into_iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Endpoint>>(raw).expect("checked endpoint schemas"))

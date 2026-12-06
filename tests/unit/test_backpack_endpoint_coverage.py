@@ -466,9 +466,9 @@ CASES: tuple[Case, ...] = (
     ),
     Case(
         "get_order_history",
-        {"limit": 10},
+        {"limit": 10, "assetClass": "STOCK"},
         "GET /wapi/v1/history/orders",
-        query={"limit": "10"},
+        query={"limit": "10", "assetClass": "STOCK"},
     ),
     # Positions.
     Case("get_open_positions", {}, "GET /api/v1/position"),

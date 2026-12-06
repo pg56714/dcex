@@ -8,6 +8,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+# Official documentation sections; the Broker section lists the broker-only REST routes and
+# the P2P section the P2P (fiat) routes.
+SECTIONS = ("/api-docs/spot-v3/", "/api-docs/futures/", "/api-docs/broker/", "/api-docs/p2p/")
+
 
 class Page(HTMLParser):
     """Read only article text and navigation within the English API documentation."""
@@ -25,7 +29,7 @@ class Page(HTMLParser):
         """Collect article elements and official navigation links."""
         if tag == "a":
             href = dict(attrs).get("href") or ""
-            if href.startswith(("/api-docs/spot-v3/", "/api-docs/futures/")):
+            if href.startswith(SECTIONS):
                 self.links.add(href.split("#")[0])
         if tag == "article":
             self.article = True
@@ -61,7 +65,7 @@ class Page(HTMLParser):
 
 def fetch(path: str) -> tuple[str, Page, str]:
     """Fetch a public documentation page; no exchange account API is used."""
-    if not path.startswith(("/api-docs/spot-v3/", "/api-docs/futures/")):
+    if not path.startswith(SECTIONS):
         raise ValueError("Only official MEXC documentation paths are allowed")
     url = "https://www.mexc.com" + path
     request = Request(url, headers={"User-Agent": "dcex-documentation-review"})  # noqa: S310
@@ -74,7 +78,12 @@ def fetch(path: str) -> tuple[str, Page, str]:
 
 def main() -> None:
     """Save a reproducible inventory for review, without changing ledger statuses."""
-    pending = {"/api-docs/spot-v3/introduction", "/api-docs/futures/integration-guide"}
+    pending = {
+        "/api-docs/spot-v3/introduction",
+        "/api-docs/futures/integration-guide",
+        "/api-docs/broker/mexc-broker-introduction",
+        "/api-docs/p2p/p2p-introduction",
+    }
     seen: set[str] = set()
     pages = []
     with ThreadPoolExecutor(max_workers=4) as pool:

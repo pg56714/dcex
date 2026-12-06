@@ -36,15 +36,16 @@ fn json_u64(value: &Value) -> Option<u64> {
 
 pub(super) fn validate_response(response: &HttpResponse) -> Result<Value> {
     let data = response.json_or_status("Bybit")?;
-    let code = data
-        .as_object()
-        .and_then(|object| object.get("retCode"))
+    // The P2P routes answer with ret_code and ret_msg instead of retCode and retMsg.
+    let field = |camel: &str, snake: &str| {
+        data.as_object()
+            .and_then(|object| object.get(camel).or_else(|| object.get(snake)))
+    };
+    let code = field("retCode", "ret_code")
         .map(json_value_string)
         .unwrap_or_else(|| "0".to_string());
     if code != "0" {
-        let message = data
-            .as_object()
-            .and_then(|object| object.get("retMsg"))
+        let message = field("retMsg", "ret_msg")
             .and_then(Value::as_str)
             .unwrap_or("");
         return Err(response.api_error("Bybit", Some(&code), message));

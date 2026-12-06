@@ -2,16 +2,16 @@
   "reviewed": "2026-09-30",
   "source_file": "dcex 端點覆蓋表.html",
   "source_sha256": "6479d7c578f35b2bd9b6a243c37b239dbea399f17054dbecd1edfe98ffd92e07",
-  "row_count": 4758,
+  "row_count": 4840,
   "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; pending rows name documented operations dcex does not implement yet. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
   "counts": {
-    "protocol": 362,
-    "implemented": 3411,
-    "superseded": 846,
-    "unavailable": 83,
+    "protocol": 363,
+    "implemented": 3477,
+    "superseded": 855,
+    "unavailable": 84,
     "unverified": 9,
-    "blocked": 46,
-    "pending": 1
+    "blocked": 48,
+    "pending": 4
   },
   "rows": [
     {
@@ -18579,13 +18579,17 @@
       "methods": [
         "get_coins_balance"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter. The P2P docs list the same route as Get Coin Balance.",
       "evidence": [
         "tests/unit/test_bybit_endpoint_coverage.py"
       ],
       "official_source": "https://bybit-exchange.github.io/docs/v5/asset/balance/all-balance",
       "path": "/v5/asset/transfer/query-account-coins-balance",
-      "http_method": "GET"
+      "http_method": "GET",
+      "official_sources": [
+        "https://bybit-exchange.github.io/docs/v5/asset/balance/all-balance",
+        "https://bybit-exchange.github.io/docs/p2p/all-balance"
+      ]
     },
     {
       "row": 779,
@@ -51313,7 +51317,11 @@
       ],
       "official_source": "https://www.mexc.com/api-docs/spot-v3/websocket-user-data-streams/listen-key",
       "path": "/api/v3/userDataStream",
-      "http_method": "POST"
+      "http_method": "POST",
+      "official_sources": [
+        "https://www.mexc.com/api-docs/spot-v3/websocket-user-data-streams/listen-key",
+        "https://www.mexc.com/api-docs/p2p/chat/generate-listen-key"
+      ]
     },
     {
       "row": 2179,
@@ -51336,7 +51344,11 @@
       ],
       "official_source": "https://www.mexc.com/api-docs/spot-v3/websocket-user-data-streams/listen-key",
       "path": "/api/v3/userDataStream",
-      "http_method": "GET"
+      "http_method": "GET",
+      "official_sources": [
+        "https://www.mexc.com/api-docs/spot-v3/websocket-user-data-streams/listen-key",
+        "https://www.mexc.com/api-docs/p2p/chat/get-listen-key"
+      ]
     },
     {
       "row": 2180,
@@ -58037,15 +58049,19 @@
       "methods": [
         "modify_order"
       ],
-      "note": "The library cannot infer account ownership from numeric indexes; Lighter enforces transfer eligibility. Transaction validation and offline wire tests cover documented fields.",
+      "note": "modify_order and sign_modify_order take order_version, the order version that lighter-go 10278d91 and lighter-python sign as transaction attribute 8 (0 to 2^48 - 1; the default 0 leaves it out); a transaction carries at most 4 attributes. The library cannot infer account ownership from numeric indexes; Lighter enforces transfer eligibility. Transaction validation and offline wire tests cover documented fields.",
       "evidence": [
-        "tests/unit/test_lighter_endpoint_coverage.py"
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs::modify_order_signs_the_order_version_attribute"
       ],
       "official_source": "https://apidocs.lighter.xyz/reference/sendtx",
       "http_method": "POST",
       "path": "/api/v1/sendTx",
       "tx_types": [
         17
+      ],
+      "official_sources": [
+        "https://github.com/elliottech/lighter-go/blob/10278d91b1c6b85a8d77e9f8195aed48d2e35031/types/txtypes/tx_attributes.go"
       ]
     },
     {
@@ -58193,7 +58209,7 @@
       "methods": [
         "change_api_key_signed"
       ],
-      "note": "The library cannot infer account ownership from numeric indexes; Lighter enforces transfer eligibility. Transaction validation and offline wire tests cover documented fields.",
+      "note": "change_api_key_signed sends transaction 8 for a 40-byte Schnorr new_pubkey. lighter-go 2d0bde55 signs it with the key it installs (or, for the zero key that revokes the API key, the client's Schnorr key) and sends PubKey as 40 byte values. lighter-go also defines transaction attribute 9 (RevokePubKeyWithoutL1Signature), which lighter-python and the API docs do not expose, so dcex does not send it and still takes the L1 signature. Transaction validation and offline wire tests cover documented fields.",
       "evidence": [
         "tests/unit/test_lighter_endpoint_coverage.py"
       ],
@@ -95185,14 +95201,12 @@
       "category": "Official documentation inventory",
       "endpoint": "POST /openApi/copyTrading/v1/swap/trace/closeTrackOrder",
       "source_status": "official inventory",
-      "status": "implemented",
-      "rust": true,
-      "python_sync": true,
-      "python_async": true,
-      "methods": [
-        "post_copy_trading_v1_swap_trace_close_track_order"
-      ],
-      "note": "Dedicated Rust and sync/async Python wrappers; official request fields, HTTP verb, query/body, host selection, and authentication verified by offline wire tests. Not tested with a live account.",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Removed: BingX's change log of 2026-05-28 lists Traders close positions according to the order number as offline, and the route answers BingX 100400 'this api is not exist' like the removed currentTrack (unauthenticated check 2026-12-06). The new docs site still shows it in its endpoint list.",
       "evidence": [
         "crates/dcex/src/exchanges/bingx/schema_requests/request_tables.rs",
         "tests/unit/test_bingx_schema_requests.py::test_inventory_wire"
@@ -103620,13 +103634,18 @@
       "category": "Portfolio margining",
       "endpoint": "POST /derivatives/api/v3/portfolio-margining/simulate-iv",
       "source_status": "supported",
-      "status": "unavailable",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "Official spec marks this x-internalOnly and available only in Kraken pre-prod environments.",
-      "evidence": [],
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "simulate_futures_option_iv"
+      ],
+      "note": "futures-rest.yaml simulateIv still carries x-internalOnly but no longer limits it to pre-prod, and on 2026-12-07 production answered an unsigned call with authenticationError where an unknown path answers 404. request is the json parameter {options: up to 500 x {instrument, price}}, sent as postData like simulate; Kraken answers each option's IV at that price, or -1.0 when it cannot calculate one. Offline tests check the body shape and limits, not live account eligibility.",
+      "evidence": [
+        "crates/dcex/src/exchanges/kraken/tests/endpoint_coverage.rs",
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
       "official_source": "https://docs.kraken.com/api-reference/account-information/simulate-iv",
       "http_method": "POST",
       "path": "/derivatives/api/v3/portfolio-margining/simulate-iv"
@@ -113793,6 +113812,1873 @@
       "http_method": "WS",
       "path": "/ws/v5/public-sbe",
       "channel": "order-book-trading-sbe-market-data-general-information"
+    },
+    {
+      "row": 5685,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Request Export Report",
+      "endpoint": "POST /fht/compliance/tax/v3/private/create",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_tax_report"
+      ],
+      "note": "Tax API V3 report request (documented since 2026-02 under the separate Tax API V3 docs, which the V5-only inventory missed). Signed JSON POST with type, number, startTime and endTime as strings, verified offline in Rust and Python sync/async; type and number must be a pair from the Tax API V3 enum page, and startTime and endTime UNIX seconds, endTime later than startTime and at most 60 days (by UTC day) after it. Not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/tax/report",
+      "http_method": "POST",
+      "path": "/fht/compliance/tax/v3/private/create"
+    },
+    {
+      "row": 5686,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Export Report Status",
+      "endpoint": "POST /fht/compliance/tax/v3/private/status",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_tax_report_status"
+      ],
+      "note": "Tax API V3 report status (-1 failed, 0 queued, 1 processing, 2 processed, 3 expired) for a queryId from create_tax_report. Signed JSON POST verified offline in Rust and Python sync/async. Not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/tax/status",
+      "http_method": "POST",
+      "path": "/fht/compliance/tax/v3/private/status"
+    },
+    {
+      "row": 5687,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Retrieve Data Export",
+      "endpoint": "POST /fht/compliance/tax/v3/private/url",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_tax_report_url"
+      ],
+      "note": "Tax API V3 data export: returns the base path and file names of a processed report for a queryId from create_tax_report. Signed JSON POST verified offline in Rust and Python sync/async. Not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/tax/data-export",
+      "http_method": "POST",
+      "path": "/fht/compliance/tax/v3/private/url"
+    },
+    {
+      "row": 5688,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Info",
+      "endpoint": "GET /api/v2/partnerStats",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_partner_stats_v2"
+      ],
+      "note": "Added to docs.lighter.xyz in 2026-12 (operationId partnerStatsV2). Public GET with account_indexes (up to 100 distinct, comma-separated; duplicates ignored), millisecond start_timestamp/end_timestamp, or period 7d|30d, which cannot be combined with the timestamps; verified offline in Rust and Python sync/async. Not tested against a live server.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/lighter/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.lighter.xyz/api/info/partnerstats-batched",
+      "path": "/api/v2/partnerStats",
+      "http_method": "GET"
+    },
+    {
+      "row": 5689,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Instrument Definitions",
+      "endpoint": "PUT /0/public/InstrumentDefinitions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_instrument_definitions"
+      ],
+      "note": "Added 2026-12-04 in a new spec file (openapi/us-perps-rest.yaml), which the spot and futures specs the inventory read did not include. Public, unsigned PUT on api.kraken.com with an optional JSON body: cursor (1..1000 characters), limit (1..1000) and instrument_ids (up to 1,000 numeric strings); verified offline in Rust and Python sync/async. Currently returns US Perps instruments. Not tested against a live server.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/kraken/tests/endpoint_coverage.rs"
+      ],
+      "official_source": "https://docs.kraken.com/exchange/api-reference/instrument-definitions",
+      "http_method": "PUT",
+      "path": "/0/public/InstrumentDefinitions"
+    },
+    {
+      "row": 5690,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Swap account",
+      "endpoint": "GET /openApi/swap/v1/user/positionShareTemplates",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_v1_user_position_share_templates"
+      ],
+      "note": "Signed GET with optional profitStatus (PROFIT or LOSS) and recvWindow up to 60000 ms; verified offline in Rust and Python sync/async. Not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire",
+        "crates/dcex/src/exchanges/bingx/tests/validation.rs"
+      ],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareTemplates",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/user/positionShareTemplates"
+    },
+    {
+      "row": 5691,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Swap account",
+      "endpoint": "GET /openApi/swap/v1/user/positionShareData",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_v1_user_position_share_data"
+      ],
+      "note": "Signed GET with symbol, a positive positionId (open, or fully closed in the past 90 days) and an optional templateId of 1 to 64 letters, digits, underscores or hyphens; verified offline in Rust and Python sync/async. Not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bingx_schema_requests.py::test_inventory_wire",
+        "crates/dcex/src/exchanges/bingx/tests/validation.rs"
+      ],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareData",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/user/positionShareData"
+    },
+    {
+      "row": 5692,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Swap account",
+      "endpoint": "GET /openApi/swap/v1/user/positionShareImage",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_swap_position_share_image"
+      ],
+      "note": "Signed GET answering with PNG bytes; the wrappers return bytes and raise BingX JSON errors. symbol and a positive positionId are required; templateId as for the share data, and the seven show* flags take true or false. Verified offline in Python sync/async against a local server. Not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bingx_position_share.py",
+        "crates/dcex/src/exchanges/bingx/tests/validation.rs"
+      ],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareImage",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/user/positionShareImage"
+    },
+    {
+      "row": 5693,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Spot market",
+      "endpoint": "GET /openApi/spot/v1/market/trades",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/trades, which get_spot_public_trades sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "evidence": [],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v1-market-trades",
+      "superseded_reason": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/trades, which get_spot_public_trades sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "http_method": "GET",
+      "path": "/openApi/spot/v1/market/trades"
+    },
+    {
+      "row": 5694,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Spot market",
+      "endpoint": "GET /openApi/spot/v1/ticker/24hr",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/ticker, which get_spot_ticker sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "evidence": [],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v1-ticker-24hr",
+      "superseded_reason": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/ticker, which get_spot_ticker sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "http_method": "GET",
+      "path": "/openApi/spot/v1/ticker/24hr"
+    },
+    {
+      "row": 5695,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Spot market",
+      "endpoint": "GET /openApi/spot/v2/ticker/price",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/price, which get_spot_price_ticker sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "evidence": [],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v2-ticker-price",
+      "superseded_reason": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/price, which get_spot_price_ticker sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "http_method": "GET",
+      "path": "/openApi/spot/v2/ticker/price"
+    },
+    {
+      "row": 5696,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Spot market",
+      "endpoint": "GET /openApi/spot/v2/market/depth",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/depth, which get_spot_orderbook_v2 sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "evidence": [],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v2-market-depth",
+      "superseded_reason": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/depth, which get_spot_orderbook_v2 sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "http_method": "GET",
+      "path": "/openApi/spot/v2/market/depth"
+    },
+    {
+      "row": 5697,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Spot market",
+      "endpoint": "GET /openApi/spot/v2/market/kline",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/klines, which get_spot_kline sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "evidence": [],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v2-market-kline",
+      "superseded_reason": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/klines, which get_spot_kline sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "http_method": "GET",
+      "path": "/openApi/spot/v2/market/kline"
+    },
+    {
+      "row": 5698,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Spot market",
+      "endpoint": "GET /openApi/spot/v1/ticker/bookTicker",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/bookTicker, which get_spot_book_ticker sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "evidence": [],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v1-ticker-bookTicker",
+      "superseded_reason": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/bookTicker, which get_spot_book_ticker sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "http_method": "GET",
+      "path": "/openApi/spot/v1/ticker/bookTicker"
+    },
+    {
+      "row": 5699,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Spot market",
+      "endpoint": "GET /openApi/market/his/v1/kline",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/historicalKlines, which get_spot_historical_kline sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "evidence": [],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=market-his-v1-kline",
+      "superseded_reason": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/historicalKlines, which get_spot_historical_kline sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "http_method": "GET",
+      "path": "/openApi/market/his/v1/kline"
+    },
+    {
+      "row": 5700,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Spot market",
+      "endpoint": "GET /openApi/market/his/v1/trade",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/historicalTrades, which get_spot_historical_trades sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "evidence": [],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=market-his-v1-trade",
+      "superseded_reason": "BingX's change log of 2026-07-29 moved this route to /openApi/spot/v2/quote/historicalTrades, which get_spot_historical_trades sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "http_method": "GET",
+      "path": "/openApi/market/his/v1/trade"
+    },
+    {
+      "row": 5701,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Swap trade",
+      "endpoint": "GET /openApi/swap/v1/trade/positionHistory",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "BingX's change log of 2026-08-07 moved this route to /openApi/swap/v2/trade/positionHistory, which get_swap_position_history sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "evidence": [],
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-trade-positionHistory",
+      "superseded_reason": "BingX's change log of 2026-08-07 moved this route to /openApi/swap/v2/trade/positionHistory, which get_swap_position_history sends. The new docs site still lists the older path and it still answers (checked 2026-12-06).",
+      "http_method": "GET",
+      "path": "/openApi/swap/v1/trade/positionHistory"
+    },
+    {
+      "row": 5702,
+      "source_index": null,
+      "exchange": "lighter",
+      "kind": "REST",
+      "category": "Account",
+      "endpoint": "L2ChangeECDSAPubKey (54)",
+      "source_status": "official",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "change_api_key_signed"
+      ],
+      "note": "lighter-go 2d0bde55 installs a 33-byte compressed secp256k1 API key (its default key type) with transaction 54, which change_api_key_signed sends for such a new_pubkey. The key it installs signs it, and expired_at must be the value in the L1 message from change_api_key_message, which also holds the chain ID. Transaction validation and offline wire tests cover documented fields.",
+      "evidence": [
+        "tests/unit/test_lighter_endpoint_coverage.py"
+      ],
+      "official_source": "https://github.com/elliottech/lighter-go/blob/2d0bde55ac924128ed2e530c80ab8a48c1ac895b/types/txtypes/change_ecdsa_pub_key.go",
+      "http_method": "POST",
+      "path": "/api/v1/sendTx",
+      "tx_types": [
+        54
+      ]
+    },
+    {
+      "row": 5703,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get My Ad Details",
+      "endpoint": "POST /v5/p2p/item/info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_ad_detail"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/ad-detail",
+      "http_method": "POST",
+      "path": "/v5/p2p/item/info"
+    },
+    {
+      "row": 5704,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get My Ads",
+      "endpoint": "POST /v5/p2p/item/personal/list",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_my_ads"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/ad-list",
+      "http_method": "POST",
+      "path": "/v5/p2p/item/personal/list"
+    },
+    {
+      "row": 5705,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Ads",
+      "endpoint": "POST /v5/p2p/item/online",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_ads"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/online-ad-list",
+      "http_method": "POST",
+      "path": "/v5/p2p/item/online"
+    },
+    {
+      "row": 5706,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Post Ad",
+      "endpoint": "POST /v5/p2p/item/create",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_p2p_ad"
+      ],
+      "note": "Signed JSON POST of the official example, verified offline in Rust and Python sync/async. A fixed-rate ad (priceType 0) sends an empty premium as the example does; a variable-rate ad needs one. remark may be empty; paymentIds takes at most 5 IDs. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/post-new-ad",
+      "http_method": "POST",
+      "path": "/v5/p2p/item/create"
+    },
+    {
+      "row": 5707,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Remove Ad",
+      "endpoint": "POST /v5/p2p/item/cancel",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "remove_p2p_ad"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/remove-ad",
+      "http_method": "POST",
+      "path": "/v5/p2p/item/cancel"
+    },
+    {
+      "row": 5708,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Update / Relist Ad",
+      "endpoint": "POST /v5/p2p/item/update",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "update_p2p_ad"
+      ],
+      "note": "Signed JSON POST of the official example, verified offline in Rust and Python sync/async. premium and remark may be empty as in the example; actionType is MODIFY or ACTIVE (relist). Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/update-list-ad",
+      "http_method": "POST",
+      "path": "/v5/p2p/item/update"
+    },
+    {
+      "row": 5709,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Chat Session List",
+      "endpoint": "POST /v5/p2p/chat/session/list_v1",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_chat_sessions"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/get-chat-session-list",
+      "http_method": "POST",
+      "path": "/v5/p2p/chat/session/list_v1"
+    },
+    {
+      "row": 5710,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Chat Message List",
+      "endpoint": "POST /v5/p2p/chat/message/listpage_v1",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_chat_messages"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/get-message-list",
+      "http_method": "POST",
+      "path": "/v5/p2p/chat/message/listpage_v1"
+    },
+    {
+      "row": 5711,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Session ID",
+      "endpoint": "POST /v5/p2p/chat/session/getSessionId",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_chat_session_id"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/get-session-id",
+      "http_method": "POST",
+      "path": "/v5/p2p/chat/session/getSessionId"
+    },
+    {
+      "row": 5712,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Mark Chat Messages as Read",
+      "endpoint": "POST /v5/p2p/chat/message/read_v1",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "mark_p2p_chat_messages_read"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/mark-chat-messages-as-read",
+      "http_method": "POST",
+      "path": "/v5/p2p/chat/message/read_v1"
+    },
+    {
+      "row": 5713,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Send Chat Message",
+      "endpoint": "POST /v5/p2p/chat/message/send_v1",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "send_p2p_chat_message"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. contentType is matched without case: the table lists str, pic, pdf and video, the upload page PIC, PDF and VIDEO. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/send-chat-msg",
+      "http_method": "POST",
+      "path": "/v5/p2p/chat/message/send_v1"
+    },
+    {
+      "row": 5714,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Upload Chat File",
+      "endpoint": "POST /v5/p2p/oss/upload_file",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "upload_p2p_chat_file"
+      ],
+      "note": "Signed multipart/form-data POST with one upload_file part (jpg, jpeg, png, pdf or mp4; the part type follows the extension). The signature covers the raw body bytes after the timestamp, API key and receive window, as pybit's _auth_binary does; verified offline in Rust and Python sync/async, including binary content. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_p2p.py",
+        "crates/dcex/src/exchanges/bybit/tests/validation.rs"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/upload-chat-file",
+      "http_method": "POST",
+      "path": "/v5/p2p/oss/upload_file"
+    },
+    {
+      "row": 5715,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Mark Order as Paid",
+      "endpoint": "POST /v5/p2p/order/pay",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "mark_p2p_order_paid"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/mark-order-as-paid",
+      "http_method": "POST",
+      "path": "/v5/p2p/order/pay"
+    },
+    {
+      "row": 5716,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Order Detail",
+      "endpoint": "POST /v5/p2p/order/info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_order_detail"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/order-detail",
+      "http_method": "POST",
+      "path": "/v5/p2p/order/info"
+    },
+    {
+      "row": 5717,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get All Orders",
+      "endpoint": "POST /v5/p2p/order/simplifyList",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_orders"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/order-list",
+      "http_method": "POST",
+      "path": "/v5/p2p/order/simplifyList"
+    },
+    {
+      "row": 5718,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Pending Orders",
+      "endpoint": "POST /v5/p2p/order/pending/simplifyList",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_pending_orders"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/pending-order",
+      "http_method": "POST",
+      "path": "/v5/p2p/order/pending/simplifyList"
+    },
+    {
+      "row": 5719,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Release Assets",
+      "endpoint": "POST /v5/p2p/order/finish",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "release_p2p_order_assets"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/release-digital-asset",
+      "http_method": "POST",
+      "path": "/v5/p2p/order/finish"
+    },
+    {
+      "row": 5720,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Review Seller Cancel Order Apply",
+      "endpoint": "POST /v5/p2p/order/buyer/examine/sellerCancelOrderApply",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "review_p2p_seller_cancel_request"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. REJECT needs rejectReason and rejectProofs; rejectReason values are not checked because the official example uses one the table does not list. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/review-seller-cancel-order-apply",
+      "http_method": "POST",
+      "path": "/v5/p2p/order/buyer/examine/sellerCancelOrderApply"
+    },
+    {
+      "row": 5721,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Account Information",
+      "endpoint": "POST /v5/p2p/user/personal/info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_account_info"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/user/acct-info",
+      "http_method": "POST",
+      "path": "/v5/p2p/user/personal/info"
+    },
+    {
+      "row": 5722,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get Counterparty User Info",
+      "endpoint": "POST /v5/p2p/user/order/personal/info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_counterparty_info"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. The request table has no Required column; originalUid and orderId are required as in pybit. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/user/counterparty-user-info",
+      "http_method": "POST",
+      "path": "/v5/p2p/user/order/personal/info"
+    },
+    {
+      "row": 5723,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "REST",
+      "category": "Get User Payment",
+      "endpoint": "POST /v5/p2p/user/payment/list",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_payment_methods"
+      ],
+      "note": "Signed JSON POST, verified offline in Rust and Python sync/async. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_bybit_schema_requests.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/user/user-payment",
+      "http_method": "POST",
+      "path": "/v5/p2p/user/payment/list"
+    },
+    {
+      "row": 5724,
+      "source_index": null,
+      "exchange": "bybit",
+      "kind": "WS",
+      "category": "P2P Order WebSocket",
+      "endpoint": "WS /v5/private (channel=p2p_order_open_api)",
+      "source_status": "official inventory",
+      "status": "protocol",
+      "rust": true,
+      "python_sync": null,
+      "python_async": true,
+      "methods": [],
+      "note": "Private stream topic p2p_order_open_api through the generic private subscribe, verified offline by the topic check. Each update is a full order snapshot; after a disconnect, recover orders with get_p2p_order_detail. Bybit opens the P2P API to General Advertisers and above, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "crates/dcex/src/exchanges/bybit/websocket",
+        "dcex/ws/bybit.py"
+      ],
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/order/order-websocket",
+      "http_method": "WS",
+      "path": "/v5/private",
+      "channel": "p2p_order_open_api"
+    },
+    {
+      "row": 5725,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Create a Sub-account",
+      "endpoint": "POST /api/v3/broker/sub-account/virtualSubAccount",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_broker_sub_account"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page lists the business fields as Body Request Parameter; dcex sends them in the signed query like the other spot-v3 POST/DELETE routes, with the optional recvWindow (up to 60000) of the general rules. password is optional and must be the 32-digit hexadecimal MD5 digest. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::broker_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/create-a-sub-account",
+      "path": "/api/v3/broker/sub-account/virtualSubAccount",
+      "http_method": "POST"
+    },
+    {
+      "row": 5726,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Query Sub-account List",
+      "endpoint": "GET /api/v3/broker/sub-account/list",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_broker_sub_accounts"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. page starts at 1; limit is 1 to 200 (default 10). MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::broker_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-sub-account-list",
+      "path": "/api/v3/broker/sub-account/list",
+      "http_method": "GET"
+    },
+    {
+      "row": 5727,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Query Sub-account Status",
+      "endpoint": "GET /api/v3/broker/sub-account/status",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_broker_sub_account_status"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-sub-account-status",
+      "path": "/api/v3/broker/sub-account/status",
+      "http_method": "GET"
+    },
+    {
+      "row": 5728,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Create an APIKey for a Sub-account",
+      "endpoint": "POST /api/v3/broker/sub-account/apiKey",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_broker_sub_account_api_key"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page lists the business fields as Body Request Parameter; dcex sends them in the signed query like the other spot-v3 POST/DELETE routes, with the optional recvWindow (up to 60000) of the general rules. permissions takes comma-separated values from the 14 documented permissions; ip takes at most 20 comma-separated addresses. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::broker_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/create-an-apikey-for-a-sub-account",
+      "path": "/api/v3/broker/sub-account/apiKey",
+      "http_method": "POST"
+    },
+    {
+      "row": 5729,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Query the APIKey of a Sub-account",
+      "endpoint": "GET /api/v3/broker/sub-account/apiKey",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_broker_sub_account_api_keys"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-the-apikey-of-a-sub-account",
+      "path": "/api/v3/broker/sub-account/apiKey",
+      "http_method": "GET"
+    },
+    {
+      "row": 5730,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Delete the APIKey of a Sub-account",
+      "endpoint": "DELETE /api/v3/broker/sub-account/apiKey",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "delete_broker_sub_account_api_key"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page lists the business fields as Body Request Parameter; dcex sends them in the signed query like the other spot-v3 POST/DELETE routes, with the optional recvWindow (up to 60000) of the general rules. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/delete-the-apikey-of-a-sub-account",
+      "path": "/api/v3/broker/sub-account/apiKey",
+      "http_method": "DELETE"
+    },
+    {
+      "row": 5731,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Generate Deposit Address of Sub-account",
+      "endpoint": "POST /api/v3/broker/capital/deposit/subAddress",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_broker_sub_account_deposit_address"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page lists the business fields as Body Request Parameter; dcex sends them in the signed query like the other spot-v3 POST/DELETE routes, with the optional recvWindow (up to 60000) of the general rules. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/generate-deposit-address-of-sub-account",
+      "path": "/api/v3/broker/capital/deposit/subAddress",
+      "http_method": "POST"
+    },
+    {
+      "row": 5732,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Deposit Address of Sub-account",
+      "endpoint": "GET /api/v3/broker/capital/deposit/subAddress",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_broker_sub_account_deposit_address"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/deposit-address-of-sub-account",
+      "path": "/api/v3/broker/capital/deposit/subAddress",
+      "http_method": "GET"
+    },
+    {
+      "row": 5733,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Query Sub-account Deposit History",
+      "endpoint": "GET /api/v3/broker/capital/deposit/subHisrec",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_broker_sub_account_deposit_history"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. status is the deposit status 1 to 12; startTime may not be after endTime; the page gives limit a default of 20 and no maximum. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::broker_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-sub-account-deposit-history",
+      "path": "/api/v3/broker/capital/deposit/subHisrec",
+      "http_method": "GET"
+    },
+    {
+      "row": 5734,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Query All Sub-account Deposit History",
+      "endpoint": "GET /api/v3/broker/capital/deposit/subHisrec/getall",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_broker_all_sub_account_deposit_history"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. status is the deposit status 1 to 12; startTime may not be after endTime; the page gives limit a default of 100 and no maximum. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::broker_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-all-sub-account-deposit-historyrecent-3-days",
+      "path": "/api/v3/broker/capital/deposit/subHisrec/getall",
+      "http_method": "GET"
+    },
+    {
+      "row": 5735,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Withdraw",
+      "endpoint": "POST /api/v3/broker/capital/withdraw/apply",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_broker_withdrawal"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page lists the business fields as Body Request Parameter; dcex sends them in the signed query like the other spot-v3 POST/DELETE routes, with the optional recvWindow (up to 60000) of the general rules. Withdrawals execute on submit with no second confirmation, and the page allows them for sub-accounts only. amount must be a positive plain decimal; password is optional and must be the 32-digit hexadecimal MD5 digest. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::broker_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/withdraw",
+      "path": "/api/v3/broker/capital/withdraw/apply",
+      "http_method": "POST"
+    },
+    {
+      "row": 5736,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Universal Transfer",
+      "endpoint": "POST /api/v3/broker/sub-account/universalTransfer",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_broker_universal_transfer"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page lists the business fields as Body Request Parameter; dcex sends them in the signed query like the other spot-v3 POST/DELETE routes, with the optional recvWindow (up to 60000) of the general rules. fromAccountType and toAccountType are SPOT or FUTURES; an omitted fromAccount or toAccount is the broker account; clientTranId is 32 letters or digits; amount must be positive. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::broker_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/universal-transfer",
+      "path": "/api/v3/broker/sub-account/universalTransfer",
+      "http_method": "POST"
+    },
+    {
+      "row": 5737,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Query Universal Transfer History - broker user",
+      "endpoint": "GET /api/v3/broker/sub-account/universalTransfer",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_broker_universal_transfer_history"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. fromAccountType and toAccountType (SPOT or FUTURES) are required; clientTranId is 32 letters or digits; limit is 1 to 500. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::broker_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-universal-transfer-history-broker-user",
+      "path": "/api/v3/broker/sub-account/universalTransfer",
+      "http_method": "GET"
+    },
+    {
+      "row": 5738,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Enable Futures for Sub-account",
+      "endpoint": "POST /api/v3/broker/sub-account/futures",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "enable_broker_sub_account_futures"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page lists the business fields as Body Request Parameter; dcex sends them in the signed query like the other spot-v3 POST/DELETE routes, with the optional recvWindow (up to 60000) of the general rules. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/enable-futures-for-sub-account",
+      "path": "/api/v3/broker/sub-account/futures",
+      "http_method": "POST"
+    },
+    {
+      "row": 5739,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Get Broker Rebate History Records",
+      "endpoint": "GET /api/v3/broker/rebate/taxQuery",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_broker_rebate_history"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. page and pageSize start at 1; startTime may not be after endTime. MEXC opens the Broker API to broker accounts only, so it is verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::broker_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/get-broker-rebate-history-records",
+      "path": "/api/v3/broker/rebate/taxQuery",
+      "http_method": "GET"
+    },
+    {
+      "row": 5740,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Get My Ads List",
+      "endpoint": "GET /api/v3/fiat/merchant/ads/pagination",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_my_ads"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. advStatus takes comma-separated ad statuses; limit is 1 to 10; startTime may not be after endTime. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-my-ads-pagination",
+      "path": "/api/v3/fiat/merchant/ads/pagination",
+      "http_method": "GET"
+    },
+    {
+      "row": 5741,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Get Market Ads List",
+      "endpoint": "GET /api/v3/fiat/market/ads/pagination",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_ads"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. amount and quantity must be positive. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-market-ads-pagination",
+      "path": "/api/v3/fiat/market/ads/pagination",
+      "http_method": "GET"
+    },
+    {
+      "row": 5742,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Get My (As Maker) Order List",
+      "endpoint": "GET /api/v3/fiat/merchant/order/paginationV2",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_maker_orders"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. orderDealState takes comma-separated order states; lastCreateTime and lastId go together for the pages after the first; startTime may not be after endTime. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-merchant-order-pagination-v2",
+      "path": "/api/v3/fiat/merchant/order/paginationV2",
+      "http_method": "GET"
+    },
+    {
+      "row": 5743,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Get All Order List",
+      "endpoint": "GET /api/v3/fiat/market/order/paginationV2",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_orders"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. lastCreateTime and lastId go together for the pages after the first; startTime may not be after endTime. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-market-order-pagination-v2",
+      "path": "/api/v3/fiat/market/order/paginationV2",
+      "http_method": "GET"
+    },
+    {
+      "row": 5744,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Get Order Detail",
+      "endpoint": "GET /api/v3/fiat/order/detail",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_order_detail"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-order-detail",
+      "path": "/api/v3/fiat/order/detail",
+      "http_method": "GET"
+    },
+    {
+      "row": 5745,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Get Account Payment Methods",
+      "endpoint": "GET /api/v3/fiat/merchant/payment/methods",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_payment_methods"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-account-payment-methods",
+      "path": "/api/v3/fiat/merchant/payment/methods",
+      "http_method": "GET"
+    },
+    {
+      "row": 5746,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Query Exchange Rate",
+      "endpoint": "GET /api/v3/fiat/market/reference_price",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_reference_price"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-reference-price",
+      "path": "/api/v3/fiat/market/reference_price",
+      "http_method": "GET"
+    },
+    {
+      "row": 5747,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Query Advertisement Limits",
+      "endpoint": "GET /api/v3/fiat/merchant/ads/limit",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_ad_limits"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-ads-limit",
+      "path": "/api/v3/fiat/merchant/ads/limit",
+      "http_method": "GET"
+    },
+    {
+      "row": 5748,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Query Fiat Wallet Balance",
+      "endpoint": "GET /api/v3/fiat/merchant/asset",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_fiat_balance"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-fiat-wallet-asset",
+      "path": "/api/v3/fiat/merchant/asset",
+      "http_method": "GET"
+    },
+    {
+      "row": 5749,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Create Order",
+      "endpoint": "POST /api/v3/fiat/merchant/order/deal",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_p2p_order"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page passes every parameter in the URL query string (JSON body is not supported), as dcex sends it, with the optional recvWindow (up to 60000) of the spot-v3 rules. Orders execute on submit. amount and tradableQuantity must be positive. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/create-order",
+      "path": "/api/v3/fiat/merchant/order/deal",
+      "http_method": "POST"
+    },
+    {
+      "row": 5750,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Mark Order as Paid",
+      "endpoint": "POST /api/v3/fiat/confirm_paid",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "mark_p2p_order_paid"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page passes every parameter in the URL query string (JSON body is not supported), as dcex sends it, with the optional recvWindow (up to 60000) of the spot-v3 rules. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/confirm-paid",
+      "path": "/api/v3/fiat/confirm_paid",
+      "http_method": "POST"
+    },
+    {
+      "row": 5751,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Release Cryptocurrency",
+      "endpoint": "POST /api/v3/fiat/release_coin",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "release_p2p_order_assets"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page passes every parameter in the URL query string (JSON body is not supported), as dcex sends it, with the optional recvWindow (up to 60000) of the spot-v3 rules. Releasing completes the order; it executes on submit with no second confirmation. notifyType is SMS, MAIL or GA. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/release-coin",
+      "path": "/api/v3/fiat/release_coin",
+      "http_method": "POST"
+    },
+    {
+      "row": 5752,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Cancel Order",
+      "endpoint": "POST /api/v3/fiat/customer/order/cancel",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cancel_p2p_order"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page passes every parameter in the URL query string (JSON body is not supported), as dcex sends it, with the optional recvWindow (up to 60000) of the spot-v3 rules. cancelType takes a CancelType name or number (Enum Values, 2026-11-18) and is passed through unchecked. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/cancel-order",
+      "path": "/api/v3/fiat/customer/order/cancel",
+      "http_method": "POST"
+    },
+    {
+      "row": 5753,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Reject Additional Verification",
+      "endpoint": "POST /api/v3/fiat/merchant/over/verify/fail",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "reject_p2p_order_verification"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page passes every parameter in the URL query string (JSON body is not supported), as dcex sends it, with the optional recvWindow (up to 60000) of the spot-v3 rules. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/reject-additional-verification",
+      "path": "/api/v3/fiat/merchant/over/verify/fail",
+      "http_method": "POST"
+    },
+    {
+      "row": 5754,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Create/Update Ad",
+      "endpoint": "POST /api/v3/fiat/merchant/ads/save_or_update",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "save_p2p_ad"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page passes every parameter in the URL query string (JSON body is not supported), as dcex sends it, with the optional recvWindow (up to 60000) of the spot-v3 rules. priceType is 0 or 1 and 1 needs priceRatio; creating (no advNo) needs initQuantity; SELL ads take payMethod and BUY ads paymethodIds, never both; display, adsType and adDisplayAreaType are 1 or 2; supportKycCountry takes at most 10 countries; overVerify (SELL ads only) is a JSON object with 1 to 3 distinct types from 1 to 6 and otherText exactly when type 6 is chosen; price, quantities and trade amounts are plain decimals. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/save-or-update-ad",
+      "path": "/api/v3/fiat/merchant/ads/save_or_update",
+      "http_method": "POST"
+    },
+    {
+      "row": 5755,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Toggle Business Status",
+      "endpoint": "POST /api/v3/fiat/merchant/service/switch",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "switch_p2p_merchant_service"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page passes every parameter in the URL query string (JSON body is not supported), as dcex sends it, with the optional recvWindow (up to 60000) of the spot-v3 rules. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/merchant-service-switch",
+      "path": "/api/v3/fiat/merchant/service/switch",
+      "http_method": "POST"
+    },
+    {
+      "row": 5756,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Maintain Advertisement Quantity",
+      "endpoint": "POST /api/v3/fiat/merchant/ads/quantity/adjust",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "adjust_p2p_ad_quantity"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page passes every parameter in the URL query string (JSON body is not supported), as dcex sends it, with the optional recvWindow (up to 60000) of the spot-v3 rules. targetQuantity must be positive. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/adjust-ad-quantity",
+      "path": "/api/v3/fiat/merchant/ads/quantity/adjust",
+      "http_method": "POST"
+    },
+    {
+      "row": 5757,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Ad Activation/Deactivation",
+      "endpoint": "POST /api/v3/fiat/merchant/ads/state",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "set_p2p_ad_state"
+      ],
+      "note": "Signed spot-v3 request, verified offline in Rust and Python sync/async. The page passes every parameter in the URL query string (JSON body is not supported), as dcex sends it, with the optional recvWindow (up to 60000) of the spot-v3 rules. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/toggle-ad-state",
+      "path": "/api/v3/fiat/merchant/ads/state",
+      "http_method": "POST"
+    },
+    {
+      "row": 5758,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Get Chat Conversation Info",
+      "endpoint": "GET /api/v3/fiat/retrieveChatConversation",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_chat_conversation"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/retrieve-chat-conversation",
+      "path": "/api/v3/fiat/retrieveChatConversation",
+      "http_method": "GET"
+    },
+    {
+      "row": 5759,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Get Chat Messages",
+      "endpoint": "GET /api/v3/fiat/retrieveChatMessageWithPagination",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_chat_messages"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. page starts at 1 and limit is 1 to 50; chatMessageType is text, image, file or video; sort is DESC or ASC. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py",
+        "crates/dcex/src/exchanges/mexc/tests/validation.rs::p2p_routes_reject_values_outside_the_docs"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/retrieve-chat-message-with-pagination",
+      "path": "/api/v3/fiat/retrieveChatMessageWithPagination",
+      "http_method": "GET"
+    },
+    {
+      "row": 5760,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Download File",
+      "endpoint": "GET /api/v3/fiat/downloadFile",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_p2p_chat_file_url"
+      ],
+      "note": "Signed spot-v3 query, verified offline in Rust and Python sync/async. The P2P routes need an API key with the P2P permissions, so they are verified offline only; not tested with a live account.",
+      "evidence": [
+        "tests/unit/test_mexc_endpoint_coverage.py"
+      ],
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/download-file",
+      "path": "/api/v3/fiat/downloadFile",
+      "http_method": "GET"
+    },
+    {
+      "row": 5761,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Change Advertisement Price",
+      "endpoint": "POST /api/v3/fiat/merchant/ads/price",
+      "source_status": "official inventory",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "The page requires a JSON body, an exception to the query-string rule of the other P2P routes, and MEXC documents no signature for a JSON body: the spot-v3 rules sign the query string and form body only. Confirm how MEXC signs this body before implementing; save_p2p_ad sets price, priceType and priceRatio meanwhile.",
+      "evidence": [],
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/change-ad-price",
+      "path": "/api/v3/fiat/merchant/ads/price",
+      "http_method": "POST"
+    },
+    {
+      "row": 5762,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "REST",
+      "category": "Upload File",
+      "endpoint": "POST /api/v3/fiat/uploadFile",
+      "source_status": "official inventory",
+      "status": "blocked",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "The page sends the file as multipart/form-data, and MEXC documents no signature for a multipart body; the official mexc-api-demo has no upload example. Confirm how MEXC signs the upload before implementing.",
+      "evidence": [],
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/upload-file",
+      "path": "/api/v3/fiat/uploadFile",
+      "http_method": "POST"
+    },
+    {
+      "row": 5763,
+      "source_index": null,
+      "exchange": "mexc",
+      "kind": "WS",
+      "category": "WebSocket Chat",
+      "endpoint": "WS /ws (channel=chat)",
+      "source_status": "official inventory",
+      "status": "pending",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "The order chat socket wss://fiat.mexc.com/ws?listenKey=...&conversationId=... sends SEND_MESSAGE with params as a JSON string (content, conversationId, type 1 to 4 and the image, video or file URLs), pushes RECEIVE_MESSAGE, and expects PING every 5 seconds (60 seconds timeout). dcex has no client for this socket yet; the listen key, conversation, message history and file URL routes are implemented.",
+      "evidence": [],
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/websocket-chat",
+      "path": "/ws",
+      "http_method": "WS",
+      "host": "fiat",
+      "channel": "chat"
+    },
+    {
+      "row": 5764,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "WS",
+      "category": "SBE Order Entry",
+      "endpoint": "WS /ws/v5/trade-sbe (channel=upcoming-changes-sbe-order-entry-and-private-data-sbe-order-entry)",
+      "source_status": "official inventory",
+      "status": "pending",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "OKX's change log launches SBE order entry on wss://ws.okx.com/ws/v5/trade-sbe in production on 2026-12-16 (demo trading on wss://wspap.okx.com since 2026-11-13, schema okx_sbe_trade_order_entry_standard_3_0.xml since 2026-12-03). It places, amends and cancels one order or a batch of up to 20, in CASH and CROSS trading modes only. The connection logs in through API key and signature headers on the WebSocket upgrade, like public-sbe, and shares 500 connection requests per 5 minutes per IP with private-sbe; JSON control messages use text frames and SBE messages binary frames. dcex has no SBE encoder or decoder yet; the JSON WebSocket order operations are covered as protocol rows.",
+      "evidence": [],
+      "official_source": "https://www.okx.com/docs-v5/log_en/#upcoming-changes-sbe-order-entry-and-private-data-sbe-order-entry",
+      "http_method": "WS",
+      "path": "/ws/v5/trade-sbe",
+      "channel": "upcoming-changes-sbe-order-entry-and-private-data-sbe-order-entry"
+    },
+    {
+      "row": 5765,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "WS",
+      "category": "SBE Private Data",
+      "endpoint": "WS /ws/v5/private-sbe (channel=upcoming-changes-sbe-order-entry-and-private-data-sbe-private-data)",
+      "source_status": "official inventory",
+      "status": "pending",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "OKX's change log launches SBE private data on wss://ws.okx.com/ws/v5/private-sbe in production on 2026-12-16 (demo trading since 2026-11-13). The orders channel (okx_sbe_trade_private_orders_2_0.xml) and the fills channel (okx_sbe_trade_private_fills_1_1.xml, VIP4 and above) push SBE binary frames without an initial snapshot; subscriptions stay JSON, orders filters by instType, and neither channel needs instIdCode. Login and the connection limit match trade-sbe. dcex's OKX WebSocket client neither opens this URL nor decodes SBE frames yet; the JSON orders and fills channels are covered as protocol rows.",
+      "evidence": [],
+      "official_source": "https://www.okx.com/docs-v5/log_en/#upcoming-changes-sbe-order-entry-and-private-data-sbe-private-data",
+      "http_method": "WS",
+      "path": "/ws/v5/private-sbe",
+      "channel": "upcoming-changes-sbe-order-entry-and-private-data-sbe-private-data"
+    },
+    {
+      "row": 5766,
+      "source_index": null,
+      "exchange": "okx",
+      "kind": "REST",
+      "category": "Copy Trading",
+      "endpoint": "POST /api/v5/copytrade/create-sgl-link",
+      "source_status": "official inventory",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "OKX's change log has listed Signal Clone's create signal link (orderId and instId of the account's own USDT-margined perpetual order, returning shortLink, 10 requests per second per user) as an upcoming change since 2026-05-14, but it is not in the API reference, and on 2026-12-07 production answered an unsigned POST with HTTP 405 like an unknown /api/v5/copytrade/ path, where documented copy trading routes answer code 50103. dcex wraps it once OKX serves it.",
+      "evidence": [],
+      "official_source": "https://www.okx.com/docs-v5/log_en/#upcoming-changes-signal-clone-new-api-endpoint-create-signal-link",
+      "http_method": "POST",
+      "path": "/api/v5/copytrade/create-sgl-link"
     }
   ],
   "verification": {

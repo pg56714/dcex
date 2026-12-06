@@ -43,6 +43,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_fee_tiers(),
         get_up_down_candles(symbol => "symbol", duration => "duration", start_timestamp => "start_timestamp", end_timestamp => "end_timestamp"),
         get_points_leaderboard(type_ => "type"),
+        get_partner_stats_v2(account_indexes => "account_indexes"),
 
     ];
     private [

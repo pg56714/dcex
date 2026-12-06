@@ -1,8 +1,10 @@
 mod account;
+mod broker;
 mod client;
 
 mod endpoints;
 mod market;
+mod p2p;
 mod params;
 mod private;
 mod signing;

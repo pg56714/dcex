@@ -151,6 +151,34 @@ def test_transaction_signing_builds_wire_payload() -> None:
     assert {key: payload[key] for key in TX_PAYLOAD} == TX_PAYLOAD
 
 
+ECDSA_KEY = bytes.fromhex("4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318")
+
+
+def test_ecdsa_api_keys_sign_with_secp256k1() -> None:
+    """32-byte keys are secp256k1 ECDSA keys (lighter-go 2d0bde55); vectors from eth-account."""
+    assert (
+        bytes(native.lighter_public_key_bytes(ECDSA_KEY)).hex()
+        == "024e3b81af9c2234cad09d679ce6035ed1392347ce64ce405f5dcd36228a25de6e"
+    )
+    assert native.lighter_auth_token(1_767_225_600, 12, 3, ECDSA_KEY, b"") == (
+        "1767225600:12:3:8a01a124c4e712eefb183cde2ab1948c49bc34988d6f854e6bca2f8da3a9ea45"
+        "40d1d827785ea64f97678722f20274577d25c1a11a576741166f4a27086ae1b9"
+    )
+    payload_json = json.dumps(TX_PAYLOAD, separators=(",", ":")).encode()
+    signed = [
+        native.lighter_sign_transaction(TX_VALUES, TX_ATTRIBUTES, payload_json, ECDSA_KEY, b"")
+        for _ in range(2)
+    ]
+    payload = json.loads(bytes(signed[0][0]))
+    assert len(base64.b64decode(payload["Sig"])) == 64
+    # RFC 6979 nonces make ECDSA signatures deterministic.
+    assert bytes(signed[0][0]) == bytes(signed[1][0])
+    with pytest.raises(ValueError, match=r"32 \(ECDSA\) or 40 \(Schnorr\) bytes"):
+        native.lighter_public_key_bytes(bytes(33))
+    with pytest.raises(ValueError, match="outside the secp256k1 range"):
+        native.lighter_public_key_bytes(bytes(32))
+
+
 def test_auth_token_is_signed_by_rust_core() -> None:
     token = native.lighter_auth_token(
         1600,

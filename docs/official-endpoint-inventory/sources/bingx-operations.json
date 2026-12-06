@@ -1228,6 +1228,12 @@
         "type": "long",
         "required": false,
         "description": "Required when queried data exceeds 10,000 records. Pass the last UID of the current page on each subsequent request; omit on the first request"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request valid time window in milliseconds; BingX uses 5 seconds when it is omitted"
       }
     ],
     "example": {},
@@ -1292,6 +1298,12 @@
         "type": "int64",
         "required": true,
         "description": "Page size, must be > 0, max 100"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request valid time window in milliseconds; BingX uses 5 seconds when it is omitted"
       }
     ],
     "example": {},
@@ -1856,5 +1868,166 @@
       "pageSize": "20"
     },
     "notes": "Added 2026-10-20. UID limit 10 requests per second."
+  },
+  {
+    "method": "GET",
+    "path": "/openApi/swap/v1/user/positionShareTemplates",
+    "title": "Query Position Share Templates",
+    "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareTemplates",
+    "signed": true,
+    "parameters": [
+      {
+        "name": "profitStatus",
+        "type": "string",
+        "required": false,
+        "description": "Optional profit status filter: PROFIT or LOSS. If omitted, returns available templates for both PROFIT and LOSS"
+      },
+      {
+        "name": "timestamp",
+        "type": "int64",
+        "required": true,
+        "description": "Request timestamp, unit: millisecond"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request valid time window value in milliseconds. Max 60000, default 5000"
+      }
+    ],
+    "example": {
+      "profitStatus": "PROFIT"
+    },
+    "notes": "Swap account endpoint on developers.bingx.com (read 2026-12-06); no change-log entry yet."
+  },
+  {
+    "method": "GET",
+    "path": "/openApi/swap/v1/user/positionShareData",
+    "title": "Query Position Share Data",
+    "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareData",
+    "signed": true,
+    "parameters": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Trading pair in uppercase hyphenated format, e.g., BTC-USDT or BTC-USDC"
+      },
+      {
+        "name": "positionId",
+        "type": "int64",
+        "required": true,
+        "description": "Position ID (positive integer). Supports open positions and full-close positions from the past 90 days"
+      },
+      {
+        "name": "templateId",
+        "type": "string",
+        "required": false,
+        "description": "Optional official background template ID (1-64 alphanumeric, underscore, or hyphen characters). Must be available for the current profit status; defaults to the default template if omitted"
+      },
+      {
+        "name": "timestamp",
+        "type": "int64",
+        "required": true,
+        "description": "Request timestamp, unit: millisecond"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request valid time window value in milliseconds. Max 60000, default 5000"
+      }
+    ],
+    "example": {
+      "symbol": "BTC-USDT",
+      "positionId": "2122713668259942402"
+    },
+    "notes": "Swap account endpoint on developers.bingx.com (read 2026-12-06); no change-log entry yet."
+  },
+  {
+    "method": "GET",
+    "path": "/openApi/swap/v1/user/positionShareImage",
+    "title": "Generate Position Share Image",
+    "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareImage",
+    "signed": true,
+    "parameters": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Trading pair in uppercase hyphenated format, e.g., BTC-USDT or BTC-USDC"
+      },
+      {
+        "name": "positionId",
+        "type": "int64",
+        "required": true,
+        "description": "Position ID (positive integer). Supports open positions and full-close positions from the past 90 days"
+      },
+      {
+        "name": "templateId",
+        "type": "string",
+        "required": false,
+        "description": "Optional official background template ID (1-64 alphanumeric, underscore, or hyphen characters). Must be available for the current profit status; defaults to the default template if omitted"
+      },
+      {
+        "name": "showPnlRate",
+        "type": "bool",
+        "required": false,
+        "description": "Whether to display PnL rate (ROI%). Accepts true or false, default true"
+      },
+      {
+        "name": "showPnlAmount",
+        "type": "bool",
+        "required": false,
+        "description": "Whether to display PnL amount. Accepts true or false, default true"
+      },
+      {
+        "name": "showPersonalInfo",
+        "type": "bool",
+        "required": false,
+        "description": "Whether to display personal info (avatar and nickname). Accepts true or false, default true"
+      },
+      {
+        "name": "showReferralCode",
+        "type": "bool",
+        "required": false,
+        "description": "Whether to display referral code and share QR code. Accepts true or false, default true"
+      },
+      {
+        "name": "showVipInfo",
+        "type": "bool",
+        "required": false,
+        "description": "Whether to display VIP badge and gold theme. Accepts true or false, default true"
+      },
+      {
+        "name": "showHoldingTime",
+        "type": "bool",
+        "required": false,
+        "description": "Whether to display holding duration. Accepts true or false, default true"
+      },
+      {
+        "name": "showCommunityInfo",
+        "type": "bool",
+        "required": false,
+        "description": "Whether to display community info. Accepts true or false, default true"
+      },
+      {
+        "name": "timestamp",
+        "type": "int64",
+        "required": true,
+        "description": "Request timestamp, unit: millisecond"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request valid time window value in milliseconds. Max 60000, default 5000"
+      }
+    ],
+    "example": {
+      "symbol": "BTC-USDT",
+      "positionId": "2122713668259942402"
+    },
+    "notes": "Swap account endpoint on developers.bingx.com (read 2026-12-06); no change-log entry yet. Answers with image/png bytes; errors are JSON. UID rate limit 2/s."
   }
 ]

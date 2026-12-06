@@ -531,12 +531,17 @@ impl LighterClient {
             "integrator_maker_fee",
             "self_trade_behavior_mode",
             "self_trade_equality_mode",
+            "order_version",
             "skip_nonce",
             "nonce",
             "api_key_index",
             "price_protection",
         ])?;
         params.optional_bool("price_protection")?;
+        // lighter-go 10278d91 (lighter-python order_version): the Order's order_version as
+        // transaction attribute 8, 0 (nil) to 2^48 - 1.
+        let order_version =
+            optional_i64_range(params, "order_version", 0, (1_i64 << 48) - 1)?.unwrap_or(0);
         let api_key_index = self.signing_api_key_index(params)?;
         let explicit_nonce = validate_nonce(params)?;
         let nonce = self.next_nonce(explicit_nonce, Some(api_key_index)).await?;
@@ -548,7 +553,7 @@ impl LighterClient {
         let price = required_i64_range(params, "price", 1, u32::MAX.into())?;
         let trigger_price =
             optional_i64_range(params, "trigger_price", 0, u32::MAX.into())?.unwrap_or(0);
-        let attrs = attributes(
+        let mut attrs = attributes(
             params
                 .optional_u64("integrator_account_index")?
                 .unwrap_or(0),
@@ -563,6 +568,9 @@ impl LighterClient {
                 .optional_u64("self_trade_equality_mode")?
                 .unwrap_or(0),
         )?;
+        if order_version != 0 {
+            attrs.push((8, order_version as u64));
+        }
         let payload = json!({
             "AccountIndex": self.private_account_index(None)?,
             "ApiKeyIndex": api_key_index,

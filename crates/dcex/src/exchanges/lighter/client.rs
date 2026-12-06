@@ -34,7 +34,8 @@ pub struct LighterClient {
     pub(super) chain_id: Option<u64>,
     pub(super) account_index: Option<u64>,
     pub(super) api_key_index: Option<u64>,
-    pub(super) api_private_keys: BTreeMap<u64, [u8; 40]>,
+    /// API private keys by index: 32-byte ECDSA or 40-byte Schnorr keys.
+    pub(super) api_private_keys: BTreeMap<u64, Vec<u8>>,
     pub(super) product_table: Option<Arc<ProductTable>>,
 }
 
@@ -358,7 +359,7 @@ impl LighterClient {
         })
     }
 
-    pub(super) fn private_key(&self, api_key_index: u64) -> Result<&[u8; 40]> {
+    pub(super) fn private_key(&self, api_key_index: u64) -> Result<&[u8]> {
         if self.api_private_keys.is_empty() {
             return Err(DcexError::InvalidInput(
                 "Lighter private requests require api_private_key.".to_string(),

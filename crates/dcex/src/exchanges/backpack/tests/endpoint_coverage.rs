@@ -439,8 +439,8 @@ const PRIVATE_CASES: &[Case] = &[
     private(
         "get_order_history",
         "orderHistoryQueryAll",
-        &[("limit", "10")],
-        "GET /wapi/v1/history/orders?limit=10",
+        &[("limit", "10"), ("assetClass", "STOCK")],
+        "GET /wapi/v1/history/orders?limit=10&assetClass=STOCK",
     ),
     // Positions.
     private(
@@ -943,6 +943,20 @@ async fn funding_payments_reject_undocumented_subaccount_id() {
         .await
         .expect_err("subaccountId is not documented for this route");
     assert!(error.to_string().contains("subaccountId"), "{error}");
+}
+
+#[tokio::test]
+async fn order_history_asset_class_takes_only_crypto_or_stock() {
+    // The OpenAPI orderHistoryQueryAll lists assetClass CRYPTO or STOCK, as fill history does.
+    let client = client("http://127.0.0.1:9".into());
+    let error = client
+        .private_request(
+            "get_order_history",
+            vec![("assetClass".into(), "EQUITY".into())],
+        )
+        .await
+        .expect_err("assetClass takes only CRYPTO or STOCK");
+    assert!(error.to_string().contains("assetClass"), "{error}");
 }
 
 #[tokio::test]

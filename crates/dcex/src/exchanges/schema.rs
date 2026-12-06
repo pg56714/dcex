@@ -167,6 +167,9 @@ pub(crate) struct Field {
     pub name: String,
     pub kind: String,
     pub required: bool,
+    /// A required field whose documented value may be an empty string, such as the premium of a
+    /// fixed-rate Bybit P2P ad.
+    pub allow_empty: bool,
     pub schema: Value,
     pub location: String,
 }
@@ -191,6 +194,7 @@ impl<'de> Deserialize<'de> for Field {
                 .unwrap_or("string")
                 .into(),
             required: value["required"].as_bool().unwrap_or(false),
+            allow_empty: value["allow_empty"].as_bool().unwrap_or(false),
             schema: value.get("schema").cloned().unwrap_or(Value::Null),
             location: value["location"].as_str().unwrap_or("").into(),
         })
@@ -221,7 +225,7 @@ pub(crate) fn request(fields: &[Field], pairs: &[(String, String)]) -> Result<Ma
             .iter()
             .find(|field| field.name == *key)
             .ok_or_else(|| invalid(key, "unknown parameter"))?;
-        if field.required && raw.trim().is_empty() {
+        if field.required && !field.allow_empty && raw.trim().is_empty() {
             return Err(invalid(key, "required parameter is empty"));
         }
         if output.insert(key.clone(), field.encode(raw)?).is_some() {

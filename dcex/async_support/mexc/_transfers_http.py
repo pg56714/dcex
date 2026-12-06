@@ -196,3 +196,75 @@ class TradeHTTPTransfersHTTP(HTTPManager):
                 }
             ),
         )
+
+    async def create_broker_universal_transfer(
+        self,
+        *,
+        client_tran_id: str | None = None,
+        from_account: str | None = None,
+        to_account: str | None = None,
+        from_account_type: str,
+        to_account_type: str,
+        asset: str,
+        amount: str,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        POST /api/v3/broker/sub-account/universalTransfer.
+
+        Moves assets between the broker account and its sub-accounts; omitted
+        ``from_account`` or ``to_account`` means the broker account.
+        Source: https://www.mexc.com/api-docs/broker/endpoints/universal-transfer
+        """
+        return await self._native_private(
+            "create_broker_universal_transfer",
+            self._native_params(
+                **{
+                    "clientTranId": client_tran_id,
+                    "fromAccount": from_account,
+                    "toAccount": to_account,
+                    "fromAccountType": from_account_type,
+                    "toAccountType": to_account_type,
+                    "asset": asset,
+                    "amount": amount,
+                    "recvWindow": recv_window,
+                }
+            ),
+        )
+
+    async def get_broker_universal_transfer_history(
+        self,
+        *,
+        client_tran_id: str | None = None,
+        from_account: str | None = None,
+        to_account: str | None = None,
+        from_account_type: str,
+        to_account_type: str,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        page: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /api/v3/broker/sub-account/universalTransfer.
+
+        Source: https://www.mexc.com/api-docs/broker/endpoints/query-universal-transfer-history-broker-user
+        """
+        return await self._native_private(
+            "get_broker_universal_transfer_history",
+            self._native_params(
+                **{
+                    "clientTranId": client_tran_id,
+                    "fromAccount": from_account,
+                    "toAccount": to_account,
+                    "fromAccountType": from_account_type,
+                    "toAccountType": to_account_type,
+                    "startTime": start_time,
+                    "endTime": end_time,
+                    "page": page,
+                    "limit": limit,
+                    "recvWindow": recv_window,
+                }
+            ),
+        )

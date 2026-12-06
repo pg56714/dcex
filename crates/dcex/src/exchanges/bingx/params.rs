@@ -438,6 +438,28 @@ pub(super) fn python_list_string(value: &str) -> String {
     value.replace(['\'', ' '], "")
 }
 
+/// Position share routes: a positive positionId, an optional templateId of 1 to 64 letters,
+/// digits, underscores or hyphens, and recvWindow of at most 60000 ms.
+pub(super) fn validate_position_share(params: &BingxParams) -> Result<()> {
+    if params
+        .get("positionId")
+        .is_some_and(|id| id.starts_with('+') || id.parse::<u64>().map_or(true, |id| id == 0))
+    {
+        return Err(invalid("positionId must be a positive integer"));
+    }
+    if params.get("templateId").is_some_and(|id| {
+        !(1..=64).contains(&id.len())
+            || !id
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    }) {
+        return Err(invalid(
+            "templateId takes 1 to 64 letters, digits, underscores or hyphens",
+        ));
+    }
+    validate_u64_range(params, "recvWindow", 1, 60_000)
+}
+
 pub(in crate::exchanges::bingx) fn invalid(message: impl std::fmt::Display) -> crate::DcexError {
     crate::DcexError::InvalidInput(format!("BingX: {message}"))
 }

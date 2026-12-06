@@ -15,7 +15,8 @@ Python 在轉成 native 字串參數前，依端點宣告檢查原始值。
 
 - `schemas/*.json`：納入版本控制的端點及欄位資料。`table_*.json` 為固定傳輸表；
   `routes_*.json` 為需要條件 adapter 的路由。各業務 catalog 同時保留官方來源與
-  Python 名稱。共用讀取器以 wire 名稱優先於 Python 名稱。
+  Python 名稱。共用讀取器以 wire 名稱優先於 Python 名稱。必填欄位拒絕空值；官方
+  文件明載可為空值者（例如 Bybit P2P 固定價格廣告的 `premium`）以 `allow_empty` 標示。
 - `generated/*.rs` 與 Python `_generated/*_http.py`：產生的宣告與 adapter。
   修改來源 schema 或產生器後重新產生。
 - `schema_requests.rs` 與 `schema_requests/`：交易所連接共用引擎的 adapter。

@@ -15,7 +15,7 @@ struct Endpoint {
     scoped: bool,
     fields: Vec<Field>,
 }
-use crate::exchanges::bingx::params::invalid;
+use crate::exchanges::bingx::params::{self, invalid};
 impl BingxClient {
     pub(in crate::exchanges::bingx) async fn catalog_request(
         &self,
@@ -184,6 +184,12 @@ fn documented_ranges(name: &str, p: &BingxParams) -> Result<()> {
                 return Err(invalid("endTime must not be before startTime"));
             }
         }
+        // Swap account docs: profitStatus PROFIT or LOSS, recvWindow at most 60000 ms.
+        "get_swap_v1_user_position_share_templates" => {
+            params::validate_enum(p, "profitStatus", &["PROFIT", "LOSS"])?;
+            params::validate_u64_range(p, "recvWindow", 1, 60_000)?;
+        }
+        "get_swap_v1_user_position_share_data" => params::validate_position_share(p)?,
         _ => {}
     }
     Ok(())
@@ -197,6 +203,7 @@ fn load_schemas() -> Vec<Endpoint> {
         include_str!("../schemas/earn.json"),
         include_str!("../schemas/deposits.json"),
         include_str!("../schemas/announcements.json"),
+        include_str!("../schemas/account.json"),
     ]
     .into_iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Endpoint>>(raw).expect("checked endpoint schemas"))

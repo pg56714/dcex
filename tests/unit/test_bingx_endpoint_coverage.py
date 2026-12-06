@@ -438,7 +438,8 @@ def _wrapper_names(mode: str) -> set[str]:
                 if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and not (
                     node.name.startswith("_")
                 ):
-                    if node.name != "export_swap_income":  # Binary export has separate coverage.
+                    # Binary responses have their own native tests.
+                    if node.name not in {"export_swap_income", "get_swap_position_share_image"}:
                         names.add(node.name)
     return names
 

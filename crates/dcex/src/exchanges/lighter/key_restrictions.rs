@@ -24,15 +24,16 @@ fn hex16(value: u64) -> String {
     format!("0x{value:016x}")
 }
 
-/// The key's public key as the message spells it: lowercase hex without `0x`.
+/// The key's public key as the message spells it: lowercase hex without `0x`, 33 bytes for an
+/// ECDSA key or 40 bytes for a Schnorr key.
 fn normalized_public_key(public_key: &str) -> Result<String> {
     let digits = public_key
         .strip_prefix("0x")
         .or_else(|| public_key.strip_prefix("0X"))
         .unwrap_or(public_key);
-    if digits.len() != 80 || !digits.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+    if !matches!(digits.len(), 66 | 80) || !digits.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return Err(invalid(
-            "Lighter public_key must be the key's 40-byte public key in hex",
+            "Lighter public_key must be the key's 33-byte ECDSA or 40-byte Schnorr public key in hex",
         ));
     }
     Ok(digits.to_ascii_lowercase())
@@ -249,6 +250,25 @@ mod tests {
                 "ab".repeat(40)
             )
         );
+    }
+
+    #[test]
+    fn restriction_messages_take_ecdsa_and_schnorr_public_keys() {
+        let message =
+            |key: &str| client().api_key_restrictions_message(None, 3, key, "[]", None, None, 0, 1);
+        let ecdsa = format!("0x02{}", "CD".repeat(32));
+        assert!(
+            message(&ecdsa)
+                .expect("ECDSA key")
+                .contains(&format!("\npubkey: 0x02{}\n", "cd".repeat(32)))
+        );
+        for key in [
+            "ab".repeat(32),
+            "ab".repeat(41),
+            format!("02{}zz", "ab".repeat(31)),
+        ] {
+            assert!(message(&key).is_err(), "{key}");
+        }
     }
 
     #[test]

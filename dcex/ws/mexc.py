@@ -231,9 +231,9 @@ class FuturesPublicClient(AsyncWebSocketMixin):
         """Subscribe to the contract ticker channel."""
         await self.subscribe("ticker", product_symbol)
 
-    async def subscribe_trades(self, product_symbol: str) -> None:
-        """Subscribe to the contract deal channel."""
-        await self.subscribe("deal", product_symbol)
+    async def subscribe_trades(self, product_symbol: str, *, compress: bool | None = None) -> None:
+        """Subscribe to the contract deal channel; compress=False turns off trade aggregation."""
+        await self._native_client.subscribe_trades(product_symbol, compress)
 
     async def subscribe_orderbook(self, product_symbol: str) -> None:
         """Subscribe to the contract depth channel."""

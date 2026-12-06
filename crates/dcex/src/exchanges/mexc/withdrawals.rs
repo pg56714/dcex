@@ -124,7 +124,9 @@ mod wrappers {
 
      ];
      private [
-    get_withdraw_history()
+    get_withdraw_history(),
+    /// API withdrawals and external transfers have no second confirmation; they execute on submit.
+    create_broker_withdrawal(coin => "coin", network => "network", address => "address", amount => "amount")
      ];
     }
 }

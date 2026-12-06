@@ -209,6 +209,11 @@ impl LighterClient {
                 params.query(&["type", "l1_address", "competition_id"]),
                 auth_header_from_params(&params, self.auto_auth(&params)?)?,
             ),
+            "get_partner_stats_v2" => (
+                PARTNER_STATS_V2,
+                params.query(PARTNER_STATS_V2_KEYS),
+                BTreeMap::new(),
+            ),
             "get_public_pools_metadata" => (
                 PUBLIC_POOLS_METADATA,
                 params.query(&["filter", "index", "limit", "account_index"]),
@@ -642,6 +647,35 @@ impl LighterClient {
                     &["l1_address", "competition_id", "authorization"],
                 )
             }
+            "get_partner_stats_v2" => {
+                params.ensure_allowed(PARTNER_STATS_V2_KEYS)?;
+                // Up to 100 accounts; the server ignores duplicates.
+                let indexes = params
+                    .required("account_indexes")?
+                    .split(',')
+                    .collect::<Vec<_>>();
+                let distinct = indexes.iter().collect::<std::collections::BTreeSet<_>>();
+                if distinct.len() > 100 || indexes.iter().any(|index| index.parse::<u64>().is_err())
+                {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter account_indexes takes up to 100 comma-separated account indexes"
+                            .into(),
+                    ));
+                }
+                params.optional_one_of("period", &["7d", "30d"])?;
+                if params.get("period").is_some()
+                    && (params.get("start_timestamp").is_some()
+                        || params.get("end_timestamp").is_some())
+                {
+                    return Err(DcexError::InvalidInput(
+                        "Lighter period cannot be combined with start_timestamp or end_timestamp"
+                            .into(),
+                    ));
+                }
+                params.optional_u64("start_timestamp")?;
+                params.optional_u64("end_timestamp")?;
+                params.ensure_time_order("start_timestamp", "end_timestamp")
+            }
             "get_public_pools_metadata" => {
                 params.ensure_allowed(&[
                     "filter",
@@ -720,6 +754,13 @@ const EVENT_FILTERS: &[&str] = &[
     "start_before",
     "sort",
     "order",
+];
+/// `GET /api/v2/partnerStats`; timestamps are milliseconds, period is 7d or 30d.
+const PARTNER_STATS_V2_KEYS: &[&str] = &[
+    "account_indexes",
+    "start_timestamp",
+    "end_timestamp",
+    "period",
 ];
 const UP_DOWN_CANDLE_KEYS: &[&str] = &[
     "symbol",

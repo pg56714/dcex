@@ -169,6 +169,14 @@ Every Lighter transaction method accepts `nonce`. Without it, dcex asks the exch
 - After a failed transaction or a nonce error, read `get_next_nonce` again; a rejected transaction may not consume its nonce.
 - Give each process its own `api_key_index` so their nonces never collide.
 
+## Lighter API keys
+
+`api_private_key` takes a 32-byte secp256k1 ECDSA key, the kind the official Lighter SDKs now create, or a legacy 40-byte Schnorr key; dcex signs with the scheme that the key length indicates. To install a new key on an API key index:
+
+1. Build the L1 message with `change_api_key_message(new_pubkey=..., nonce=..., api_key_index=..., expired_at=...)`. An ECDSA key's message includes `expired_at` (Unix milliseconds), so it is required.
+2. Sign the message with the account's L1 wallet (`personal_sign`).
+3. Call `change_api_key_signed(new_pubkey, l1_signature, nonce, api_key_index=..., expired_at=...)` from a client configured with the new private key for that index, because Lighter checks the transaction against the key it installs.
+
 ## WebSocket keepalive and reconnects
 
 WebSocket clients do not reconnect on their own or send heartbeats on a timer; the caller runs both.

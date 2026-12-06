@@ -84,6 +84,13 @@ async def test_contract_stream_wire_protocol(private: bool) -> None:
             await call(*args)
             await client.recv()
             assert received[-1] == {"method": f"sub.{channel}", "param": params, "gzip": False}
+        await client.subscribe_trades("BTC_USDT", compress=False)
+        await client.recv()
+        assert received[-1] == {
+            "method": "sub.deal",
+            "param": {"symbol": "BTC_USDT", "compress": False},
+            "gzip": False,
+        }
         for channel in ["contract", "event.contract"]:
             await client.subscribe(channel)
             await client.recv()

@@ -209,9 +209,10 @@ class HTTPManager(BaseHTTPManager):
 
             self._store_response_headers(response)
             data = response_body
-            if data.get("retCode", 0) != 0:
-                code = data.get("retCode")
-                error_message = data.get("retMsg", "")
+            # The P2P routes answer with ret_code and ret_msg instead of retCode and retMsg.
+            code = data.get("retCode", data.get("ret_code", 0))
+            if code != 0:
+                error_message = data.get("retMsg", data.get("ret_msg", ""))
                 self._log_failed_request(
                     api_error_message("Bybit", response.status_code, code, error_message), code
                 )

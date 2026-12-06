@@ -126,7 +126,7 @@ impl MexcFuturesWebSocket {
         interval: Option<&str>,
         step: Option<&str>,
     ) -> Result<()> {
-        self.subscription(true, channel, symbol, interval, step)
+        self.subscription(true, channel, symbol, interval, step, None)
             .await
     }
     pub async fn unsubscribe(
@@ -136,7 +136,7 @@ impl MexcFuturesWebSocket {
         interval: Option<&str>,
         step: Option<&str>,
     ) -> Result<()> {
-        self.subscription(false, channel, symbol, interval, step)
+        self.subscription(false, channel, symbol, interval, step, None)
             .await
     }
     async fn subscription(
@@ -146,6 +146,7 @@ impl MexcFuturesWebSocket {
         symbol: Option<&str>,
         interval: Option<&str>,
         step: Option<&str>,
+        compress: Option<bool>,
     ) -> Result<()> {
         if ![
             "tickers",
@@ -212,6 +213,10 @@ impl MexcFuturesWebSocket {
             param["step"] = step.into();
         } else if step.is_some() {
             return Err(invalid("step is only valid for depth.step"));
+        }
+        if let Some(compress) = compress {
+            // Deal page: trades are aggregated by default; compress=false turns that off.
+            param["compress"] = compress.into();
         }
         let method = format!("{}.{channel}", if subscribe { "sub" } else { "unsub" });
         if matches!(channel, "contract" | "event.contract") {
@@ -287,6 +292,15 @@ impl MexcFuturesWebSocket {
     }
     pub async fn subscribe_trades(&mut self, symbol: &str) -> Result<()> {
         self.subscribe("deal", Some(symbol), None, None).await
+    }
+    /// Subscribe to trades with `compress`; false turns off the default trade aggregation.
+    pub async fn subscribe_trades_with_options(
+        &mut self,
+        symbol: &str,
+        compress: bool,
+    ) -> Result<()> {
+        self.subscription(true, "deal", Some(symbol), None, None, Some(compress))
+            .await
     }
     pub async fn subscribe_orderbook(&mut self, symbol: &str) -> Result<()> {
         self.subscribe("depth", Some(symbol), None, None).await

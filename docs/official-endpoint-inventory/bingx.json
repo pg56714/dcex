@@ -1359,6 +1359,78 @@
       "path": "/openApi/agent/v1/reward/channelCommissionList",
       "title": "Channel Commission Details",
       "official_source": "https://bingx-api.github.io/docs-v3/#/en/Agent/Channel%20Commission%20Details"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/user/positionShareTemplates",
+      "title": "Query Position Share Templates",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareTemplates"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/user/positionShareData",
+      "title": "Query Position Share Data",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareData"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/user/positionShareImage",
+      "title": "Generate Position Share Image",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareImage"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/spot/v1/market/trades",
+      "title": "Query recent trades",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v1-market-trades"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/spot/v1/ticker/24hr",
+      "title": "Query 24h ticker",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v1-ticker-24hr"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/spot/v2/ticker/price",
+      "title": "Query latest price",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v2-ticker-price"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/spot/v2/market/depth",
+      "title": "Query aggregated depth",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v2-market-depth"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/spot/v2/market/kline",
+      "title": "Query klines",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v2-market-kline"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/spot/v1/ticker/bookTicker",
+      "title": "Query the book ticker",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=spot-v1-ticker-bookTicker"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/market/his/v1/kline",
+      "title": "Query historical klines",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=market-his-v1-kline"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/market/his/v1/trade",
+      "title": "Query historical trades",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=market-his-v1-trade"
+    },
+    {
+      "method": "GET",
+      "path": "/openApi/swap/v1/trade/positionHistory",
+      "title": "Query position history",
+      "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-trade-positionHistory"
     }
   ],
   "reviewed": "2026-09-28"

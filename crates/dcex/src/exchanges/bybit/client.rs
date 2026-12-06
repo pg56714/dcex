@@ -137,6 +137,34 @@ impl BybitClient {
         self.transport.execute(request).await
     }
 
+    /// Sends a signed POST whose body is not JSON, such as multipart/form-data.
+    pub(super) async fn request_with_content_type(
+        &self,
+        path: &str,
+        content_type: &str,
+        body: Vec<u8>,
+    ) -> Result<ValidatedResponse> {
+        let timestamp = self.timestamp(true).await?;
+        let mut request = self.build_request(
+            HttpMethod::Post,
+            path,
+            Vec::new(),
+            Some(body),
+            true,
+            timestamp,
+        )?;
+        request
+            .headers
+            .insert("Content-Type".to_string(), content_type.to_string());
+        let response = self.transport.execute(request).await?;
+        let data = validate_response(&response)?;
+        Ok(ValidatedResponse {
+            status: response.status,
+            headers: response.headers,
+            data,
+        })
+    }
+
     pub fn request_raw_blocking(
         &self,
         method: HttpMethod,
@@ -394,10 +422,19 @@ impl BybitClient {
     ) -> Result<HttpRequest> {
         let path = path.into();
         params.sort_by(|left, right| left.0.cmp(&right.0));
-        let payload = if matches!(method, HttpMethod::Get) {
-            encode_params(&params)
+        // Bybit signs the GET query string, or the POST body as raw bytes: a multipart upload
+        // is binary, and pybit signs it byte for byte.
+        let signature = if signed {
+            let (api_key, api_secret) = self.credentials()?;
+            let mut payload = format!("{timestamp}{api_key}{}", self.recv_window).into_bytes();
+            if matches!(method, HttpMethod::Get) {
+                payload.extend_from_slice(encode_params(&params).as_bytes());
+            } else {
+                payload.extend_from_slice(body.as_deref().unwrap_or_default());
+            }
+            Some((api_key, hmac_sha256_hex(api_secret.as_bytes(), &payload)?))
         } else {
-            String::from_utf8_lossy(body.as_deref().unwrap_or_default()).into_owned()
+            None
         };
         let mut request = HttpRequest::new(method, &self.base_url, path)
             .header("Content-Type", "application/json");
@@ -406,10 +443,7 @@ impl BybitClient {
         } else {
             request.body = body.map(RequestBody::Raw).unwrap_or_default();
         }
-        if signed {
-            let (api_key, api_secret) = self.credentials()?;
-            let signature_payload = format!("{timestamp}{api_key}{}{payload}", self.recv_window);
-            let signature = hmac_sha256_hex(api_secret.as_bytes(), signature_payload.as_bytes())?;
+        if let Some((api_key, signature)) = signature {
             request
                 .headers
                 .insert("X-BAPI-API-KEY".to_string(), api_key.to_string());

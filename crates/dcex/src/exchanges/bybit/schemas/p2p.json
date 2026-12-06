@@ -1,0 +1,1058 @@
+[
+  {
+    "method": "POST",
+    "path": "/v5/p2p/item/info",
+    "title": "Get My Ad Details",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/ad-detail",
+    "name": "get_p2p_ad_detail",
+    "public": false,
+    "fields": [
+      {
+        "name": "itemId",
+        "python_name": "item_id",
+        "type": "string",
+        "required": true,
+        "description": "Advertisement ID"
+      }
+    ],
+    "example": {
+      "itemId": "1898988222063644672"
+    },
+    "has_example": true,
+    "source_file": "p2p/ad/ad-detail.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/item/personal/list",
+    "title": "Get My Ads",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/ad-list",
+    "name": "get_p2p_my_ads",
+    "public": false,
+    "fields": [
+      {
+        "name": "itemId",
+        "python_name": "item_id",
+        "type": "string",
+        "required": false,
+        "description": "Advertisement ID"
+      },
+      {
+        "name": "status",
+        "python_name": "status",
+        "type": "string",
+        "required": false,
+        "description": "`1`: sold out; `2`: available"
+      },
+      {
+        "name": "side",
+        "python_name": "side",
+        "type": "string",
+        "required": false,
+        "description": "`0`: buy; `1`: sell"
+      },
+      {
+        "name": "tokenId",
+        "python_name": "token_id",
+        "type": "string",
+        "required": false,
+        "description": "Token ID, e.g. USDT, ETH or BTC"
+      },
+      {
+        "name": "page",
+        "python_name": "page",
+        "type": "string",
+        "required": false,
+        "description": "Page number, 1 by default"
+      },
+      {
+        "name": "size",
+        "python_name": "size",
+        "type": "string",
+        "required": false,
+        "description": "Page size, 10 by default and at most 30"
+      },
+      {
+        "name": "currencyId",
+        "python_name": "currency_id",
+        "type": "string",
+        "required": false,
+        "description": "Currency ID, e.g. HKD or USD"
+      }
+    ],
+    "example": {},
+    "has_example": true,
+    "source_file": "p2p/ad/ad-list.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "string",
+          "description": "limits the number of your P2P ads per response page; this string counts records."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/item/online",
+    "title": "Get Ads",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/online-ad-list",
+    "name": "get_p2p_ads",
+    "public": false,
+    "fields": [
+      {
+        "name": "tokenId",
+        "python_name": "token_id",
+        "type": "string",
+        "required": true,
+        "description": "Token ID, e.g. USDT, ETH or BTC"
+      },
+      {
+        "name": "currencyId",
+        "python_name": "currency_id",
+        "type": "string",
+        "required": true,
+        "description": "Currency ID, e.g. HKD or USD"
+      },
+      {
+        "name": "side",
+        "python_name": "side",
+        "type": "string",
+        "required": true,
+        "description": "`0`: buy; `1`: sell"
+      },
+      {
+        "name": "page",
+        "python_name": "page",
+        "type": "string",
+        "required": false,
+        "description": "Page number, 1 by default"
+      },
+      {
+        "name": "size",
+        "python_name": "size",
+        "type": "string",
+        "required": false,
+        "description": "Page size, 10 by default and at most 300"
+      }
+    ],
+    "example": {
+      "tokenId": "USDT",
+      "currencyId": "EUR",
+      "side": "0"
+    },
+    "has_example": true,
+    "source_file": "p2p/ad/online-ad-list.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "string",
+          "description": "limits the number of online P2P ads per response page; this string counts records."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/item/create",
+    "title": "Post Ad",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/post-new-ad",
+    "name": "create_p2p_ad",
+    "public": false,
+    "fields": [
+      {
+        "name": "tokenId",
+        "python_name": "token_id",
+        "type": "string",
+        "required": true,
+        "description": "Token ID, e.g. USDT, ETH or BTC"
+      },
+      {
+        "name": "currencyId",
+        "python_name": "currency_id",
+        "type": "string",
+        "required": true,
+        "description": "Currency ID, e.g. HKD or USD"
+      },
+      {
+        "name": "side",
+        "python_name": "side",
+        "type": "string",
+        "required": true,
+        "description": "`0`: buy; `1`: sell"
+      },
+      {
+        "name": "priceType",
+        "python_name": "price_type",
+        "type": "string",
+        "required": true,
+        "description": "Ad pricing model. `0`: fixed rate; `1`: variable rate"
+      },
+      {
+        "name": "premium",
+        "python_name": "premium",
+        "type": "string",
+        "required": true,
+        "description": "Premium on the reference price for a variable-rate ad, e.g. 130 for 130%; an empty string for a fixed-rate ad",
+        "allow_empty": true
+      },
+      {
+        "name": "price",
+        "python_name": "price",
+        "type": "string",
+        "required": true,
+        "description": "Price"
+      },
+      {
+        "name": "minAmount",
+        "python_name": "min_amount",
+        "type": "string",
+        "required": true,
+        "description": "Minimum transaction amount"
+      },
+      {
+        "name": "maxAmount",
+        "python_name": "max_amount",
+        "type": "string",
+        "required": true,
+        "description": "Maximum transaction amount"
+      },
+      {
+        "name": "remark",
+        "python_name": "remark",
+        "type": "string",
+        "required": true,
+        "description": "Advertisement description, at most 900 characters",
+        "allow_empty": true
+      },
+      {
+        "name": "tradingPreferenceSet",
+        "python_name": "trading_preference_set",
+        "type": "object",
+        "required": true,
+        "description": "Counterparty requirements: hasUnPostAd, isKyc, isEmail, isMobile, hasRegisterTime, registerTimeThreshold, orderFinishNumberDay30, completeRateDay30, nationalLimit, hasOrderFinishNumberDay30, hasCompleteRateDay30 and hasNationalLimit, all strings"
+      },
+      {
+        "name": "paymentIds",
+        "python_name": "payment_ids",
+        "type": "array<string>",
+        "required": true,
+        "description": "Up to 5 payment method IDs from get_p2p_payment_methods"
+      },
+      {
+        "name": "quantity",
+        "python_name": "quantity",
+        "type": "string",
+        "required": true,
+        "description": "Amount of tokens in the ad"
+      },
+      {
+        "name": "paymentPeriod",
+        "python_name": "payment_period",
+        "type": "string",
+        "required": true,
+        "description": "Payment period in minutes"
+      },
+      {
+        "name": "itemType",
+        "python_name": "item_type",
+        "type": "string",
+        "required": true,
+        "description": "`ORIGIN`: ordinary ad; `BULK`: bulk ad"
+      }
+    ],
+    "example": {
+      "tokenId": "USDT",
+      "currencyId": "EUR",
+      "side": "0",
+      "priceType": "0",
+      "premium": "",
+      "price": "0.92",
+      "minAmount": "20",
+      "maxAmount": "45000",
+      "paymentIds": [
+        "7110"
+      ],
+      "remark": "test",
+      "tradingPreferenceSet": {
+        "isKyc": "1",
+        "hasCompleteRateDay30": "1",
+        "completeRateDay30": "95",
+        "hasOrderFinishNumberDay30": "1",
+        "hasRegisterTime": "0",
+        "hasUnPostAd": "0",
+        "isEmail": "0",
+        "isMobile": "0",
+        "nationalLimit": "",
+        "orderFinishNumberDay30": "60",
+        "registerTimeThreshold": "0"
+      },
+      "quantity": "20000",
+      "paymentPeriod": "15",
+      "itemType": "ORIGIN"
+    },
+    "has_example": true,
+    "source_file": "p2p/ad/post-new-ad.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "price_type": {
+          "type": "string",
+          "description": "create_p2p_ad/price_type: selects the documented pricing model, 0 for a fixed rate or 1 for a variable rate."
+        },
+        "premium": {
+          "type": "string",
+          "format": "decimal",
+          "x-decimal-sentinels": [
+            ""
+          ]
+        },
+        "price": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "min_amount": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "max_amount": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "quantity": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/item/cancel",
+    "title": "Remove Ad",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/remove-ad",
+    "name": "remove_p2p_ad",
+    "public": false,
+    "fields": [
+      {
+        "name": "itemId",
+        "python_name": "item_id",
+        "type": "string",
+        "required": true,
+        "description": "Advertisement ID"
+      }
+    ],
+    "example": {
+      "itemId": "1899667660027793408"
+    },
+    "has_example": true,
+    "source_file": "p2p/ad/remove-ad.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/item/update",
+    "title": "Update / Relist Ad",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/ad/update-list-ad",
+    "name": "update_p2p_ad",
+    "public": false,
+    "fields": [
+      {
+        "name": "id",
+        "python_name": "id",
+        "type": "string",
+        "required": true,
+        "description": "Advertisement ID"
+      },
+      {
+        "name": "priceType",
+        "python_name": "price_type",
+        "type": "string",
+        "required": true,
+        "description": "Ad pricing model. `0`: fixed rate; `1`: variable rate"
+      },
+      {
+        "name": "premium",
+        "python_name": "premium",
+        "type": "string",
+        "required": true,
+        "description": "Premium on the reference price for a variable-rate ad, e.g. 130 for 130%; an empty string for a fixed-rate ad",
+        "allow_empty": true
+      },
+      {
+        "name": "price",
+        "python_name": "price",
+        "type": "string",
+        "required": true,
+        "description": "Price per token, in currency"
+      },
+      {
+        "name": "minAmount",
+        "python_name": "min_amount",
+        "type": "string",
+        "required": true,
+        "description": "Minimum transaction amount"
+      },
+      {
+        "name": "maxAmount",
+        "python_name": "max_amount",
+        "type": "string",
+        "required": true,
+        "description": "Maximum transaction amount"
+      },
+      {
+        "name": "remark",
+        "python_name": "remark",
+        "type": "string",
+        "required": true,
+        "description": "Advertisement description, at most 900 characters",
+        "allow_empty": true
+      },
+      {
+        "name": "tradingPreferenceSet",
+        "python_name": "trading_preference_set",
+        "type": "object",
+        "required": true,
+        "description": "Counterparty requirements: hasUnPostAd, isKyc, isEmail, isMobile, hasRegisterTime, registerTimeThreshold, orderFinishNumberDay30, completeRateDay30, nationalLimit, hasOrderFinishNumberDay30, hasCompleteRateDay30 and hasNationalLimit, all strings"
+      },
+      {
+        "name": "paymentIds",
+        "python_name": "payment_ids",
+        "type": "array<string>",
+        "required": true,
+        "description": "Up to 5 payment method IDs from get_p2p_payment_methods"
+      },
+      {
+        "name": "actionType",
+        "python_name": "action_type",
+        "type": "string",
+        "required": true,
+        "description": "`MODIFY`: modify the ad; `ACTIVE`: relist it"
+      },
+      {
+        "name": "quantity",
+        "python_name": "quantity",
+        "type": "string",
+        "required": true,
+        "description": "Number of tokens in the ad"
+      },
+      {
+        "name": "paymentPeriod",
+        "python_name": "payment_period",
+        "type": "string",
+        "required": true,
+        "description": "Payment period in minutes"
+      }
+    ],
+    "example": {
+      "priceType": "0",
+      "premium": "",
+      "quantity": "1000",
+      "minAmount": "25",
+      "maxAmount": "5000",
+      "paymentPeriod": "15",
+      "remark": "",
+      "price": "0.914",
+      "paymentIds": [
+        "-1"
+      ],
+      "tradingPreferenceSet": {},
+      "actionType": "ACTIVE",
+      "id": "1898988222063644672"
+    },
+    "has_example": true,
+    "source_file": "p2p/ad/update-list-ad.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "price_type": {
+          "type": "string",
+          "description": "update_p2p_ad/price_type: selects the documented pricing model, 0 for a fixed rate or 1 for a variable rate."
+        },
+        "premium": {
+          "type": "string",
+          "format": "decimal",
+          "x-decimal-sentinels": [
+            ""
+          ]
+        },
+        "price": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "min_amount": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "max_amount": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "quantity": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/chat/session/list_v1",
+    "title": "Get Chat Session List",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/get-chat-session-list",
+    "name": "get_p2p_chat_sessions",
+    "public": false,
+    "fields": [
+      {
+        "name": "lastId",
+        "python_name": "last_id",
+        "type": "integer",
+        "required": true,
+        "description": "Pagination cursor, 0 for the first page"
+      },
+      {
+        "name": "size",
+        "python_name": "size",
+        "type": "integer",
+        "required": true,
+        "description": "Page size, 20 by default"
+      },
+      {
+        "name": "readStatus",
+        "python_name": "read_status",
+        "type": "integer",
+        "required": true,
+        "description": "`0`: unread; `1`: read; `2`: all"
+      },
+      {
+        "name": "type",
+        "python_name": "type_",
+        "type": "string",
+        "required": false,
+        "description": "`GROUP`: group chat; `SINGLE`: single chat"
+      }
+    ],
+    "example": {
+      "lastId": 0,
+      "size": 10,
+      "readStatus": 2
+    },
+    "has_example": true,
+    "source_file": "p2p/chat/get-chat-session-list.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of P2P chat sessions per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/chat/message/listpage_v1",
+    "title": "Get Chat Message List",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/get-message-list",
+    "name": "get_p2p_chat_messages",
+    "public": false,
+    "fields": [
+      {
+        "name": "lastId",
+        "python_name": "last_id",
+        "type": "integer",
+        "required": true,
+        "description": "Pagination cursor, 0 to start from the latest message"
+      },
+      {
+        "name": "limit",
+        "python_name": "limit",
+        "type": "integer",
+        "required": true,
+        "description": "Page size, at most 30"
+      },
+      {
+        "name": "sessionId",
+        "python_name": "session_id",
+        "type": "string",
+        "required": true,
+        "description": "Encrypted session ID"
+      }
+    ],
+    "example": {
+      "lastId": 0,
+      "limit": 10,
+      "sessionId": "aes_encrypted_session_id"
+    },
+    "has_example": true,
+    "source_file": "p2p/chat/get-message-list.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/chat/session/getSessionId",
+    "title": "Get Session ID",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/get-session-id",
+    "name": "get_p2p_chat_session_id",
+    "public": false,
+    "fields": [
+      {
+        "name": "userMaskId",
+        "python_name": "user_mask_id",
+        "type": "string",
+        "required": true,
+        "description": "Counterparty user mask ID: targetUserMaskId in the order detail"
+      }
+    ],
+    "example": {
+      "userMaskId": "sb731f42293f74b278dc37d482bc5ff72"
+    },
+    "has_example": true,
+    "source_file": "p2p/chat/get-session-id.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/chat/message/read_v1",
+    "title": "Mark Chat Messages as Read",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/mark-chat-messages-as-read",
+    "name": "mark_p2p_chat_messages_read",
+    "public": false,
+    "fields": [
+      {
+        "name": "sessionId",
+        "python_name": "session_id",
+        "type": "string",
+        "required": true,
+        "description": "Encrypted session ID"
+      },
+      {
+        "name": "messageId",
+        "python_name": "message_id",
+        "type": "string",
+        "required": true,
+        "description": "Messages up to and including this message ID are marked as read"
+      }
+    ],
+    "example": {
+      "sessionId": "aes_encrypted_session_id",
+      "messageId": "3005881774"
+    },
+    "has_example": true,
+    "source_file": "p2p/chat/mark-chat-messages-as-read.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/chat/message/send_v1",
+    "title": "Send Chat Message",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/send-chat-msg",
+    "name": "send_p2p_chat_message",
+    "public": false,
+    "fields": [
+      {
+        "name": "message",
+        "python_name": "message",
+        "type": "string",
+        "required": true,
+        "description": "Message, at most 1000 characters"
+      },
+      {
+        "name": "contentType",
+        "python_name": "content_type",
+        "type": "string",
+        "required": true,
+        "description": "`str`: text; `pic`: image; `pdf`: PDF; `video`: video. Files are sent as the url from upload_p2p_chat_file"
+      },
+      {
+        "name": "sessionId",
+        "python_name": "session_id",
+        "type": "string",
+        "required": true,
+        "description": "Encrypted session ID"
+      },
+      {
+        "name": "orderId",
+        "python_name": "order_id",
+        "type": "string",
+        "required": true,
+        "description": "Order ID, used to check the parties"
+      }
+    ],
+    "example": {
+      "message": "Hello, I have paid.",
+      "contentType": "str",
+      "sessionId": "aes_encrypted_session_id",
+      "orderId": "1900004704665923584"
+    },
+    "has_example": true,
+    "source_file": "p2p/chat/send-chat-msg.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/order/pay",
+    "title": "Mark Order as Paid",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/order/mark-order-as-paid",
+    "name": "mark_p2p_order_paid",
+    "public": false,
+    "fields": [
+      {
+        "name": "orderId",
+        "python_name": "order_id",
+        "type": "string",
+        "required": true,
+        "description": "Order ID"
+      },
+      {
+        "name": "paymentType",
+        "python_name": "payment_type",
+        "type": "string",
+        "required": true,
+        "description": "Payment method used"
+      },
+      {
+        "name": "paymentId",
+        "python_name": "payment_id",
+        "type": "string",
+        "required": true,
+        "description": "Payment method ID used"
+      }
+    ],
+    "example": {
+      "orderId": "1899736339155943424",
+      "paymentType": "14",
+      "paymentId": "7110"
+    },
+    "has_example": true,
+    "source_file": "p2p/order/mark-order-as-paid.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/order/info",
+    "title": "Get Order Detail",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/order/order-detail",
+    "name": "get_p2p_order_detail",
+    "public": false,
+    "fields": [
+      {
+        "name": "orderId",
+        "python_name": "order_id",
+        "type": "string",
+        "required": true,
+        "description": "Order ID"
+      }
+    ],
+    "example": {
+      "orderId": "1900004704665923584"
+    },
+    "has_example": true,
+    "source_file": "p2p/order/order-detail.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/order/simplifyList",
+    "title": "Get All Orders",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/order/order-list",
+    "name": "get_p2p_orders",
+    "public": false,
+    "fields": [
+      {
+        "name": "status",
+        "python_name": "status",
+        "type": "integer",
+        "required": false,
+        "description": "Order status: 5 waiting for chain (web3), 10 waiting for buyer to pay, 20 waiting for seller to release, 30 appealing, 40 cancelled, 50 finished, 60 paying online, 70 online payment failed, 80 cancelled by coin conversion, 90 waiting for buyer to select tokenId, 100 objectioning, 110 waiting for an objection"
+      },
+      {
+        "name": "beginTime",
+        "python_name": "begin_time",
+        "type": "string",
+        "required": false,
+        "description": "Begin time"
+      },
+      {
+        "name": "endTime",
+        "python_name": "end_time",
+        "type": "string",
+        "required": false,
+        "description": "End time"
+      },
+      {
+        "name": "tokenId",
+        "python_name": "token_id",
+        "type": "string",
+        "required": false,
+        "description": "Token ID"
+      },
+      {
+        "name": "side",
+        "python_name": "side",
+        "type": "integer",
+        "required": false,
+        "description": "`0`: buy; `1`: sell"
+      },
+      {
+        "name": "page",
+        "python_name": "page",
+        "type": "integer",
+        "required": true,
+        "description": "Page number"
+      },
+      {
+        "name": "size",
+        "python_name": "size",
+        "type": "integer",
+        "required": true,
+        "description": "Rows per page, at most 30"
+      }
+    ],
+    "example": {
+      "page": 1,
+      "size": 1
+    },
+    "has_example": true,
+    "source_file": "p2p/order/order-list.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of P2P orders per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/order/pending/simplifyList",
+    "title": "Get Pending Orders",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/order/pending-order",
+    "name": "get_p2p_pending_orders",
+    "public": false,
+    "fields": [
+      {
+        "name": "status",
+        "python_name": "status",
+        "type": "integer",
+        "required": false,
+        "description": "Order status: 5 waiting for chain (web3), 10 waiting for buyer to pay, 20 waiting for seller to release, 30 appealing, 90 waiting for buyer to select tokenId, 100 objectioning, 110 waiting for an objection"
+      },
+      {
+        "name": "beginTime",
+        "python_name": "begin_time",
+        "type": "string",
+        "required": false,
+        "description": "Begin time"
+      },
+      {
+        "name": "endTime",
+        "python_name": "end_time",
+        "type": "string",
+        "required": false,
+        "description": "End time"
+      },
+      {
+        "name": "tokenId",
+        "python_name": "token_id",
+        "type": "string",
+        "required": false,
+        "description": "Token ID"
+      },
+      {
+        "name": "side",
+        "python_name": "side",
+        "type": "integer",
+        "required": false,
+        "description": "`0`: buy; `1`: sell"
+      },
+      {
+        "name": "page",
+        "python_name": "page",
+        "type": "integer",
+        "required": true,
+        "description": "Page number"
+      },
+      {
+        "name": "size",
+        "python_name": "size",
+        "type": "integer",
+        "required": true,
+        "description": "Rows per page, at most 30"
+      }
+    ],
+    "example": {
+      "page": 1,
+      "size": 3
+    },
+    "has_example": true,
+    "source_file": "p2p/order/pending-order.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "description": "limits the number of pending P2P orders per response page; this integer counts records."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/order/finish",
+    "title": "Release Assets",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/order/release-digital-asset",
+    "name": "release_p2p_order_assets",
+    "public": false,
+    "fields": [
+      {
+        "name": "orderId",
+        "python_name": "order_id",
+        "type": "string",
+        "required": true,
+        "description": "Order ID"
+      }
+    ],
+    "example": {
+      "orderId": "1899736339155943424"
+    },
+    "has_example": true,
+    "source_file": "p2p/order/release-digital-asset.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/order/buyer/examine/sellerCancelOrderApply",
+    "title": "Review Seller Cancel Order Apply",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/order/review-seller-cancel-order-apply",
+    "name": "review_p2p_seller_cancel_request",
+    "public": false,
+    "fields": [
+      {
+        "name": "orderId",
+        "python_name": "order_id",
+        "type": "string",
+        "required": true,
+        "description": "Order ID; only its buyer may review"
+      },
+      {
+        "name": "examineResult",
+        "python_name": "examine_result",
+        "type": "string",
+        "required": true,
+        "description": "`PASS` or `REJECT`"
+      },
+      {
+        "name": "rejectReason",
+        "python_name": "reject_reason",
+        "type": "string",
+        "required": false,
+        "description": "Required for `REJECT`, e.g. buyerRefuseOrderCancelReason_haveMadePayment"
+      },
+      {
+        "name": "rejectProofs",
+        "python_name": "reject_proofs",
+        "type": "string",
+        "required": false,
+        "description": "Required for `REJECT`: comma-separated evidence URLs or identifiers"
+      },
+      {
+        "name": "rejectRemark",
+        "python_name": "reject_remark",
+        "type": "string",
+        "required": false,
+        "description": "Optional remark for `REJECT`"
+      }
+    ],
+    "example": {
+      "orderId": "1234567890",
+      "examineResult": "REJECT",
+      "rejectReason": "ITEM_NOT_RECEIVED",
+      "rejectProofs": "https://example.com/proof1.jpg,https://example.com/proof2.jpg",
+      "rejectRemark": "I have not received the item yet."
+    },
+    "has_example": true,
+    "source_file": "p2p/order/review-seller-cancel-order-apply.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/user/personal/info",
+    "title": "Get Account Information",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/user/acct-info",
+    "name": "get_p2p_account_info",
+    "public": false,
+    "fields": [],
+    "example": {},
+    "has_example": true,
+    "source_file": "p2p/user/acct-info.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/user/order/personal/info",
+    "title": "Get Counterparty User Info",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/user/counterparty-user-info",
+    "name": "get_p2p_counterparty_info",
+    "public": false,
+    "fields": [
+      {
+        "name": "originalUid",
+        "python_name": "original_uid",
+        "type": "string",
+        "required": true,
+        "description": "Counterparty user ID"
+      },
+      {
+        "name": "orderId",
+        "python_name": "order_id",
+        "type": "string",
+        "required": true,
+        "description": "Order ID"
+      }
+    ],
+    "example": {
+      "originalUid": "290118",
+      "orderId": "1900004704665923584"
+    },
+    "has_example": true,
+    "source_file": "p2p/user/counterparty-user-info.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  },
+  {
+    "method": "POST",
+    "path": "/v5/p2p/user/payment/list",
+    "title": "Get User Payment",
+    "official_source": "https://bybit-exchange.github.io/docs/p2p/user/user-payment",
+    "name": "get_p2p_payment_methods",
+    "public": false,
+    "fields": [],
+    "example": {},
+    "has_example": true,
+    "source_file": "p2p/user/user-payment.mdx",
+    "spec_commit": "5486abf0c941592c2cf4007bc02b64878f88e436"
+  }
+]

@@ -738,11 +738,27 @@
       ]
     }
   },
+  "mexc/get_broker_rebate_history": {
+    "pageSize": {
+      "reason": "record count per page",
+      "values": [
+        "10"
+      ]
+    }
+  },
   "mexc/place_contract_plan_order": {
     "triggerType": {
       "reason": "trigger direction or reference selector",
       "values": [
         1
+      ]
+    }
+  },
+  "mexc/save_p2p_ad": {
+    "priceType": {
+      "reason": "fixed or floating price mode selector",
+      "values": [
+        "1"
       ]
     }
   },

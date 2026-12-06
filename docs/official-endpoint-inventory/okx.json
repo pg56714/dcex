@@ -1066,6 +1066,12 @@
       "path": "/api/v5/copytrading/public-copy-traders"
     },
     {
+      "method": "POST",
+      "title": "Create signal link",
+      "official_source": "https://www.okx.com/docs-v5/log_en/#upcoming-changes-signal-clone-new-api-endpoint-create-signal-link",
+      "path": "/api/v5/copytrade/create-sgl-link"
+    },
+    {
       "method": "GET",
       "title": "GET / Tickers",
       "official_source": "https://www.okx.com/docs-v5/en/#order-book-trading-market-data-get-tickers",
@@ -2590,6 +2596,20 @@
       "channel": "order-book-trading-sbe-market-data-general-information",
       "title": "SBE Market Data: trades, bbo-tbt and books-l2-tbt",
       "official_source": "https://www.okx.com/docs-v5/en/#order-book-trading-sbe-market-data-general-information"
+    },
+    {
+      "method": "WS",
+      "path": "/ws/v5/trade-sbe",
+      "channel": "upcoming-changes-sbe-order-entry-and-private-data-sbe-order-entry",
+      "title": "SBE order entry: place, amend and cancel orders",
+      "official_source": "https://www.okx.com/docs-v5/log_en/#upcoming-changes-sbe-order-entry-and-private-data-sbe-order-entry"
+    },
+    {
+      "method": "WS",
+      "path": "/ws/v5/private-sbe",
+      "channel": "upcoming-changes-sbe-order-entry-and-private-data-sbe-private-data",
+      "title": "SBE private data: orders and fills",
+      "official_source": "https://www.okx.com/docs-v5/log_en/#upcoming-changes-sbe-order-entry-and-private-data-sbe-private-data"
     },
     {
       "method": "WS",

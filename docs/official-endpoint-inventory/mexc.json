@@ -1320,6 +1320,242 @@
       "path": "/api/v1/private/position/position_mode/subaccount",
       "official_source": "https://www.mexc.com/api-docs/futures/account-and-trading-endpoints/get-sub-account-position-mode",
       "source_sha256": "77573b71329a43ab60e42f171e2676678d797f54c4e45a6017965676e879ac7a"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/broker/sub-account/virtualSubAccount",
+      "title": "Create a Sub-account",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/create-a-sub-account"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/broker/sub-account/list",
+      "title": "Query Sub-account List",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-sub-account-list"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/broker/sub-account/status",
+      "title": "Query Sub-account Status",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-sub-account-status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/broker/sub-account/apiKey",
+      "title": "Create an APIKey for a Sub-account",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/create-an-apikey-for-a-sub-account"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/broker/sub-account/apiKey",
+      "title": "Query the APIKey of a Sub-account",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-the-apikey-of-a-sub-account"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v3/broker/sub-account/apiKey",
+      "title": "Delete the APIKey of a Sub-account",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/delete-the-apikey-of-a-sub-account"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/broker/capital/deposit/subAddress",
+      "title": "Generate Deposit Address of Sub-account",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/generate-deposit-address-of-sub-account"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/broker/capital/deposit/subAddress",
+      "title": "Deposit Address of Sub-account",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/deposit-address-of-sub-account"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/broker/capital/deposit/subHisrec",
+      "title": "Query Sub-account Deposit History",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-sub-account-deposit-history"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/broker/capital/deposit/subHisrec/getall",
+      "title": "Query All Sub-account Deposit History",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-all-sub-account-deposit-historyrecent-3-days"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/broker/capital/withdraw/apply",
+      "title": "Withdraw",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/withdraw"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/broker/sub-account/universalTransfer",
+      "title": "Universal Transfer",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/universal-transfer"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/broker/sub-account/universalTransfer",
+      "title": "Query Universal Transfer History - broker user",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/query-universal-transfer-history-broker-user"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/broker/sub-account/futures",
+      "title": "Enable Futures for Sub-account",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/enable-futures-for-sub-account"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/broker/rebate/taxQuery",
+      "title": "Get Broker Rebate History Records",
+      "official_source": "https://www.mexc.com/api-docs/broker/endpoints/get-broker-rebate-history-records"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/merchant/ads/pagination",
+      "title": "Get My Ads List",
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-my-ads-pagination"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/market/ads/pagination",
+      "title": "Get Market Ads List",
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-market-ads-pagination"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/merchant/order/paginationV2",
+      "title": "Get My (As Maker) Order List",
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-merchant-order-pagination-v2"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/market/order/paginationV2",
+      "title": "Get All Order List",
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-market-order-pagination-v2"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/order/detail",
+      "title": "Get Order Detail",
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-order-detail"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/merchant/payment/methods",
+      "title": "Get Account Payment Methods",
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-account-payment-methods"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/market/reference_price",
+      "title": "Query Exchange Rate",
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-reference-price"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/merchant/ads/limit",
+      "title": "Query Advertisement Limits",
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-ads-limit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/merchant/asset",
+      "title": "Query Fiat Wallet Balance",
+      "official_source": "https://www.mexc.com/api-docs/p2p/account-order-info/get-fiat-wallet-asset"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/merchant/order/deal",
+      "title": "Create Order",
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/create-order"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/confirm_paid",
+      "title": "Mark Order as Paid",
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/confirm-paid"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/release_coin",
+      "title": "Release Cryptocurrency",
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/release-coin"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/customer/order/cancel",
+      "title": "Cancel Order",
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/cancel-order"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/merchant/over/verify/fail",
+      "title": "Reject Additional Verification",
+      "official_source": "https://www.mexc.com/api-docs/p2p/order-management/reject-additional-verification"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/merchant/ads/save_or_update",
+      "title": "Create/Update Ad",
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/save-or-update-ad"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/merchant/service/switch",
+      "title": "Toggle Business Status",
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/merchant-service-switch"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/merchant/ads/quantity/adjust",
+      "title": "Maintain Advertisement Quantity",
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/adjust-ad-quantity"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/merchant/ads/state",
+      "title": "Ad Activation/Deactivation",
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/toggle-ad-state"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/retrieveChatConversation",
+      "title": "Get Chat Conversation Info",
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/retrieve-chat-conversation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/retrieveChatMessageWithPagination",
+      "title": "Get Chat Messages",
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/retrieve-chat-message-with-pagination"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/fiat/downloadFile",
+      "title": "Download File",
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/download-file"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/merchant/ads/price",
+      "title": "Change Advertisement Price",
+      "official_source": "https://www.mexc.com/api-docs/p2p/advertisement-management/change-ad-price"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/fiat/uploadFile",
+      "title": "Upload File",
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/upload-file"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "host": "fiat",
+      "channel": "chat",
+      "title": "WebSocket Chat",
+      "official_source": "https://www.mexc.com/api-docs/p2p/chat/websocket-chat"
     }
   ],
   "websocket": [

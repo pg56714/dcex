@@ -1825,6 +1825,11 @@ def test_every_bybit_endpoint_wrapper_has_a_route_case(module: str) -> None:
     names = _public_wrapper_names(module) - {"close", "async_init"}
     from tests.unit.test_bybit_schema_requests import CASES as COMPLETION_CASES
 
-    covered = {case.method_name for case in CASES} | {case["name"] for case in COMPLETION_CASES}
+    # The multipart chat file upload sends no JSON body; test_bybit_p2p checks its bytes.
+    covered = (
+        {case.method_name for case in CASES}
+        | {case["name"] for case in COMPLETION_CASES}
+        | {"upload_p2p_chat_file"}
+    )
     assert sorted(names - covered) == []
     assert sorted(covered - names) == []

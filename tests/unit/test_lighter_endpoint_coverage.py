@@ -10,6 +10,7 @@ REST path (or, for signed transactions, the official ``sendTx`` tx_type).
 from __future__ import annotations
 
 import asyncio
+import base64
 import inspect
 import json
 from dataclasses import dataclass
@@ -31,6 +32,13 @@ from tests.unit.native_http_helpers import _http_server
 ACCOUNT = 12
 API_KEY = 3
 PRIVATE_KEY = "01" + "00" * 39
+# Its Schnorr public key: scalar 1 encodes as the generator, 4 in the first limb.
+PUBLIC_KEY = "04" + "00" * 39
+# A secp256k1 ECDSA API key (lighter-go 2d0bde55) and its compressed public key (eth-keys).
+ECDSA_PRIVATE_KEY = "4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318"
+ECDSA_PUBLIC_KEY = "024e3b81af9c2234cad09d679ce6035ed1392347ce64ce405f5dcd36228a25de6e"
+L1_SIGNATURE = "0x" + "11" * 64 + "1b"
+EXPIRED_AT = 1_767_281_495_040
 TOKEN = "test-token"
 ORDER_DEFAULTS = [
     ("reduce_only", "false"),
@@ -50,6 +58,7 @@ MODIFY_DEFAULTS = [
     ("integrator_maker_fee", "0"),
     ("self_trade_behavior_mode", "0"),
     ("self_trade_equality_mode", "0"),
+    ("order_version", "0"),
     ("skip_nonce", "0"),
 ]
 ORDER_ARGS = (1, 42, 1000, 250000, True, 0, 1)
@@ -73,6 +82,10 @@ MODIFY_PARAMS = [
     *MODIFY_DEFAULTS,
     ("nonce", "5"),
 ]
+# lighter-python order_version: the order version signed as transaction attribute 8.
+MODIFY_VERSION_PARAMS = [
+    (key, "7" if key == "order_version" else value) for key, value in MODIFY_PARAMS
+]
 
 
 @dataclass(frozen=True)
@@ -85,11 +98,12 @@ class WrapperCase:
     kind: str
     params: list[tuple[str, str]]
     route: str | int
+    signer_key: str = PRIVATE_KEY
 
     @property
     def id(self) -> str:
         """Return the pytest id for this case."""
-        return self.method
+        return self.method if self.signer_key == PRIVATE_KEY else f"{self.method}-ecdsa"
 
 
 def _case(
@@ -98,9 +112,11 @@ def _case(
     args: tuple[Any, ...],
     params: list[tuple[str, str]],
     route: str | int,
+    *,
+    signer_key: str = PRIVATE_KEY,
     **kwargs: Any,  # noqa: ANN401
 ) -> WrapperCase:
-    return WrapperCase(method, args, kwargs, kind, params, route)
+    return WrapperCase(method, args, kwargs, kind, params, route, signer_key)
 
 
 def _series(market_id: int = 1, resolution: str = "1h") -> list[tuple[str, str]]:
@@ -204,7 +220,10 @@ WRAPPER_CASES = [
             ("sort_dir", "asc"),
             ("limit", "10"),
             ("offset", "0"),
-            ("l1_addresses", "0x1111111111111111111111111111111111111111,0x2222222222222222222222222222222222222222"),
+            (
+                "l1_addresses",
+                "0x1111111111111111111111111111111111111111,0x2222222222222222222222222222222222222222",
+            ),
             ("integrator_account_index", "7"),
         ],
         "/api/v1/pnlLeaderboard",
@@ -214,7 +233,10 @@ WRAPPER_CASES = [
             "sort_dir": "asc",
             "limit": 10,
             "offset": 0,
-            "l1_addresses": ["0x1111111111111111111111111111111111111111", "0x2222222222222222222222222222222222222222"],
+            "l1_addresses": [
+                "0x1111111111111111111111111111111111111111",
+                "0x2222222222222222222222222222222222222222",
+            ],
             "integrator_account_index": 7,
         },
     ),
@@ -606,20 +628,10 @@ WRAPPER_CASES = [
     _case(
         "private",
         "change_api_key_signed",
-        (
-            "01000000000000000000000000000000000000000000000000000000000000000000000000000000",
-            "0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b",
-            5,
-        ),
+        (PUBLIC_KEY, L1_SIGNATURE, 5),
         [
-            (
-                "new_pubkey",
-                "01000000000000000000000000000000000000000000000000000000000000000000000000000000",
-            ),
-            (
-                "l1_signature",
-                "0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b",
-            ),
+            ("new_pubkey", PUBLIC_KEY),
+            ("l1_signature", L1_SIGNATURE),
             ("nonce", "5"),
             ("skip_nonce", "0"),
         ],
@@ -628,24 +640,44 @@ WRAPPER_CASES = [
     _case(
         "sign",
         "sign_change_api_key_signed",
-        (
-            "01000000000000000000000000000000000000000000000000000000000000000000000000000000",
-            "0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b",
-            5,
-        ),
+        (PUBLIC_KEY, L1_SIGNATURE, 5),
         [
-            (
-                "new_pubkey",
-                "01000000000000000000000000000000000000000000000000000000000000000000000000000000",
-            ),
-            (
-                "l1_signature",
-                "0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b",
-            ),
+            ("new_pubkey", PUBLIC_KEY),
+            ("l1_signature", L1_SIGNATURE),
             ("nonce", "5"),
             ("skip_nonce", "0"),
         ],
         8,
+    ),
+    _case(
+        "private",
+        "change_api_key_signed",
+        (ECDSA_PUBLIC_KEY, L1_SIGNATURE, 5),
+        [
+            ("new_pubkey", ECDSA_PUBLIC_KEY),
+            ("l1_signature", L1_SIGNATURE),
+            ("nonce", "5"),
+            ("skip_nonce", "0"),
+            ("expired_at", str(EXPIRED_AT)),
+        ],
+        54,
+        signer_key=ECDSA_PRIVATE_KEY,
+        expired_at=EXPIRED_AT,
+    ),
+    _case(
+        "sign",
+        "sign_change_api_key_signed",
+        (ECDSA_PUBLIC_KEY, L1_SIGNATURE, 5),
+        [
+            ("new_pubkey", ECDSA_PUBLIC_KEY),
+            ("l1_signature", L1_SIGNATURE),
+            ("nonce", "5"),
+            ("skip_nonce", "0"),
+            ("expired_at", str(EXPIRED_AT)),
+        ],
+        54,
+        signer_key=ECDSA_PRIVATE_KEY,
+        expired_at=EXPIRED_AT,
     ),
     _case(
         "private",
@@ -933,6 +965,14 @@ WRAPPER_CASES = [
     ),
     _case(
         "public",
+        "get_partner_stats_v2",
+        ([123, 456],),
+        [("account_indexes", "123,456"), ("period", "30d")],
+        "/api/v2/partnerStats",
+        period="30d",
+    ),
+    _case(
+        "public",
         "get_public_pools_metadata",
         (0, 10),
         [("index", "0"), ("limit", "10")],
@@ -993,12 +1033,18 @@ WRAPPER_CASES = [
         (),
         [
             ("api_key_index", "3"),
-            ("public_key", "abababababababababababababababababababababababababababababababababababababababab"),
+            (
+                "public_key",
+                "abababababababababababababababababababababababababababababababababababababababab",
+            ),
             ("market_ids", "[0,1]"),
             ("allowed_ips", '["203.0.113.7"]'),
             ("valid_until", "0"),
             ("timestamp", "1700000000"),
-            ("signature", "0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b"),
+            (
+                "signature",
+                "0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b",
+            ),
         ],
         "/api/v1/setApiKeyRestrictions",
         api_key_index=3,
@@ -1156,7 +1202,9 @@ WRAPPER_CASES = [
         15,
         nonce=5,
     ),
-    _case("private", "modify_order", MODIFY_ARGS, MODIFY_PARAMS, 17, nonce=5),
+    _case(
+        "private", "modify_order", MODIFY_ARGS, MODIFY_VERSION_PARAMS, 17, nonce=5, order_version=7
+    ),
     _case("sign", "sign_modify_order", MODIFY_ARGS, MODIFY_PARAMS, 17, nonce=5),
     _case(
         "private",
@@ -1248,6 +1296,7 @@ WRAPPER_CASES = [
 NON_ENDPOINT_METHODS = {
     "api_key_restrictions_message",
     "async_init",
+    "change_api_key_message",
     "check_client",
     "close",
     "create_auth_token",
@@ -1325,7 +1374,7 @@ async def test_async_wrapper_forwards_native_name_and_params(case: WrapperCase) 
             mock.assert_not_called()
 
 
-def _signing_native(base_url: str) -> Any:  # noqa: ANN401
+def _signing_native(base_url: str, private_key: str = PRIVATE_KEY) -> Any:  # noqa: ANN401
     native = pytest.importorskip("dcex._native")
     return native.LighterHttpClient(
         timeout=10,
@@ -1333,9 +1382,18 @@ def _signing_native(base_url: str) -> Any:  # noqa: ANN401
         explorer_base_url=base_url,
         account_index=ACCOUNT,
         api_key_index=API_KEY,
-        api_private_key=PRIVATE_KEY,
+        api_private_key=private_key,
         chain_id=304,
     )
+
+
+def _check_signature(case: WrapperCase, info: dict[str, Any]) -> None:
+    """ECDSA keys sign with 64 bytes and Schnorr keys with 80; key changes carry PubKey bytes."""
+    ecdsa = len(case.signer_key) == 64
+    assert len(base64.b64decode(info["Sig"])) == (64 if ecdsa else 80)
+    if case.route in {8, 54}:
+        assert info["PubKey"] == list(bytes.fromhex(case.params[0][1]))
+        assert len(info["PubKey"]) == (33 if case.route == 54 else 40)
 
 
 @pytest.mark.parametrize("case", WRAPPER_CASES, ids=lambda case: case.id)
@@ -1343,15 +1401,16 @@ def test_wrapper_params_reach_official_route(case: WrapperCase) -> None:
     """The Rust client accepts the wrapper params and emits the official route."""
     native_name = case.method
     if case.kind == "sign":
-        tx_type, tx_info, tx_hash, error = _signing_native("http://127.0.0.1:1").sign_request(
-            native_name, case.params
-        )
+        tx_type, tx_info, tx_hash, error = _signing_native(
+            "http://127.0.0.1:1", case.signer_key
+        ).sign_request(native_name, case.params)
         assert (tx_type, error) == (case.route, None)
         assert json.loads(tx_info)["Nonce"] == 5
         assert len(tx_hash) == 80
+        _check_signature(case, json.loads(tx_info))
         return
     with _http_server({"code": 200, "nonce": 5}) as (base_url, received):
-        client = _signing_native(base_url)
+        client = _signing_native(base_url, case.signer_key)
         request = (
             client.public_request_json if case.kind == "public" else client.private_request_json
         )
@@ -1377,7 +1436,7 @@ def test_wrapper_params_reach_official_route(case: WrapperCase) -> None:
             info["ApiKeyIndex"],
             info["Nonce"],
         ) == (ACCOUNT, API_KEY, 5)
-        assert info["Sig"]
+        _check_signature(case, info)
         return
     assert url.path == case.route
     completion = next((x for x in COMPLETION_CASES if x["name"] == case.method), None)
@@ -1423,7 +1482,8 @@ def test_api_key_restrictions_message_matches_the_documented_template(client_typ
     client = client_type(account_index=123, preload_product_table=False)
     message = client.api_key_restrictions_message(
         api_key_index=3,
-        public_key="0x" + "abababababababababababababababababababababababababababababababababababababababab".upper(),
+        public_key="0x"
+        + "abababababababababababababababababababababababababababababababababababababababab".upper(),
         market_ids=[0, 1],
         allowed_ips=["203.0.113.7"],
         valid_until=1_800_000_000,
@@ -1448,3 +1508,58 @@ def test_api_key_restrictions_message_matches_the_documented_template(client_typ
             "Only sign this message for a trusted client!",
         ]
     )
+
+
+def _call(client: Any, name: str, **kwargs: Any) -> Any:  # noqa: ANN401
+    result = getattr(client, name)(**kwargs)
+    return asyncio.run(result) if inspect.iscoroutine(result) else result
+
+
+@pytest.mark.parametrize("client_type", [Client, AsyncClient])
+def test_change_api_key_message_follows_the_lighter_go_templates(client_type: type) -> None:
+    """ECDSA key messages add expired_at and the chain ID; Schnorr ones end with a warning."""
+    client = client_type(account_index=ACCOUNT, api_key_index=API_KEY, preload_product_table=False)
+    head = "Register Lighter Account\n\npubkey: 0x{}\nnonce: 0x0000000000000007\n"
+    ecdsa = _call(
+        client,
+        "change_api_key_message",
+        new_pubkey=ECDSA_PUBLIC_KEY,
+        nonce=7,
+        expired_at=EXPIRED_AT,
+    )
+    assert ecdsa == head.format(ECDSA_PUBLIC_KEY) + "\n".join(
+        [
+            "account index: 0x000000000000000c",
+            "api key index: 0x0000000000000003",
+            "expired at: 0x0000019b7a2f8c00",
+            "chainId: 0x0000000000000130",
+        ]
+    )
+    schnorr = _call(
+        client, "change_api_key_message", new_pubkey="0x" + PUBLIC_KEY, nonce=7, api_key_index=4
+    )
+    assert schnorr == head.format(PUBLIC_KEY) + "\n".join(
+        [
+            "account index: 0x000000000000000c",
+            "api key index: 0x0000000000000004",
+            "Only sign this message for a trusted client!",
+        ]
+    )
+    with pytest.raises(ValueError, match="expired_at"):
+        _call(client, "change_api_key_message", new_pubkey=ECDSA_PUBLIC_KEY, nonce=7)
+
+
+@pytest.mark.parametrize("client_type", [Client, AsyncClient])
+def test_api_key_restrictions_message_takes_ecdsa_public_keys(client_type: type) -> None:
+    """ECDSA API keys have 33-byte compressed public keys."""
+    client = client_type(account_index=123, preload_product_table=False)
+    fields = {"api_key_index": 3, "market_ids": [0], "valid_until": 0, "timestamp": 1}
+    message = _call(
+        client,
+        "api_key_restrictions_message",
+        public_key="0x" + ECDSA_PUBLIC_KEY.upper(),
+        **fields,
+    )
+    assert f"\npubkey: 0x{ECDSA_PUBLIC_KEY}\n" in message
+    with pytest.raises(ValueError, match="33-byte ECDSA or 40-byte Schnorr"):
+        _call(client, "api_key_restrictions_message", public_key="ab" * 32, **fields)

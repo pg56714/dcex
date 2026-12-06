@@ -157,6 +157,7 @@ impl BackpackClient {
                     "limit",
                     "offset",
                     "marketType",
+                    "assetClass",
                     "sortDirection",
                 ]);
                 self.push_optional_symbol(&mut query, params)?;
@@ -284,12 +285,15 @@ impl BackpackClient {
                         "limit",
                         "offset",
                         "marketType",
+                        "assetClass",
                         "sortDirection",
                     ],
                     &["marketType"],
                 )?;
                 super::market::validate_symbol_selector(params, false)?;
                 params.values_one_of("marketType", MARKET_TYPES)?;
+                // OpenAPI: STOCK keeps tokenized-stock markets, CRYPTO leaves them out.
+                params.optional_one_of("assetClass", &["CRYPTO", "STOCK"])?;
                 validate_history_params(params)
             }
             "get_open_positions" => {

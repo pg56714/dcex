@@ -27,7 +27,7 @@ CURRENT_FIELDS = {
     "get_borrow_history": {"type_", "sources", "positionId", "symbol"},
     "get_interest_history": {"asset", "symbol", "positionId", "source"},
     "get_fill_history": {"strategyId", "from_", "to", "fillType", "assetClass"},
-    "get_order_history": {"strategyId", "marketType"},
+    "get_order_history": {"strategyId", "marketType", "assetClass"},
     "get_open_positions": {"product_symbol", "marketType"},
     "place_order": {"brokerId", "brokerKey"},
     "place_market_order": {
@@ -322,6 +322,8 @@ def test_backpack_rejects_invalid_current_parameters_before_transport() -> None:
         )
     with pytest.raises(ValueError, match="between 1 and 50"):
         private.private_request_json("place_batch_orders", [("orders", "[]")])
+    with pytest.raises(ValueError, match="assetClass: EQUITY"):
+        private.private_request_json("get_order_history", [("assetClass", "EQUITY")])
 
 
 def test_backpack_rejects_window_above_official_maximum() -> None:

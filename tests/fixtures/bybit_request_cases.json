@@ -2722,6 +2722,54 @@
       "note": "Official HTTP request example."
     },
     {
+      "name": "create_tax_report",
+      "method": "POST",
+      "path": "/fht/compliance/tax/v3/private/create",
+      "signed": true,
+      "kwargs": {
+        "type_": "TRADE",
+        "number": "2",
+        "start_time": "1667264621",
+        "end_time": "1669261057"
+      },
+      "wire": {
+        "type": "TRADE",
+        "number": "2",
+        "startTime": "1667264621",
+        "endTime": "1669261057"
+      },
+      "source": "https://bybit-exchange.github.io/docs/tax/report",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_tax_report_status",
+      "method": "POST",
+      "path": "/fht/compliance/tax/v3/private/status",
+      "signed": true,
+      "kwargs": {
+        "query_id": "12312312415325325"
+      },
+      "wire": {
+        "queryId": "12312312415325325"
+      },
+      "source": "https://bybit-exchange.github.io/docs/tax/status",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_tax_report_url",
+      "method": "POST",
+      "path": "/fht/compliance/tax/v3/private/url",
+      "signed": true,
+      "kwargs": {
+        "query_id": "12312312415325325"
+      },
+      "wire": {
+        "queryId": "12312312415325325"
+      },
+      "source": "https://bybit-exchange.github.io/docs/tax/data-export",
+      "note": "Offline fixture based on official parameter table."
+    },
+    {
       "name": "get_ins_connection_limit",
       "method": "GET",
       "path": "/v5/ins/connection-limit",
@@ -2956,6 +3004,392 @@
       },
       "source": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-limit",
       "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
+    },
+    {
+      "name": "get_p2p_ad_detail",
+      "method": "POST",
+      "path": "/v5/p2p/item/info",
+      "signed": true,
+      "kwargs": {
+        "item_id": "1898988222063644672"
+      },
+      "wire": {
+        "itemId": "1898988222063644672"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/ad/ad-detail",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_my_ads",
+      "method": "POST",
+      "path": "/v5/p2p/item/personal/list",
+      "signed": true,
+      "kwargs": {},
+      "wire": {},
+      "source": "https://bybit-exchange.github.io/docs/p2p/ad/ad-list",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_ads",
+      "method": "POST",
+      "path": "/v5/p2p/item/online",
+      "signed": true,
+      "kwargs": {
+        "token_id": "USDT",
+        "currency_id": "EUR",
+        "side": "0"
+      },
+      "wire": {
+        "tokenId": "USDT",
+        "currencyId": "EUR",
+        "side": "0"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/ad/online-ad-list",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "create_p2p_ad",
+      "method": "POST",
+      "path": "/v5/p2p/item/create",
+      "signed": true,
+      "kwargs": {
+        "token_id": "USDT",
+        "currency_id": "EUR",
+        "side": "0",
+        "price_type": "0",
+        "premium": "",
+        "price": "0.92",
+        "min_amount": "20",
+        "max_amount": "45000",
+        "payment_ids": [
+          "7110"
+        ],
+        "remark": "test",
+        "trading_preference_set": {
+          "isKyc": "1",
+          "hasCompleteRateDay30": "1",
+          "completeRateDay30": "95",
+          "hasOrderFinishNumberDay30": "1",
+          "hasRegisterTime": "0",
+          "hasUnPostAd": "0",
+          "isEmail": "0",
+          "isMobile": "0",
+          "nationalLimit": "",
+          "orderFinishNumberDay30": "60",
+          "registerTimeThreshold": "0"
+        },
+        "quantity": "20000",
+        "payment_period": "15",
+        "item_type": "ORIGIN"
+      },
+      "wire": {
+        "tokenId": "USDT",
+        "currencyId": "EUR",
+        "side": "0",
+        "priceType": "0",
+        "premium": "",
+        "price": "0.92",
+        "minAmount": "20",
+        "maxAmount": "45000",
+        "paymentIds": [
+          "7110"
+        ],
+        "remark": "test",
+        "tradingPreferenceSet": {
+          "isKyc": "1",
+          "hasCompleteRateDay30": "1",
+          "completeRateDay30": "95",
+          "hasOrderFinishNumberDay30": "1",
+          "hasRegisterTime": "0",
+          "hasUnPostAd": "0",
+          "isEmail": "0",
+          "isMobile": "0",
+          "nationalLimit": "",
+          "orderFinishNumberDay30": "60",
+          "registerTimeThreshold": "0"
+        },
+        "quantity": "20000",
+        "paymentPeriod": "15",
+        "itemType": "ORIGIN"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/ad/post-new-ad",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "remove_p2p_ad",
+      "method": "POST",
+      "path": "/v5/p2p/item/cancel",
+      "signed": true,
+      "kwargs": {
+        "item_id": "1899667660027793408"
+      },
+      "wire": {
+        "itemId": "1899667660027793408"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/ad/remove-ad",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "update_p2p_ad",
+      "method": "POST",
+      "path": "/v5/p2p/item/update",
+      "signed": true,
+      "kwargs": {
+        "price_type": "0",
+        "premium": "",
+        "quantity": "1000",
+        "min_amount": "25",
+        "max_amount": "5000",
+        "payment_period": "15",
+        "remark": "",
+        "price": "0.914",
+        "payment_ids": [
+          "-1"
+        ],
+        "trading_preference_set": {},
+        "action_type": "ACTIVE",
+        "id": "1898988222063644672"
+      },
+      "wire": {
+        "priceType": "0",
+        "premium": "",
+        "quantity": "1000",
+        "minAmount": "25",
+        "maxAmount": "5000",
+        "paymentPeriod": "15",
+        "remark": "",
+        "price": "0.914",
+        "paymentIds": [
+          "-1"
+        ],
+        "tradingPreferenceSet": {},
+        "actionType": "ACTIVE",
+        "id": "1898988222063644672"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/ad/update-list-ad",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_chat_sessions",
+      "method": "POST",
+      "path": "/v5/p2p/chat/session/list_v1",
+      "signed": true,
+      "kwargs": {
+        "last_id": 0,
+        "size": 10,
+        "read_status": 2
+      },
+      "wire": {
+        "lastId": 0,
+        "size": 10,
+        "readStatus": 2
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/chat/get-chat-session-list",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_chat_messages",
+      "method": "POST",
+      "path": "/v5/p2p/chat/message/listpage_v1",
+      "signed": true,
+      "kwargs": {
+        "last_id": 0,
+        "limit": 10,
+        "session_id": "aes_encrypted_session_id"
+      },
+      "wire": {
+        "lastId": 0,
+        "limit": 10,
+        "sessionId": "aes_encrypted_session_id"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/chat/get-message-list",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_chat_session_id",
+      "method": "POST",
+      "path": "/v5/p2p/chat/session/getSessionId",
+      "signed": true,
+      "kwargs": {
+        "user_mask_id": "sb731f42293f74b278dc37d482bc5ff72"
+      },
+      "wire": {
+        "userMaskId": "sb731f42293f74b278dc37d482bc5ff72"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/chat/get-session-id",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "mark_p2p_chat_messages_read",
+      "method": "POST",
+      "path": "/v5/p2p/chat/message/read_v1",
+      "signed": true,
+      "kwargs": {
+        "session_id": "aes_encrypted_session_id",
+        "message_id": "3005881774"
+      },
+      "wire": {
+        "sessionId": "aes_encrypted_session_id",
+        "messageId": "3005881774"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/chat/mark-chat-messages-as-read",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "send_p2p_chat_message",
+      "method": "POST",
+      "path": "/v5/p2p/chat/message/send_v1",
+      "signed": true,
+      "kwargs": {
+        "message": "Hello, I have paid.",
+        "content_type": "str",
+        "session_id": "aes_encrypted_session_id",
+        "order_id": "1900004704665923584"
+      },
+      "wire": {
+        "message": "Hello, I have paid.",
+        "contentType": "str",
+        "sessionId": "aes_encrypted_session_id",
+        "orderId": "1900004704665923584"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/chat/send-chat-msg",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "mark_p2p_order_paid",
+      "method": "POST",
+      "path": "/v5/p2p/order/pay",
+      "signed": true,
+      "kwargs": {
+        "order_id": "1899736339155943424",
+        "payment_type": "14",
+        "payment_id": "7110"
+      },
+      "wire": {
+        "orderId": "1899736339155943424",
+        "paymentType": "14",
+        "paymentId": "7110"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/order/mark-order-as-paid",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_order_detail",
+      "method": "POST",
+      "path": "/v5/p2p/order/info",
+      "signed": true,
+      "kwargs": {
+        "order_id": "1900004704665923584"
+      },
+      "wire": {
+        "orderId": "1900004704665923584"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/order/order-detail",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_orders",
+      "method": "POST",
+      "path": "/v5/p2p/order/simplifyList",
+      "signed": true,
+      "kwargs": {
+        "page": 1,
+        "size": 1
+      },
+      "wire": {
+        "page": 1,
+        "size": 1
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/order/order-list",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_pending_orders",
+      "method": "POST",
+      "path": "/v5/p2p/order/pending/simplifyList",
+      "signed": true,
+      "kwargs": {
+        "page": 1,
+        "size": 3
+      },
+      "wire": {
+        "page": 1,
+        "size": 3
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/order/pending-order",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "release_p2p_order_assets",
+      "method": "POST",
+      "path": "/v5/p2p/order/finish",
+      "signed": true,
+      "kwargs": {
+        "order_id": "1899736339155943424"
+      },
+      "wire": {
+        "orderId": "1899736339155943424"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/order/release-digital-asset",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "review_p2p_seller_cancel_request",
+      "method": "POST",
+      "path": "/v5/p2p/order/buyer/examine/sellerCancelOrderApply",
+      "signed": true,
+      "kwargs": {
+        "order_id": "1234567890",
+        "examine_result": "REJECT",
+        "reject_reason": "ITEM_NOT_RECEIVED",
+        "reject_proofs": "https://example.com/proof1.jpg,https://example.com/proof2.jpg",
+        "reject_remark": "I have not received the item yet."
+      },
+      "wire": {
+        "orderId": "1234567890",
+        "examineResult": "REJECT",
+        "rejectReason": "ITEM_NOT_RECEIVED",
+        "rejectProofs": "https://example.com/proof1.jpg,https://example.com/proof2.jpg",
+        "rejectRemark": "I have not received the item yet."
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/order/review-seller-cancel-order-apply",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_account_info",
+      "method": "POST",
+      "path": "/v5/p2p/user/personal/info",
+      "signed": true,
+      "kwargs": {},
+      "wire": {},
+      "source": "https://bybit-exchange.github.io/docs/p2p/user/acct-info",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_counterparty_info",
+      "method": "POST",
+      "path": "/v5/p2p/user/order/personal/info",
+      "signed": true,
+      "kwargs": {
+        "original_uid": "290118",
+        "order_id": "1900004704665923584"
+      },
+      "wire": {
+        "originalUid": "290118",
+        "orderId": "1900004704665923584"
+      },
+      "source": "https://bybit-exchange.github.io/docs/p2p/user/counterparty-user-info",
+      "note": "Official HTTP request example."
+    },
+    {
+      "name": "get_p2p_payment_methods",
+      "method": "POST",
+      "path": "/v5/p2p/user/payment/list",
+      "signed": true,
+      "kwargs": {},
+      "wire": {},
+      "source": "https://bybit-exchange.github.io/docs/p2p/user/user-payment",
+      "note": "Official HTTP request example."
     }
   ]
 }

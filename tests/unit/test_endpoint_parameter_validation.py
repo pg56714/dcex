@@ -40,6 +40,11 @@ CASES = [
     ),
     (
         "Kraken",
+        "simulate_futures_option_iv",
+        {"json": {"options": [{"instrument": "OK_XBTUSD_251226_C_100000"}]}},
+    ),
+    (
+        "Kraken",
         "request_spot_export_report",
         {"report": "trades", "description": "history", "starttm": 2, "endtm": 1},
     ),

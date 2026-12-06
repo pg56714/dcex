@@ -137,6 +137,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         integrator_maker_fee: int = 0,
         self_trade_behavior_mode: int = 0,
         self_trade_equality_mode: int = 0,
+        order_version: int = 0,
         skip_nonce: int = 0,
         nonce: int | None = None,
         api_key_index: int | None = None,
@@ -157,6 +158,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         integrator_maker_fee: int = 0,
         self_trade_behavior_mode: int = 0,
         self_trade_equality_mode: int = 0,
+        order_version: int = 0,
         skip_nonce: int = 0,
         nonce: int | None = None,
         api_key_index: int | None = None,
@@ -465,6 +467,26 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         """Sign/submit creation of a subaccount by its master account."""
         return self._native_sign("sign_create_sub_account", self._native_params(**locals()))
 
+    def change_api_key_message(
+        self,
+        *,
+        new_pubkey: str,
+        nonce: int,
+        api_key_index: int | None = None,
+        expired_at: int | None = None,
+    ) -> str:
+        """
+        Return the message the account's L1 wallet signs with personal_sign to install new_pubkey.
+
+        Pass its signature and the same nonce, api_key_index and expired_at to
+        change_api_key_signed. A 33-byte ECDSA key's message includes expired_at (Unix
+        milliseconds, required) and the chain ID; a 40-byte Schnorr key's message has neither.
+        """
+        native = self._native_client
+        if native is None:
+            raise RuntimeError("The dcex native extension is required.")
+        return native.change_api_key_message(new_pubkey, nonce, api_key_index, expired_at)
+
     def change_api_key_signed(
         self,
         new_pubkey: str,
@@ -473,10 +495,17 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         *,
         skip_nonce: int = 0,
         api_key_index: int | None = None,
+        expired_at: int | None = None,
     ) -> dict[str, Any] | list[Any]:
         """
-        Sign/submit key rotation with an explicit nonce and caller-signed L1 authorization.
-        Recreate the client with the new key after confirmation.
+        Sign and submit an API key change: transaction 54 for a 33-byte ECDSA new_pubkey, 8 for a
+        40-byte Schnorr one.
+
+        Lighter checks the transaction against the key it installs, so the client must hold
+        new_pubkey's private key for api_key_index; the zero key, which revokes the API key, is
+        signed with the client's key of the same kind. l1_signature is the L1 wallet's
+        personal_sign of change_api_key_message for the same values. ECDSA key changes need
+        expired_at (Unix milliseconds) because the message includes it.
         """
         return self._native_private("change_api_key_signed", self._native_params(**locals()))
 
@@ -488,11 +517,9 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         *,
         skip_nonce: int = 0,
         api_key_index: int | None = None,
+        expired_at: int | None = None,
     ) -> tuple[Any, Any, Any, Any]:
-        """
-        Sign/submit key rotation with an explicit nonce and caller-signed L1 authorization.
-        Recreate the client with the new key after confirmation.
-        """
+        """Sign the API key change that change_api_key_signed sends, without sending it."""
         return self._native_sign("sign_change_api_key_signed", self._native_params(**locals()))
 
     def create_public_pool(
@@ -844,8 +871,11 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         if chain_id is None or account is None:
             raise ValueError("Lighter API key restrictions need an account index and chain ID")
         key = public_key.removeprefix("0x").removeprefix("0X").lower()
-        if len(key) != 80 or any(digit not in "0123456789abcdef" for digit in key):
-            raise ValueError("Lighter public_key must be the key's 40-byte public key in hex")
+        if len(key) not in (66, 80) or any(digit not in "0123456789abcdef" for digit in key):
+            raise ValueError(
+                "Lighter public_key must be the key's 33-byte ECDSA or 40-byte Schnorr"
+                " public key in hex"
+            )
         return "\n".join(
             [
                 "Set API Key Restrictions",

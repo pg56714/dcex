@@ -137,6 +137,16 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
         "/derivatives/api/v3/portfolio-margining/simulate",
     ),
     (
+        false,
+        "simulate_futures_option_iv",
+        &[(
+            "json",
+            "{\"options\":[{\"instrument\":\"OK_XBTUSD_251226_C_100000\",\"price\":1250.5}]}",
+        )],
+        "POST",
+        "/derivatives/api/v3/portfolio-margining/simulate-iv",
+    ),
+    (
         true,
         "get_futures_market_analytics",
         &[
@@ -539,6 +549,13 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
         "/derivatives/api/v3/leveragepreferences",
     ),
     (true, "get_server_time", &[], "GET", "/0/public/Time"),
+    (
+        true,
+        "get_instrument_definitions",
+        &[("limit", "500")],
+        "PUT",
+        "/0/public/InstrumentDefinitions",
+    ),
     (
         true,
         "get_spot_system_status",
@@ -1181,6 +1198,90 @@ fn asset_listings_take_include_spv() {
 }
 
 #[test]
+fn option_iv_simulation_sends_the_documented_body() {
+    // futures-rest.yaml simulateIv: json = SimulateIvRequest {options: <= 500 x
+    // {instrument, price}}, sent as postData like simulate; production answers
+    // authenticationError there, like other routes.
+    let (url, handle) = serve_one("{}", r#"{"result":"success","options":[]}"#);
+    let client = client_for(url);
+    crate::http::block_on(async move {
+        client
+            .private_request(
+                "simulate_futures_option_iv",
+                pairs(&[(
+                    "json",
+                    r#"{"options":[{"instrument":"OK_XBTUSD_251226_C_100000","price":"1250.50"}]}"#,
+                )]),
+            )
+            .await
+    })
+    .expect("option list");
+    let (head, body) = handle.join().expect("server");
+    assert!(
+        head.starts_with("POST /derivatives/api/v3/portfolio-margining/simulate-iv HTTP/1.1"),
+        "{head}"
+    );
+    let sent: Vec<(String, String)> = url::form_urlencoded::parse(body.as_bytes())
+        .into_owned()
+        .collect();
+    assert_eq!(
+        sent,
+        vec![(
+            "json".to_string(),
+            r#"{"options":[{"instrument":"OK_XBTUSD_251226_C_100000","price":1250.50}]}"#
+                .to_string()
+        )],
+        "{body}"
+    );
+
+    let too_many = format!(
+        r#"{{"options":[{}]}}"#,
+        [r#"{"instrument":"OK_A","price":1}"#; 501].join(",")
+    );
+    for (body, message) in [
+        (
+            too_many.as_str(),
+            "options: array length is outside the documented range",
+        ),
+        (
+            r#"{"options":[{"instrument":"OK_A","price":-1}]}"#,
+            "price requires a plain decimal string",
+        ),
+        (
+            r#"{"options":[{"instrument":"OK_A"}]}"#,
+            "price: required nested field is missing",
+        ),
+        (
+            r#"{"options":[{"instrument":"OK_A","price":1,"size":1}]}"#,
+            "size: unknown nested field",
+        ),
+        (
+            r#"{"options":[{"instrument":"","price":1}]}"#,
+            "instrument: has an invalid string length",
+        ),
+        (
+            r#"{"positions":[]}"#,
+            "options: required nested field is missing",
+        ),
+        ("not json", "json must be a JSON object"),
+    ] {
+        let client = client_for("http://127.0.0.1:9".to_string());
+        let params = pairs(&[("json", body)]);
+        let error = crate::http::block_on(async move {
+            client
+                .private_request("simulate_futures_option_iv", params)
+                .await
+        })
+        .expect_err(message);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{message}: {error}"
+        );
+        assert!(error.to_string().contains(message), "{message}: {error}");
+    }
+}
+
+#[test]
 fn every_dispatch_name_uses_official_route() {
     for (public, method, params, http_method, path) in ROUTE_CASES {
         let (url, server) = serve_one(
@@ -1414,6 +1515,104 @@ fn display_name_balances_and_asset_class_open_orders_reach_the_wire() {
         matches!(error, crate::DcexError::InvalidInput(_)),
         "{error}"
     );
+}
+
+#[test]
+fn instrument_definitions_send_the_documented_json_body() {
+    // US Perps REST: PUT /0/public/InstrumentDefinitions, public, optional JSON body.
+    let (url, server) = serve_one(r#"{"error":[],"result":{}}"#, "{}");
+    let client = client_for(url);
+    crate::http::block_on(async move {
+        client
+            .public_request(
+                "get_instrument_definitions",
+                pairs(&[
+                    ("cursor", "token-1"),
+                    ("limit", "2"),
+                    ("instrument_ids", "411418695325365121"),
+                    ("instrument_ids", "3709947118148701877"),
+                ]),
+            )
+            .await
+    })
+    .expect("instrument definitions");
+    let (head, body) = server.join().expect("server");
+    assert!(
+        head.starts_with("PUT /0/public/InstrumentDefinitions HTTP/1.1"),
+        "{head}"
+    );
+    assert!(!head.to_ascii_lowercase().contains("api-sign:"), "{head}");
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&body).expect("json body"),
+        serde_json::json!({
+            "cursor": "token-1",
+            "limit": 2,
+            "instrument_ids": ["411418695325365121", "3709947118148701877"],
+        })
+    );
+    let thousand_and_one = vec![("instrument_ids", "1"); 1001];
+    for params in [
+        vec![("limit", "0")],
+        vec![("limit", "1001")],
+        vec![("cursor", "")],
+        vec![("instrument_ids", "12a")],
+        vec![("limit", "1"), ("limit", "2")],
+        vec![("symbol", "XBTUSD")],
+        thousand_and_one,
+    ] {
+        let client = client_for("http://127.0.0.1:9".to_string());
+        let shown = format!("{:?}", &params[..params.len().min(2)]);
+        let params = pairs(&params);
+        let error = crate::http::block_on(async move {
+            client
+                .public_request("get_instrument_definitions", params)
+                .await
+        })
+        .expect_err(&shown);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{shown}: {error}"
+        );
+    }
+}
+
+#[test]
+fn ohlc_takes_synthetic_pairs_and_the_other_spot_routes_do_not() {
+    // Spot OpenAPI (2026-12-05): OHLC asset_class lists tokenized_asset and synthetic_pair;
+    // Depth, Trades and Spread still list tokenized_asset only.
+    let (url, server) = serve_one(r#"{"error":[],"result":{}}"#, "{}");
+    let client = client_for(url);
+    crate::http::block_on(async move {
+        client
+            .public_request(
+                "get_spot_kline",
+                pairs(&[("pair", "KSMUSDT"), ("asset_class", "synthetic_pair")]),
+            )
+            .await
+    })
+    .expect("get_spot_kline");
+    let (head, _) = server.join().expect("server");
+    assert!(head.contains("asset_class=synthetic_pair"), "{head}");
+    for name in [
+        "get_spot_orderbook",
+        "get_spot_public_trades",
+        "get_spot_spread",
+    ] {
+        let client = client_for("http://127.0.0.1:9".to_string());
+        let error = crate::http::block_on(async move {
+            client
+                .public_request(
+                    name,
+                    pairs(&[("pair", "KSMUSDT"), ("asset_class", "synthetic_pair")]),
+                )
+                .await
+        })
+        .expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
+        );
+    }
 }
 
 #[test]

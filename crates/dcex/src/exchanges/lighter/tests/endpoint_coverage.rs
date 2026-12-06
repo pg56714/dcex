@@ -403,6 +403,20 @@ fn public_routes_follow_official_paths_and_query_names() {
             "/api/v1/leaderboard",
             vec![("type", "weekly")],
         ),
+        (
+            "get_partner_stats_v2",
+            vec![
+                ("account_indexes", "123,456,123"),
+                ("start_timestamp", "1700000000000"),
+                ("end_timestamp", "1700086400000"),
+            ],
+            "/api/v2/partnerStats",
+            vec![
+                ("account_indexes", "123,456,123"),
+                ("start_timestamp", "1700000000000"),
+                ("end_timestamp", "1700086400000"),
+            ],
+        ),
     ];
     for (method, params, path, expected_query) in cases {
         let recorded = record_public(method, &params);
@@ -1370,6 +1384,90 @@ fn market_ids_follow_lighter_go_bounds_not_legacy_ranges() {
 }
 
 #[test]
+fn modify_order_signs_the_order_version_attribute() {
+    // lighter-go 10278d91 and lighter-python order_version: transaction attribute 8, 0 (nil) to
+    // 2^48 - 1; a transaction carries at most NbAttributesPerTx = 4 attributes.
+    const MODIFY: &[(&str, &str)] = &[
+        ("market_index", "1"),
+        ("order_index", "99"),
+        ("base_amount", "20"),
+        ("price", "101"),
+        ("nonce", "1"),
+    ];
+    let client = signing_client("http://127.0.0.1:1".to_string());
+    let info = sign(
+        &client,
+        "sign_modify_order",
+        &with(MODIFY, &[("order_version", "123")]),
+    )
+    .expect("order version");
+    assert_eq!(info["L2TxAttributes"]["8"], 123);
+    let info = sign(
+        &client,
+        "sign_modify_order",
+        &with(MODIFY, &[("order_version", "281474976710655")]),
+    )
+    .expect("largest order version");
+    assert_eq!(info["L2TxAttributes"]["8"], 281_474_976_710_655_u64);
+    let info = sign(
+        &client,
+        "sign_modify_order",
+        &with(MODIFY, &[("order_version", "0")]),
+    )
+    .expect("nil order version");
+    assert!(info["L2TxAttributes"].is_null());
+    for version in ["281474976710656", "-1"] {
+        let error = sign(
+            &client,
+            "sign_modify_order",
+            &with(MODIFY, &[("order_version", version)]),
+        )
+        .expect_err(version);
+        assert!(
+            error
+                .to_string()
+                .contains("order_version must be between 0 and"),
+            "{version}: {error}"
+        );
+    }
+    let info = sign(
+        &client,
+        "sign_modify_order",
+        &with(
+            MODIFY,
+            &[
+                ("integrator_account_index", "5"),
+                ("integrator_taker_fee", "10"),
+                ("integrator_maker_fee", "20"),
+                ("order_version", "7"),
+            ],
+        ),
+    )
+    .expect("four attributes");
+    assert_eq!(info["L2TxAttributes"]["1"], 5);
+    assert_eq!(info["L2TxAttributes"]["8"], 7);
+    let error = sign(
+        &client,
+        "sign_modify_order",
+        &with(
+            MODIFY,
+            &[
+                ("integrator_account_index", "5"),
+                ("integrator_taker_fee", "10"),
+                ("integrator_maker_fee", "20"),
+                ("skip_nonce", "1"),
+                ("order_version", "7"),
+            ],
+        ),
+    )
+    .expect_err("five attributes");
+    assert!(
+        error.to_string().contains("at most 4 attributes"),
+        "{error}"
+    );
+}
+
+#[test]
 fn spot_restrictions_use_market_metadata() {
     // 4095 is a perp even though it sits in the legacy spot range; 7 is a spot market.
     let table = ProductTable::new(vec![
@@ -1863,6 +1961,31 @@ fn api_key_restrictions_send_the_signed_strings_without_an_auth_token() {
 }
 
 #[test]
+fn partner_stats_v2_counts_distinct_accounts() {
+    let client = public_client("http://127.0.0.1:9".to_string());
+    let too_many = (1..=101)
+        .map(|i| i.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let error = block_on(async move {
+        client
+            .public_request(
+                "get_partner_stats_v2",
+                pairs(&[("account_indexes", too_many.as_str())]),
+            )
+            .await
+    })
+    .expect_err("101 accounts");
+    assert!(error.to_string().contains("up to 100"), "{error}");
+    let repeated = vec!["7"; 150].join(",");
+    let recorded = record_public(
+        "get_partner_stats_v2",
+        &[("account_indexes", repeated.as_str())],
+    );
+    assert_eq!(recorded.path, "/api/v2/partnerStats");
+}
+
+#[test]
 fn round_six_reads_reject_documented_misuse_before_sending() {
     let client = public_client("http://127.0.0.1:9".to_string());
     #[allow(clippy::type_complexity)]
@@ -1884,6 +2007,28 @@ fn round_six_reads_reject_documented_misuse_before_sending() {
             ],
         ),
         ("get_points_leaderboard", &[("type", "monthly")]),
+        ("get_partner_stats_v2", &[("period", "7d")]),
+        ("get_partner_stats_v2", &[("account_indexes", "1,x")]),
+        (
+            "get_partner_stats_v2",
+            &[("account_indexes", "1"), ("period", "1d")],
+        ),
+        (
+            "get_partner_stats_v2",
+            &[
+                ("account_indexes", "1"),
+                ("period", "7d"),
+                ("start_timestamp", "1000"),
+            ],
+        ),
+        (
+            "get_partner_stats_v2",
+            &[
+                ("account_indexes", "1"),
+                ("start_timestamp", "2000"),
+                ("end_timestamp", "1000"),
+            ],
+        ),
     ];
     for (name, params) in public {
         let client = client.clone();

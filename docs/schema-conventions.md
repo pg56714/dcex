@@ -21,6 +21,8 @@ another generic JSON validator or decimal-to-float conversion.
   immutable transport tables; `routes_*.json` contains routes with conditional
   adapters. Domain catalog files also retain official source and Python-name
   metadata. Wire names take precedence over Python names in the shared loader.
+  A required field rejects an empty value unless it sets `allow_empty` for a
+  documented empty value, such as the `premium` of a fixed-rate Bybit P2P ad.
 - `generated/*.rs` and Python `_generated/*_http.py`: generated declarations and
   adapters. Edit the source schema or generator, then regenerate.
 - `schema_requests.rs` and `schema_requests/`: exchange adapters to the common

@@ -167,6 +167,14 @@ table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 - 交易失敗或出現 nonce 錯誤後，重新讀取 `get_next_nonce`；被拒絕的交易可能不會用掉 nonce。
 - 每個程序使用自己的 `api_key_index`，nonce 才不會互相衝突。
 
+## Lighter API 金鑰
+
+`api_private_key` 可以是 32 bytes 的 secp256k1 ECDSA 金鑰（官方 Lighter SDK 現在產生的類型），也可以是舊版 40 bytes 的 Schnorr 金鑰；dcex 會依金鑰長度決定簽名方式。要在某個 API key index 安裝新金鑰：
+
+1. 用 `change_api_key_message(new_pubkey=..., nonce=..., api_key_index=..., expired_at=...)` 產生 L1 訊息。ECDSA 金鑰的訊息包含 `expired_at`（Unix 毫秒），所以必須提供。
+2. 用帳戶的 L1 錢包對訊息做 `personal_sign`。
+3. 在已為該 index 設定新私鑰的 client 上呼叫 `change_api_key_signed(new_pubkey, l1_signature, nonce, api_key_index=..., expired_at=...)`，因為 Lighter 會用要安裝的金鑰驗證這筆交易。
+
 ## WebSocket 保活與重新連線
 
 WebSocket 客戶端不會自動重新連線，也不會定時送出心跳；這兩件事由呼叫端負責。

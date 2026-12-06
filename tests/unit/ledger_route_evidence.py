@@ -261,6 +261,14 @@ def route_evidence() -> tuple[RouteEvidence, ...]:
             "test_income_export_preserves_bytes_and_checks_errors",
         ),
         (
+            "bingx",
+            "get_swap_position_share_image",
+            "GET",
+            "/openApi/swap/v1/user/positionShareImage",
+            "test_bingx_position_share",
+            "test_position_share_image_preserves_png_and_checks_errors",
+        ),
+        (
             "extended",
             "update_leverage",
             "PATCH",
@@ -283,6 +291,14 @@ def route_evidence() -> tuple[RouteEvidence, ...]:
             "/v1/transfer",
             "test_arcus_endpoint_coverage",
             "test_internal_transfer_is_wallet_signed_without_api_headers",
+        ),
+        (
+            "bybit",
+            "upload_p2p_chat_file",
+            "POST",
+            "/v5/p2p/oss/upload_file",
+            "test_bybit_p2p",
+            "test_chat_files_upload_as_the_official_multipart_example",
         ),
         (
             "kraken",

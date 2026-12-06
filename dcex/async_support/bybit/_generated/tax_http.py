@@ -62,3 +62,51 @@ class GeneratedTaxHTTP(MarketHTTP):
         Source: https://bybit-exchange.github.io/docs/v5/tax/register-time
         """
         return await self._native_private("get_tax_register_time", [])
+
+    async def create_tax_report(
+        self, *, type_: str, number: str, start_time: str, end_time: str
+    ) -> dict[str, Any]:
+        """
+        Request Export Report. POST /fht/compliance/tax/v3/private/create.
+
+        Source: https://bybit-exchange.github.io/docs/tax/report
+
+        Args:
+            type_: Report type: TRADE, P&L, EARN, DEPOSIT&WITHDRAWAL, BONUS or AIRDROP
+            number: Report number within the type, as listed on the Tax API V3 enum page
+            start_time: Report start, UNIX seconds; included, read as 00:00 UTC of its day
+            end_time: Report end, UNIX seconds; excluded, read as 00:00 UTC of its day; at most 60
+                days after startTime
+        """
+        return await self._native_private(
+            "create_tax_report",
+            self._native_params(
+                **{"type": type_, "number": number, "startTime": start_time, "endTime": end_time}
+            ),
+        )
+
+    async def get_tax_report_status(self, *, query_id: str) -> dict[str, Any]:
+        """
+        Get Export Report Status. POST /fht/compliance/tax/v3/private/status.
+
+        Source: https://bybit-exchange.github.io/docs/tax/status
+
+        Args:
+            query_id: Report request ID returned by create_tax_report
+        """
+        return await self._native_private(
+            "get_tax_report_status", self._native_params(**{"queryId": query_id})
+        )
+
+    async def get_tax_report_url(self, *, query_id: str) -> dict[str, Any]:
+        """
+        Retrieve Data Export. POST /fht/compliance/tax/v3/private/url.
+
+        Source: https://bybit-exchange.github.io/docs/tax/data-export
+
+        Args:
+            query_id: Report request ID returned by create_tax_report
+        """
+        return await self._native_private(
+            "get_tax_report_url", self._native_params(**{"queryId": query_id})
+        )

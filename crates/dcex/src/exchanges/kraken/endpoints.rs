@@ -10,6 +10,8 @@ pub(super) const SPOT_OHLC: &str = "/0/public/OHLC";
 pub(super) const SPOT_SYSTEM_STATUS: &str = "/0/public/SystemStatus";
 pub(super) const SPOT_ASSETS: &str = "/0/public/Assets";
 pub(super) const SPOT_SPREAD: &str = "/0/public/Spread";
+/// US Perps REST (openapi/us-perps-rest.yaml): a public PUT with a JSON body.
+pub(super) const INSTRUMENT_DEFINITIONS: &str = "/0/public/InstrumentDefinitions";
 pub(super) const FUTURES_INSTRUMENTS: &str = "/derivatives/api/v3/instruments";
 pub(super) const FUTURES_TICKERS: &str = "/derivatives/api/v3/tickers";
 pub(super) const FUTURES_ORDERBOOK: &str = "/derivatives/api/v3/orderbook";

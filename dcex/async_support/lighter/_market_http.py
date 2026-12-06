@@ -351,6 +351,30 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
         """Retrieve the points leaderboard (weekly, all or competition; Robinhood Chain only)."""
         return await self._native_public("get_points_leaderboard", self._native_params(**locals()))
 
+    async def get_partner_stats_v2(
+        self,
+        account_indexes: list[int] | int | str,
+        start_timestamp: int | None = None,
+        end_timestamp: int | None = None,
+        period: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Retrieve partner statistics for up to 100 accounts: totals plus one entry per account.
+
+        account_indexes is a list, one index or a comma-separated string. Without timestamps or
+        period the stats cover all time; period (7d or 30d) cannot be combined with
+        start_timestamp or end_timestamp, which are milliseconds.
+        """
+        return await self._native_public(
+            "get_partner_stats_v2",
+            self._native_params(
+                account_indexes=_id_list(account_indexes),
+                start_timestamp=start_timestamp,
+                end_timestamp=end_timestamp,
+                period=period,
+            ),
+        )
+
     async def get_public_pools_metadata(
         self,
         index: int,
@@ -567,8 +591,10 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
         return await self._native_public("get_explorer_total", self._native_params(**{}))
 
 
-def _id_list(ids: list[int] | str | None) -> str | None:
-    """Join IDs as the comma-separated list the events endpoint takes."""
+def _id_list(ids: list[int] | int | str | None) -> str | None:
+    """Join IDs as the comma-separated list the events and partner stats endpoints take."""
     if ids is None or isinstance(ids, str):
         return ids
+    if isinstance(ids, int):
+        return str(ids)
     return ",".join(str(value) for value in ids)

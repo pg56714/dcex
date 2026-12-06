@@ -4,61 +4,51 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::Value;
 
 use crate::lighter::{
-    auth_token, private_key_from_bytes, public_key_bytes, sign_transaction_payload,
+    api_public_key, auth_token, sign_transaction_payload, validate_api_private_key,
 };
 use crate::{DcexError, Result};
 
 const DEFAULT_TX_EXPIRY_MS: u64 = 590_000;
 const DEFAULT_ORDER_EXPIRY_MS: u64 = 28 * 24 * 60 * 60 * 1000;
 
-pub(super) fn normalize_private_key(private_key: &str) -> Result<[u8; 40]> {
+/// A 32-byte ECDSA or 40-byte Schnorr API private key from hex, with or without `0x`.
+pub(super) fn normalize_private_key(private_key: &str) -> Result<Vec<u8>> {
     let normalized = private_key.strip_prefix("0x").unwrap_or(private_key);
     let bytes = hex::decode(normalized).map_err(|error| {
         DcexError::InvalidInput(format!(
             "Lighter API private key must be hexadecimal: {error}"
         ))
     })?;
-    if bytes.len() != 40 {
-        return Err(DcexError::InvalidInput(
-            "Lighter API private key must contain exactly 40 bytes.".to_string(),
-        ));
-    }
-    private_key_from_bytes(&bytes)?;
-    let mut result = [0u8; 40];
-    result.copy_from_slice(&bytes);
-    Ok(result)
+    validate_api_private_key(&bytes)?;
+    Ok(bytes)
 }
 
-pub(super) fn private_key_for(
-    keys: &BTreeMap<u64, [u8; 40]>,
-    api_key_index: u64,
-) -> Result<&[u8; 40]> {
+pub(super) fn private_key_for(keys: &BTreeMap<u64, Vec<u8>>, api_key_index: u64) -> Result<&[u8]> {
     if api_key_index == 255 {
         if keys.len() != 1 {
             return Err(DcexError::InvalidInput(
                 "Lighter API key index is ambiguous.".to_string(),
             ));
         }
-        return keys.values().next().ok_or_else(|| {
+        return keys.values().next().map(Vec::as_slice).ok_or_else(|| {
             DcexError::InvalidInput("missing Lighter API private key.".to_string())
         });
     }
-    keys.get(&api_key_index).ok_or_else(|| {
+    keys.get(&api_key_index).map(Vec::as_slice).ok_or_else(|| {
         DcexError::InvalidInput(format!(
             "Lighter API key index {api_key_index} is not configured."
         ))
     })
 }
 
-pub(super) fn public_key_hex(private_key: &[u8; 40]) -> Result<String> {
-    let scalar = private_key_from_bytes(private_key)?;
-    Ok(hex::encode(public_key_bytes(&scalar)?))
+pub(super) fn public_key_hex(private_key: &[u8]) -> Result<String> {
+    Ok(hex::encode(api_public_key(private_key)?))
 }
 
 pub(super) fn create_auth_token(
     account_index: u64,
     api_key_index: u64,
-    private_key: &[u8; 40],
+    private_key: &[u8],
     deadline: Option<u64>,
 ) -> Result<String> {
     let deadline = deadline.unwrap_or(600);
@@ -69,7 +59,7 @@ pub(super) fn create_auth_token(
         account_index,
         api_key_index,
         private_key,
-        &random_scalar_bytes()?,
+        &schnorr_nonce(private_key)?,
     )
 }
 
@@ -171,7 +161,7 @@ pub(super) fn sign_payload(
     values: Vec<i128>,
     payload: Value,
     attributes: Vec<(u64, u64)>,
-    private_key: &[u8; 40],
+    private_key: &[u8],
 ) -> Result<(u64, String, String)> {
     let payload_json =
         serde_json::to_vec(&payload).map_err(|error| DcexError::Decode(error.to_string()))?;
@@ -180,7 +170,7 @@ pub(super) fn sign_payload(
         &attributes,
         &payload_json,
         private_key,
-        &random_scalar_bytes()?,
+        &schnorr_nonce(private_key)?,
     )?;
     let tx_info =
         String::from_utf8(tx_info).map_err(|error| DcexError::Decode(error.to_string()))?;
@@ -211,6 +201,15 @@ pub(super) fn json_value_string(value: &Value) -> String {
     match value {
         Value::String(value) => value.clone(),
         _ => value.to_string(),
+    }
+}
+
+/// A fresh Schnorr nonce scalar for a 40-byte key; ECDSA keys need none (RFC 6979).
+fn schnorr_nonce(private_key: &[u8]) -> Result<Vec<u8>> {
+    if private_key.len() == 40 {
+        Ok(random_scalar_bytes()?.to_vec())
+    } else {
+        Ok(Vec::new())
     }
 }
 

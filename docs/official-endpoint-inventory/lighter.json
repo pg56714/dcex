@@ -18857,6 +18857,12 @@
     },
     {
       "method": "GET",
+      "path": "/api/v2/partnerStats",
+      "title": "partnerStats (batched)",
+      "official_source": "https://docs.lighter.xyz/api/info/partnerstats-batched"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/pnl",
       "official_source": "https://apidocs.lighter.xyz/reference/pnl",
       "schema": {

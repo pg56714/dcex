@@ -48,6 +48,24 @@ class MarketHTTP(HTTPManager):
         """Retrieve Kraken spot system status."""
         return self._native_public("get_spot_system_status", [])
 
+    def get_instrument_definitions(
+        self,
+        cursor: str | None = None,
+        limit: int | None = None,
+        instrument_ids: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """
+        Retrieve one page of instrument reference data (Kraken US Perps for now).
+
+        Request the first page without cursor, then pass result["cursor"]["next"] until the
+        response has no cursor. limit is 1..1000 (default 500); instrument_ids takes up to
+        1,000 numeric id strings and should be repeated on every page.
+        """
+        return self._native_public(
+            "get_instrument_definitions",
+            self._native_params(cursor=cursor, limit=limit, instrument_ids=instrument_ids),
+        )
+
     def get_spot_assets(
         self,
         asset: str | None = None,

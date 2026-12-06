@@ -12,6 +12,7 @@ mod hold_to_earn;
 mod launchpool;
 mod liquidity_mining;
 mod market;
+mod p2p;
 mod params;
 mod position;
 mod private;

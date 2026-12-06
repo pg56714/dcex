@@ -8,5 +8,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
         create_tax_report_batch(start_time => "startTime", end_time => "endTime", items => "items"),
         get_tax_report_batch(batch_id => "batchId"),
         get_tax_register_time(),
+        create_tax_report(type_ => "type", number => "number", start_time => "startTime", end_time => "endTime"),
+        get_tax_report_status(query_id => "queryId"),
+        get_tax_report_url(query_id => "queryId"),
     ];
 }

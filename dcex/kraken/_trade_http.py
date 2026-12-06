@@ -1263,17 +1263,29 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
     def simulate_futures_portfolio(self, *, portfolio: dict[str, Any]) -> dict[str, Any]:
         """
-
-        POST /derivatives/api/v3/portfolio-margining/simulate. Available only in Kraken
-        pre-production environments; configure futures_base_url.
+        POST /derivatives/api/v3/portfolio-margining/simulate.
 
         Source:
         https://docs.kraken.com/api-reference/account-information/calculate-portfolio-margin-pnl-and-greeks
-
         """
         return self._native_private(
             "simulate_futures_portfolio",
             self._native_params(json=encode_json(portfolio, separators=(",", ":"))),
+        )
+
+    def simulate_futures_option_iv(self, *, request: dict[str, Any]) -> dict[str, Any]:
+        """
+        POST /derivatives/api/v3/portfolio-margining/simulate-iv.
+
+        ``request`` is ``{"options": [{"instrument": ..., "price": ...}, ...]}`` with at most 500
+        options. Kraken answers each option's IV at that price, or -1.0 when it cannot calculate
+        one.
+
+        Source: https://docs.kraken.com/openapi/futures-rest.yaml (simulateIv)
+        """
+        return self._native_private(
+            "simulate_futures_option_iv",
+            self._native_params(json=encode_json(request, separators=(",", ":"))),
         )
 
     def check_futures_api_key(self) -> dict[str, Any]:

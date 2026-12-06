@@ -1,0 +1,66 @@
+[
+  {
+    "name": "get_swap_v1_user_position_share_templates",
+    "method": "GET",
+    "path": "/openApi/swap/v1/user/positionShareTemplates",
+    "signed": true,
+    "fields": [
+      {
+        "name": "profitStatus",
+        "type": "string",
+        "required": false,
+        "description": "Optional profit status filter: PROFIT or LOSS. If omitted, returns available templates for both PROFIT and LOSS",
+        "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request valid time window value in milliseconds. Max 60000, default 5000",
+        "kind": "int"
+      }
+    ],
+    "source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareTemplates",
+    "summary": "Query Position Share Templates",
+    "scoped": false
+  },
+  {
+    "name": "get_swap_v1_user_position_share_data",
+    "method": "GET",
+    "path": "/openApi/swap/v1/user/positionShareData",
+    "signed": true,
+    "fields": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Trading pair in uppercase hyphenated format, e.g., BTC-USDT or BTC-USDC",
+        "kind": "str"
+      },
+      {
+        "name": "positionId",
+        "type": "int64",
+        "required": true,
+        "description": "Position ID (positive integer). Supports open positions and full-close positions from the past 90 days",
+        "kind": "int"
+      },
+      {
+        "name": "templateId",
+        "type": "string",
+        "required": false,
+        "description": "Optional official background template ID (1-64 alphanumeric, underscore, or hyphen characters). Must be available for the current profit status; defaults to the default template if omitted",
+        "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request valid time window value in milliseconds. Max 60000, default 5000",
+        "kind": "int"
+      }
+    ],
+    "source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-user-positionShareData",
+    "summary": "Query Position Share Data",
+    "scoped": false
+  }
+]

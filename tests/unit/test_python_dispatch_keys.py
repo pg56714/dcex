@@ -47,10 +47,12 @@ REQUESTS = {
 UNRECORDED = {
     "arcus": {"sign_websocket_request"},
     "aster": {"reserve_nonce"},
-    "bingx": {"export_swap_income"},
+    "bingx": {"export_swap_income", "get_swap_position_share_image"},
+    "bybit": {"upload_p2p_chat_file"},
     "kraken": {"retrieve_spot_export"},
     "lighter": {
         "api_key_restrictions_message",
+        "change_api_key_message",
         "check_client",
         "create_auth_token",
         "sign_approve_integrator",

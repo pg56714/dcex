@@ -161,6 +161,16 @@ pub(super) fn validate_enum(params: &MexcParams, key: &str, allowed: &[&str]) ->
     )))
 }
 
+/// `clientTranId` is a 32-character alphanumeric string.
+pub(super) fn validate_client_tran_id(params: &MexcParams) -> Result<()> {
+    match params.get("clientTranId") {
+        Some(id) if id.len() != 32 || !id.chars().all(|c| c.is_ascii_alphanumeric()) => Err(
+            DcexError::InvalidInput("MEXC clientTranId must be 32 ASCII letters or digits".into()),
+        ),
+        _ => Ok(()),
+    }
+}
+
 pub(super) fn add_pagination_defaults(query: &mut Vec<(String, String)>) {
     if !query.iter().any(|(key, _)| key == "page_num") {
         query.push(("page_num".to_string(), "1".to_string()));

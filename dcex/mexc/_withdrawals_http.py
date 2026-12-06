@@ -162,3 +162,37 @@ class TradeHTTPWithdrawalsHTTP(HTTPManager):
                 }
             ),
         )
+
+    def create_broker_withdrawal(
+        self,
+        *,
+        coin: str,
+        network: str,
+        address: str,
+        amount: str,
+        password: str | None = None,
+        remark: str | None = None,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        POST /api/v3/broker/capital/withdraw/apply.
+
+        Only sub-accounts can withdraw here, not the broker (master) account.
+        API withdrawals have no second confirmation; they execute on submit.
+        ``password`` is the MD5 digest as 32 hexadecimal digits, not the password itself.
+        Source: https://www.mexc.com/api-docs/broker/endpoints/withdraw
+        """
+        return self._native_private(
+            "create_broker_withdrawal",
+            self._native_params(
+                **{
+                    "coin": coin,
+                    "network": network,
+                    "address": address,
+                    "amount": amount,
+                    "password": password,
+                    "remark": remark,
+                    "recvWindow": recv_window,
+                }
+            ),
+        )

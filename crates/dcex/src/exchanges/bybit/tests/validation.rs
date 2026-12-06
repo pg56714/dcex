@@ -536,6 +536,56 @@ fn an_html_error_page_reports_its_http_status() {
 }
 
 #[tokio::test]
+async fn tax_v3_reports_check_type_number_and_window_before_sending() {
+    let client = client("http://127.0.0.1:9".to_string());
+    let report =
+        |kind: &'static str, number: &'static str, start: &'static str, end: &'static str| {
+            [
+                ("type", kind),
+                ("number", number),
+                ("startTime", start),
+                ("endTime", end),
+            ]
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect::<Vec<_>>()
+        };
+    for (params, expected) in [
+        (
+            report("TRADE", "2", "1669261057", "1669261057"),
+            "endTime must be later",
+        ),
+        // 2022-11-01 to 2023-01-01 is 61 days.
+        (
+            report("TRADE", "2", "1667260800", "1672531200"),
+            "at most 60 days",
+        ),
+        (
+            report("TRADE", "2", "1667264621000", "1669261057000"),
+            "UNIX seconds",
+        ),
+        (
+            report("ALL", "1", "1667264621", "1669261057"),
+            "type must be TRADE",
+        ),
+        (
+            report("EARN", "9", "1667264621", "1669261057"),
+            "number must be 1 to 8",
+        ),
+    ] {
+        let error = client
+            .private_request("create_tax_report", params)
+            .await
+            .expect_err(expected);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_))
+                && error.to_string().contains(expected),
+            "{expected}: {error}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn shared_limit_and_time_rules_cover_hand_written_and_body_routes() {
     // Hand-written GET methods and the JSON-body catalog routes reject what the schema routes
     // reject, before any network call.
@@ -566,4 +616,323 @@ async fn shared_limit_and_time_rules_cover_hand_written_and_body_routes() {
             "{name}: {message}"
         );
     }
+}
+
+fn owned(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
+    pairs
+        .iter()
+        .map(|(key, value)| ((*key).to_string(), (*value).to_string()))
+        .collect()
+}
+
+/// The official Post Ad example: a fixed-rate ad sends an empty premium.
+const P2P_AD: &[(&str, &str)] = &[
+    ("tokenId", "USDT"),
+    ("currencyId", "EUR"),
+    ("side", "0"),
+    ("priceType", "0"),
+    ("premium", ""),
+    ("price", "0.92"),
+    ("minAmount", "20"),
+    ("maxAmount", "45000"),
+    ("paymentIds", r#"["7110"]"#),
+    ("remark", "test"),
+    (
+        "tradingPreferenceSet",
+        r#"{"isKyc":"1","nationalLimit":""}"#,
+    ),
+    ("quantity", "20000"),
+    ("paymentPeriod", "15"),
+    ("itemType", "ORIGIN"),
+];
+
+#[tokio::test]
+async fn p2p_fixed_rate_ads_send_the_official_empty_premium() {
+    let (address, handle) = single_shot_server();
+    let client = client(format!("http://{address}"));
+    client
+        .private_request("create_p2p_ad", owned(P2P_AD))
+        .await
+        .expect("fixed-rate ad");
+    let request = handle.join().expect("server");
+    assert!(request.starts_with("POST /v5/p2p/item/create HTTP/1.1\r\n"));
+    let body: serde_json::Value =
+        serde_json::from_str(request.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+    assert_eq!(body["premium"], "");
+    assert_eq!(body["paymentIds"], serde_json::json!(["7110"]));
+    assert_eq!(
+        body["tradingPreferenceSet"],
+        serde_json::json!({"isKyc": "1", "nationalLimit": ""})
+    );
+}
+
+/// A method, its parameters, and the error it must raise before sending.
+type RejectedCase<'a> = (&'a str, Vec<(&'a str, &'a str)>, &'a str);
+
+#[tokio::test]
+async fn p2p_requests_check_documented_values_before_sending() {
+    let client = client("http://127.0.0.1:9".to_string());
+    let ad = |changes: &[(&'static str, &'static str)]| {
+        let mut pairs = P2P_AD.to_vec();
+        for (key, value) in changes {
+            pairs.retain(|(candidate, _)| candidate != key);
+            if !value.is_empty() || *key == "premium" {
+                pairs.push((key, value));
+            }
+        }
+        pairs
+    };
+    let long_remark = "r".repeat(901);
+    let long_message = "m".repeat(1001);
+    let six_ids = r#"["1","2","3","4","5","6"]"#;
+    let cases: Vec<RejectedCase<'_>> = vec![
+        (
+            "create_p2p_ad",
+            ad(&[("priceType", "1")]),
+            "premium is required for a variable-rate ad",
+        ),
+        (
+            "create_p2p_ad",
+            ad(&[("priceType", "2")]),
+            "priceType must be 0",
+        ),
+        (
+            "create_p2p_ad",
+            ad(&[("paymentIds", six_ids)]),
+            "at most 5 payment",
+        ),
+        (
+            "create_p2p_ad",
+            ad(&[("side", "2")]),
+            "side must be 0 (buy) or 1",
+        ),
+        (
+            "create_p2p_ad",
+            ad(&[("itemType", "BLOCK")]),
+            "itemType must be",
+        ),
+        (
+            "create_p2p_ad",
+            P2P_AD
+                .iter()
+                .copied()
+                .filter(|(key, _)| *key != "premium")
+                .collect(),
+            "premium: required parameter is missing",
+        ),
+        (
+            "create_p2p_ad",
+            ad(&[("remark", "x")])
+                .into_iter()
+                .map(|(key, value)| {
+                    (
+                        key,
+                        if key == "remark" {
+                            long_remark.as_str()
+                        } else {
+                            value
+                        },
+                    )
+                })
+                .collect(),
+            "remark may be at most 900",
+        ),
+        (
+            "update_p2p_ad",
+            vec![
+                ("id", "1898988222063644672"),
+                ("priceType", "0"),
+                ("premium", ""),
+                ("price", "0.914"),
+                ("minAmount", "25"),
+                ("maxAmount", "5000"),
+                ("remark", ""),
+                ("tradingPreferenceSet", "{}"),
+                ("paymentIds", r#"["-1"]"#),
+                ("actionType", "DELETE"),
+                ("quantity", "1000"),
+                ("paymentPeriod", "15"),
+            ],
+            "actionType must be MODIFY or ACTIVE",
+        ),
+        (
+            "get_p2p_my_ads",
+            vec![("size", "31")],
+            "size must be 1 to 30",
+        ),
+        ("get_p2p_my_ads", vec![("status", "3")], "status must be 1"),
+        (
+            "get_p2p_ads",
+            vec![
+                ("tokenId", "USDT"),
+                ("currencyId", "EUR"),
+                ("side", "0"),
+                ("size", "301"),
+            ],
+            "size must be 1 to 300",
+        ),
+        (
+            "get_p2p_orders",
+            vec![("page", "1"), ("size", "31")],
+            "size must be 1 to 30",
+        ),
+        (
+            "get_p2p_pending_orders",
+            vec![("page", "1"), ("size", "3"), ("side", "2")],
+            "side must be 0 (buy) or 1",
+        ),
+        (
+            "get_p2p_chat_sessions",
+            vec![("lastId", "0"), ("size", "10"), ("readStatus", "3")],
+            "readStatus must be 0",
+        ),
+        (
+            "get_p2p_chat_sessions",
+            vec![
+                ("lastId", "0"),
+                ("size", "10"),
+                ("readStatus", "2"),
+                ("type", "GROUPS"),
+            ],
+            "type must be GROUP or SINGLE",
+        ),
+        (
+            "get_p2p_chat_messages",
+            vec![("lastId", "0"), ("limit", "31"), ("sessionId", "s")],
+            "limit must be 1 to 30",
+        ),
+        (
+            "send_p2p_chat_message",
+            vec![
+                ("message", "hi"),
+                ("contentType", "gif"),
+                ("sessionId", "s"),
+                ("orderId", "1"),
+            ],
+            "contentType must be str, pic, pdf or video",
+        ),
+        (
+            "send_p2p_chat_message",
+            vec![
+                ("message", long_message.as_str()),
+                ("contentType", "str"),
+                ("sessionId", "s"),
+                ("orderId", "1"),
+            ],
+            "at most 1000 characters",
+        ),
+        (
+            "review_p2p_seller_cancel_request",
+            vec![("orderId", "1"), ("examineResult", "MAYBE")],
+            "examineResult must be PASS or REJECT",
+        ),
+        (
+            "review_p2p_seller_cancel_request",
+            vec![
+                ("orderId", "1"),
+                ("examineResult", "REJECT"),
+                ("rejectReason", "buyerRefuseOrderCancelReason_others"),
+            ],
+            "rejectProofs is required to reject",
+        ),
+        (
+            "get_p2p_order_detail",
+            vec![("orderId", " ")],
+            "required parameter is empty",
+        ),
+    ];
+    for (name, params, expected) in cases {
+        let error = client
+            .private_request(name, owned(&params))
+            .await
+            .expect_err(expected);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_))
+                && error.to_string().contains(expected),
+            "{name} {expected}: {error}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn p2p_chat_messages_accept_the_upload_page_spelling() {
+    // The Send Chat Message table lists lowercase types; Upload Chat File says PIC.
+    let (address, handle) = single_shot_server();
+    let client = client(format!("http://{address}"));
+    client
+        .private_request(
+            "send_p2p_chat_message",
+            owned(&[
+                ("message", "/fiat/p2p/oss/showObj/otc/9001/a.png"),
+                ("contentType", "PIC"),
+                ("sessionId", "aes_encrypted_session_id"),
+                ("orderId", "1900004704665923584"),
+            ]),
+        )
+        .await
+        .expect("PIC message");
+    let request = handle.join().expect("server");
+    assert!(request.starts_with("POST /v5/p2p/chat/message/send_v1 HTTP/1.1\r\n"));
+}
+
+#[tokio::test]
+async fn p2p_chat_files_are_signed_multipart_uploads() {
+    let (address, handle) = single_shot_server();
+    let client = client(format!("http://{address}"));
+    client
+        .upload_p2p_chat_file("grub.png", b"PNG-bytes")
+        .await
+        .expect("upload");
+    let request = handle.join().expect("server");
+    let (head, body) = request.split_once("\r\n\r\n").expect("head and body");
+    assert!(head.starts_with("POST /v5/p2p/oss/upload_file HTTP/1.1\r\n"));
+    let header = |name: &str| {
+        head.lines().find_map(|line| {
+            let (key, value) = line.split_once(':')?;
+            key.eq_ignore_ascii_case(name)
+                .then(|| value.trim().to_string())
+        })
+    };
+    assert_eq!(
+        header("content-type").as_deref(),
+        Some("multipart/form-data; boundary=boundary-for-file")
+    );
+    assert_eq!(
+        body,
+        "--boundary-for-file\r\nContent-Disposition: form-data; name=\"upload_file\"; \
+         filename=\"grub.png\"\r\nContent-Type: image/png\r\n\r\nPNG-bytes\r\n\
+         --boundary-for-file--\r\n"
+    );
+    // pybit's _auth_binary: timestamp, API key and receive window, then the body bytes.
+    let timestamp = header("x-bapi-timestamp").expect("timestamp");
+    let signed = format!("{timestamp}api-key5000{body}");
+    assert_eq!(
+        header("x-bapi-sign"),
+        Some(crate::crypto::hmac_sha256_hex(b"api-secret", signed.as_bytes()).expect("hmac"))
+    );
+    assert_eq!(header("x-bapi-recv-window").as_deref(), Some("5000"));
+}
+
+#[test]
+fn p2p_errors_in_ret_code_are_errors() {
+    let response = |body: &str| crate::http::HttpResponse {
+        status: 200,
+        headers: std::collections::BTreeMap::new(),
+        body: body.as_bytes().to_vec(),
+    };
+    let error = super::super::signing::validate_response(&response(
+        r#"{"ret_code":10001,"ret_msg":"params error","result":null}"#,
+    ))
+    .expect_err("ret_code error");
+    assert!(
+        error
+            .to_string()
+            .contains("Bybit API Error: [10001] params error"),
+        "{error}"
+    );
+    let data = super::super::signing::validate_response(&response(
+        r#"{"result":{"type":"IMAGE","url":"/fiat/a.png"},"ret_code":0,"ret_msg":"成功"}"#,
+    ))
+    .expect("ret_code success");
+    assert_eq!(data["result"]["url"], "/fiat/a.png");
 }

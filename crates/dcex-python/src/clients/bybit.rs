@@ -134,6 +134,38 @@ impl PythonBybitHttpClient {
             |method_name, params| async move { client.private_request(&method_name, params).await },
         )
     }
+
+    fn upload_p2p_chat_file(
+        &self,
+        py: Python<'_>,
+        filename: String,
+        content: &[u8],
+    ) -> PyResult<PythonJsonResponse> {
+        let client = self.client.clone();
+        let content = content.to_vec();
+        python_validated_json_request(
+            py,
+            "upload_p2p_chat_file".to_string(),
+            None,
+            |_, _| async move { client.upload_p2p_chat_file(&filename, &content).await },
+        )
+    }
+
+    fn upload_p2p_chat_file_async<'py>(
+        &self,
+        py: Python<'py>,
+        filename: String,
+        content: &[u8],
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        let content = content.to_vec();
+        python_validated_json_request_async(
+            py,
+            "upload_p2p_chat_file".to_string(),
+            None,
+            |_, _| async move { client.upload_p2p_chat_file(&filename, &content).await },
+        )
+    }
 }
 
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
