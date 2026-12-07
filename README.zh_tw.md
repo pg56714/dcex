@@ -175,6 +175,10 @@ table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 2. 用帳戶的 L1 錢包對訊息做 `personal_sign`。
 3. 在已為該 index 設定新私鑰的 client 上呼叫 `change_api_key_signed(new_pubkey, l1_signature, nonce, api_key_index=..., expired_at=...)`，因為 Lighter 會用要安裝的金鑰驗證這筆交易。
 
+## Kraken Custody
+
+Kraken Custody 方法（`get_custody_*`、`create_custody_*` 與 `review_custody_task`）以 Custody API 使用者的金鑰簽章；把這組金鑰傳入 `spot_api_key` 與 `spot_api_secret`。API 使用者由管理員在 Custody 應用程式中申請，管理員法定人數（quorum）核准後才會建立。`create_custody_task` 只會建立待核准的任務：其中的指令（例如提領或轉入現貨帳戶）要等保管庫（vault）的法定人數核准任務後才會執行，而 `review_custody_task(decision="approve")` 可能就是湊滿法定人數的那一票。時間戳記是帶 `Z` 時區標記的 RFC 3339 UTC 字串，IIBAN 保留空格（`"ABCD EFGH IJKL MNOP"`），`vault_ids` 等清單篩選條件每個值各送一個查詢參數。`get_custody_assets` 不需要憑證。
+
 ## WebSocket 保活與重新連線
 
 WebSocket 客戶端不會自動重新連線，也不會定時送出心跳；這兩件事由呼叫端負責。

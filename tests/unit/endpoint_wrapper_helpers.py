@@ -31,6 +31,7 @@ ENDPOINT_FILE_SUFFIXES = (
     "_batch_http.py",
     "_institutional_http.py",
     "_pay_http.py",
+    "_custody_http.py",
 )
 NO_REQUEST_METHODS = {
     "api_key_restrictions_message",

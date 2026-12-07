@@ -1,4 +1,5 @@
-//! RFQ, affiliate, and funding endpoints with their documented parameter locations.
+//! RFQ, affiliate, funding, institutional and custody endpoints with their documented
+//! parameter locations.
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -86,20 +87,41 @@ impl KrakenClient {
             validate(&value, &f.schema, &f.name)?;
             match f.location.as_str() {
                 "path" => {
-                    if !raw
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
-                    {
+                    let identifier = |part: &str| {
+                        !part.is_empty()
+                            && part
+                                .bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+                    };
+                    // Custody IIBANs are space-separated groups; each space is sent as %20.
+                    let valid = if e.auth == "custody" {
+                        raw.split(' ').all(identifier)
+                    } else {
+                        identifier(raw)
+                    };
+                    if !valid {
                         return Err(invalid("invalid path identifier"));
                     }
-                    path = path.replace(&format!("{{{}}}", f.name), raw);
+                    path = path.replace(&format!("{{{}}}", f.name), &raw.replace(' ', "%20"));
                 }
                 "body" => body = Some(value.clone()),
                 "body_field" => {
                     body_fields.insert(f.name.clone(), value.clone());
                 }
                 "query" => {
-                    if e.auth == "header" {
+                    if e.auth == "custody" {
+                        // Custody arrays use form style with explode: one key per value.
+                        let values = value
+                            .as_array()
+                            .map_or_else(|| vec![&value], |v| v.iter().collect());
+                        for item in values {
+                            query.push((
+                                f.name.clone(),
+                                item.as_str()
+                                    .map_or_else(|| item.to_string(), str::to_owned),
+                            ));
+                        }
+                    } else if e.auth == "header" {
                         nested_query(&f.name, &value, &mut query)?;
                     } else {
                         query.push((
@@ -128,6 +150,14 @@ impl KrakenClient {
         if e.auth == "header" {
             return self
                 .request_header_nonce(method, path, query, body, params.get("otp"))
+                .await
+                .map(Some);
+        }
+        if e.auth == "custody" {
+            // Custody v0 signs the same way without OTP; a POST sends `{}` when it has no fields.
+            let body = (method == HttpMethod::Post).then(|| Value::Object(body_fields));
+            return self
+                .request_header_nonce(method, path, query, body, None)
                 .await
                 .map(Some);
         }
@@ -304,6 +334,13 @@ fn validate_endpoint(name: &str, fields: &Map<String, Value>) -> Result<()> {
         {
             return Err(invalid("body.name is required"));
         }
+        "get_custody_deposit_methods"
+        | "get_custody_whitelist_addresses"
+        | "get_custody_withdrawal_methods"
+            if has("asset") && !has("asset_class") =>
+        {
+            return Err(invalid("asset_class is required when asset is supplied"));
+        }
         _ => {}
     }
     Ok(())
@@ -326,6 +363,7 @@ fn load_schemas() -> Vec<Endpoint> {
         include_str!("../schemas/otc.json"),
         include_str!("../schemas/prime.json"),
         include_str!("../schemas/pay.json"),
+        include_str!("../schemas/custody.json"),
     ]
     .into_iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Endpoint>>(raw).expect("checked endpoint schemas"))

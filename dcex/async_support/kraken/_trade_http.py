@@ -7,6 +7,7 @@ from typing import Any
 from dcex._input_codec import encode_json
 
 from ._batch_http import TradeHTTPBatchHTTP
+from ._custody_http import TradeHTTPCustodyHTTP
 from ._http_manager import HTTPManager
 from ._institutional_http import TradeHTTPInstitutionalHTTP
 from ._pay_http import TradeHTTPPayHTTP
@@ -20,6 +21,7 @@ class TradeHTTP(
     TradeHTTPWithdrawalsHTTP,
     TradeHTTPInstitutionalHTTP,
     TradeHTTPPayHTTP,
+    TradeHTTPCustodyHTTP,
     HTTPManager,
 ):
     """Async HTTP client for Kraken private trading operations."""

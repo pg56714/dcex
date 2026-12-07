@@ -386,12 +386,20 @@ pub(crate) fn validate_with(
         }
     }
     if let Some(branches) = schema["oneOf"].as_array() {
+        // A discriminator selects the variant whose tag enum holds the value's tag; without
+        // one, the variant is the one whose documented properties appear in the value.
+        let tag = schema["discriminator"]["propertyName"].as_str();
         let branches: Vec<_> = branches
             .iter()
-            .filter(|branch| {
-                branch["properties"]
+            .filter(|branch| match tag {
+                Some(tag) => value.get(tag).is_some_and(|kind| {
+                    branch["properties"][tag]["enum"]
+                        .as_array()
+                        .is_some_and(|kinds| kinds.contains(kind))
+                }),
+                None => branch["properties"]
                     .as_object()
-                    .is_none_or(|props| props.keys().any(|k| value.get(k).is_some()))
+                    .is_none_or(|props| props.keys().any(|k| value.get(k).is_some())),
             })
             .collect();
         if branches.len() != 1 {
@@ -578,6 +586,36 @@ mod tests {
             assert!(validate(&json!(raw), &shape, "bid").is_err());
         }
         assert!(validate(&json!("0.000000000000000000001"), &shape, "bid").is_ok());
+    }
+
+    #[test]
+    fn discriminator_selects_the_variant_named_by_its_tag() {
+        let variant = |kind: &str, field: &str| {
+            json!({"type": "object", "required": [field, "type"], "properties": {
+                "type": {"type": "string", "enum": [kind]},
+                "vault_id": {"type": "string"},
+                field: {"type": "string"}
+            }})
+        };
+        let shape = json!({"type": "array", "items": {
+            "discriminator": {"propertyName": "type"},
+            "oneOf": [variant("withdraw", "address_name"), variant("to_spot", "asset")]
+        }});
+        let valid = json!([
+            {"type": "withdraw", "vault_id": "V1", "address_name": "cold"},
+            {"type": "to_spot", "vault_id": "V1", "asset": "BTC"}
+        ]);
+        validate(&valid, &shape, "instructions").unwrap();
+        for invalid in [
+            json!([{"type": "withdraw", "vault_id": "V1", "asset": "BTC"}]),
+            json!([{"type": "stake", "vault_id": "V1", "asset": "BTC"}]),
+            json!([{"vault_id": "V1", "asset": "BTC"}]),
+        ] {
+            assert!(
+                validate(&invalid, &shape, "instructions").is_err(),
+                "{invalid}"
+            );
+        }
     }
 
     #[test]

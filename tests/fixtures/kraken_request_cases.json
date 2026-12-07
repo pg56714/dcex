@@ -1127,5 +1127,804 @@
     "kwargs": {},
     "query": {},
     "body": {}
+  },
+  {
+    "name": "get_custody_vaults",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults",
+    "auth": "custody",
+    "kwargs": {
+      "org_iiban": "ABCD EFGH IJKL MNOP",
+      "quote_asset": "USD",
+      "limit": 10,
+      "offset": 0,
+      "vault_ids": [
+        "VABCDEF234567A",
+        "VBCDEFG234567B"
+      ],
+      "iibans": [
+        "ABCD EFGH IJKL MNOP"
+      ],
+      "members": [
+        "QRST UVWX YZ23 4567"
+      ],
+      "name": "My Vault 1",
+      "name_match": "contains",
+      "name_case": "insensitive",
+      "default_approvals_left": 1,
+      "default_approvals_right": 3,
+      "created_at_from": "2026-01-15T12:34:56Z",
+      "created_at_to": "2026-02-15T12:34:56.5Z",
+      "updated_at_from": "2026-01-15T12:34:56Z",
+      "updated_at_to": "2026-02-15T12:34:56.5Z",
+      "sort": "name:asc,created_at:desc",
+      "resolve_policies": true
+    },
+    "query": {
+      "org_iiban": "ABCD EFGH IJKL MNOP",
+      "quote_asset": "USD",
+      "limit": "10",
+      "offset": "0",
+      "id": "VBCDEFG234567B",
+      "iiban": "ABCD EFGH IJKL MNOP",
+      "member": "QRST UVWX YZ23 4567",
+      "name": "My Vault 1",
+      "name_match": "contains",
+      "name_case": "insensitive",
+      "default_approvals_left": "1",
+      "default_approvals_right": "3",
+      "created_at_from": "2026-01-15T12:34:56Z",
+      "created_at_to": "2026-02-15T12:34:56.5Z",
+      "updated_at_from": "2026-01-15T12:34:56Z",
+      "updated_at_to": "2026-02-15T12:34:56.5Z",
+      "sort": "name:asc,created_at:desc",
+      "resolve_policies": "true"
+    },
+    "query_pairs": [
+      [
+        "org_iiban",
+        "ABCD EFGH IJKL MNOP"
+      ],
+      [
+        "quote_asset",
+        "USD"
+      ],
+      [
+        "limit",
+        "10"
+      ],
+      [
+        "offset",
+        "0"
+      ],
+      [
+        "id",
+        "VABCDEF234567A"
+      ],
+      [
+        "id",
+        "VBCDEFG234567B"
+      ],
+      [
+        "iiban",
+        "ABCD EFGH IJKL MNOP"
+      ],
+      [
+        "member",
+        "QRST UVWX YZ23 4567"
+      ],
+      [
+        "name",
+        "My Vault 1"
+      ],
+      [
+        "name_match",
+        "contains"
+      ],
+      [
+        "name_case",
+        "insensitive"
+      ],
+      [
+        "default_approvals_left",
+        "1"
+      ],
+      [
+        "default_approvals_right",
+        "3"
+      ],
+      [
+        "created_at_from",
+        "2026-01-15T12:34:56Z"
+      ],
+      [
+        "created_at_to",
+        "2026-02-15T12:34:56.5Z"
+      ],
+      [
+        "updated_at_from",
+        "2026-01-15T12:34:56Z"
+      ],
+      [
+        "updated_at_to",
+        "2026-02-15T12:34:56.5Z"
+      ],
+      [
+        "sort",
+        "name:asc,created_at:desc"
+      ],
+      [
+        "resolve_policies",
+        "true"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_organizations",
+    "method": "GET",
+    "path": "/v0/insto/custody/organizations",
+    "auth": "custody",
+    "kwargs": {},
+    "query": {},
+    "query_pairs": [],
+    "body": null
+  },
+  {
+    "name": "get_custody_organization_balances",
+    "method": "GET",
+    "path": "/v0/insto/custody/organizations/ABCD%20EFGH%20IJKL%20MNOP/balances",
+    "auth": "custody",
+    "kwargs": {
+      "org_iiban": "ABCD EFGH IJKL MNOP",
+      "quote_asset": "USD"
+    },
+    "query": {
+      "quote_asset": "USD"
+    },
+    "query_pairs": [
+      [
+        "quote_asset",
+        "USD"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_assets",
+    "method": "GET",
+    "path": "/v0/insto/custody/assets",
+    "auth": "public",
+    "kwargs": {},
+    "query": {},
+    "query_pairs": [],
+    "body": null
+  },
+  {
+    "name": "get_custody_tasks",
+    "method": "GET",
+    "path": "/v0/insto/custody/tasks",
+    "auth": "custody",
+    "kwargs": {
+      "org_iiban": "ABCD EFGH IJKL MNOP",
+      "limit": 50,
+      "offset": 0,
+      "states": [
+        "pending",
+        "approved"
+      ],
+      "current_user_decision": "undecided",
+      "task_ids": [
+        "550e8400-e29b-41d4-a716-446655440000"
+      ],
+      "vault_ids": [
+        "VABCDEF234567A"
+      ],
+      "actions": [
+        "request_withdrawal",
+        "create_vault"
+      ],
+      "created_at_from": "2026-01-15T12:34:56Z",
+      "created_at_to": "2026-02-15T12:34:56.5Z",
+      "updated_at_from": "2026-01-15T12:34:56Z",
+      "updated_at_to": "2026-02-15T12:34:56.5Z",
+      "expires_at_from": "2026-01-15T12:34:56Z",
+      "expires_at_to": "2026-02-15T12:34:56.5Z",
+      "sort": "created_at:desc"
+    },
+    "query": {
+      "org_iiban": "ABCD EFGH IJKL MNOP",
+      "limit": "50",
+      "offset": "0",
+      "state": "approved",
+      "current_user_decision": "undecided",
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "vault_id": "VABCDEF234567A",
+      "action": "create_vault",
+      "created_at_from": "2026-01-15T12:34:56Z",
+      "created_at_to": "2026-02-15T12:34:56.5Z",
+      "updated_at_from": "2026-01-15T12:34:56Z",
+      "updated_at_to": "2026-02-15T12:34:56.5Z",
+      "expires_at_from": "2026-01-15T12:34:56Z",
+      "expires_at_to": "2026-02-15T12:34:56.5Z",
+      "sort": "created_at:desc"
+    },
+    "query_pairs": [
+      [
+        "org_iiban",
+        "ABCD EFGH IJKL MNOP"
+      ],
+      [
+        "limit",
+        "50"
+      ],
+      [
+        "offset",
+        "0"
+      ],
+      [
+        "state",
+        "pending"
+      ],
+      [
+        "state",
+        "approved"
+      ],
+      [
+        "current_user_decision",
+        "undecided"
+      ],
+      [
+        "id",
+        "550e8400-e29b-41d4-a716-446655440000"
+      ],
+      [
+        "vault_id",
+        "VABCDEF234567A"
+      ],
+      [
+        "action",
+        "request_withdrawal"
+      ],
+      [
+        "action",
+        "create_vault"
+      ],
+      [
+        "created_at_from",
+        "2026-01-15T12:34:56Z"
+      ],
+      [
+        "created_at_to",
+        "2026-02-15T12:34:56.5Z"
+      ],
+      [
+        "updated_at_from",
+        "2026-01-15T12:34:56Z"
+      ],
+      [
+        "updated_at_to",
+        "2026-02-15T12:34:56.5Z"
+      ],
+      [
+        "expires_at_from",
+        "2026-01-15T12:34:56Z"
+      ],
+      [
+        "expires_at_to",
+        "2026-02-15T12:34:56.5Z"
+      ],
+      [
+        "sort",
+        "created_at:desc"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "create_custody_task",
+    "method": "POST",
+    "path": "/v0/insto/custody/tasks",
+    "auth": "custody",
+    "kwargs": {
+      "instructions": [
+        {
+          "type": "request_withdrawal",
+          "version": 1,
+          "vault_id": "VABCDEF234567A",
+          "asset": "BTC",
+          "asset_class": "currency",
+          "amount": "0.5",
+          "address_name": "cold-wallet",
+          "fee_amount": "0.0001",
+          "fee_asset": "BTC",
+          "fee_asset_class": "currency",
+          "fee_included": false,
+          "fee_level": "normal",
+          "fee_quote_id": "fee-quote-1"
+        },
+        {
+          "type": "request_transfer_to_spot",
+          "version": 1,
+          "vault_id": "VABCDEF234567A",
+          "asset": "BTC",
+          "asset_class": "currency",
+          "amount": "0.25",
+          "fee_quote_id": "fee-quote-1"
+        }
+      ],
+      "org_iiban": "ABCD EFGH IJKL MNOP",
+      "duration_seconds": 3600
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": {
+      "instructions": [
+        {
+          "type": "request_withdrawal",
+          "version": 1,
+          "vault_id": "VABCDEF234567A",
+          "asset": "BTC",
+          "asset_class": "currency",
+          "amount": "0.5",
+          "address_name": "cold-wallet",
+          "fee_amount": "0.0001",
+          "fee_asset": "BTC",
+          "fee_asset_class": "currency",
+          "fee_included": false,
+          "fee_level": "normal",
+          "fee_quote_id": "fee-quote-1"
+        },
+        {
+          "type": "request_transfer_to_spot",
+          "version": 1,
+          "vault_id": "VABCDEF234567A",
+          "asset": "BTC",
+          "asset_class": "currency",
+          "amount": "0.25",
+          "fee_quote_id": "fee-quote-1"
+        }
+      ],
+      "org_iiban": "ABCD EFGH IJKL MNOP",
+      "duration_seconds": 3600
+    }
+  },
+  {
+    "name": "get_custody_task_activities",
+    "method": "GET",
+    "path": "/v0/insto/custody/tasks/activities",
+    "auth": "custody",
+    "kwargs": {
+      "org_iiban": "ABCD EFGH IJKL MNOP",
+      "limit": 20,
+      "offset": 0,
+      "task_id": "550e8400-e29b-41d4-a716-446655440000",
+      "scope": "vault",
+      "vault_ids": [
+        "VABCDEF234567A"
+      ],
+      "task_actions": [
+        "request_withdrawal"
+      ],
+      "activity_actions": [
+        "created",
+        "review_approved"
+      ],
+      "created_at_from": "2026-01-15T12:34:56Z",
+      "created_at_to": "2026-02-15T12:34:56.5Z",
+      "user": "QRST UVWX YZ23 4567"
+    },
+    "query": {
+      "org_iiban": "ABCD EFGH IJKL MNOP",
+      "limit": "20",
+      "offset": "0",
+      "task_id": "550e8400-e29b-41d4-a716-446655440000",
+      "scope": "vault",
+      "vault_id": "VABCDEF234567A",
+      "task_action": "request_withdrawal",
+      "activity_action": "review_approved",
+      "created_at_from": "2026-01-15T12:34:56Z",
+      "created_at_to": "2026-02-15T12:34:56.5Z",
+      "user": "QRST UVWX YZ23 4567"
+    },
+    "query_pairs": [
+      [
+        "org_iiban",
+        "ABCD EFGH IJKL MNOP"
+      ],
+      [
+        "limit",
+        "20"
+      ],
+      [
+        "offset",
+        "0"
+      ],
+      [
+        "task_id",
+        "550e8400-e29b-41d4-a716-446655440000"
+      ],
+      [
+        "scope",
+        "vault"
+      ],
+      [
+        "vault_id",
+        "VABCDEF234567A"
+      ],
+      [
+        "task_action",
+        "request_withdrawal"
+      ],
+      [
+        "activity_action",
+        "created"
+      ],
+      [
+        "activity_action",
+        "review_approved"
+      ],
+      [
+        "created_at_from",
+        "2026-01-15T12:34:56Z"
+      ],
+      [
+        "created_at_to",
+        "2026-02-15T12:34:56.5Z"
+      ],
+      [
+        "user",
+        "QRST UVWX YZ23 4567"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_task",
+    "method": "GET",
+    "path": "/v0/insto/custody/tasks/550e8400-e29b-41d4-a716-446655440000",
+    "auth": "custody",
+    "kwargs": {
+      "task_id": "550e8400-e29b-41d4-a716-446655440000"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": null
+  },
+  {
+    "name": "get_custody_task_activity",
+    "method": "GET",
+    "path": "/v0/insto/custody/tasks/activities/AABCDEFG23456A",
+    "auth": "custody",
+    "kwargs": {
+      "activity_id": "AABCDEFG23456A"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": null
+  },
+  {
+    "name": "review_custody_task",
+    "method": "POST",
+    "path": "/v0/insto/custody/tasks/550e8400-e29b-41d4-a716-446655440000/review",
+    "auth": "custody",
+    "kwargs": {
+      "task_id": "550e8400-e29b-41d4-a716-446655440000",
+      "decision": "approve",
+      "comment": "Checked the address"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": {
+      "type": "approve",
+      "comment": "Checked the address"
+    }
+  },
+  {
+    "name": "get_custody_vault",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": null
+  },
+  {
+    "name": "get_custody_vault_balance",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/balances",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "quote_asset": "USD"
+    },
+    "query": {
+      "quote_asset": "USD"
+    },
+    "query_pairs": [
+      [
+        "quote_asset",
+        "USD"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_vault_policies",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/policies",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": null
+  },
+  {
+    "name": "get_custody_vault_asset_balances",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/assets/balances",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "quote_asset": "USD"
+    },
+    "query": {
+      "quote_asset": "USD"
+    },
+    "query_pairs": [
+      [
+        "quote_asset",
+        "USD"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_deposit_methods",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/deposit-methods",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query": {
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query_pairs": [
+      [
+        "asset",
+        "BTC"
+      ],
+      [
+        "asset_class",
+        "currency"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_deposit_addresses",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/deposit-methods/11111111-1111-1111-1111-111111111111/addresses",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "method_id": "11111111-1111-1111-1111-111111111111"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": null
+  },
+  {
+    "name": "create_custody_deposit_address",
+    "method": "POST",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/deposit-methods/11111111-1111-1111-1111-111111111111/addresses",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "method_id": "11111111-1111-1111-1111-111111111111"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": {}
+  },
+  {
+    "name": "get_custody_deposit_info",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/deposits/info",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query": {
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query_pairs": [
+      [
+        "asset",
+        "BTC"
+      ],
+      [
+        "asset_class",
+        "currency"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_transactions",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/transactions",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "page_size": 25,
+      "types": [
+        "deposit",
+        "withdrawal"
+      ],
+      "sort": "time:desc",
+      "cursor": "eyJvZmZzZXQiOjI1fQ==",
+      "task_id": "550e8400-e29b-41d4-a716-446655440000"
+    },
+    "query": {
+      "page_size": "25",
+      "types": "withdrawal",
+      "sort": "time:desc",
+      "cursor": "eyJvZmZzZXQiOjI1fQ==",
+      "task_id": "550e8400-e29b-41d4-a716-446655440000"
+    },
+    "query_pairs": [
+      [
+        "page_size",
+        "25"
+      ],
+      [
+        "types",
+        "deposit"
+      ],
+      [
+        "types",
+        "withdrawal"
+      ],
+      [
+        "sort",
+        "time:desc"
+      ],
+      [
+        "cursor",
+        "eyJvZmZzZXQiOjI1fQ=="
+      ],
+      [
+        "task_id",
+        "550e8400-e29b-41d4-a716-446655440000"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_transaction",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/transactions/TXABCDE-FGHIJ-KLMNO2",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "transaction_id": "TXABCDE-FGHIJ-KLMNO2"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": null
+  },
+  {
+    "name": "get_custody_whitelist_addresses",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/whitelist/addresses",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query": {
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query_pairs": [
+      [
+        "asset",
+        "BTC"
+      ],
+      [
+        "asset_class",
+        "currency"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_withdrawal_methods",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/withdrawal-methods",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query": {
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query_pairs": [
+      [
+        "asset",
+        "BTC"
+      ],
+      [
+        "asset_class",
+        "currency"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "get_custody_withdrawal_info",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/withdrawals/info",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query": {
+      "asset": "BTC",
+      "asset_class": "currency"
+    },
+    "query_pairs": [
+      [
+        "asset",
+        "BTC"
+      ],
+      [
+        "asset_class",
+        "currency"
+      ]
+    ],
+    "body": null
+  },
+  {
+    "name": "create_custody_withdrawal_fee_quote",
+    "method": "POST",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/withdrawals/fee-quotes",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A",
+      "asset": "BTC",
+      "asset_class": "currency",
+      "amount": "0.5",
+      "fee_included": false,
+      "address_name": "cold-wallet"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": {
+      "asset": "BTC",
+      "asset_class": "currency",
+      "amount": "0.5",
+      "fee_included": false,
+      "address_name": "cold-wallet"
+    }
   }
 ]

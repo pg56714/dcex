@@ -911,5 +911,69 @@
         0
       ]
     }
+  },
+  "kraken/get_custody_vaults": {
+    "offset": {
+      "reason": "pagination offset",
+      "values": [
+        "0"
+      ]
+    }
+  },
+  "kraken/get_custody_tasks": {
+    "offset": {
+      "reason": "pagination offset",
+      "values": [
+        "0"
+      ]
+    }
+  },
+  "kraken/get_custody_task_activities": {
+    "offset": {
+      "reason": "pagination offset",
+      "values": [
+        "0"
+      ]
+    }
+  },
+  "kraken/get_custody_transactions": {
+    "page_size": {
+      "reason": "record count per page",
+      "values": [
+        "25"
+      ]
+    }
+  },
+  "kraken/create_custody_task": {
+    "duration_seconds": {
+      "reason": "task expiry in seconds",
+      "values": [
+        3600
+      ]
+    },
+    "instructions/[]/fee_asset": {
+      "reason": "fee asset code",
+      "values": [
+        "BTC"
+      ]
+    },
+    "instructions/[]/fee_asset_class": {
+      "reason": "fee asset class",
+      "values": [
+        "currency"
+      ]
+    },
+    "instructions/[]/fee_level": {
+      "reason": "fee tier name",
+      "values": [
+        "normal"
+      ]
+    },
+    "instructions/[]/fee_quote_id": {
+      "reason": "server-issued fee quote identifier",
+      "values": [
+        "fee-quote-1"
+      ]
+    }
   }
 }

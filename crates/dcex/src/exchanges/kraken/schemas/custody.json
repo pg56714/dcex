@@ -1,0 +1,1608 @@
+[
+  {
+    "name": "get_custody_vaults",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "org_iiban",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "quote_asset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "offset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "id",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      {
+        "name": "iiban",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      {
+        "name": "member",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "name_match",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "equals",
+            "starts_with",
+            "contains"
+          ]
+        }
+      },
+      {
+        "name": "name_case",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "sensitive",
+            "insensitive"
+          ]
+        }
+      },
+      {
+        "name": "default_approvals_left",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "default_approvals_right",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "created_at_from",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "created_at_to",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "updated_at_from",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "updated_at_to",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "sort",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "resolve_policies",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vaults",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "get_custody_vaults/offset: skips a whole number of vault records before the page starts."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_custody_organizations",
+    "method": "GET",
+    "path": "/v0/insto/custody/organizations",
+    "auth": "custody",
+    "fields": [],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-organizations"
+  },
+  {
+    "name": "get_custody_organization_balances",
+    "method": "GET",
+    "path": "/v0/insto/custody/organizations/{org_iiban}/balances",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "org_iiban",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "quote_asset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-balances"
+  },
+  {
+    "name": "get_custody_tasks",
+    "method": "GET",
+    "path": "/v0/insto/custody/tasks",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "org_iiban",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "offset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "state",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "denied",
+              "canceled",
+              "expired",
+              "failed",
+              "executed"
+            ]
+          }
+        }
+      },
+      {
+        "name": "current_user_decision",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "undecided",
+            "approved",
+            "denied"
+          ]
+        }
+      },
+      {
+        "name": "id",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      {
+        "name": "vault_id",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      {
+        "name": "action",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "update_subquorum",
+              "update_vault_user",
+              "update_vault_policy",
+              "request_withdrawal",
+              "remove_org_user",
+              "create_user",
+              "request_staking_allocation",
+              "update_withdrawal_address",
+              "update_user_permission",
+              "create_vault",
+              "update_vault",
+              "update_domain_policy",
+              "update_user_status",
+              "request_transfer_to_spot",
+              "create_api_user",
+              "update_api_user",
+              "request_staking_deallocation",
+              "request_custody_transfer_to_spot",
+              "request_pledge",
+              "request_pledge_release"
+            ]
+          }
+        }
+      },
+      {
+        "name": "created_at_from",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "created_at_to",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "updated_at_from",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "updated_at_to",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "expires_at_from",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "expires_at_to",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "sort",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-tasks",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "get_custody_tasks/offset: skips a whole number of task records before the page starts."
+        }
+      }
+    }
+  },
+  {
+    "name": "create_custody_task",
+    "method": "POST",
+    "path": "/v0/insto/custody/tasks",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "instructions",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "discriminator": {
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "type": "object",
+                "title": "update_subquorum",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "update_subquorum"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "vault_id": {
+                    "type": "string"
+                  },
+                  "groups": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "required": {
+                          "type": "integer"
+                        },
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "required",
+                        "members"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "version",
+                  "vault_id",
+                  "groups",
+                  "type"
+                ]
+              },
+              {
+                "type": "object",
+                "title": "update_vault_user",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "update_vault_user"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "vault_id": {
+                    "type": "string"
+                  },
+                  "operation_type": {
+                    "type": "string",
+                    "enum": [
+                      "add",
+                      "remove"
+                    ]
+                  },
+                  "user": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "version",
+                  "vault_id",
+                  "operation_type",
+                  "user",
+                  "type"
+                ]
+              },
+              {
+                "type": "object",
+                "title": "update_vault_policy",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "update_vault_policy"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "vault_id": {
+                    "type": "string"
+                  },
+                  "policy": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "string"
+                      },
+                      "required": {
+                        "type": "integer"
+                      },
+                      "available": {
+                        "type": "integer"
+                      },
+                      "enable": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                },
+                "required": [
+                  "version",
+                  "vault_id",
+                  "policy",
+                  "type"
+                ]
+              },
+              {
+                "type": "object",
+                "title": "request_withdrawal",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "request_withdrawal"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "vault_id": {
+                    "type": "string"
+                  },
+                  "asset": {
+                    "type": "string"
+                  },
+                  "asset_class": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "address_name": {
+                    "type": "string"
+                  },
+                  "fee_amount": {
+                    "type": "string"
+                  },
+                  "fee_asset": {
+                    "type": "string"
+                  },
+                  "fee_asset_class": {
+                    "type": "string"
+                  },
+                  "fee_included": {
+                    "type": "boolean"
+                  },
+                  "fee_level": {
+                    "type": "string"
+                  },
+                  "fee_quote_id": {
+                    "type": "string"
+                  },
+                  "comment": {
+                    "type": "string"
+                  },
+                  "memo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "version",
+                  "vault_id",
+                  "asset",
+                  "asset_class",
+                  "amount",
+                  "address_name",
+                  "fee_amount",
+                  "fee_asset",
+                  "fee_asset_class",
+                  "fee_included",
+                  "fee_level",
+                  "type"
+                ]
+              },
+              {
+                "type": "object",
+                "title": "remove_org_user",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "remove_org_user"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "org_iiban": {
+                    "type": "string"
+                  },
+                  "user_iiban": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "version",
+                  "org_iiban",
+                  "user_iiban",
+                  "type"
+                ]
+              },
+              {
+                "type": "object",
+                "title": "update_withdrawal_address",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "update_withdrawal_address"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "vault_id": {
+                    "type": "string"
+                  },
+                  "operation_type": {
+                    "type": "string",
+                    "enum": [
+                      "add",
+                      "remove"
+                    ]
+                  },
+                  "address": {
+                    "type": "object",
+                    "properties": {
+                      "address_name": {
+                        "type": "string"
+                      },
+                      "asset": {
+                        "type": "string"
+                      },
+                      "asset_class": {
+                        "type": "string"
+                      },
+                      "method": {
+                        "type": "string"
+                      },
+                      "info": {
+                        "type": "object",
+                        "properties": {
+                          "address": {
+                            "type": "string"
+                          },
+                          "tag": {
+                            "type": "string"
+                          },
+                          "beneficiary": {
+                            "type": "object",
+                            "properties": {
+                              "recipient": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "last_name": {
+                                "type": "string"
+                              },
+                              "country": {
+                                "type": "string"
+                              },
+                              "province": {
+                                "type": "string"
+                              },
+                              "address_1": {
+                                "type": "string"
+                              },
+                              "address_2": {
+                                "type": "string"
+                              },
+                              "city": {
+                                "type": "string"
+                              },
+                              "postal_code": {
+                                "type": "string"
+                              },
+                              "vasp_name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "address_name"
+                    ]
+                  }
+                },
+                "required": [
+                  "version",
+                  "vault_id",
+                  "operation_type",
+                  "address",
+                  "type"
+                ]
+              },
+              {
+                "type": "object",
+                "title": "request_transfer_to_spot",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "request_transfer_to_spot"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "vault_id": {
+                    "type": "string"
+                  },
+                  "asset": {
+                    "type": "string"
+                  },
+                  "asset_class": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "fee_quote_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "version",
+                  "vault_id",
+                  "asset",
+                  "asset_class",
+                  "amount",
+                  "type"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "org_iiban",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "duration_seconds",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/create-task",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "instructions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "fee_amount": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "policy": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "format": "decimal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "description": "create_custody_task/duration_seconds: sets the task expiry as whole seconds after creation, not a ratio."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_custody_task_activities",
+    "method": "GET",
+    "path": "/v0/insto/custody/tasks/activities",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "org_iiban",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "offset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "task_id",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "scope",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "vault_id",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      {
+        "name": "task_action",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      {
+        "name": "activity_action",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      {
+        "name": "created_at_from",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "created_at_to",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      },
+      {
+        "name": "user",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-task-activities",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "get_custody_task_activities/offset: skips a whole number of activity records before the page starts."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_custody_task",
+    "method": "GET",
+    "path": "/v0/insto/custody/tasks/{task_id}",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "task_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-task-by-id"
+  },
+  {
+    "name": "get_custody_task_activity",
+    "method": "GET",
+    "path": "/v0/insto/custody/tasks/activities/{activity_id}",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "activity_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-task-activity-by-id"
+  },
+  {
+    "name": "review_custody_task",
+    "method": "POST",
+    "path": "/v0/insto/custody/tasks/{task_id}/review",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "task_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "type",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "deny"
+          ]
+        }
+      },
+      {
+        "name": "comment",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/review-task"
+  },
+  {
+    "name": "get_custody_vault",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-vault"
+  },
+  {
+    "name": "get_custody_vault_balance",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/balances",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "quote_asset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-vault-balance"
+  },
+  {
+    "name": "get_custody_vault_policies",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/policies",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-policies"
+  },
+  {
+    "name": "get_custody_vault_asset_balances",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/assets/balances",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "quote_asset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-asset-balances"
+  },
+  {
+    "name": "get_custody_deposit_methods",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/deposit-methods",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset_class",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-deposit-methods"
+  },
+  {
+    "name": "get_custody_deposit_addresses",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/deposit-methods/{method_id}/addresses",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "method_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-deposit-addresses"
+  },
+  {
+    "name": "create_custody_deposit_address",
+    "method": "POST",
+    "path": "/v0/insto/custody/vaults/{vault_id}/deposit-methods/{method_id}/addresses",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "method_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/create-address"
+  },
+  {
+    "name": "get_custody_deposit_info",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/deposits/info",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset",
+        "location": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset_class",
+        "location": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-deposit-info"
+  },
+  {
+    "name": "get_custody_transactions",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/transactions",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "page_size",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "types",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      {
+        "name": "sort",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "task_id",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-transactions",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "get_custody_transactions/page_size: counts transaction records per page, not an asset size."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_custody_transaction",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/transactions/{transaction_id}",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "transaction_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-transaction"
+  },
+  {
+    "name": "get_custody_whitelist_addresses",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/whitelist/addresses",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset_class",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-whitelist-addresses"
+  },
+  {
+    "name": "get_custody_withdrawal_methods",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/withdrawal-methods",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset_class",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-withdrawal-methods",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_custody_withdrawal_info",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/withdrawals/info",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset",
+        "location": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset_class",
+        "location": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-withdrawal-info",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "create_custody_withdrawal_fee_quote",
+    "method": "POST",
+    "path": "/v0/insto/custody/vaults/{vault_id}/withdrawals/fee-quotes",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset_class",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "amount",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "fee_included",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "address_name",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/create-withdrawal-fee-quote",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        },
+        "fee_included": {
+          "type": "boolean",
+          "description": "create_custody_withdrawal_fee_quote/fee_included: chooses whether the fee comes out of amount, not a fee value."
+        }
+      }
+    }
+  }
+]

@@ -1650,6 +1650,242 @@
       "host": "prime-websocket",
       "title": "Prime WebSocket: order entry, RFQ, market data and account streams",
       "official_source": "https://docs.kraken.com/institutional/api-reference/prime-websocket/authentication"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults",
+      "title": "List vaults",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vaults",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/organizations",
+      "title": "List organizations",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-organizations",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/organizations/{org_iiban}/balances",
+      "title": "List balances",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-balances",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/assets",
+      "title": "List assets",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-assets",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/tasks",
+      "title": "List tasks",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-tasks",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/v0/insto/custody/tasks",
+      "title": "Create task",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/create-task",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/tasks/activities",
+      "title": "List task activities",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-task-activities",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/tasks/{task_id}",
+      "title": "Get task by id",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-task-by-id",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/tasks/activities/{activity_id}",
+      "title": "Get task activity by id",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-task-activity-by-id",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/v0/insto/custody/tasks/{task_id}/review",
+      "title": "Review task",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/review-task",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}",
+      "title": "Get vault",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-vault",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/balances",
+      "title": "Get vault balance",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-vault-balance",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/policies",
+      "title": "List vault policies",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-policies",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/assets/balances",
+      "title": "List vault asset balances",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-asset-balances",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/deposit-methods",
+      "title": "List deposit methods",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-deposit-methods",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/deposit-methods/{method_id}/addresses",
+      "title": "List deposit addresses",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-deposit-addresses",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/v0/insto/custody/vaults/{vault_id}/deposit-methods/{method_id}/addresses",
+      "title": "Create address",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/create-address",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/deposits/info",
+      "title": "Get deposit info",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-deposit-info",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/transactions",
+      "title": "List transactions",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-transactions",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/transactions/{transaction_id}",
+      "title": "Get transaction",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-transaction",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/whitelist/addresses",
+      "title": "List whitelist addresses",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-whitelist-addresses",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/withdrawal-methods",
+      "title": "List withdrawal methods",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-withdrawal-methods",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/withdrawals/info",
+      "title": "Get withdrawal info",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-withdrawal-info",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/v0/insto/custody/vaults/{vault_id}/withdrawals/fee-quotes",
+      "title": "Create withdrawal fee quote",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/create-withdrawal-fee-quote",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/ListCustodyVaults",
+      "title": "List vaults",
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/list-vaults",
+      "spec": "/openapi/custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetCustodyVault",
+      "title": "Get vault information by id",
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/get-vault-information-by-id",
+      "spec": "/openapi/custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetCustodyBalance",
+      "title": "Get custody balance",
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/get-custody-balance",
+      "spec": "/openapi/custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/ListCustodyTransactions",
+      "title": "List custody transactions",
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/list-custody-transactions",
+      "spec": "/openapi/custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetCustodyTransaction",
+      "title": "Get transaction by id",
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/get-transaction-by-id",
+      "spec": "/openapi/custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/ListCustodyTasks",
+      "title": "List tasks",
+      "official_source": "https://docs.kraken.com/api-reference/tasks/list-tasks",
+      "spec": "/openapi/custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetCustodyTask",
+      "title": "Get task by id",
+      "official_source": "https://docs.kraken.com/api-reference/tasks/get-task-by-id",
+      "spec": "/openapi/custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/ListCustodyActivities",
+      "title": "List activities",
+      "official_source": "https://docs.kraken.com/api-reference/tasks/list-activities",
+      "spec": "/openapi/custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetCustodyActivity",
+      "title": "Get activity by id",
+      "official_source": "https://docs.kraken.com/api-reference/tasks/get-activity-by-id",
+      "spec": "/openapi/custody-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/RequestCustodyTransferToSpot",
+      "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
     }
   ],
   "reviewed": "2026-09-28"

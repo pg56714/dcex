@@ -15,6 +15,21 @@ fn spot_signature_matches_python_vector() {
 }
 
 #[test]
+fn custody_signature_matches_the_guide_vector() {
+    // Custody v0 authentication guide: example secret, fixed nonce, GET with an empty body.
+    assert_eq!(
+        spot_signature(
+            "/v0/insto/custody/vaults?limit=10",
+            "1700000000000",
+            "",
+            "c2VjcmV0",
+        )
+        .expect("signature"),
+        "SRZSnh/6bbws0k08SS+JyjUpzbscES+wSYM9FGE7KoUabSMfA/R76tkzJQ3Mub3UMTsGbo0yo0JkZ8Z5x3WVeA=="
+    );
+}
+
+#[test]
 fn futures_signature_matches_python_vector() {
     assert_eq!(
         futures_signature(

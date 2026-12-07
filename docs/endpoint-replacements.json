@@ -3708,5 +3708,265 @@
       }
     ],
     "official_source": "https://bingx-api.github.io/docs-v3/"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/ListCustodyVaults",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/vaults",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyVault",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/vaults/{vault_id}",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyBalance",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/vaults/{vault_id}/balances",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      },
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/vaults/{vault_id}/assets/balances",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/ListCustodyTransactions",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/vaults/{vault_id}/transactions",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyTransaction",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/vaults/{vault_id}/transactions/{transaction_id}",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/ListCustodyTasks",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/tasks",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyTask",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/tasks/{task_id}",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/ListCustodyActivities",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/tasks/activities",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyActivity",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "GET",
+        "path": "/v0/insto/custody/tasks/activities/{activity_id}",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
+  },
+  {
+    "source": {
+      "exchange": "kraken",
+      "http_method": "POST",
+      "path": "/0/private/RequestCustodyTransferToSpot",
+      "host": null,
+      "channel": null,
+      "actions": null,
+      "tx_types": null,
+      "operation": null
+    },
+    "targets": [
+      {
+        "exchange": "kraken",
+        "http_method": "POST",
+        "path": "/v0/insto/custody/tasks",
+        "host": null,
+        "channel": null,
+        "actions": null,
+        "tx_types": null,
+        "operation": null
+      }
+    ],
+    "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest"
   }
 ]

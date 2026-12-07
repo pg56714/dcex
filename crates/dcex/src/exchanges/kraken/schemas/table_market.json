@@ -459,6 +459,16 @@
     "symbol_key": null
   },
   {
+    "name": "get_custody_assets",
+    "path": "/v0/insto/custody/assets",
+    "method": "HttpMethod::Get",
+    "auth": "KrakenAuth::Spot",
+    "public": true,
+    "symbol_key": null,
+    "allowed": [],
+    "fields": []
+  },
+  {
     "name": "get_futures_trading_instruments",
     "path": "/derivatives/api/v3/trading/instruments",
     "method": "HttpMethod::Get",

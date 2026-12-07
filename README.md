@@ -177,6 +177,10 @@ Every Lighter transaction method accepts `nonce`. Without it, dcex asks the exch
 2. Sign the message with the account's L1 wallet (`personal_sign`).
 3. Call `change_api_key_signed(new_pubkey, l1_signature, nonce, api_key_index=..., expired_at=...)` from a client configured with the new private key for that index, because Lighter checks the transaction against the key it installs.
 
+## Kraken Custody
+
+Kraken Custody methods (`get_custody_*`, `create_custody_*` and `review_custody_task`) sign with a Custody API user's key; pass that key as `spot_api_key` and `spot_api_secret`. An administrator requests the API user in the Custody application, and it exists once the admin quorum approves the request. `create_custody_task` only raises an approval task: its instructions, such as a withdrawal or a transfer to spot, execute once the vault's quorum approves the task, and `review_custody_task(decision="approve")` can be the approval that completes it. Timestamps are RFC 3339 UTC strings with the `Z` offset, IIBANs keep their spaces (`"ABCD EFGH IJKL MNOP"`), and list filters such as `vault_ids` send one query key per value. `get_custody_assets` needs no credentials.
+
 ## WebSocket keepalive and reconnects
 
 WebSocket clients do not reconnect on their own or send heartbeats on a timer; the caller runs both.

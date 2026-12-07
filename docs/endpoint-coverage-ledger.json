@@ -2,12 +2,12 @@
   "reviewed": "2026-09-30",
   "source_file": "dcex 端點覆蓋表.html",
   "source_sha256": "6479d7c578f35b2bd9b6a243c37b239dbea399f17054dbecd1edfe98ffd92e07",
-  "row_count": 4864,
+  "row_count": 4898,
   "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; pending rows name documented operations dcex does not implement yet. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
   "counts": {
     "protocol": 363,
-    "implemented": 3500,
-    "superseded": 855,
+    "implemented": 3524,
+    "superseded": 865,
     "unavailable": 84,
     "unverified": 9,
     "blocked": 48,
@@ -116232,6 +116232,779 @@
       "http_method": "WS",
       "path": "/ws/v1",
       "host": "prime-websocket"
+    },
+    {
+      "row": 5791,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_vaults"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vaults",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults"
+    },
+    {
+      "row": 5792,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/organizations",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_organizations"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-organizations",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/organizations"
+    },
+    {
+      "row": 5793,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/organizations/{org_iiban}/balances",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_organization_balances"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. The IIBAN keeps its 4x4 spaces, sent as %20 in the path. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-balances",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/organizations/{org_iiban}/balances"
+    },
+    {
+      "row": 5794,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/assets",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_assets"
+      ],
+      "note": "insto-custody-rest.yaml. No authentication is required; dcex sends it unsigned. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-assets",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/assets"
+    },
+    {
+      "row": 5795,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/tasks",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_tasks"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-tasks",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/tasks"
+    },
+    {
+      "row": 5796,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /v0/insto/custody/tasks",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_custody_task"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. The task is created pending and its instructions execute only after the vault's quorum approves it; each instruction is checked against the variant its type selects. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/create-task",
+      "http_method": "POST",
+      "path": "/v0/insto/custody/tasks"
+    },
+    {
+      "row": 5797,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/tasks/activities",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_task_activities"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-task-activities",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/tasks/activities"
+    },
+    {
+      "row": 5798,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/tasks/{task_id}",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_task"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-task-by-id",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/tasks/{task_id}"
+    },
+    {
+      "row": 5799,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/tasks/activities/{activity_id}",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_task_activity"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-task-activity-by-id",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/tasks/activities/{activity_id}"
+    },
+    {
+      "row": 5800,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /v0/insto/custody/tasks/{task_id}/review",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "review_custody_task"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. An approval can complete the quorum and execute the task. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/review-task",
+      "http_method": "POST",
+      "path": "/v0/insto/custody/tasks/{task_id}/review"
+    },
+    {
+      "row": 5801,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_vault"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-vault",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}"
+    },
+    {
+      "row": 5802,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/balances",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_vault_balance"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-vault-balance",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/balances"
+    },
+    {
+      "row": 5803,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/policies",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_vault_policies"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-policies",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/policies"
+    },
+    {
+      "row": 5804,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/assets/balances",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_vault_asset_balances"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-asset-balances",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/assets/balances"
+    },
+    {
+      "row": 5805,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/deposit-methods",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_deposit_methods"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-deposit-methods",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/deposit-methods"
+    },
+    {
+      "row": 5806,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/deposit-methods/{method_id}/addresses",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_deposit_addresses"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-deposit-addresses",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/deposit-methods/{method_id}/addresses"
+    },
+    {
+      "row": 5807,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /v0/insto/custody/vaults/{vault_id}/deposit-methods/{method_id}/addresses",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_custody_deposit_address"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. The request sends the documented empty JSON object. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/create-address",
+      "http_method": "POST",
+      "path": "/v0/insto/custody/vaults/{vault_id}/deposit-methods/{method_id}/addresses"
+    },
+    {
+      "row": 5808,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/deposits/info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_deposit_info"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-deposit-info",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/deposits/info"
+    },
+    {
+      "row": 5809,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/transactions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_transactions"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. The assets object-array filter has no documented query encoding and is not sent. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-transactions",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/transactions"
+    },
+    {
+      "row": 5810,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/transactions/{transaction_id}",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_transaction"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-transaction",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/transactions/{transaction_id}"
+    },
+    {
+      "row": 5811,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/whitelist/addresses",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_whitelist_addresses"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-whitelist-addresses",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/whitelist/addresses"
+    },
+    {
+      "row": 5812,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/withdrawal-methods",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_withdrawal_methods"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-withdrawal-methods",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/withdrawal-methods"
+    },
+    {
+      "row": 5813,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "GET /v0/insto/custody/vaults/{vault_id}/withdrawals/info",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_custody_withdrawal_info"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/get-withdrawal-info",
+      "http_method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/withdrawals/info"
+    },
+    {
+      "row": 5814,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /v0/insto/custody/vaults/{vault_id}/withdrawals/fee-quotes",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_custody_withdrawal_fee_quote"
+      ],
+      "note": "insto-custody-rest.yaml. Custody v0 needs a Custody API user's key, passed as the spot key; requests sign the API-Nonce header like the Funding API and repeat a query key for each list value. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/create-withdrawal-fee-quote",
+      "http_method": "POST",
+      "path": "/v0/insto/custody/vaults/{vault_id}/withdrawals/fee-quotes"
+    },
+    {
+      "row": 5815,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/ListCustodyVaults",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps ListCustodyVaults to GET /v0/insto/custody/vaults (get_custody_vaults). dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/list-vaults",
+      "http_method": "POST",
+      "path": "/0/private/ListCustodyVaults",
+      "superseded_by": [
+        5791
+      ]
+    },
+    {
+      "row": 5816,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/GetCustodyVault",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps GetCustodyVault to GET /v0/insto/custody/vaults/{vault_id} (get_custody_vault). dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/get-vault-information-by-id",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyVault",
+      "superseded_by": [
+        5801
+      ]
+    },
+    {
+      "row": 5817,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/GetCustodyBalance",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps GetCustodyBalance to GET /v0/insto/custody/vaults/{vault_id}/balances (get_custody_vault_balance) and GET /v0/insto/custody/vaults/{vault_id}/assets/balances (get_custody_vault_asset_balances). dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/get-custody-balance",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyBalance",
+      "superseded_by": [
+        5802,
+        5804
+      ]
+    },
+    {
+      "row": 5818,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/ListCustodyTransactions",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps ListCustodyTransactions to GET /v0/insto/custody/vaults/{vault_id}/transactions (get_custody_transactions). dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/list-custody-transactions",
+      "http_method": "POST",
+      "path": "/0/private/ListCustodyTransactions",
+      "superseded_by": [
+        5809
+      ]
+    },
+    {
+      "row": 5819,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/GetCustodyTransaction",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps GetCustodyTransaction to GET /v0/insto/custody/vaults/{vault_id}/transactions/{transaction_id} (get_custody_transaction). dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/api-reference/portfolios/get-transaction-by-id",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyTransaction",
+      "superseded_by": [
+        5810
+      ]
+    },
+    {
+      "row": 5820,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/ListCustodyTasks",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps ListCustodyTasks to GET /v0/insto/custody/tasks (get_custody_tasks). dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/api-reference/tasks/list-tasks",
+      "http_method": "POST",
+      "path": "/0/private/ListCustodyTasks",
+      "superseded_by": [
+        5795
+      ]
+    },
+    {
+      "row": 5821,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/GetCustodyTask",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps GetCustodyTask to GET /v0/insto/custody/tasks/{task_id} (get_custody_task). dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/api-reference/tasks/get-task-by-id",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyTask",
+      "superseded_by": [
+        5798
+      ]
+    },
+    {
+      "row": 5822,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/ListCustodyActivities",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps ListCustodyActivities to GET /v0/insto/custody/tasks/activities (get_custody_task_activities). dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/api-reference/tasks/list-activities",
+      "http_method": "POST",
+      "path": "/0/private/ListCustodyActivities",
+      "superseded_by": [
+        5797
+      ]
+    },
+    {
+      "row": 5823,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/GetCustodyActivity",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps GetCustodyActivity to GET /v0/insto/custody/tasks/activities/{activity_id} (get_custody_task_activity). dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/api-reference/tasks/get-activity-by-id",
+      "http_method": "POST",
+      "path": "/0/private/GetCustodyActivity",
+      "superseded_by": [
+        5799
+      ]
+    },
+    {
+      "row": 5824,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Custody",
+      "endpoint": "POST /0/private/RequestCustodyTransferToSpot",
+      "source_status": "official inventory",
+      "status": "superseded",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken's Custody REST overview says the v0 surface under /v0/insto/custody/ replaces the legacy custody methods and maps RequestCustodyTransferToSpot to POST /v0/insto/custody/tasks (create_custody_task) with a request_transfer_to_spot instruction. dcex implements the v0 routes only.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/institutional/api-reference/custody-rest",
+      "http_method": "POST",
+      "path": "/0/private/RequestCustodyTransferToSpot",
+      "superseded_by": [
+        5796
+      ]
     }
   ],
   "verification": {

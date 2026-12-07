@@ -826,6 +826,28 @@ def _assert_route(request: dict[str, Any], method_name: str) -> None:
             assert request["api_sign"] == expected
             assert request["api_otp"] == "123456"
             assert not request["authent"]
+        elif completion["auth"] == "custody":
+            # Custody v0 signs the exact path and query and the exact body; list filters
+            # repeat their key in order, and a POST without fields sends {}.
+            target = request["path"]
+            pairs = [list(pair) for pair in parse_qsl(urlsplit(target).query)]
+            assert pairs == completion["query_pairs"]
+            if completion["body"] is None:
+                assert request["body"] == ""
+            else:
+                assert json.loads(request["body"]) == completion["body"]
+            digest = hashlib.sha256((request["api_nonce"] + request["body"]).encode()).digest()
+            expected = base64.b64encode(
+                hmac.new(b"secret", target.encode() + digest, hashlib.sha512).digest()
+            ).decode()
+            assert request["api_sign"] == expected
+            assert request["api_otp"] is None
+            assert not request["authent"]
+        elif completion["auth"] == "public":
+            assert request["body"] == ""
+            assert not urlsplit(request["path"]).query
+            assert request["api_sign"] is None
+            assert not request["authent"]
         elif completion["auth"] == "spot":
             sent = json.loads(request["body"])
             nonce = sent.pop("nonce")
@@ -1247,6 +1269,10 @@ _TWAP = {
 _OTC_QUOTE = {"base": "BTC", "quote": "USD", "side": "buy", "amount": "1"}
 _UUID = "6f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f"
 _PAY_REQUEST = {"amount": "10", "asset": "USDC", "external_id": "AAECAwQFBgcICQoLDA0ODw"}
+_CUSTODY_WITHDRAWAL = next(
+    c for c in COMPLETION_CASES if c["name"] == "create_custody_task"
+)["kwargs"]["instructions"][0]
+_CUSTODY_VAULT = _CUSTODY_WITHDRAWAL["vault_id"]
 
 
 @pytest.mark.parametrize(
@@ -1296,6 +1322,32 @@ _PAY_REQUEST = {"amount": "10", "asset": "USDC", "external_id": "AAECAwQFBgcICQo
         ("create_pay_transfer", {**_PAY_REQUEST, "to": "payee-tag", "amount": "1e3"}),
         ("create_paylink_code", {**_PAY_REQUEST, "amount": "-5"}),
         ("get_paylink_code", {"external_id": ""}),
+        # Custody: documented instruction variants with decimal amounts, Z timestamps, UUID
+        # task ids, review decisions, one-segment identifiers and asset filters with a class.
+        ("create_custody_task", {"instructions": []}),
+        (
+            "create_custody_task",
+            {"instructions": [{**_CUSTODY_WITHDRAWAL, "type": "request_staking"}]},
+        ),
+        (
+            "create_custody_task",
+            {"instructions": [{k: v for k, v in _CUSTODY_WITHDRAWAL.items() if k != "fee_level"}]},
+        ),
+        ("create_custody_task", {"instructions": [{**_CUSTODY_WITHDRAWAL, "amount": "1e3"}]}),
+        ("create_custody_task", {"instructions": [{**_CUSTODY_WITHDRAWAL, "amount": 0.5}]}),
+        ("get_custody_tasks", {"created_at_from": "2026-01-15T12:34:56+00:00"}),
+        ("get_custody_tasks", {"task_ids": ["T123"]}),
+        ("get_custody_tasks", {"states": ["open"]}),
+        ("get_custody_vaults", {"name_match": "fuzzy"}),
+        ("get_custody_task", {"task_id": "T123"}),
+        ("review_custody_task", {"task_id": _UUID, "decision": "maybe"}),
+        ("get_custody_organization_balances", {"org_iiban": "ABCD/EFGH"}),
+        ("get_custody_vault", {"vault_id": "V1?x=1"}),
+        ("get_custody_withdrawal_methods", {"vault_id": _CUSTODY_VAULT, "asset": "BTC"}),
+        (
+            "create_custody_withdrawal_fee_quote",
+            {"vault_id": _CUSTODY_VAULT, "asset": "BTC", "asset_class": "currency", "amount": "0"},
+        ),
     ],
 )
 @pytest.mark.parametrize("mode", ["sync", "async"])

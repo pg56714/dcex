@@ -48,6 +48,16 @@ class MarketHTTP(HTTPManager):
         """Retrieve Kraken spot system status."""
         return self._native_public("get_spot_system_status", [])
 
+    def get_custody_assets(self) -> list[dict[str, Any]]:
+        """
+        GET /v0/insto/custody/assets.
+
+        Custody assets that accept deposits or spot-to-vault transfers, with their supported
+        actions; withdraw-only assets are left out. No authentication is required.
+        Source: https://docs.kraken.com/api-reference/custody-external-api/list-assets
+        """
+        return self._native_public("get_custody_assets", [])
+
     def get_instrument_definitions(
         self,
         cursor: str | None = None,

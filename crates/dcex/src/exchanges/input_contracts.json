@@ -18576,6 +18576,98 @@
             "x-positive": true
           }
         }
+      },
+      "get_custody_vaults": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "get_custody_vaults/offset: skips a whole number of vault records before the page starts."
+          }
+        }
+      },
+      "get_custody_tasks": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "get_custody_tasks/offset: skips a whole number of task records before the page starts."
+          }
+        }
+      },
+      "create_custody_task": {
+        "type": "object",
+        "properties": {
+          "instructions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "fee_amount": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "policy": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "format": "decimal"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "description": "create_custody_task/duration_seconds: sets the task expiry as whole seconds after creation, not a ratio."
+          }
+        }
+      },
+      "get_custody_task_activities": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "get_custody_task_activities/offset: skips a whole number of activity records before the page starts."
+          }
+        }
+      },
+      "get_custody_transactions": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "get_custody_transactions/page_size: counts transaction records per page, not an asset size."
+          }
+        }
+      },
+      "get_custody_withdrawal_methods": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_custody_withdrawal_info": {
+        "type": "object",
+        "properties": {}
+      },
+      "create_custody_withdrawal_fee_quote": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "fee_included": {
+            "type": "boolean",
+            "description": "create_custody_withdrawal_fee_quote/fee_included: chooses whether the fee comes out of amount, not a fee value."
+          }
+        }
       }
     },
     "lighter": {

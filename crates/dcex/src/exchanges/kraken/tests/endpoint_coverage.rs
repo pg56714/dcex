@@ -4,7 +4,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::time::Duration;
 
-use super::helpers::{KrakenClient, SECRET};
+use super::helpers::{KrakenClient, SECRET, spot_signature};
 
 /// Rows: (public, method name, params, HTTP method, path).
 #[allow(clippy::type_complexity)]
@@ -1862,6 +1862,178 @@ fn closed_strategies_limit_follows_the_documented_range() {
             "{limit}: {error}"
         );
     }
+}
+
+const CUSTODY_WITHDRAWAL: &str = r#"{"type":"request_withdrawal","version":1,"vault_id":"VABCDEF234567A","asset":"BTC","asset_class":"currency","amount":"0.5","address_name":"cold-wallet","fee_amount":"0.0001","fee_asset":"BTC","fee_asset_class":"currency","fee_included":false,"fee_level":"normal","fee_quote_id":"fee-quote-1"}"#;
+const CUSTODY_TASK: &str = "550e8400-e29b-41d4-a716-446655440000";
+
+#[test]
+fn custody_requests_sign_the_sent_target_and_body() {
+    // Custody v0 authentication guide: api-key, api-nonce and api-sign over the exact path
+    // and query and the exact body bytes. Arrays send one query key per value (form style
+    // with explode), IIBAN path spaces are %20, and a POST without fields sends `{}`.
+    let header = |head: &str, name: &str| {
+        head.lines()
+            .find_map(|line| {
+                let (key, value) = line.split_once(':')?;
+                key.eq_ignore_ascii_case(name)
+                    .then(|| value.trim().to_string())
+            })
+            .unwrap_or_default()
+    };
+    let instructions = format!("[{CUSTODY_WITHDRAWAL}]");
+    let task_body = format!(r#"{{"duration_seconds":3600,"instructions":[{CUSTODY_WITHDRAWAL}]}}"#);
+    let cases = [
+        (
+            "get_custody_organization_balances",
+            vec![("org_iiban", "ABCD EFGH IJKL MNOP"), ("quote_asset", "USD")],
+            "GET /v0/insto/custody/organizations/ABCD%20EFGH%20IJKL%20MNOP/balances?quote_asset=USD",
+            "",
+        ),
+        (
+            "get_custody_tasks",
+            vec![
+                ("state", r#"["pending","approved"]"#),
+                ("limit", "50"),
+                ("org_iiban", "ABCD EFGH IJKL MNOP"),
+            ],
+            "GET /v0/insto/custody/tasks?org_iiban=ABCD%20EFGH%20IJKL%20MNOP&limit=50&state=pending&state=approved",
+            "",
+        ),
+        (
+            "create_custody_deposit_address",
+            vec![
+                ("vault_id", "VABCDEF234567A"),
+                ("method_id", "11111111-1111-1111-1111-111111111111"),
+            ],
+            "POST /v0/insto/custody/vaults/VABCDEF234567A/deposit-methods/11111111-1111-1111-1111-111111111111/addresses",
+            "{}",
+        ),
+        (
+            "create_custody_task",
+            vec![
+                ("instructions", instructions.as_str()),
+                ("duration_seconds", "3600"),
+            ],
+            "POST /v0/insto/custody/tasks",
+            task_body.as_str(),
+        ),
+    ];
+    for (name, params, target, body) in cases {
+        let (url, server) = serve_one("{}", "[]");
+        let client = client_for(url);
+        let params = pairs(&params);
+        crate::http::block_on(async move { client.private_request(name, params).await })
+            .expect(name);
+        let (head, sent) = server.join().expect("server");
+        assert!(
+            head.starts_with(&format!("{target} HTTP/1.1")),
+            "{name}: {head}"
+        );
+        if body.is_empty() {
+            assert!(sent.is_empty(), "{name}: {sent}");
+        } else {
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&sent).expect("json body"),
+                serde_json::from_str::<serde_json::Value>(body).expect("expected body"),
+                "{name}"
+            );
+        }
+        let path = target.split_once(' ').expect("target").1;
+        assert_eq!(header(&head, "api-key"), "spot-key", "{name}");
+        assert_eq!(
+            header(&head, "api-sign"),
+            spot_signature(path, &header(&head, "api-nonce"), &sent, SECRET).expect("signature"),
+            "{name}"
+        );
+        assert!(header(&head, "api-otp").is_empty(), "{name}");
+        assert!(header(&head, "authent").is_empty(), "{name}");
+    }
+}
+
+#[test]
+fn custody_inputs_follow_the_documented_shapes() {
+    let without_fee_level = CUSTODY_WITHDRAWAL.replace(r#","fee_level":"normal""#, "");
+    let missing_fee_level = format!("[{without_fee_level}]");
+    let unknown_type = CUSTODY_WITHDRAWAL.replace("request_withdrawal", "request_staking");
+    let unknown_type = format!("[{unknown_type}]");
+    let numeric_amount = CUSTODY_WITHDRAWAL.replace(r#""amount":"0.5""#, r#""amount":0.5"#);
+    let numeric_amount = format!("[{numeric_amount}]");
+    let cases = [
+        // Tasks are raised from one or more instructions, each a documented variant.
+        ("create_custody_task", vec![("instructions", "[]")]),
+        (
+            "create_custody_task",
+            vec![("instructions", unknown_type.as_str())],
+        ),
+        (
+            "create_custody_task",
+            vec![("instructions", missing_fee_level.as_str())],
+        ),
+        (
+            "create_custody_task",
+            vec![("instructions", numeric_amount.as_str())],
+        ),
+        // Timestamps are RFC 3339 UTC with the Z offset; task ids are approval UUIDs.
+        (
+            "get_custody_tasks",
+            vec![("created_at_from", "2026-01-15T12:34:56+00:00")],
+        ),
+        ("get_custody_tasks", vec![("id", r#"["T123"]"#)]),
+        ("get_custody_tasks", vec![("state", r#"["open"]"#)]),
+        ("get_custody_task", vec![("task_id", "T123")]),
+        (
+            "review_custody_task",
+            vec![("task_id", CUSTODY_TASK), ("type", "maybe")],
+        ),
+        // Path identifiers stay inside their segment.
+        (
+            "get_custody_organization_balances",
+            vec![("org_iiban", "ABCD/EFGH")],
+        ),
+        (
+            "get_custody_organization_balances",
+            vec![("org_iiban", "ABCD  EFGH")],
+        ),
+        ("get_custody_vault", vec![("vault_id", "V1?x=1")]),
+        // An asset filter needs its asset class.
+        (
+            "get_custody_withdrawal_methods",
+            vec![("vault_id", "VABCDEF234567A"), ("asset", "BTC")],
+        ),
+        ("get_custody_vaults", vec![("name_match", "fuzzy")]),
+    ];
+    for (name, params) in cases {
+        let client = client_for("http://127.0.0.1:9".to_string());
+        let shown = format!("{name} {params:?}");
+        let params = pairs(&params);
+        let error =
+            crate::http::block_on(async move { client.private_request(name, params).await })
+                .expect_err(&shown);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{shown}: {error}"
+        );
+    }
+}
+
+#[test]
+fn custody_assets_are_public() {
+    // insto-custody-rest.yaml: GET /v0/insto/custody/assets needs no authentication.
+    let (url, server) = serve_one("{}", "[]");
+    let client = client_for(url);
+    crate::http::block_on(async move {
+        client
+            .public_request("get_custody_assets", Vec::new())
+            .await
+    })
+    .expect("custody assets");
+    let (head, _) = server.join().expect("server");
+    assert!(
+        head.starts_with("GET /v0/insto/custody/assets HTTP/1.1"),
+        "{head}"
+    );
+    assert!(!head.to_ascii_lowercase().contains("api-sign:"), "{head}");
 }
 
 #[tokio::test]

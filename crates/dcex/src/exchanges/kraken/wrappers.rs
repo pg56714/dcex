@@ -20,6 +20,7 @@ get_futures_instrument_statuses(),
         get_server_time(),
         get_spot_system_status(),
         get_instrument_definitions(),
+        get_custody_assets(),
         get_spot_assets(),
         get_spot_asset_pairs(),
         get_spot_spread(product_symbol => "product_symbol"),
@@ -233,6 +234,33 @@ mod business_methods {
             create_paylink_code(amount => "amount", asset => "asset", external_id => "external_id"),
             get_paylink_code(external_id => "external_id"),
             get_paylink_config(),
+            get_custody_vaults(),
+            get_custody_organizations(),
+            get_custody_organization_balances(org_iiban => "org_iiban"),
+            get_custody_tasks(),
+            /// Raises a pending approval task; `instructions` is the JSON array of typed
+            /// instructions, which execute once the vault's quorum approves the task.
+            create_custody_task(instructions => "instructions"),
+            get_custody_task_activities(),
+            get_custody_task(task_id => "task_id"),
+            get_custody_task_activity(activity_id => "activity_id"),
+            /// `decision` is `approve` or `deny`; an approval can complete the quorum and
+            /// execute the task.
+            review_custody_task(task_id => "task_id", decision => "type"),
+            get_custody_vault(vault_id => "vault_id"),
+            get_custody_vault_balance(vault_id => "vault_id"),
+            get_custody_vault_policies(vault_id => "vault_id"),
+            get_custody_vault_asset_balances(vault_id => "vault_id"),
+            get_custody_deposit_methods(vault_id => "vault_id"),
+            get_custody_deposit_addresses(vault_id => "vault_id", method_id => "method_id"),
+            create_custody_deposit_address(vault_id => "vault_id", method_id => "method_id"),
+            get_custody_deposit_info(vault_id => "vault_id", asset => "asset", asset_class => "asset_class"),
+            get_custody_transactions(vault_id => "vault_id"),
+            get_custody_transaction(vault_id => "vault_id", transaction_id => "transaction_id"),
+            get_custody_whitelist_addresses(vault_id => "vault_id"),
+            get_custody_withdrawal_methods(vault_id => "vault_id"),
+            get_custody_withdrawal_info(vault_id => "vault_id", asset => "asset", asset_class => "asset_class"),
+            create_custody_withdrawal_fee_quote(vault_id => "vault_id", asset => "asset", asset_class => "asset_class", amount => "amount"),
         ];
     }
 }
