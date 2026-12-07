@@ -150,11 +150,17 @@ class MarketHTTP(HTTPManager):
     async def get_open_interest(
         self,
         product_symbol: str | None = None,
+        marketType: list[str] | None = None,
     ) -> dict[str, Any] | list[Any] | str:
-        """Retrieve Backpack open interest."""
+        """
+        Retrieve Backpack open interest.
+
+        Without ``product_symbol``, ``marketType`` picks the market types listed (Backpack
+        returns spot and perp by default).
+        """
         return await self._native_public(
             "get_open_interest",
-            self._native_params(product_symbol=product_symbol),
+            self._native_params(product_symbol=product_symbol, marketType=marketType),
         )
 
     async def get_funding_rates(
@@ -211,11 +217,12 @@ class MarketHTTP(HTTPManager):
         self,
         interval: str | None = None,
         source: str | None = None,
+        marketType: list[str] | None = None,
     ) -> dict[str, Any] | list[Any] | str:
-        """Retrieve Backpack tickers."""
+        """Retrieve Backpack tickers of the given market types (default: spot and perp)."""
         return await self._native_public(
             "get_tickers",
-            self._native_params(interval=interval, source=source),
+            self._native_params(interval=interval, source=source, marketType=marketType),
         )
 
     async def get_status(self) -> dict[str, Any] | list[Any] | str:

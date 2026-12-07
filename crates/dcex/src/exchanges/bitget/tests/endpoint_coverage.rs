@@ -448,6 +448,30 @@ async fn private_dispatch_names_reach_documented_routes() {
 }
 
 #[tokio::test]
+async fn uta_candles_reject_undocumented_parameters() {
+    // GET /api/v3/market/candles and history-candles document category, symbol, interval,
+    // startTime, endTime, type and limit; any other key is a typo, not a filter to drop.
+    let client = signed_client("http://127.0.0.1:9".to_string());
+    for name in ["get_uta_kline", "get_uta_history_kline"] {
+        let params = vec![
+            ("category".to_string(), "USDT-FUTURES".to_string()),
+            ("product_symbol".to_string(), "BTC-USDT-SWAP".to_string()),
+            ("interval".to_string(), "1m".to_string()),
+            ("granularity".to_string(), "1m".to_string()),
+        ];
+        let result = client.public_request(name, params).await;
+        assert!(
+            matches!(
+                &result,
+                Err(crate::DcexError::InvalidInput(message))
+                    if message == "unsupported Bitget parameter: granularity"
+            ),
+            "{name}: {result:?}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn unknown_dispatch_names_are_rejected_before_transport() {
     let client = signed_client("http://127.0.0.1:9".to_string());
     let public = client

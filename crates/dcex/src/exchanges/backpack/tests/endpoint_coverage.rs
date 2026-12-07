@@ -129,6 +129,11 @@ const PUBLIC_CASES: &[Case] = &[
         "GET /api/v1/openInterest?symbol=BTC_USDC_PERP",
     ),
     public(
+        "get_open_interest",
+        &[("marketType", "PERP"), ("marketType", "DATED")],
+        "GET /api/v1/openInterest?marketType=PERP&marketType=DATED",
+    ),
+    public(
         "get_funding_rates",
         &[("product_symbol", PERP)],
         "GET /api/v1/fundingRates?symbol=BTC_USDC_PERP",
@@ -148,6 +153,15 @@ const PUBLIC_CASES: &[Case] = &[
         "GET /api/v1/ticker?symbol=BTC_USDC_PERP",
     ),
     public("get_tickers", &[], "GET /api/v1/tickers"),
+    public(
+        "get_tickers",
+        &[
+            ("interval", "1d"),
+            ("marketType", "SPOT"),
+            ("marketType", "PREDICTION"),
+        ],
+        "GET /api/v1/tickers?interval=1d&marketType=SPOT&marketType=PREDICTION",
+    ),
     public("get_status", &[], "GET /api/v1/status"),
     public("ping", &[], "GET /api/v1/ping"),
     public("get_time", &[], "GET /api/v1/time"),
@@ -801,6 +815,31 @@ const RFQ_DISPATCH_NAMES: &[&str] = &[
     "get_rfq_fill_history",
     "get_quote_fill_history",
 ];
+
+#[tokio::test]
+async fn market_type_lists_take_the_documented_values() {
+    // Get markets, Get tickers and Get open interest take marketType as an array of
+    // SPOT, PERP, IPERP, DATED, PREDICTION or RFQ.
+    let client = client("http://127.0.0.1:9".to_string());
+    for name in ["get_markets", "get_tickers", "get_open_interest"] {
+        let error = client
+            .public_request(
+                name,
+                vec![
+                    ("marketType".to_string(), "SPOT".to_string()),
+                    ("marketType".to_string(), "FUTURES".to_string()),
+                ],
+            )
+            .await
+            .expect_err(name);
+        assert!(
+            error
+                .to_string()
+                .contains("invalid Backpack marketType: FUTURES"),
+            "{name}: {error}"
+        );
+    }
+}
 
 #[test]
 fn every_declared_wrapper_and_rfq_name_has_a_route_case() {

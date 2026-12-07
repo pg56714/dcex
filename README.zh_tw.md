@@ -169,7 +169,7 @@ table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 
 ## Lighter API 金鑰
 
-`api_private_key` 可以是 32 bytes 的 secp256k1 ECDSA 金鑰（官方 Lighter SDK 現在產生的類型），也可以是舊版 40 bytes 的 Schnorr 金鑰；dcex 會依金鑰長度決定簽名方式。要在某個 API key index 安裝新金鑰：
+`api_private_key` 可以是 32 bytes 的 secp256k1 ECDSA 金鑰（官方 Lighter SDK 現在產生的類型），也可以是舊版 40 bytes 的 Schnorr 金鑰；dcex 會依金鑰長度決定簽名方式。Lighter 目前只在測試網接受 ECDSA 金鑰，主網帳戶在 Lighter 開放 ECDSA 之前仍要使用 Schnorr 金鑰。要在某個 API key index 安裝新金鑰：
 
 1. 用 `change_api_key_message(new_pubkey=..., nonce=..., api_key_index=..., expired_at=...)` 產生 L1 訊息。ECDSA 金鑰的訊息包含 `expired_at`（Unix 毫秒），所以必須提供。
 2. 用帳戶的 L1 錢包對訊息做 `personal_sign`。

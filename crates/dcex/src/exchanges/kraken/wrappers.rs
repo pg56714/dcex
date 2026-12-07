@@ -38,7 +38,10 @@ simulate_futures_portfolio(portfolio => "json"),
 simulate_futures_option_iv(request => "json"),
 check_futures_api_key(),
 get_futures_pnl_preferences(),
-set_futures_pnl_preference(symbol => "symbol",pnl_preference => "pnlPreference"),
+/// Sets the account-wide PnL currency; add `.param("symbol", ..)` to set one market's instead.
+set_futures_pnl_preference(pnl_preference => "pnlPreference"),
+/// Removes the account-wide PnL currency preference, or one market's with `.param("symbol", ..)`.
+delete_futures_pnl_preference(),
 get_futures_options_mm_greek_limits(),
 set_futures_options_mm_greek_limits(currency => "currency"),
 delete_futures_options_mm_greek_limits(),
@@ -66,6 +69,8 @@ get_futures_execution_events(),
 get_futures_order_events(),
 get_futures_position_events(),
 get_futures_trigger_events(),
+/// Kraken's record of the account's REST requests and responses (`futures-history-rest.yaml`).
+get_futures_rest_transactions(),
 get_spot_deposit_addresses(asset => "asset",method => "method"),
 get_spot_deposit_methods(asset => "asset"),
 transfer_spot_sub_account(asset => "asset",amount => "amount",from_account => "from",to_account => "to"),
@@ -202,6 +207,32 @@ mod business_methods {
             delete_rfq_assignment_max_leverage(),
             get_rfq_assignment_max_leverage(),
             update_rfq_assignment_max_leverage(max_leverage => "maxLeverage"),
+            /// Requests an OTC quote; add `.param("amount", ..)` for a base amount or
+            /// `.param("total", ..)` for a quote total, exactly one of them.
+            create_otc_quote_request(base => "base", quote => "quote", side => "type"),
+            update_otc_quote(quote_id => "quote_id", status => "status"),
+            get_otc_pairs(),
+            get_otc_active_quotes(),
+            get_otc_historical_quotes(),
+            get_otc_exposures(),
+            get_otc_spot_trade_history(start_date => "start_date", end_date => "end_date"),
+            get_otc_options_trade_history(start_date => "start_date", end_date => "end_date"),
+            check_otc_client(),
+            get_prime_settlement_batch(batch_id => "batch_id"),
+            get_prime_settlement_batches(),
+            create_prime_settlement_batch(),
+            /// Starts the transfer that settles an outgoing leg of a confirmed batch.
+            settle_prime_settlement_batch_asset(batch_id => "batch_id", asset => "asset"),
+            create_pay_request(amount => "amount", asset => "asset", external_id => "external_id"),
+            cancel_pay_request(external_id => "external_id"),
+            /// Pay transfers have no second confirmation; they execute on submit.
+            create_pay_transfer(amount => "amount", asset => "asset", to => "to", external_id => "external_id"),
+            cancel_pay_transfer(external_id => "external_id"),
+            /// Paylinks need the withdraw permission and execute on submit; cancel_pay_transfer
+            /// cancels one that is still unclaimed.
+            create_paylink_code(amount => "amount", asset => "asset", external_id => "external_id"),
+            get_paylink_code(external_id => "external_id"),
+            get_paylink_config(),
         ];
     }
 }

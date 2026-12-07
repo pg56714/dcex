@@ -293,6 +293,61 @@
     "symbol_key": "tradeable"
   },
   {
+    "name": "get_futures_rest_transactions",
+    "path": "/api/history/v3/resttransactions",
+    "method": "HttpMethod::Get",
+    "auth": "KrakenAuth::Futures",
+    "public": false,
+    "allowed": [
+      "since",
+      "before",
+      "sort",
+      "continuation_token",
+      "count"
+    ],
+    "fields": [
+      {
+        "key": "since",
+        "kind": "integer",
+        "required": false,
+        "values": [],
+        "minimum": 0
+      },
+      {
+        "key": "before",
+        "kind": "integer",
+        "required": false,
+        "values": [],
+        "minimum": 0
+      },
+      {
+        "key": "sort",
+        "kind": "string",
+        "required": false,
+        "values": [
+          "asc",
+          "desc"
+        ],
+        "minimum": 0
+      },
+      {
+        "key": "continuation_token",
+        "kind": "string",
+        "required": false,
+        "values": [],
+        "minimum": 0
+      },
+      {
+        "key": "count",
+        "kind": "integer",
+        "required": false,
+        "values": [],
+        "minimum": 1
+      }
+    ],
+    "symbol_key": null
+  },
+  {
     "name": "get_spot_credit_lines",
     "path": "/0/private/CreditLines",
     "method": "HttpMethod::Post",
@@ -534,7 +589,7 @@
       {
         "key": "symbol",
         "kind": "string",
-        "required": true,
+        "required": false,
         "values": [],
         "minimum": 0
       },
@@ -542,6 +597,26 @@
         "key": "pnlPreference",
         "kind": "string",
         "required": true,
+        "values": [],
+        "minimum": 0
+      }
+    ],
+    "symbol_key": null
+  },
+  {
+    "name": "delete_futures_pnl_preference",
+    "path": "/derivatives/api/v3/pnlpreferences",
+    "method": "HttpMethod::Delete",
+    "auth": "KrakenAuth::Futures",
+    "public": false,
+    "allowed": [
+      "symbol"
+    ],
+    "fields": [
+      {
+        "key": "symbol",
+        "kind": "string",
+        "required": false,
         "values": [],
         "minimum": 0
       }

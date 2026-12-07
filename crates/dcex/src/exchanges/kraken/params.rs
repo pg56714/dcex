@@ -117,16 +117,18 @@ pub(super) fn require_cursor_mode(params: &KrakenParams) -> Result<()> {
     Ok(())
 }
 
-/// `limit` is an integer from 1 to the route's documented maximum.
-pub(super) fn require_limit(params: &KrakenParams, maximum: u64) -> Result<()> {
-    match params.get("limit") {
-        Some(limit)
-            if !limit
-                .parse::<u64>()
-                .is_ok_and(|value| (1..=maximum).contains(&value)) =>
-        {
+/// `limit` is a positive integer. `maximum` is a bound the route documents as rejected;
+/// `None` leaves larger values to the server, which caps them.
+pub(super) fn require_limit(params: &KrakenParams, maximum: Option<u64>) -> Result<()> {
+    let Some(limit) = params.get("limit") else {
+        return Ok(());
+    };
+    let value = limit.parse::<u64>().unwrap_or(0);
+    match maximum {
+        Some(maximum) if !(1..=maximum).contains(&value) => {
             Err(invalid(format!("limit must be from 1 to {maximum}")))
         }
+        None if value == 0 => Err(invalid("limit must be a positive integer")),
         _ => Ok(()),
     }
 }

@@ -7,11 +7,20 @@ from dcex._input_codec import encode_json
 
 from ._batch_http import TradeHTTPBatchHTTP
 from ._http_manager import HTTPManager
+from ._institutional_http import TradeHTTPInstitutionalHTTP
+from ._pay_http import TradeHTTPPayHTTP
 from ._transfers_http import TradeHTTPTransfersHTTP
 from ._withdrawals_http import TradeHTTPWithdrawalsHTTP
 
 
-class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
+class TradeHTTP(
+    TradeHTTPBatchHTTP,
+    TradeHTTPTransfersHTTP,
+    TradeHTTPWithdrawalsHTTP,
+    TradeHTTPInstitutionalHTTP,
+    TradeHTTPPayHTTP,
+    HTTPManager,
+):
     """HTTP client for Kraken private trading operations."""
 
     def place_spot_order(
@@ -980,6 +989,35 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             ),
         )
 
+    def get_futures_rest_transactions(
+        self,
+        *,
+        since: int | None = None,
+        before: int | None = None,
+        sort: str | None = None,
+        continuation_token: str | None = None,
+        count: int | None = None,
+    ) -> dict[str, Any]:
+        """
+        Kraken's record of the account's REST requests and their responses.
+
+        GET /api/history/v3/resttransactions. Use response headers for the continuation token;
+        timestamps are milliseconds.
+
+        Source: https://docs.kraken.com/openapi/futures-history-rest.yaml (getRestTransactionEvents)
+
+        """
+        return self._native_private(
+            "get_futures_rest_transactions",
+            self._native_params(
+                since=since,
+                before=before,
+                sort=sort,
+                continuation_token=continuation_token,
+                count=count,
+            ),
+        )
+
     def get_spot_deposit_addresses(
         self,
         *,
@@ -1304,15 +1342,33 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """
         return self._native_private("get_futures_pnl_preferences", self._native_params())
 
-    def set_futures_pnl_preference(self, *, symbol: str, pnl_preference: str) -> dict[str, Any]:
+    def set_futures_pnl_preference(
+        self, *, pnl_preference: str, symbol: str | None = None
+    ) -> dict[str, Any]:
         """
         PUT /derivatives/api/v3/pnlpreferences.
+
+        Without symbol this sets the account-wide preference, which every market without its own
+        preference follows; with symbol it sets that market's preference.
 
         Source: https://docs.kraken.com/api-reference/multi-collateral/set-pnl-currency-preference
         """
         return self._native_private(
             "set_futures_pnl_preference",
             self._native_params(symbol=symbol, pnlPreference=pnl_preference),
+        )
+
+    def delete_futures_pnl_preference(self, *, symbol: str | None = None) -> dict[str, Any]:
+        """
+        DELETE /derivatives/api/v3/pnlpreferences.
+
+        Without symbol this removes the account-wide preference, so markets following it go back to
+        the platform's currency; with symbol that market goes back to the account-wide preference.
+
+        Source: https://docs.kraken.com/openapi/futures-rest.yaml (deletePnlCurrencyPreference)
+        """
+        return self._native_private(
+            "delete_futures_pnl_preference", self._native_params(symbol=symbol)
         )
 
     def get_futures_options_mm_greek_limits(self) -> dict[str, Any]:

@@ -887,5 +887,29 @@
         "true"
       ]
     }
+  },
+  "kraken/get_otc_spot_trade_history": {
+    "offset": {
+      "reason": "pagination offset",
+      "values": [
+        0
+      ]
+    }
+  },
+  "kraken/get_otc_options_trade_history": {
+    "offset": {
+      "reason": "pagination offset",
+      "values": [
+        0
+      ]
+    }
+  },
+  "kraken/get_prime_settlement_batches": {
+    "offset": {
+      "reason": "pagination offset",
+      "values": [
+        0
+      ]
+    }
   }
 }

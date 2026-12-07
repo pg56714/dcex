@@ -1,0 +1,273 @@
+[
+  {
+    "name": "create_otc_quote_request",
+    "method": "POST",
+    "path": "/0/private/CreateOtcQuoteRequest",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "base",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "quote",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "amount",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "total",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "type",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "buy",
+            "sell"
+          ]
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/quotes/create-otc-quote",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        },
+        "total": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        }
+      }
+    }
+  },
+  {
+    "name": "update_otc_quote",
+    "method": "POST",
+    "path": "/0/private/UpdateOtcQuote",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "quote_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "status",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "rejected"
+          ]
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/quotes/update-otc-quote"
+  },
+  {
+    "name": "get_otc_pairs",
+    "method": "POST",
+    "path": "/0/private/GetOtcPairs",
+    "auth": "spot",
+    "fields": [],
+    "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-pairs"
+  },
+  {
+    "name": "get_otc_active_quotes",
+    "method": "POST",
+    "path": "/0/private/GetOtcActiveQuotes",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-active-quotes"
+  },
+  {
+    "name": "get_otc_historical_quotes",
+    "method": "POST",
+    "path": "/0/private/GetOtcHistoricalQuotes",
+    "auth": "spot",
+    "fields": [],
+    "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-historical-quotes"
+  },
+  {
+    "name": "get_otc_exposures",
+    "method": "POST",
+    "path": "/0/private/GetOtcExposures",
+    "auth": "spot",
+    "fields": [],
+    "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-exposures"
+  },
+  {
+    "name": "get_otc_spot_trade_history",
+    "method": "POST",
+    "path": "/0/private/GetOtcSpotTradeHistory",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "start_date",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "end_date",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "offset",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      {
+        "name": "limit",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/trades/get-otc-spot-trade-history",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "skips an integer number of OTC spot trade records before returning the next page."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_otc_options_trade_history",
+    "method": "POST",
+    "path": "/0/private/GetOtcOptionsTradeHistory",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "start_date",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "end_date",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "offset",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      {
+        "name": "limit",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      {
+        "name": "open_only",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "updated_after",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/trades/get-otc-options-trade-history",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "skips an integer number of OTC options trade records before returning the next page."
+        }
+      }
+    }
+  },
+  {
+    "name": "check_otc_client",
+    "method": "POST",
+    "path": "/0/private/CheckOtcClient",
+    "auth": "spot",
+    "fields": [],
+    "official_source": "https://docs.kraken.com/api-reference/quotes/check-otc-eligibility"
+  }
+]

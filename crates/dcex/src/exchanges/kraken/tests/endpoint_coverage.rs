@@ -188,6 +188,13 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
     ),
     (
         false,
+        "delete_futures_pnl_preference",
+        &[("symbol", "PF_XBTUSD")],
+        "DELETE",
+        "/derivatives/api/v3/pnlpreferences",
+    ),
+    (
+        false,
         "get_futures_options_mm_greek_limits",
         &[],
         "GET",
@@ -413,6 +420,13 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
         &[("since", "1000"), ("before", "2000"), ("count", "10")],
         "GET",
         "/api/history/v3/triggers",
+    ),
+    (
+        false,
+        "get_futures_rest_transactions",
+        &[("since", "1000"), ("sort", "asc"), ("count", "10")],
+        "GET",
+        "/api/history/v3/resttransactions",
     ),
     (
         false,
@@ -1278,6 +1292,77 @@ fn option_iv_simulation_sends_the_documented_body() {
             "{message}: {error}"
         );
         assert!(error.to_string().contains(message), "{message}: {error}");
+    }
+}
+
+#[test]
+fn pnl_preference_symbol_is_optional() {
+    // futures-rest.yaml: PUT and DELETE /pnlpreferences take symbol only for one market;
+    // without it they set or remove the account-wide preference.
+    for (method, params, expected) in [
+        (
+            "set_futures_pnl_preference",
+            &[("pnlPreference", "USD")][..],
+            "PUT /derivatives/api/v3/pnlpreferences?pnlPreference=USD HTTP/1.1",
+        ),
+        (
+            "delete_futures_pnl_preference",
+            &[][..],
+            "DELETE /derivatives/api/v3/pnlpreferences HTTP/1.1",
+        ),
+        (
+            "delete_futures_pnl_preference",
+            &[("symbol", "PF_XBTUSD")][..],
+            "DELETE /derivatives/api/v3/pnlpreferences?symbol=PF_XBTUSD HTTP/1.1",
+        ),
+    ] {
+        let (url, handle) = serve_one("{}", r#"{"result":"success"}"#);
+        let client = client_for(url);
+        let params = pairs(params);
+        crate::http::block_on(async move { client.private_request(method, params).await })
+            .unwrap_or_else(|error| panic!("{method}: {error}"));
+        let (head, _body) = handle.join().expect("server");
+        assert!(head.starts_with(expected), "{method}: {head}");
+    }
+    let client = client_for("http://127.0.0.1:9".to_string());
+    let error = crate::http::block_on(async move {
+        client
+            .private_request(
+                "delete_futures_pnl_preference",
+                pairs(&[("pnlPreference", "USD")]),
+            )
+            .await
+    })
+    .expect_err("DELETE takes symbol only");
+    assert!(
+        matches!(error, crate::DcexError::InvalidInput(_)),
+        "{error}"
+    );
+}
+
+#[test]
+fn cancel_routes_reject_undocumented_parameters() {
+    // CancelOrder documents txid and cl_ord_id (userref goes in txid); cancelorder documents
+    // order_id, cliOrdId and processBefore. Anything else is a typo, not a filter to drop.
+    for (method, params) in [
+        (
+            "cancel_spot_order",
+            &[("txid", "OABC"), ("clientOrderId", "x")][..],
+        ),
+        (
+            "cancel_futures_order",
+            &[("order_id", "abc"), ("cliOrdID", "x")][..],
+        ),
+    ] {
+        let client = client_for("http://127.0.0.1:9".to_string());
+        let params = pairs(params);
+        let error =
+            crate::http::block_on(async move { client.private_request(method, params).await })
+                .expect_err(method);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{method}: {error}"
+        );
     }
 }
 

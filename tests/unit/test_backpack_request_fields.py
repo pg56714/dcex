@@ -23,7 +23,8 @@ CURRENT_FIELDS = {
     "get_markets": {"marketType"},
     "get_klines": {"product_symbol", "interval", "startTime", "source"},
     "get_ticker": {"product_symbol", "interval", "source"},
-    "get_tickers": {"interval", "source"},
+    "get_tickers": {"interval", "source", "marketType"},
+    "get_open_interest": {"product_symbol", "marketType"},
     "get_borrow_history": {"type_", "sources", "positionId", "symbol"},
     "get_interest_history": {"asset", "symbol", "positionId", "source"},
     "get_fill_history": {"strategyId", "from_", "to", "fillType", "assetClass"},
@@ -98,6 +99,7 @@ def test_sync_backpack_forwards_current_fields() -> None:
         marketType=["SPOT", "PERP"],
         assetClass="CRYPTO",
     )
+    client.get_tickers(interval="1d", marketType=["SPOT", "PREDICTION"])
 
     assert calls[0]["query"] == [("marketType", "SPOT"), ("marketType", "RFQ")]
     assert dict(calls[1]["query"]) == {
@@ -113,6 +115,11 @@ def test_sync_backpack_forwards_current_fields() -> None:
         ("marketType", "SPOT"),
         ("marketType", "PERP"),
         ("assetClass", "CRYPTO"),
+    ]
+    assert calls[3]["query"] == [
+        ("interval", "1d"),
+        ("marketType", "SPOT"),
+        ("marketType", "PREDICTION"),
     ]
 
 
@@ -135,6 +142,7 @@ async def test_async_backpack_forwards_current_fields() -> None:
         source="BorrowLend",
     )
     await client.get_open_positions(marketType="PERP")
+    await client.get_open_interest(marketType=["PERP", "DATED"])
 
     assert dict(calls[0]["query"]) == {
         "product_symbol": "MU.US_USDC",
@@ -150,6 +158,7 @@ async def test_async_backpack_forwards_current_fields() -> None:
         "source": "BorrowLend",
     }
     assert calls[2]["query"] == [("marketType", "PERP")]
+    assert calls[3]["query"] == [("marketType", "PERP"), ("marketType", "DATED")]
 
 
 def _native_client(*, base_url: str = "http://127.0.0.1:1", private: bool = False) -> object:
@@ -181,9 +190,27 @@ def test_backpack_current_public_queries_match_wire_format() -> None:
                 ("source", "External"),
             ],
         )
+        client.public_request_json(
+            "get_tickers",
+            [("interval", "1d"), ("marketType", "SPOT"), ("marketType", "PREDICTION")],
+        )
+        client.public_request_json(
+            "get_open_interest",
+            [("marketType", "PERP"), ("marketType", "DATED")],
+        )
 
     markets = urlsplit(received.get_nowait()["path"])
     klines = urlsplit(received.get_nowait()["path"])
+    tickers = urlsplit(received.get_nowait()["path"])
+    open_interest = urlsplit(received.get_nowait()["path"])
+    assert tickers.path == "/api/v1/tickers"
+    assert parse_qsl(tickers.query) == [
+        ("interval", "1d"),
+        ("marketType", "SPOT"),
+        ("marketType", "PREDICTION"),
+    ]
+    assert open_interest.path == "/api/v1/openInterest"
+    assert parse_qsl(open_interest.query) == [("marketType", "PERP"), ("marketType", "DATED")]
     assert markets.path == "/api/v1/markets"
     assert parse_qsl(markets.query) == [("marketType", "SPOT"), ("marketType", "RFQ")]
     assert klines.path == "/api/v1/klines"

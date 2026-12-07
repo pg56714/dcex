@@ -70,9 +70,9 @@ impl KrakenClient {
                 ];
                 params.ensure_allowed(FIELDS)?;
                 require_cursor_mode(params)?;
-                // Cursor pages hold at most 100 orders; a plain list caps limit at 1000.
+                // Cursor pages reject limits above 100; the server caps a plain list at 1000.
                 let cursor = params.get("with_cursor") == Some("true");
-                require_limit(params, if cursor { 100 } else { 1000 })?;
+                require_limit(params, cursor.then_some(100))?;
                 self.private_post(KrakenAuth::Spot, SPOT_OPEN_ORDERS, params.only(FIELDS))
                     .await
             }
@@ -158,7 +158,8 @@ impl KrakenClient {
                 ];
                 params.ensure_allowed(&[FIELDS, &["type"]].concat())?;
                 require_cursor_mode(params)?;
-                require_limit(params, 100)?;
+                // The server clamps page sizes above 100 to 100.
+                require_limit(params, None)?;
                 // ofs is the offset pager; cursor mode requires it absent or 0.
                 if params.get("with_cursor") == Some("true")
                     && params.get("ofs").is_some_and(|ofs| ofs != "0")
@@ -223,6 +224,7 @@ impl KrakenClient {
                     .await
             }
             "cancel_spot_order" => {
+                params.ensure_allowed(&["txid", "userref", "cl_ord_id"])?;
                 require_one_identifier(params, &["txid", "userref", "cl_ord_id"])?;
                 let mut query = params.only(&["txid", "cl_ord_id"]);
                 if let Some(userref) = params.get("userref") {
@@ -356,6 +358,7 @@ impl KrakenClient {
                 .await
             }
             "cancel_futures_order" => {
+                params.ensure_allowed(&["processBefore", "order_id", "cliOrdId"])?;
                 require_one_identifier(params, &["order_id", "cliOrdId"])?;
                 self.private_post(
                     KrakenAuth::Futures,

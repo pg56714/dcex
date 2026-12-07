@@ -1,0 +1,155 @@
+[
+  {
+    "name": "get_prime_settlement_batch",
+    "method": "POST",
+    "path": "/0/private/GetPrimeSettlementBatch",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "batch_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/settlement/get-prime-settlement-batch",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_prime_settlement_batches",
+    "method": "POST",
+    "path": "/0/private/ListPrimeSettlementBatches",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "statuses",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "unsettled",
+              "partially_settled",
+              "settled",
+              "completed"
+            ]
+          }
+        }
+      },
+      {
+        "name": "from",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "until",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "limit",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {
+        "name": "offset",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/settlement/list-prime-settlement-batches",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "statuses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "get_prime_settlement_batches/statuses: lists batch settlement states to include, not amounts."
+        },
+        "offset": {
+          "type": "integer",
+          "description": "skips an integer number of settlement batch records before returning the next page."
+        }
+      }
+    }
+  },
+  {
+    "name": "create_prime_settlement_batch",
+    "method": "POST",
+    "path": "/0/private/CreatePrimeSettlementBatch",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "asset_kind",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "tokenized_equity"
+          ]
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/settlement/create-prime-settlement-batch",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "settle_prime_settlement_batch_asset",
+    "method": "POST",
+    "path": "/0/private/SettlePrimeSettlementBatchAsset",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "batch_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "asset",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/settlement/settle-prime-settlement-batch-asset",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  }
+]

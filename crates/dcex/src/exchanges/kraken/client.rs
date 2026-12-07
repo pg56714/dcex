@@ -292,7 +292,14 @@ impl KrakenClient {
                     let number = nonce
                         .parse::<u64>()
                         .map_err(|error| DcexError::InvalidInput(error.to_string()))?;
-                    object.insert("nonce".into(), number.into());
+                    // The Pay API documents its JSON nonce as a string; the other JSON routes
+                    // document an integer.
+                    let nonce_value = if path.starts_with("/0/private/Pay/") {
+                        serde_json::Value::from(nonce)
+                    } else {
+                        number.into()
+                    };
+                    object.insert("nonce".into(), nonce_value);
                     let encoded = serde_json::to_string(&payload)
                         .map_err(|error| DcexError::Decode(error.to_string()))?;
                     request.headers.insert("API-Key".into(), api_key.into());

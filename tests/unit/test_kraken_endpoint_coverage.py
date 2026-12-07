@@ -153,6 +153,12 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
         "/derivatives/api/v3/pnlpreferences",
         FUTURES,
     ),
+    "delete_futures_pnl_preference": (
+        {"symbol": "PF_XBTUSD"},
+        "DELETE",
+        "/derivatives/api/v3/pnlpreferences",
+        FUTURES,
+    ),
     "get_futures_options_mm_greek_limits": (
         {},
         "GET",
@@ -292,6 +298,18 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
         {"since": 1000, "before": 2000, "count": 10},
         "GET",
         "/api/history/v3/triggers",
+        FUTURES,
+    ),
+    "get_futures_rest_transactions": (
+        {
+            "since": 1000,
+            "before": 2000,
+            "sort": "asc",
+            "continuation_token": "dG9rZW4=",
+            "count": 10,
+        },
+        "GET",
+        "/api/history/v3/resttransactions",
         FUTURES,
     ),
     "get_spot_deposit_addresses": (
@@ -811,6 +829,8 @@ def _assert_route(request: dict[str, Any], method_name: str) -> None:
         elif completion["auth"] == "spot":
             sent = json.loads(request["body"])
             nonce = sent.pop("nonce")
+            # Pay documents its JSON nonce as a string; the other JSON routes use an integer.
+            assert isinstance(nonce, str if path.startswith("/0/private/Pay/") else int)
             assert sent == completion["body"]
             assert not urlsplit(request["path"]).query
             digest = hashlib.sha256((str(nonce) + request["body"]).encode()).digest()
@@ -920,6 +940,13 @@ RISK_FIELDS = {
     "get_futures_order_events": [("since", "1000"), ("before", "2000"), ("count", "10")],
     "get_futures_position_events": [("since", "1000"), ("before", "2000"), ("count", "10")],
     "get_futures_trigger_events": [("since", "1000"), ("before", "2000"), ("count", "10")],
+    "get_futures_rest_transactions": [
+        ("since", "1000"),
+        ("before", "2000"),
+        ("sort", "asc"),
+        ("continuation_token", "dG9rZW4="),
+        ("count", "10"),
+    ],
     "get_spot_deposit_addresses": [("asset", "XBT"), ("method", "Bitcoin")],
     "get_spot_deposit_methods": [("asset", "XBT")],
     "get_futures_instrument_status": [],
@@ -1090,6 +1117,47 @@ async def test_kraken_futures_dead_man_switch_timeout_is_optional(asynchronous: 
     assert "timeout" not in dict(parse_qsl(request["body"] or urlsplit(request["path"]).query))
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+async def test_kraken_pnl_preference_symbol_is_optional(asynchronous: bool) -> None:
+    """futures-rest.yaml: without symbol, PUT/DELETE pnlpreferences act account-wide."""
+    import importlib
+    import inspect
+
+    prefix = "dcex.async_support" if asynchronous else "dcex"
+    client_cls = importlib.import_module(f"{prefix}.kraken.client").Client
+    requests = []
+    with _route_server() as (base_url, received):
+        client = client_cls(**_client_kwargs(base_url))
+        if asynchronous:
+            client = await client.async_init()
+        try:
+            for call in (
+                lambda: client.set_futures_pnl_preference(pnl_preference="USD"),
+                lambda: client.delete_futures_pnl_preference(),
+            ):
+                result = call()
+                if inspect.isawaitable(result):
+                    await result
+                requests.append(received.get(timeout=10))
+        finally:
+            result = client.close()
+            if inspect.isawaitable(result):
+                await result
+    sent = [
+        (
+            request["method"],
+            urlsplit(request["path"]).path,
+            parse_qsl(request["body"] or urlsplit(request["path"]).query),
+        )
+        for request in requests
+    ]
+    assert sent == [
+        ("PUT", "/derivatives/api/v3/pnlpreferences", [("pnlPreference", "USD")]),
+        ("DELETE", "/derivatives/api/v3/pnlpreferences", []),
+    ]
+
+
 @pytest.mark.parametrize(
     ("method_name", "kwargs"),
     [
@@ -1176,6 +1244,9 @@ _TWAP = {
     "ordertype": "market",
     "expiretm": "+3600",
 }
+_OTC_QUOTE = {"base": "BTC", "quote": "USD", "side": "buy", "amount": "1"}
+_UUID = "6f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f"
+_PAY_REQUEST = {"amount": "10", "asset": "USDC", "external_id": "AAECAwQFBgcICQoLDA0ODw"}
 
 
 @pytest.mark.parametrize(
@@ -1192,6 +1263,8 @@ _TWAP = {
         ("get_futures_account_log", {"since": 2000, "before": 1000}),
         ("get_futures_account_log", {"info": ["not-a-ledger-type"]}),
         ("get_futures_execution_events", {"count": 0}),
+        ("get_futures_rest_transactions", {"count": 0}),
+        ("get_futures_rest_transactions", {"sort": "newest"}),
         ("get_futures_instrument_statuses", {"contract_types": []}),
         # TWAP: price only with limit child orders, documented enums and the 20-ID cap.
         ("add_spot_strategy", {**_TWAP, "ordertype": "limit"}),
@@ -1205,6 +1278,24 @@ _TWAP = {
         ("get_instrument_definitions", {"limit": 1001}),
         ("get_instrument_definitions", {"instrument_ids": ["12a"]}),
         ("get_instrument_definitions", {"cursor": ""}),
+        # OTC: exactly one of amount or total, documented enums and an ordered date window.
+        ("create_otc_quote_request", {**_OTC_QUOTE, "total": "65000"}),
+        ("create_otc_quote_request", {"base": "BTC", "quote": "USD", "side": "buy"}),
+        ("create_otc_quote_request", {**_OTC_QUOTE, "side": "hold"}),
+        ("create_otc_quote_request", {**_OTC_QUOTE, "amount": "0"}),
+        ("update_otc_quote", {"quote_id": "quote-1", "status": "accepted"}),
+        ("update_otc_quote", {"quote_id": _UUID, "status": "expired"}),
+        ("get_otc_spot_trade_history", {"start_date": 1767225600, "end_date": 1767225600}),
+        ("get_otc_options_trade_history", {"start_date": 1, "end_date": 2, "limit": -1}),
+        # Prime: documented statuses and asset kinds.
+        ("get_prime_settlement_batches", {"statuses": ["open"]}),
+        ("create_prime_settlement_batch", {"asset_kind": "bond"}),
+        # Pay: positive plain decimal amounts and a non-negative expiry.
+        ("create_pay_request", {**_PAY_REQUEST, "amount": "0"}),
+        ("create_pay_request", {**_PAY_REQUEST, "expire_after_seconds": -1}),
+        ("create_pay_transfer", {**_PAY_REQUEST, "to": "payee-tag", "amount": "1e3"}),
+        ("create_paylink_code", {**_PAY_REQUEST, "amount": "-5"}),
+        ("get_paylink_code", {"external_id": ""}),
     ],
 )
 @pytest.mark.parametrize("mode", ["sync", "async"])
@@ -1288,6 +1379,7 @@ RISK_FIELDS.update(
         "get_futures_ticker": [],
         "get_futures_pnl_preferences": [],
         "set_futures_pnl_preference": [("symbol", "PF_XBTUSD"), ("pnlPreference", "USD")],
+        "delete_futures_pnl_preference": [("symbol", "PF_XBTUSD")],
         "get_futures_options_mm_greek_limits": [],
         "set_futures_options_mm_greek_limits": [("currency", "BTC"), ("deltaLimit", "10")],
         "delete_futures_options_mm_greek_limits": [("currency", "BTC")],

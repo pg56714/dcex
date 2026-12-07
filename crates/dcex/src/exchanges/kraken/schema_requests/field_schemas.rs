@@ -187,6 +187,15 @@ fn validate_endpoint(name: &str, fields: &Map<String, Value>) -> Result<()> {
                 return Err(invalid("strategy_ids requires 1 to 20 comma-separated IDs"));
             }
         }
+        // An OTC quote names either the base amount or the quote total, never both.
+        "create_otc_quote_request" if has("amount") == has("total") => {
+            return Err(invalid("exactly one of amount or total is required"));
+        }
+        "get_otc_spot_trade_history" | "get_otc_options_trade_history"
+            if fields["end_date"].as_i64() <= fields["start_date"].as_i64() =>
+        {
+            return Err(invalid("end_date must be after start_date"));
+        }
         "accept_rfq_offer" if has("bidAccepted") == has("askAccepted") => {
             return Err(invalid(
                 "exactly one of bidAccepted or askAccepted is required",
@@ -314,6 +323,9 @@ fn load_schemas() -> Vec<Endpoint> {
         include_str!("../schemas/rfq.json"),
         include_str!("../schemas/algo_trading.json"),
         include_str!("../schemas/transfers.json"),
+        include_str!("../schemas/otc.json"),
+        include_str!("../schemas/prime.json"),
+        include_str!("../schemas/pay.json"),
     ]
     .into_iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Endpoint>>(raw).expect("checked endpoint schemas"))

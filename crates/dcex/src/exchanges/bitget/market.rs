@@ -112,6 +112,18 @@ impl BitgetClient {
                 .await
             }
             "get_uta_kline" | "get_uta_history_kline" => {
+                params.ensure_allowed(
+                    &[
+                        "product_symbol",
+                        "category",
+                        "interval",
+                        "startTime",
+                        "endTime",
+                        "type",
+                        "limit",
+                    ],
+                    false,
+                )?;
                 require_all(&params, &["category", "product_symbol", "interval"])?;
                 // Case-sensitive: "1h"/"1d" are rejected by the exchange (verified live).
                 let interval = params.required("interval")?;

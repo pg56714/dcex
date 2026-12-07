@@ -1,0 +1,264 @@
+[
+  {
+    "name": "create_pay_request",
+    "method": "POST",
+    "path": "/0/private/Pay/request/create",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "amount",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "asset",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "expire_after_seconds",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      {
+        "name": "from",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "note",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "external_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/request/create-a-payment-request",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        }
+      }
+    }
+  },
+  {
+    "name": "cancel_pay_request",
+    "method": "POST",
+    "path": "/0/private/Pay/request/cancel",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "external_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/request/cancel-a-payment-request"
+  },
+  {
+    "name": "create_pay_transfer",
+    "method": "POST",
+    "path": "/0/private/Pay/transfer/create",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "amount",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "asset",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "note",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "return_for",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "to",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "external_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/transfer/create-a-pay-transfer",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        }
+      }
+    }
+  },
+  {
+    "name": "cancel_pay_transfer",
+    "method": "POST",
+    "path": "/0/private/Pay/transfer/cancel",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "external_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/transfer/cancel-a-pay-transfer-or-an-unclaimed-paylink",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "create_paylink_code",
+    "method": "POST",
+    "path": "/0/private/Pay/paylink/create",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "amount",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "asset",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "note",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "external_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/paylink/create-a-paylink-code",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        }
+      }
+    }
+  },
+  {
+    "name": "get_paylink_code",
+    "method": "POST",
+    "path": "/0/private/Pay/paylink/get",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "external_id",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/paylink/get-the-generated-paylink-code"
+  },
+  {
+    "name": "get_paylink_config",
+    "method": "POST",
+    "path": "/0/private/Pay/paylink/config",
+    "auth": "spot",
+    "fields": [],
+    "official_source": "https://docs.kraken.com/api-reference/paylink/get-paylink-configuration"
+  }
+]

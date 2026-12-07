@@ -608,6 +608,13 @@
       "official_source": "https://docs.kraken.com/api-reference/multi-collateral/set-pnl-currency-preference"
     },
     {
+      "method": "DELETE",
+      "path": "/derivatives/api/v3/pnlpreferences",
+      "title": "Delete PNL currency preference",
+      "official_source": "https://docs.kraken.com/openapi/futures-rest.yaml",
+      "spec": "/openapi/futures-rest.yaml"
+    },
+    {
       "spec": "/openapi/futures-rest.yaml",
       "method": "GET",
       "path": "/derivatives/api/v3/leveragepreferences",
@@ -801,6 +808,11 @@
     },
     {
       "method": "GET",
+      "path": "/api/auth/v1/api-keys/v3/check",
+      "official_source": "https://docs.kraken.com/api-reference/api-keys/check-v3-api-key"
+    },
+    {
+      "method": "GET",
       "path": "/api/history/v3/accountlogcsv",
       "official_source": "https://docs.kraken.com/api-reference/account-history/account-log-csv"
     },
@@ -828,6 +840,13 @@
       "method": "GET",
       "path": "/api/history/v3/triggers",
       "official_source": "https://docs.kraken.com/api-reference/account-history/get-trigger-events"
+    },
+    {
+      "method": "GET",
+      "path": "/api/history/v3/resttransactions",
+      "title": "Get REST transaction events",
+      "official_source": "https://docs.kraken.com/openapi/futures-history-rest.yaml",
+      "spec": "/openapi/futures-history-rest.yaml"
     },
     {
       "method": "GET",
@@ -1484,6 +1503,153 @@
       "title": "Get transferable assets",
       "official_source": "https://docs.kraken.com/openapi/futures-rest.yaml",
       "spec": "/openapi/futures-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/CreateOtcQuoteRequest",
+      "title": "Create OTC Quote",
+      "official_source": "https://docs.kraken.com/api-reference/quotes/create-otc-quote",
+      "spec": "/openapi/otc-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/UpdateOtcQuote",
+      "title": "Update OTC Quote",
+      "official_source": "https://docs.kraken.com/api-reference/quotes/update-otc-quote",
+      "spec": "/openapi/otc-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetOtcPairs",
+      "title": "Get OTC Pairs",
+      "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-pairs",
+      "spec": "/openapi/otc-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetOtcActiveQuotes",
+      "title": "Get OTC Active Quotes",
+      "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-active-quotes",
+      "spec": "/openapi/otc-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetOtcHistoricalQuotes",
+      "title": "Get OTC Historical Quotes",
+      "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-historical-quotes",
+      "spec": "/openapi/otc-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetOtcExposures",
+      "title": "Get OTC Exposures",
+      "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-exposures",
+      "spec": "/openapi/otc-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetOtcSpotTradeHistory",
+      "title": "Get OTC Spot Trade History",
+      "official_source": "https://docs.kraken.com/api-reference/trades/get-otc-spot-trade-history",
+      "spec": "/openapi/otc-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetOtcOptionsTradeHistory",
+      "title": "Get OTC Options Trade History",
+      "official_source": "https://docs.kraken.com/api-reference/trades/get-otc-options-trade-history",
+      "spec": "/openapi/otc-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/CheckOtcClient",
+      "title": "Check OTC Eligibility",
+      "official_source": "https://docs.kraken.com/api-reference/quotes/check-otc-eligibility",
+      "spec": "/openapi/otc-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/GetPrimeSettlementBatch",
+      "title": "Get Prime Settlement Batch",
+      "official_source": "https://docs.kraken.com/api-reference/settlement/get-prime-settlement-batch",
+      "spec": "/openapi/prime-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/ListPrimeSettlementBatches",
+      "title": "List Prime Settlement Batches",
+      "official_source": "https://docs.kraken.com/api-reference/settlement/list-prime-settlement-batches",
+      "spec": "/openapi/prime-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/CreatePrimeSettlementBatch",
+      "title": "Create Prime Settlement Batch",
+      "official_source": "https://docs.kraken.com/api-reference/settlement/create-prime-settlement-batch",
+      "spec": "/openapi/prime-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/SettlePrimeSettlementBatchAsset",
+      "title": "Settle Prime Settlement Batch Asset",
+      "official_source": "https://docs.kraken.com/api-reference/settlement/settle-prime-settlement-batch-asset",
+      "spec": "/openapi/prime-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/Pay/request/create",
+      "title": "Create a payment request",
+      "official_source": "https://docs.kraken.com/api-reference/request/create-a-payment-request",
+      "spec": "/openapi/pay-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/Pay/request/cancel",
+      "title": "Cancel a payment request",
+      "official_source": "https://docs.kraken.com/api-reference/request/cancel-a-payment-request",
+      "spec": "/openapi/pay-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/Pay/transfer/create",
+      "title": "Create a pay transfer",
+      "official_source": "https://docs.kraken.com/api-reference/transfer/create-a-pay-transfer",
+      "spec": "/openapi/pay-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/Pay/transfer/cancel",
+      "title": "Cancel a pay transfer or an unclaimed paylink",
+      "official_source": "https://docs.kraken.com/api-reference/transfer/cancel-a-pay-transfer-or-an-unclaimed-paylink",
+      "spec": "/openapi/pay-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/Pay/paylink/create",
+      "title": "Create a paylink code",
+      "official_source": "https://docs.kraken.com/api-reference/paylink/create-a-paylink-code",
+      "spec": "/openapi/pay-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/Pay/paylink/get",
+      "title": "Get the generated paylink code",
+      "official_source": "https://docs.kraken.com/api-reference/paylink/get-the-generated-paylink-code",
+      "spec": "/openapi/pay-rest.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/0/private/Pay/paylink/config",
+      "title": "Get paylink configuration",
+      "official_source": "https://docs.kraken.com/api-reference/paylink/get-paylink-configuration",
+      "spec": "/openapi/pay-rest.yaml"
+    },
+    {
+      "method": "WS",
+      "path": "/ws/v1",
+      "host": "prime-websocket",
+      "title": "Prime WebSocket: order entry, RFQ, market data and account streams",
+      "official_source": "https://docs.kraken.com/institutional/api-reference/prime-websocket/authentication"
     }
   ],
   "reviewed": "2026-09-28"

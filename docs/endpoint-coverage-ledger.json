@@ -2,16 +2,16 @@
   "reviewed": "2026-09-30",
   "source_file": "dcex 端點覆蓋表.html",
   "source_sha256": "6479d7c578f35b2bd9b6a243c37b239dbea399f17054dbecd1edfe98ffd92e07",
-  "row_count": 4840,
+  "row_count": 4864,
   "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; pending rows name documented operations dcex does not implement yet. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
   "counts": {
     "protocol": 363,
-    "implemented": 3477,
+    "implemented": 3500,
     "superseded": 855,
     "unavailable": 84,
     "unverified": 9,
     "blocked": 48,
-    "pending": 4
+    "pending": 5
   },
   "rows": [
     {
@@ -48742,8 +48742,9 @@
       "methods": [
         "set_futures_pnl_preference"
       ],
-      "note": "HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "note": "symbol is optional: without it the call sets the account-wide preference that every market without its own follows, as futures-rest.yaml and the docs page describe. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
       "evidence": [
+        "crates/dcex/src/exchanges/kraken/tests/endpoint_coverage.rs",
         "tests/unit/test_kraken_endpoint_coverage.py"
       ],
       "official_source": "https://docs.kraken.com/api-reference/multi-collateral/set-pnl-currency-preference",
@@ -49171,10 +49172,10 @@
       "python_sync": false,
       "python_async": false,
       "methods": [],
-      "note": "Implemented API key check route is /api/auth/v1/api-keys/v3/check.",
+      "note": "Implemented API key check route is /api/auth/v1/api-keys/v3/check (row 5769).",
       "evidence": [],
       "official_source": "https://docs.kraken.com/api-reference/api-keys/check-v3-api-key",
-      "superseded_reason": "Implemented API key check route is /api/auth/v1/api-keys/v3/check."
+      "superseded_reason": "Implemented API key check route is /api/auth/v1/api-keys/v3/check (row 5769)."
     },
     {
       "row": 2090,
@@ -58209,7 +58210,7 @@
       "methods": [
         "change_api_key_signed"
       ],
-      "note": "change_api_key_signed sends transaction 8 for a 40-byte Schnorr new_pubkey. lighter-go 2d0bde55 signs it with the key it installs (or, for the zero key that revokes the API key, the client's Schnorr key) and sends PubKey as 40 byte values. lighter-go also defines transaction attribute 9 (RevokePubKeyWithoutL1Signature), which lighter-python and the API docs do not expose, so dcex does not send it and still takes the L1 signature. Transaction validation and offline wire tests cover documented fields.",
+      "note": "change_api_key_signed sends transaction 8 for a 40-byte Schnorr new_pubkey. lighter-go 2d0bde55 signs it with the key it installs (or, for the zero key that revokes the API key, the client's Schnorr key) and sends PubKey as 40 byte values. Lighter's ECDSA API keys guide (https://docs.lighter.xyz/developers/integration-guides/ecdsa-api-keys) says revoking a key does not need the L1 wallet signature, and lighter-go defines transaction attribute 9 (RevokePubKeyWithoutL1Signature) for it, but no lighter-go client call or lighter-python sets that attribute and the guide does not say what to send instead of L1Sig, so dcex does not send it and still takes the L1 signature. Transaction validation and offline wire tests cover documented fields.",
       "evidence": [
         "tests/unit/test_lighter_endpoint_coverage.py"
       ],
@@ -114197,7 +114198,7 @@
       "methods": [
         "change_api_key_signed"
       ],
-      "note": "lighter-go 2d0bde55 installs a 33-byte compressed secp256k1 API key (its default key type) with transaction 54, which change_api_key_signed sends for such a new_pubkey. The key it installs signs it, and expired_at must be the value in the L1 message from change_api_key_message, which also holds the chain ID. Transaction validation and offline wire tests cover documented fields.",
+      "note": "lighter-go 2d0bde55 installs a 33-byte compressed secp256k1 API key (its default key type) with transaction 54, which change_api_key_signed sends for such a new_pubkey. The key it installs signs it, and expired_at must be the value in the L1 message from change_api_key_message, which also holds the chain ID. Lighter's ECDSA API keys guide (https://docs.lighter.xyz/developers/integration-guides/ecdsa-api-keys) says these keys are live on testnet only for now; mainnet accepts Schnorr keys until Lighter enables ECDSA there. Revoking registers 0x02 followed by 32 zero bytes, signed by the client's ECDSA key; 33 zero bytes are rejected. Transaction validation and offline wire tests cover documented fields.",
       "evidence": [
         "tests/unit/test_lighter_endpoint_coverage.py"
       ],
@@ -115679,6 +115680,558 @@
       "official_source": "https://www.okx.com/docs-v5/log_en/#upcoming-changes-signal-clone-new-api-endpoint-create-signal-link",
       "http_method": "POST",
       "path": "/api/v5/copytrade/create-sgl-link"
+    },
+    {
+      "row": 5767,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Futures leverage",
+      "endpoint": "DELETE /derivatives/api/v3/pnlpreferences",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "delete_futures_pnl_preference"
+      ],
+      "note": "futures-rest.yaml deletePnlCurrencyPreference has no rendered docs page yet (checked 2026-12-07). Without symbol it removes the account-wide preference, so markets following it go back to the platform's currency; with symbol that market goes back to the account-wide preference. On 2026-12-07 production answered an unsigned DELETE with authenticationError where an unknown path answers 404. Offline tests check the route and the optional symbol, not live account eligibility.",
+      "evidence": [
+        "crates/dcex/src/exchanges/kraken/tests/endpoint_coverage.rs",
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/openapi/futures-rest.yaml",
+      "http_method": "DELETE",
+      "path": "/derivatives/api/v3/pnlpreferences"
+    },
+    {
+      "row": 5768,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Futures history",
+      "endpoint": "GET /api/history/v3/resttransactions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_futures_rest_transactions"
+      ],
+      "note": "futures-history-rest.yaml getRestTransactionEvents lists the account's REST requests and responses and takes the since, before, sort, continuation_token and count parameters of the other account history routes; it has no rendered docs page yet (checked 2026-12-07). On 2026-12-07 production answered an unsigned GET with HTTP 500 where /executions answers 401 and an unknown path 404, so the route exists; no signed call has been made. Offline tests check the route and parameters, not live account eligibility.",
+      "evidence": [
+        "crates/dcex/src/exchanges/kraken/tests/endpoint_coverage.rs",
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/openapi/futures-history-rest.yaml",
+      "http_method": "GET",
+      "path": "/api/history/v3/resttransactions"
+    },
+    {
+      "row": 5769,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Futures misc",
+      "endpoint": "GET /api/auth/v1/api-keys/v3/check",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "check_futures_api_key"
+      ],
+      "note": "The docs page and futures-auth-rest.yaml checkV3ApiKey give this route; it was implemented without an inventory entry or ledger row until 2026-12-07. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "crates/dcex/src/exchanges/kraken/tests/endpoint_coverage.rs",
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/api-keys/check-v3-api-key",
+      "http_method": "GET",
+      "path": "/api/auth/v1/api-keys/v3/check"
+    },
+    {
+      "row": 5770,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "OTC",
+      "endpoint": "POST /0/private/CreateOtcQuoteRequest",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_otc_quote_request"
+      ],
+      "note": "otc-rest.yaml createOtcQuoteRequest. OTC access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/quotes/create-otc-quote",
+      "http_method": "POST",
+      "path": "/0/private/CreateOtcQuoteRequest"
+    },
+    {
+      "row": 5771,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "OTC",
+      "endpoint": "POST /0/private/UpdateOtcQuote",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "update_otc_quote"
+      ],
+      "note": "otc-rest.yaml updateOtcQuote. OTC access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/quotes/update-otc-quote",
+      "http_method": "POST",
+      "path": "/0/private/UpdateOtcQuote"
+    },
+    {
+      "row": 5772,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "OTC",
+      "endpoint": "POST /0/private/GetOtcPairs",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_otc_pairs"
+      ],
+      "note": "otc-rest.yaml getOtcPairs. OTC access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-pairs",
+      "http_method": "POST",
+      "path": "/0/private/GetOtcPairs"
+    },
+    {
+      "row": 5773,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "OTC",
+      "endpoint": "POST /0/private/GetOtcActiveQuotes",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_otc_active_quotes"
+      ],
+      "note": "otc-rest.yaml getOtcActiveQuotes. OTC access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-active-quotes",
+      "http_method": "POST",
+      "path": "/0/private/GetOtcActiveQuotes"
+    },
+    {
+      "row": 5774,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "OTC",
+      "endpoint": "POST /0/private/GetOtcHistoricalQuotes",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_otc_historical_quotes"
+      ],
+      "note": "otc-rest.yaml getOtcHistoricalQuotes. OTC access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-historical-quotes",
+      "http_method": "POST",
+      "path": "/0/private/GetOtcHistoricalQuotes"
+    },
+    {
+      "row": 5775,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "OTC",
+      "endpoint": "POST /0/private/GetOtcExposures",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_otc_exposures"
+      ],
+      "note": "otc-rest.yaml getOtcExposures. OTC access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/quotes/get-otc-exposures",
+      "http_method": "POST",
+      "path": "/0/private/GetOtcExposures"
+    },
+    {
+      "row": 5776,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "OTC",
+      "endpoint": "POST /0/private/GetOtcSpotTradeHistory",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_otc_spot_trade_history"
+      ],
+      "note": "otc-rest.yaml getOtcSpotTradeHistory. OTC access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/trades/get-otc-spot-trade-history",
+      "http_method": "POST",
+      "path": "/0/private/GetOtcSpotTradeHistory"
+    },
+    {
+      "row": 5777,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "OTC",
+      "endpoint": "POST /0/private/GetOtcOptionsTradeHistory",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_otc_options_trade_history"
+      ],
+      "note": "otc-rest.yaml getOtcOptionsTradeHistory. OTC access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/trades/get-otc-options-trade-history",
+      "http_method": "POST",
+      "path": "/0/private/GetOtcOptionsTradeHistory"
+    },
+    {
+      "row": 5778,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "OTC",
+      "endpoint": "POST /0/private/CheckOtcClient",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "check_otc_client"
+      ],
+      "note": "otc-rest.yaml checkOtcClient. OTC access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/quotes/check-otc-eligibility",
+      "http_method": "POST",
+      "path": "/0/private/CheckOtcClient"
+    },
+    {
+      "row": 5779,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Prime settlement",
+      "endpoint": "POST /0/private/GetPrimeSettlementBatch",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_prime_settlement_batch"
+      ],
+      "note": "prime-rest.yaml getPrimeSettlementBatch. Prime access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/settlement/get-prime-settlement-batch",
+      "http_method": "POST",
+      "path": "/0/private/GetPrimeSettlementBatch"
+    },
+    {
+      "row": 5780,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Prime settlement",
+      "endpoint": "POST /0/private/ListPrimeSettlementBatches",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_prime_settlement_batches"
+      ],
+      "note": "prime-rest.yaml listPrimeSettlementBatches. Prime access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/settlement/list-prime-settlement-batches",
+      "http_method": "POST",
+      "path": "/0/private/ListPrimeSettlementBatches"
+    },
+    {
+      "row": 5781,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Prime settlement",
+      "endpoint": "POST /0/private/CreatePrimeSettlementBatch",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_prime_settlement_batch"
+      ],
+      "note": "prime-rest.yaml createPrimeSettlementBatch. Prime access needs onboarding through a Kraken Account Manager. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/settlement/create-prime-settlement-batch",
+      "http_method": "POST",
+      "path": "/0/private/CreatePrimeSettlementBatch"
+    },
+    {
+      "row": 5782,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Prime settlement",
+      "endpoint": "POST /0/private/SettlePrimeSettlementBatchAsset",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "settle_prime_settlement_batch_asset"
+      ],
+      "note": "prime-rest.yaml settlePrimeSettlementBatchAsset. Prime access needs onboarding through a Kraken Account Manager. It starts the transfer that settles an outgoing leg and executes on submit. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/settlement/settle-prime-settlement-batch-asset",
+      "http_method": "POST",
+      "path": "/0/private/SettlePrimeSettlementBatchAsset"
+    },
+    {
+      "row": 5783,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Pay",
+      "endpoint": "POST /0/private/Pay/request/create",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_pay_request"
+      ],
+      "note": "pay-rest.yaml createPayRequest. Pay is a B2B API that needs Kraken partner approval; its JSON body carries the nonce as a string, as the specification documents. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/request/create-a-payment-request",
+      "http_method": "POST",
+      "path": "/0/private/Pay/request/create"
+    },
+    {
+      "row": 5784,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Pay",
+      "endpoint": "POST /0/private/Pay/request/cancel",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cancel_pay_request"
+      ],
+      "note": "pay-rest.yaml cancelPayRequest. Pay is a B2B API that needs Kraken partner approval; its JSON body carries the nonce as a string, as the specification documents. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/request/cancel-a-payment-request",
+      "http_method": "POST",
+      "path": "/0/private/Pay/request/cancel"
+    },
+    {
+      "row": 5785,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Pay",
+      "endpoint": "POST /0/private/Pay/transfer/create",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_pay_transfer"
+      ],
+      "note": "pay-rest.yaml createPayTransfer. Pay is a B2B API that needs Kraken partner approval; its JSON body carries the nonce as a string, as the specification documents. API transfers execute on submit with no second confirmation. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/transfer/create-a-pay-transfer",
+      "http_method": "POST",
+      "path": "/0/private/Pay/transfer/create"
+    },
+    {
+      "row": 5786,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Pay",
+      "endpoint": "POST /0/private/Pay/transfer/cancel",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "cancel_pay_transfer"
+      ],
+      "note": "pay-rest.yaml cancelPayTransfer. Pay is a B2B API that needs Kraken partner approval; its JSON body carries the nonce as a string, as the specification documents. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/transfer/cancel-a-pay-transfer-or-an-unclaimed-paylink",
+      "http_method": "POST",
+      "path": "/0/private/Pay/transfer/cancel"
+    },
+    {
+      "row": 5787,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Pay",
+      "endpoint": "POST /0/private/Pay/paylink/create",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "create_paylink_code"
+      ],
+      "note": "pay-rest.yaml createPaylinkCode. Pay is a B2B API that needs Kraken partner approval; its JSON body carries the nonce as a string, as the specification documents. A paylink needs the withdraw permission and executes on submit; cancel_pay_transfer cancels one that is still unclaimed. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/paylink/create-a-paylink-code",
+      "http_method": "POST",
+      "path": "/0/private/Pay/paylink/create"
+    },
+    {
+      "row": 5788,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Pay",
+      "endpoint": "POST /0/private/Pay/paylink/get",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_paylink_code"
+      ],
+      "note": "pay-rest.yaml getPaylinkCode. Pay is a B2B API that needs Kraken partner approval; its JSON body carries the nonce as a string, as the specification documents. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/paylink/get-the-generated-paylink-code",
+      "http_method": "POST",
+      "path": "/0/private/Pay/paylink/get"
+    },
+    {
+      "row": 5789,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "REST",
+      "category": "Pay",
+      "endpoint": "POST /0/private/Pay/paylink/config",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_paylink_config"
+      ],
+      "note": "pay-rest.yaml getPaylinkConfig. Pay is a B2B API that needs Kraken partner approval; its JSON body carries the nonce as a string, as the specification documents. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_kraken_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.kraken.com/api-reference/paylink/get-paylink-configuration",
+      "http_method": "POST",
+      "path": "/0/private/Pay/paylink/config"
+    },
+    {
+      "row": 5790,
+      "source_index": null,
+      "exchange": "kraken",
+      "kind": "WS",
+      "category": "Prime WebSocket",
+      "endpoint": "WS /ws/v1 (host=prime-websocket)",
+      "source_status": "official inventory",
+      "status": "pending",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Kraken Prime offers order entry, RFQ, market data and account streams on wss://wss.prime.kraken.com/ws/v1 (sandbox wss://wss.sandbox.prime.kraken.com/ws/v1). The connection authenticates with ApiKey, ApiSign and ApiTimestamp upgrade headers; ApiSign is a URL-safe base64 HMAC-SHA256 of GET, the ISO-8601 timestamp, the host and /ws/v1, keyed with a Prime API key created in the Prime UI after onboarding. Messages carry reqid and type, for example subscribe, NewOrderSingle, OrderCancelRequest and QuoteRequest. dcex has no client for this socket yet; the Prime REST settlement routes are implemented.",
+      "evidence": [],
+      "official_source": "https://docs.kraken.com/institutional/api-reference/prime-websocket/authentication",
+      "http_method": "WS",
+      "path": "/ws/v1",
+      "host": "prime-websocket"
     }
   ],
   "verification": {

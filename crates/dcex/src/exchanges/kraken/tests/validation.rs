@@ -382,10 +382,12 @@ fn page_limits_follow_each_route() {
     };
     let open = "get_spot_open_orders";
     assert!(request(open, &[("with_cursor", "true"), ("limit", "101")]).contains("1 to 100"));
-    assert!(!request(open, &[("limit", "1000")]).contains("limit"));
-    assert!(request(open, &[("limit", "0")]).contains("1 to 1000"));
+    // The server caps a plain open-order list at 1000 and trade history pages at 100.
+    assert!(!request(open, &[("limit", "1001")]).contains("limit"));
+    assert!(request(open, &[("limit", "0")]).contains("positive integer"));
     let history = "get_spot_trade_history";
-    assert!(request(history, &[("limit", "101")]).contains("1 to 100"));
+    assert!(!request(history, &[("limit", "101")]).contains("limit"));
+    assert!(request(history, &[("limit", "0")]).contains("positive integer"));
     assert!(request(history, &[("with_cursor", "true"), ("ofs", "50")]).contains("ofs"));
     assert!(!request(history, &[("with_cursor", "true"), ("ofs", "0")]).contains("ofs"));
 }

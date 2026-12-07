@@ -821,5 +821,311 @@
     "kwargs": {},
     "query": {},
     "body": null
+  },
+  {
+    "name": "create_otc_quote_request",
+    "method": "POST",
+    "path": "/0/private/CreateOtcQuoteRequest",
+    "auth": "spot",
+    "kwargs": {
+      "base": "BTC",
+      "quote": "USD",
+      "side": "buy",
+      "amount": "1.250000000000000001"
+    },
+    "query": {},
+    "body": {
+      "base": "BTC",
+      "quote": "USD",
+      "type": "buy",
+      "amount": "1.250000000000000001"
+    }
+  },
+  {
+    "name": "update_otc_quote",
+    "method": "POST",
+    "path": "/0/private/UpdateOtcQuote",
+    "auth": "spot",
+    "kwargs": {
+      "quote_id": "6f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f",
+      "status": "accepted"
+    },
+    "query": {},
+    "body": {
+      "quote_id": "6f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f",
+      "status": "accepted"
+    }
+  },
+  {
+    "name": "get_otc_pairs",
+    "method": "POST",
+    "path": "/0/private/GetOtcPairs",
+    "auth": "spot",
+    "kwargs": {},
+    "query": {},
+    "body": {}
+  },
+  {
+    "name": "get_otc_active_quotes",
+    "method": "POST",
+    "path": "/0/private/GetOtcActiveQuotes",
+    "auth": "spot",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A"
+    },
+    "query": {},
+    "body": {
+      "vault_id": "VABCDEF234567A"
+    }
+  },
+  {
+    "name": "get_otc_historical_quotes",
+    "method": "POST",
+    "path": "/0/private/GetOtcHistoricalQuotes",
+    "auth": "spot",
+    "kwargs": {},
+    "query": {},
+    "body": {}
+  },
+  {
+    "name": "get_otc_exposures",
+    "method": "POST",
+    "path": "/0/private/GetOtcExposures",
+    "auth": "spot",
+    "kwargs": {},
+    "query": {},
+    "body": {}
+  },
+  {
+    "name": "get_otc_spot_trade_history",
+    "method": "POST",
+    "path": "/0/private/GetOtcSpotTradeHistory",
+    "auth": "spot",
+    "kwargs": {
+      "start_date": 1767225600,
+      "end_date": 1767312000,
+      "offset": 0,
+      "limit": 100
+    },
+    "query": {},
+    "body": {
+      "start_date": 1767225600,
+      "end_date": 1767312000,
+      "offset": 0,
+      "limit": 100
+    }
+  },
+  {
+    "name": "get_otc_options_trade_history",
+    "method": "POST",
+    "path": "/0/private/GetOtcOptionsTradeHistory",
+    "auth": "spot",
+    "kwargs": {
+      "start_date": 1767225600,
+      "end_date": 1767312000,
+      "offset": 0,
+      "limit": 100,
+      "open_only": true,
+      "updated_after": 1767225600
+    },
+    "query": {},
+    "body": {
+      "start_date": 1767225600,
+      "end_date": 1767312000,
+      "offset": 0,
+      "limit": 100,
+      "open_only": true,
+      "updated_after": 1767225600
+    }
+  },
+  {
+    "name": "check_otc_client",
+    "method": "POST",
+    "path": "/0/private/CheckOtcClient",
+    "auth": "spot",
+    "kwargs": {},
+    "query": {},
+    "body": {}
+  },
+  {
+    "name": "get_prime_settlement_batch",
+    "method": "POST",
+    "path": "/0/private/GetPrimeSettlementBatch",
+    "auth": "spot",
+    "kwargs": {
+      "batch_id": "SB-1"
+    },
+    "query": {},
+    "body": {
+      "batch_id": "SB-1"
+    }
+  },
+  {
+    "name": "get_prime_settlement_batches",
+    "method": "POST",
+    "path": "/0/private/ListPrimeSettlementBatches",
+    "auth": "spot",
+    "kwargs": {
+      "statuses": [
+        "unsettled",
+        "partially_settled"
+      ],
+      "from_": 1767225600000,
+      "until": 1767312000000,
+      "limit": 50,
+      "offset": 0
+    },
+    "query": {},
+    "body": {
+      "statuses": [
+        "unsettled",
+        "partially_settled"
+      ],
+      "from": 1767225600000,
+      "until": 1767312000000,
+      "limit": 50,
+      "offset": 0
+    }
+  },
+  {
+    "name": "create_prime_settlement_batch",
+    "method": "POST",
+    "path": "/0/private/CreatePrimeSettlementBatch",
+    "auth": "spot",
+    "kwargs": {
+      "asset_kind": "tokenized_equity"
+    },
+    "query": {},
+    "body": {
+      "asset_kind": "tokenized_equity"
+    }
+  },
+  {
+    "name": "settle_prime_settlement_batch_asset",
+    "method": "POST",
+    "path": "/0/private/SettlePrimeSettlementBatchAsset",
+    "auth": "spot",
+    "kwargs": {
+      "batch_id": "SB-1",
+      "asset": "USD"
+    },
+    "query": {},
+    "body": {
+      "batch_id": "SB-1",
+      "asset": "USD"
+    }
+  },
+  {
+    "name": "create_pay_request",
+    "method": "POST",
+    "path": "/0/private/Pay/request/create",
+    "auth": "spot",
+    "kwargs": {
+      "amount": "10.5",
+      "asset": "USDC",
+      "external_id": "AAECAwQFBgcICQoLDA0ODw",
+      "expire_after_seconds": 3600,
+      "from_": "payer-tag",
+      "note": "invoice 7"
+    },
+    "query": {},
+    "body": {
+      "amount": "10.5",
+      "asset": "USDC",
+      "external_id": "AAECAwQFBgcICQoLDA0ODw",
+      "expire_after_seconds": 3600,
+      "from": "payer-tag",
+      "note": "invoice 7"
+    }
+  },
+  {
+    "name": "cancel_pay_request",
+    "method": "POST",
+    "path": "/0/private/Pay/request/cancel",
+    "auth": "spot",
+    "kwargs": {
+      "external_id": "AAECAwQFBgcICQoLDA0ODw"
+    },
+    "query": {},
+    "body": {
+      "external_id": "AAECAwQFBgcICQoLDA0ODw"
+    }
+  },
+  {
+    "name": "create_pay_transfer",
+    "method": "POST",
+    "path": "/0/private/Pay/transfer/create",
+    "auth": "spot",
+    "kwargs": {
+      "amount": "10.5",
+      "asset": "USDC",
+      "to": "payee-tag",
+      "external_id": "EBESExQVFhcYGRobHB0eHw",
+      "note": "refund",
+      "return_for": "AAECAwQFBgcICQoLDA0ODw"
+    },
+    "query": {},
+    "body": {
+      "amount": "10.5",
+      "asset": "USDC",
+      "to": "payee-tag",
+      "external_id": "EBESExQVFhcYGRobHB0eHw",
+      "note": "refund",
+      "return_for": "AAECAwQFBgcICQoLDA0ODw"
+    }
+  },
+  {
+    "name": "cancel_pay_transfer",
+    "method": "POST",
+    "path": "/0/private/Pay/transfer/cancel",
+    "auth": "spot",
+    "kwargs": {
+      "external_id": "EBESExQVFhcYGRobHB0eHw"
+    },
+    "query": {},
+    "body": {
+      "external_id": "EBESExQVFhcYGRobHB0eHw"
+    }
+  },
+  {
+    "name": "create_paylink_code",
+    "method": "POST",
+    "path": "/0/private/Pay/paylink/create",
+    "auth": "spot",
+    "kwargs": {
+      "amount": "25",
+      "asset": "USDC",
+      "external_id": "ICEiIyQlJicoKSorLC0uLw",
+      "note": "gift"
+    },
+    "query": {},
+    "body": {
+      "amount": "25",
+      "asset": "USDC",
+      "external_id": "ICEiIyQlJicoKSorLC0uLw",
+      "note": "gift"
+    }
+  },
+  {
+    "name": "get_paylink_code",
+    "method": "POST",
+    "path": "/0/private/Pay/paylink/get",
+    "auth": "spot",
+    "kwargs": {
+      "external_id": "ICEiIyQlJicoKSorLC0uLw"
+    },
+    "query": {},
+    "body": {
+      "external_id": "ICEiIyQlJicoKSorLC0uLw"
+    }
+  },
+  {
+    "name": "get_paylink_config",
+    "method": "POST",
+    "path": "/0/private/Pay/paylink/config",
+    "auth": "spot",
+    "kwargs": {},
+    "query": {},
+    "body": {}
   }
 ]

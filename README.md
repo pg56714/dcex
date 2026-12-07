@@ -171,7 +171,7 @@ Every Lighter transaction method accepts `nonce`. Without it, dcex asks the exch
 
 ## Lighter API keys
 
-`api_private_key` takes a 32-byte secp256k1 ECDSA key, the kind the official Lighter SDKs now create, or a legacy 40-byte Schnorr key; dcex signs with the scheme that the key length indicates. To install a new key on an API key index:
+`api_private_key` takes a 32-byte secp256k1 ECDSA key, the kind the official Lighter SDKs now create, or a legacy 40-byte Schnorr key; dcex signs with the scheme that the key length indicates. Lighter accepts ECDSA keys on testnet only for now, so mainnet accounts keep a Schnorr key until Lighter enables ECDSA there. To install a new key on an API key index:
 
 1. Build the L1 message with `change_api_key_message(new_pubkey=..., nonce=..., api_key_index=..., expired_at=...)`. An ECDSA key's message includes `expired_at` (Unix milliseconds), so it is required.
 2. Sign the message with the account's L1 wallet (`personal_sign`).

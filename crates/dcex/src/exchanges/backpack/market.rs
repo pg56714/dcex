@@ -128,7 +128,7 @@ impl BackpackClient {
                 self.public_get(MARK_PRICES, query).await
             }
             "get_open_interest" => {
-                let mut query = Vec::new();
+                let mut query = params.only(&["marketType"]);
                 self.push_optional_symbol(&mut query, &params)?;
                 self.public_get(OPEN_INTEREST, query).await
             }
@@ -149,7 +149,7 @@ impl BackpackClient {
                 self.public_get(TICKER, query).await
             }
             "get_tickers" => {
-                self.public_get(TICKERS, params.only(&["interval", "source"]))
+                self.public_get(TICKERS, params.only(&["interval", "source", "marketType"]))
                     .await
             }
             "get_status" => self.public_get(STATUS, Vec::new()).await,
@@ -262,8 +262,11 @@ impl BackpackClient {
                 params.optional_one_of("marketType", MARKET_TYPES)
             }
             "get_open_interest" => {
-                params.ensure_allowed(&["product_symbol", "symbol"], &[])?;
-                validate_symbol_selector(params, false)
+                // marketType (repeatable) picks the market types listed when no symbol is given.
+                params
+                    .ensure_allowed(&["product_symbol", "symbol", "marketType"], &["marketType"])?;
+                validate_symbol_selector(params, false)?;
+                params.values_one_of("marketType", MARKET_TYPES)
             }
             "get_funding_rates" => {
                 params.ensure_allowed(&["product_symbol", "symbol", "limit", "offset"], &[])?;
@@ -306,7 +309,8 @@ impl BackpackClient {
                 validate_ticker_params(params)
             }
             "get_tickers" => {
-                params.ensure_allowed(&["interval", "source"], &[])?;
+                params.ensure_allowed(&["interval", "source", "marketType"], &["marketType"])?;
+                params.values_one_of("marketType", MARKET_TYPES)?;
                 validate_ticker_params(params)
             }
             "get_recent_trades" => {

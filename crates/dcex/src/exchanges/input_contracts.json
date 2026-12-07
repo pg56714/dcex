@@ -18481,6 +18481,101 @@
             "description": "query_spot_strategies/strategy_ids: lists strategy identifiers rather than specifying an investment."
           }
         }
+      },
+      "create_otc_quote_request": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          },
+          "total": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "get_otc_spot_trade_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of OTC spot trade records before returning the next page."
+          }
+        }
+      },
+      "get_otc_options_trade_history": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of OTC options trade records before returning the next page."
+          }
+        }
+      },
+      "get_prime_settlement_batch": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_prime_settlement_batches": {
+        "type": "object",
+        "properties": {
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "get_prime_settlement_batches/statuses: lists batch settlement states to include, not amounts."
+          },
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of settlement batch records before returning the next page."
+          }
+        }
+      },
+      "create_prime_settlement_batch": {
+        "type": "object",
+        "properties": {}
+      },
+      "settle_prime_settlement_batch_asset": {
+        "type": "object",
+        "properties": {}
+      },
+      "create_pay_request": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "create_pay_transfer": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
+      },
+      "cancel_pay_transfer": {
+        "type": "object",
+        "properties": {}
+      },
+      "create_paylink_code": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "x-positive": true
+          }
+        }
       }
     },
     "lighter": {
