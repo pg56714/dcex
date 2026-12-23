@@ -64,6 +64,7 @@ pub(super) fn endpoint(name: &str) -> Option<&'static RiskEndpoint> {
         "get_affiliate_performance_summary",
         "get_affiliate_invitee_detail",
         "get_affiliate_invitee_list",
+        "get_affiliate_invitee_relation",
         "get_affiliate_links",
         "get_affiliate_co_inviters",
         "get_sub_affiliates",

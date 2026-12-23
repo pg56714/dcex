@@ -1,6 +1,6 @@
 {
   "exchange": "bingx",
-  "source": "https://bingx-api.github.io/docs-v3/",
+  "source": "https://developers.bingx.com/api-docs/",
   "endpoints": [
     {
       "method": "GET",
@@ -1433,5 +1433,5 @@
       "official_source": "https://developers.bingx.com/api-docs/en?view=docs&id=swap-v1-trade-positionHistory"
     }
   ],
-  "reviewed": "2026-09-28"
+  "reviewed": "2026-12-23"
 }

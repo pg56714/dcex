@@ -151,14 +151,18 @@ mod signed_requests {
             params: &HyperliquidParams,
         ) -> Result<ValidatedResponse> {
             {
-                if params.required_u64("ntl")? == 0 {
-                    return Err(DcexError::InvalidInput("amount must be positive".into()));
+                // Raw units are millionths; only whole thousands of collateral are accepted.
+                let ntl = params.required_u64("ntl")?;
+                if ntl == 0 || !ntl.is_multiple_of(1_000_000_000) {
+                    return Err(DcexError::InvalidInput(
+                        "ntl must be a positive multiple of 1000000000".into(),
+                    ));
                 }
                 self.submit_action(
                     object(vec![
                         ("type", string("hip3LiquidatorTransfer")),
                         ("dex", string(params.required("dex")?)),
-                        ("ntl", uint(params.required_u64("ntl")?)),
+                        ("ntl", uint(ntl)),
                         ("isDeposit", bool_value(params.required_bool("isDeposit")?)),
                     ]),
                     params,

@@ -31,7 +31,7 @@ pub(super) fn validate(
             method,
             "close_coin_swap_all_positions" | "cancel_coin_swap_all_orders"
         ),
-        "backpack" => method == "cancel_open_strategies",
+        "backpack" => matches!(method, "cancel_open_strategies" | "convert_dust"),
         "ondo" => method == "cancel_spot_orders",
         _ => false,
     };
@@ -122,6 +122,30 @@ mod tests {
                 vec![("confirm".into(), "true".into())]
             )
             .is_err()
+        );
+    }
+
+    #[test]
+    fn converting_every_dust_balance_requires_explicit_scope() {
+        let symbol = ("symbol".to_string(), "SOL".to_string());
+        let all = ("all_symbols".to_string(), "true".to_string());
+        assert!(validate("backpack", "convert_dust", vec![]).is_err());
+        assert!(
+            validate(
+                "backpack",
+                "convert_dust",
+                vec![symbol.clone(), all.clone()]
+            )
+            .is_err()
+        );
+        assert_eq!(
+            validate("backpack", "convert_dust", vec![symbol.clone()]).unwrap(),
+            vec![symbol]
+        );
+        assert!(
+            validate("backpack", "convert_dust", vec![all])
+                .unwrap()
+                .is_empty()
         );
     }
 

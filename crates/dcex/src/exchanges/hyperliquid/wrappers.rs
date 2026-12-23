@@ -162,6 +162,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
             signature => "signature",
             signature_chain_id => "signatureChainId"
         ),
+        deposit_staking_agent(wei => "wei"),
         /// API withdrawals and external transfers have no second confirmation; they execute on submit.
 
         delegate_tokens_signed(

@@ -80,19 +80,14 @@ impl BingxClient {
             validate_u64_range(params, key, 0, u64::MAX)?;
         }
         validate_common(params)?;
-        // The v2 quote historical kline and trade routes take up to 1000 (docs since the change
-        // log of 2026-07-29), like the default below.
-        let limit = if name == "get_coin_swap_kline" {
-            1440
-        } else if name == "get_coin_swap_force_orders" {
+        // Coin-M klines and USDT-M historical trades reject more than 1000 (checked 2026-12-23).
+        let limit = if name == "get_coin_swap_force_orders" {
             100
         } else {
             1000
         };
         validate_u64_range(params, "limit", 1, limit)?;
-        if name == "get_swap_historical_trades" {
-            validate_u64_range(params, "limit", 1, 100)?;
-        }
+        validate_enum(params, "timezone", &["0", "8"])?;
         if name == "reverse_swap_position" {
             validate_enum(params, "type", &["Reverse", "TriggerReverse"])?;
             if params.get("type") == Some("TriggerReverse") {

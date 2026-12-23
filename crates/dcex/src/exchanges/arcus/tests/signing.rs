@@ -29,6 +29,55 @@ fn legacy_signing_message_sorts_json_keys() {
 }
 
 #[test]
+fn session_frames_sign_the_session_id_and_never_send_it() {
+    const SESSION: &str = "0123456789abcdef0123456789abcdef";
+    let key = SigningKey::from_bytes(&[1u8; 32]);
+    let address = format!("0x{}", "11".repeat(20));
+    let client = ArcusClient::new(
+        Some(hex::encode(key.verifying_key().to_bytes())),
+        Some(hex::encode(key.to_bytes())),
+        Some(address.clone()),
+        0,
+        true,
+        Duration::from_secs(1),
+    )
+    .expect("client");
+    let sign = |session: &str| {
+        let (client, session) = (client.clone(), session.to_string());
+        block_on(async move {
+            client
+                .sign_websocket_session_request(9, "disarm_scheduled_cancel", Vec::new(), &session)
+                .await
+        })
+    };
+    let frame = sign(SESSION).expect("frame");
+    assert!(!frame.to_string().contains(SESSION));
+    let request = &frame["request"];
+    assert_eq!(request["type"], "scheduleCancel");
+    let payload: BTreeMap<String, serde_json::Value> =
+        serde_json::from_value(request["payload"].clone()).expect("payload");
+    let mut message = format!("{SESSION}:").into_bytes();
+    message.extend(
+        legacy_signing_message(
+            request["timestamp"].as_str().unwrap().parse().unwrap(),
+            "scheduleCancel",
+            &payload,
+        )
+        .expect("message"),
+    );
+    let signature: [u8; 64] = hex::decode(request["signature"].as_str().unwrap())
+        .expect("hex")
+        .try_into()
+        .expect("64 bytes");
+    key.verifying_key()
+        .verify_strict(&message, &Signature::from_bytes(&signature))
+        .expect("the signature binds the session");
+    for wrong in ["", "0123", &SESSION.to_uppercase(), &"0".repeat(32)] {
+        assert!(sign(wrong).is_err(), "{wrong}");
+    }
+}
+
+#[test]
 fn modify_order_uses_official_body_and_typed_signature() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
     let base_url = format!("http://{}", listener.local_addr().expect("address"));

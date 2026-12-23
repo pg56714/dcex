@@ -1,6 +1,7 @@
 """Lighter async WebSocket clients."""
 
 import json
+from collections.abc import Sequence
 from typing import Any
 
 from .._native_http import load_native
@@ -63,9 +64,33 @@ class PublicClient(AsyncWebSocketMixin):
         """Subscribe to market stats updates for a market."""
         await self._native_client.subscribe_market_stats(market_id)
 
-    async def subscribe_all_market_stats(self) -> None:
-        """Subscribe to market stats updates for all perpetual markets."""
-        await self._native_client.subscribe_all_market_stats()
+    async def subscribe_all_market_stats(self, *, partial: bool = False) -> None:
+        """Subscribe to stats for all perpetual markets; partial=True sends only changed fields."""
+        await self._native_client.request_market_stats("subscribe", "market_stats", None, partial)
+
+    async def subscribe_market_stats_list(
+        self, market_ids: Sequence[int | str], *, partial: bool = False
+    ) -> None:
+        """
+        Subscribe to several perpetual markets at once, or add markets to that subscription.
+
+        At most 500 markets; messages are keyed by market ID. With partial=True, updates after
+        the snapshot hold only the changed fields. Source:
+        https://apidocs.lighter.xyz/docs/websocket-reference#market-stats
+        """
+        await self._native_client.request_market_stats(
+            "subscribe", "market_stats", [str(market) for market in market_ids], partial
+        )
+
+    async def unsubscribe_market_stats_list(
+        self, market_ids: Sequence[int | str] | None = None
+    ) -> None:
+        """Remove markets from the perpetual list subscription, or end it when omitted."""
+        await self._native_client.request_market_stats(
+            "unsubscribe",
+            "market_stats",
+            None if market_ids is None else [str(market) for market in market_ids],
+        )
 
     async def subscribe_trades(self, market_id: int | str) -> None:
         """Subscribe to trade updates for a market."""
@@ -83,9 +108,35 @@ class PublicClient(AsyncWebSocketMixin):
         """Subscribe to spot market stats updates for a market."""
         await self._native_client.subscribe_spot_market_stats(market_id)
 
-    async def subscribe_all_spot_market_stats(self) -> None:
-        """Subscribe to spot market stats updates for all spot markets."""
-        await self._native_client.subscribe_all_spot_market_stats()
+    async def subscribe_all_spot_market_stats(self, *, partial: bool = False) -> None:
+        """Subscribe to stats for all spot markets; partial=True sends only changed fields."""
+        await self._native_client.request_market_stats(
+            "subscribe", "spot_market_stats", None, partial
+        )
+
+    async def subscribe_spot_market_stats_list(
+        self, market_ids: Sequence[int | str], *, partial: bool = False
+    ) -> None:
+        """
+        Subscribe to several spot markets at once, or add markets to that subscription.
+
+        At most 500 markets; messages are keyed by market ID. With partial=True, updates after
+        the snapshot hold only the changed fields. Source:
+        https://apidocs.lighter.xyz/docs/websocket-reference#market-stats
+        """
+        await self._native_client.request_market_stats(
+            "subscribe", "spot_market_stats", [str(market) for market in market_ids], partial
+        )
+
+    async def unsubscribe_spot_market_stats_list(
+        self, market_ids: Sequence[int | str] | None = None
+    ) -> None:
+        """Remove markets from the spot list subscription, or end it when omitted."""
+        await self._native_client.request_market_stats(
+            "unsubscribe",
+            "spot_market_stats",
+            None if market_ids is None else [str(market) for market in market_ids],
+        )
 
     async def subscribe_bo_market_stats(self, market_id: int | str) -> None:
         """Subscribe to one binary options market's stats (market_stats excludes them)."""
@@ -194,6 +245,15 @@ class PrivateClient(AsyncWebSocketMixin):
         """Send a WebSocket ping frame."""
         await self._native_client.ping()
 
+    async def authenticate(self, auth: str | None = None) -> None:
+        """
+        Authenticate the open connection with a token, generated when omitted.
+
+        The connection then counts against the account's WebSocket limits instead of the
+        public ones (mainnet only). Private channels still send their own token.
+        """
+        await self._native_client.authenticate(auth)
+
     async def subscribe(self, channel: str, auth: str | None = None) -> None:
         """Subscribe to a raw Lighter channel."""
         await self._native_client.subscribe(channel, auth)
@@ -245,6 +305,14 @@ class PrivateClient(AsyncWebSocketMixin):
     async def subscribe_account_all_trades(self) -> None:
         """Subscribe to account trade updates."""
         await self._native_client.subscribe_account_all_trades()
+
+    async def subscribe_account_aggregated_trades(self) -> None:
+        """Subscribe to fills grouped by order; entries are cumulative, not deltas."""
+        await self._native_client.subscribe_account_aggregated_trades()
+
+    async def subscribe_live_points(self) -> None:
+        """Subscribe to the account's total live points (Robinhood Chain only)."""
+        await self._native_client.subscribe_live_points()
 
     async def subscribe_account_all_positions(self) -> None:
         """Subscribe to account position updates."""

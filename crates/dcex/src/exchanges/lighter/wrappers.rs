@@ -247,6 +247,30 @@ impl LighterClient {
 
 crate::exchanges::impl_exchange_method_wrappers! {@extend;LighterClient;public [];private [set_maker_only_api_keys(account_index => "account_index",api_key_indexes => "api_key_indexes")];}
 
+/// Guilds and guild duels; Lighter does not offer them on Robinhood Chain.
+mod guild_methods {
+    use crate::exchanges::lighter::LighterClient;
+    crate::exchanges::impl_exchange_method_wrappers! { @extend; LighterClient; public [
+    get_guilds(),
+    get_guild_leaderboard(),
+    get_guild(guild_id => "guild_id"),
+    get_guild_by_referral_code(code => "code"),
+    get_guild_duel_metrics(),
+    get_guild_duel(duel_id => "duel_id"),
+    get_guild_duels(),
+    ]; private [
+    get_guild_membership(account_index => "account_index"),
+    request_guild_join(account_index => "account_index", guild_id => "guild_id"),
+    leave_guild(account_index => "account_index"),
+    get_my_guild_duels(account_index => "account_index"),
+    get_my_guild_duel(account_index => "account_index", duel_id => "duel_id"),
+    create_guild_duel_challenge(account_index => "account_index", metric => "metric", stake_amount => "stake_amount", start_time => "start_time", duration_secs => "duration_secs", min_members => "min_members"),
+    accept_guild_duel(account_index => "account_index", duel_id => "duel_id", offer_id => "offer_id"),
+    decline_guild_duel(account_index => "account_index", duel_id => "duel_id", offer_id => "offer_id"),
+    submit_guild_duel_stake(account_index => "account_index", duel_id => "duel_id", tx_hash => "tx_hash"),
+    ]; }
+}
+
 mod business_methods {
     use crate::exchanges::lighter::LighterClient;
     crate::exchanges::impl_exchange_method_wrappers! { @extend; LighterClient; public []; private [

@@ -281,6 +281,36 @@ class GeneratedStocksHTTP(MarketHTTP):
             "stock_plus_orders_get_order_detail", self._native_params(**{"orderId": order_id})
         )
 
+    def stock_plus_orders_estimate_max_purchase(
+        self,
+        *,
+        symbol: str,
+        order_type: str,
+        side: str,
+        price: str | None = None,
+        currency: str | None = None,
+        order_id: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        Estimate Max Purchase Quantity.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/stock-plus/orders#estimate-max-purchase-quantity
+        """
+        return self._native_private(
+            "stock_plus_orders_estimate_max_purchase",
+            self._native_params(
+                **{
+                    "symbol": symbol,
+                    "orderType": order_type,
+                    "side": side,
+                    "price": price,
+                    "currency": currency,
+                    "orderId": order_id,
+                }
+            ),
+        )
+
     def stock_plus_orders_get_today_executions(
         self, *, symbol: str | None = None, order_id: str | None = None
     ) -> dict[str, Any]:
@@ -429,34 +459,4 @@ class GeneratedStocksHTTP(MarketHTTP):
         return self._native_private(
             "stock_plus_stock_quotes_get_trade_detail",
             self._native_params(**{"symbol": symbol, "count": count}),
-        )
-
-    def stock_plus_orders_estimate_max_purchase(
-        self,
-        *,
-        symbol: str,
-        order_type: str,
-        side: str,
-        price: str | None = None,
-        currency: str | None = None,
-        order_id: str | None = None,
-    ) -> dict[str, Any]:
-        """
-        Estimate Max Purchase Quantity.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/stock-plus/orders#estimate-max-purchase-quantity
-        """
-        return self._native_private(
-            "stock_plus_orders_estimate_max_purchase",
-            self._native_params(
-                **{
-                    "symbol": symbol,
-                    "orderType": order_type,
-                    "side": side,
-                    "price": price,
-                    "currency": currency,
-                    "orderId": order_id,
-                }
-            ),
         )

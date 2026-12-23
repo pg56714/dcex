@@ -148,7 +148,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_crypto_loan_borrow_history(start_time => "startTime", end_time => "endTime"),
         repay_crypto_loan(order_id => "orderId", repay_all => "repayAll"),
         get_crypto_loan_repay_history(start_time => "startTime", end_time => "endTime"),
-        revise_crypto_loan_pledge(order_id => "orderId", amount => "amount", pledge_coin => "pledgeCoin", revise_type => "reviseType"),
+        revise_crypto_loan_pledge(order_id => "orderId", amount => "amount", pledge_coin => "pledgeCoin"),
         get_crypto_loan_pledge_history(start_time => "startTime", end_time => "endTime"),
         get_crypto_loan_liquidations(start_time => "startTime", end_time => "endTime"),
         get_crypto_loan_debts(),
@@ -181,7 +181,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         place_reality_order(product_symbol => "product_symbol", side => "side", order_type => "orderType", qty => "qty"),
         cancel_reality_order(product_symbol => "product_symbol"),
         set_uta_hold_mode(hold_mode => "holdMode"),
-        set_uta_leverage(category => "category", leverage => "leverage"),
+        set_uta_leverage(category => "category"),
 
     ];
 }

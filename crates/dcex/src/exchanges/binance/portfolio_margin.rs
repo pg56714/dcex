@@ -147,6 +147,69 @@ impl BinanceClient {
         )
     }
 
+    /// `POST /papi/v1/cm/algo/order`. Binance announced the COIN-M algo routes for 2026-12-16
+    /// as the replacement of `/papi/v1/cm/conditional/*`; on 2026-12-24 they still answered
+    /// -4084 ("Upcoming soon") while the conditional routes worked, so both are wrapped.
+    pub fn place_pm_cm_algo_order(
+        &self,
+        product_symbol: &str,
+        side: &str,
+        order_type: &str,
+    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
+        self.pm_request(
+            "place_pm_cm_algo_order",
+            vec![
+                ("product_symbol".into(), product_symbol.into()),
+                ("side".into(), side.into()),
+                ("type".into(), order_type.into()),
+            ],
+        )
+    }
+
+    pub fn get_pm_cm_algo_order(
+        &self,
+        algo_id: &str,
+    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
+        self.pm_request(
+            "get_pm_cm_algo_order",
+            vec![("algoId".into(), algo_id.into())],
+        )
+    }
+
+    pub fn cancel_pm_cm_algo_order(
+        &self,
+        algo_id: &str,
+    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
+        self.pm_request(
+            "cancel_pm_cm_algo_order",
+            vec![("algoId".into(), algo_id.into())],
+        )
+    }
+
+    pub fn cancel_all_pm_cm_algo_orders(
+        &self,
+        product_symbol: &str,
+    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
+        self.pm_request(
+            "cancel_all_pm_cm_algo_orders",
+            vec![("product_symbol".into(), product_symbol.into())],
+        )
+    }
+
+    pub fn get_pm_cm_open_algo_orders(&self) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
+        self.pm_request("get_pm_cm_open_algo_orders", Vec::new())
+    }
+
+    pub fn get_pm_cm_algo_order_history(
+        &self,
+        product_symbol: &str,
+    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
+        self.pm_request(
+            "get_pm_cm_algo_order_history",
+            vec![("product_symbol".into(), product_symbol.into())],
+        )
+    }
+
     pub fn get_pm_cm_account(&self) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
         self.pm_request("get_pm_cm_account", Vec::new())
     }
@@ -768,7 +831,7 @@ impl BinanceClient {
                 }
                 positive_decimal(params.required("quantity")?, "quantity")?;
                 if order_type == "LIMIT" {
-                    positive_decimal(params.required("price")?, "price")?;
+                    require_price_or_match(params)?;
                     params.required("timeInForce")?;
                 }
                 params.optional_bool("reduceOnly")?;
@@ -776,7 +839,13 @@ impl BinanceClient {
                 query.push(("type".into(), order_type.into()));
                 (HttpMethod::Post, PM_UM_ORDER, query)
             }
-            "place_pm_um_algo_order" => {
+            "place_pm_um_algo_order" | "place_pm_cm_algo_order" => {
+                let coin_margined = method_name == "place_pm_cm_algo_order";
+                if coin_margined && params.get("goodTillDate").is_some() {
+                    return Err(DcexError::InvalidInput(
+                        "Binance PM CM algo orders do not take goodTillDate".into(),
+                    ));
+                }
                 params.ensure_allowed(&[
                     "product_symbol",
                     "side",
@@ -853,43 +922,56 @@ impl BinanceClient {
                     positive_decimal(params.required("triggerPrice")?, "triggerPrice")?;
                 }
                 if matches!(order_type, "STOP" | "TAKE_PROFIT") {
-                    positive_decimal(params.required("price")?, "price")?;
+                    require_price_or_match(params)?;
                 }
                 let mut query = params.without(&["product_symbol", "type"]);
                 query.push(("type".into(), order_type.into()));
                 query.push(("algoType".into(), "CONDITIONAL".into()));
-                (HttpMethod::Post, PM_UM_ALGO_ORDER, query)
-            }
-            "get_pm_um_algo_order" | "cancel_pm_um_algo_order" => {
-                params.ensure_allowed(&["algoId", "clientAlgoId", "recvWindow"])?;
-                require_one_algo_id(params)?;
-                let method = if method_name == "get_pm_um_algo_order" {
-                    HttpMethod::Get
-                } else {
-                    HttpMethod::Delete
-                };
-                let path = if method == HttpMethod::Get {
-                    PM_UM_ALGO_DETAIL
+                let path = if coin_margined {
+                    PM_CM_ALGO_ORDER
                 } else {
                     PM_UM_ALGO_ORDER
                 };
+                (HttpMethod::Post, path, query)
+            }
+            "get_pm_um_algo_order"
+            | "cancel_pm_um_algo_order"
+            | "get_pm_cm_algo_order"
+            | "cancel_pm_cm_algo_order" => {
+                params.ensure_allowed(&["algoId", "clientAlgoId", "recvWindow"])?;
+                require_one_algo_id(params)?;
+                let (method, path) = match method_name {
+                    "get_pm_um_algo_order" => (HttpMethod::Get, PM_UM_ALGO_DETAIL),
+                    "cancel_pm_um_algo_order" => (HttpMethod::Delete, PM_UM_ALGO_ORDER),
+                    "get_pm_cm_algo_order" => (HttpMethod::Get, PM_CM_ALGO_DETAIL),
+                    _ => (HttpMethod::Delete, PM_CM_ALGO_ORDER),
+                };
                 (method, path, params.without(&[]))
             }
-            "cancel_all_pm_um_algo_orders" => {
+            "cancel_all_pm_um_algo_orders" | "cancel_all_pm_cm_algo_orders" => {
                 params.ensure_allowed(&["product_symbol", "recvWindow"])?;
                 (
                     HttpMethod::Delete,
-                    PM_UM_ALGO_CANCEL_ALL,
+                    if method_name == "cancel_all_pm_um_algo_orders" {
+                        PM_UM_ALGO_CANCEL_ALL
+                    } else {
+                        PM_CM_ALGO_CANCEL_ALL
+                    },
                     params.without(&["product_symbol"]),
                 )
             }
-            "get_pm_um_open_algo_orders" => {
+            "get_pm_um_open_algo_orders" | "get_pm_cm_open_algo_orders" => {
                 params.ensure_allowed(&["product_symbol", "algoId", "recvWindow"])?;
                 let mut query = params.without(&["product_symbol"]);
                 query.push(("algoType".into(), "CONDITIONAL".into()));
-                (HttpMethod::Get, PM_UM_ALGO_OPEN, query)
+                let path = if method_name == "get_pm_um_open_algo_orders" {
+                    PM_UM_ALGO_OPEN
+                } else {
+                    PM_CM_ALGO_OPEN
+                };
+                (HttpMethod::Get, path, query)
             }
-            "get_pm_um_algo_order_history" => {
+            "get_pm_um_algo_order_history" | "get_pm_cm_algo_order_history" => {
                 params.ensure_allowed(&[
                     "product_symbol",
                     "algoId",
@@ -900,7 +982,11 @@ impl BinanceClient {
                 ])?;
                 (
                     HttpMethod::Get,
-                    PM_UM_ALGO_HISTORY,
+                    if method_name == "get_pm_um_algo_order_history" {
+                        PM_UM_ALGO_HISTORY
+                    } else {
+                        PM_CM_ALGO_HISTORY
+                    },
                     params.without(&["product_symbol"]),
                 )
             }
@@ -1069,15 +1155,19 @@ impl BinanceClient {
                     ));
                 }
                 let order_type = params.required("type")?;
-                if !matches!(order_type, "LIMIT" | "MARKET") {
-                    return Err(DcexError::InvalidInput(
-                        "Binance PM CM/Margin wrapper supports LIMIT and MARKET orders".into(),
-                    ));
-                }
-                positive_decimal(params.required("quantity")?, "quantity")?;
-                if order_type == "LIMIT" {
-                    positive_decimal(params.required("price")?, "price")?;
-                    params.required("timeInForce")?;
+                if method_name == "place_pm_margin_order" {
+                    validate_margin_order(params, order_type)?;
+                } else {
+                    if !matches!(order_type, "LIMIT" | "MARKET") {
+                        return Err(DcexError::InvalidInput(
+                            "Binance PM CM orders are LIMIT or MARKET".into(),
+                        ));
+                    }
+                    positive_decimal(params.required("quantity")?, "quantity")?;
+                    if order_type == "LIMIT" {
+                        require_price_or_match(params)?;
+                        params.required("timeInForce")?;
+                    }
                 }
                 params.optional_bool("reduceOnly")?;
                 params.optional_bool("autoRepayAtCancel")?;
@@ -1172,17 +1262,8 @@ impl BinanceClient {
                     ));
                 }
                 if strategy_type == "TRAILING_STOP_MARKET" {
-                    let rate = params
-                        .required("callbackRate")?
-                        .parse::<f64>()
-                        .map_err(|_| {
-                            DcexError::InvalidInput("invalid Binance PM CM callbackRate".into())
-                        })?;
-                    if !(0.1..=5.0).contains(&rate) {
-                        return Err(DcexError::InvalidInput(
-                            "Binance PM CM callbackRate must be between 0.1 and 5".into(),
-                        ));
-                    }
+                    // The current docs give this route no callbackRate range.
+                    positive_decimal(params.required("callbackRate")?, "callbackRate")?;
                 } else {
                     positive_decimal(params.required("stopPrice")?, "stopPrice")?;
                 }
@@ -1479,6 +1560,9 @@ impl BinanceClient {
                 | "place_pm_um_algo_order"
                 | "cancel_all_pm_um_algo_orders"
                 | "get_pm_um_algo_order_history"
+                | "place_pm_cm_algo_order"
+                | "cancel_all_pm_cm_algo_orders"
+                | "get_pm_cm_algo_order_history"
                 | "get_pm_cm_adl_quantile"
                 | "get_pm_um_all_orders"
                 | "get_pm_um_user_trades"
@@ -1544,6 +1628,53 @@ fn positive_decimal(value: &str, key: &str) -> Result<()> {
         Err(DcexError::InvalidInput(format!(
             "Binance PM {key} must be positive"
         )))
+    }
+}
+
+fn validate_margin_order(params: &PublicParams, order_type: &str) -> Result<()> {
+    let (price, stop, time_in_force) = match order_type {
+        "MARKET" => (false, false, false),
+        "LIMIT" => (true, false, true),
+        "LIMIT_MAKER" => (true, false, false),
+        "STOP_LOSS" | "TAKE_PROFIT" => (false, true, false),
+        "STOP_LOSS_LIMIT" | "TAKE_PROFIT_LIMIT" => (true, true, true),
+        _ => {
+            return Err(DcexError::InvalidInput(
+                "unsupported Binance PM margin order type".into(),
+            ));
+        }
+    };
+    if order_type == "MARKET" && params.get("quoteOrderQty").is_some() {
+        if params.get("quantity").is_some() {
+            return Err(DcexError::InvalidInput(
+                "Binance PM margin MARKET orders take quantity or quoteOrderQty, not both".into(),
+            ));
+        }
+        positive_decimal(params.required("quoteOrderQty")?, "quoteOrderQty")?;
+    } else {
+        positive_decimal(params.required("quantity")?, "quantity")?;
+    }
+    if price {
+        positive_decimal(params.required("price")?, "price")?;
+    }
+    if stop {
+        positive_decimal(params.required("stopPrice")?, "stopPrice")?;
+    }
+    if time_in_force {
+        params.required("timeInForce")?;
+    }
+    Ok(())
+}
+
+/// `price` and `priceMatch` are alternatives: Binance documents that priceMatch "can't be
+/// passed together with price".
+fn require_price_or_match(params: &PublicParams) -> Result<()> {
+    match (params.get("price"), params.get("priceMatch")) {
+        (Some(price), None) => positive_decimal(price, "price"),
+        (None, Some(_)) => Ok(()),
+        _ => Err(DcexError::InvalidInput(
+            "Binance PM requires price or priceMatch, exclusively".into(),
+        )),
     }
 }
 

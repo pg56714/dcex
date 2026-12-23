@@ -12,6 +12,10 @@ class AccountHTTP(AccountHTTPWithdrawalsHTTP, HTTPManager):
     def get_account(self) -> Any:
         return self._native_private("get_account")
 
+    def get_account_fee_tier(self) -> Any:
+        """GET /v1/perps/fee_tier: the account's own fee tier and rates."""
+        return self._native_private("get_account_fee_tier")
+
     def get_balance(self) -> Any:
         return self._native_private("get_balance")
 

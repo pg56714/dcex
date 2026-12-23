@@ -8,20 +8,6 @@ from .._market_http import MarketHTTP
 class GeneratedStpHTTP(MarketHTTP):
     """Stp API methods."""
 
-    async def uta_account_add_stp_group_members(
-        self, *, uids: str, group_id: str
-    ) -> dict[str, Any]:
-        """
-        Add STP Group Members.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#add-stp-group-members
-        """
-        return await self._native_private(
-            "uta_account_add_stp_group_members",
-            self._native_params(**{"uids": uids, "groupId": group_id}),
-        )
-
     async def uta_account_create_stp_group(self, *, group_name: str) -> dict[str, Any]:
         """
         Create STP Group.
@@ -42,6 +28,20 @@ class GeneratedStpHTTP(MarketHTTP):
         """
         return await self._native_private(
             "uta_account_get_stp_group_list", self._native_params(**{})
+        )
+
+    async def uta_account_add_stp_group_members(
+        self, *, uids: str, group_id: str
+    ) -> dict[str, Any]:
+        """
+        Add STP Group Members.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#add-stp-group-members
+        """
+        return await self._native_private(
+            "uta_account_add_stp_group_members",
+            self._native_params(**{"uids": uids, "groupId": group_id}),
         )
 
     async def uta_account_remove_stp_group_members(

@@ -406,7 +406,7 @@ mod business_methods {
         private [
             reset_mmp(inst_family => "instFamily"),
             set_mmp_config(inst_family => "instFamily", time_interval => "timeInterval", frozen_interval => "frozenInterval", qty_limit => "qtyLimit"),
-            get_mmp_config(inst_family => "instFamily"),
+            get_mmp_config(),
             get_glp_today_performance(),
             get_glp_historical_performance(program => "program"),
             get_glp_v2_overview(),
@@ -442,6 +442,7 @@ mod business_methods {
             get_affiliate_performance_summary(),
             get_affiliate_invitee_detail(uid => "uid"),
             get_affiliate_invitee_list(),
+            get_affiliate_invitee_relation(uid => "uid"),
             get_affiliate_links(),
             get_affiliate_co_inviters(),
             get_sub_affiliates(),

@@ -1,27 +1,13 @@
 """Bybit P2P chat file upload backed by Rust; the other P2P routes are generated."""
 
 import os
-from pathlib import Path
 from typing import Any
 
 from .._native_http import native_json_response
 from ..utils.errors import FailedRequestError
 from ..utils.helpers import generate_timestamp
+from ..utils.uploads import read_upload
 from ._http_manager import HTTPManager
-
-
-def _chat_file(
-    upload_file: bytes | str | os.PathLike[str], filename: str | None
-) -> tuple[bytes, str]:
-    """Read a path, or take bytes with their file name, for Upload Chat File."""
-    if isinstance(upload_file, (bytes, bytearray, memoryview)):
-        if not filename:
-            raise ValueError("filename is required when upload_file is bytes")
-        return bytes(upload_file), filename
-    if isinstance(upload_file, (str, os.PathLike)):
-        path = Path(upload_file)
-        return path.read_bytes(), filename or path.name
-    raise TypeError("upload_file must be a file path or bytes")
 
 
 class P2PHTTP(HTTPManager):
@@ -45,7 +31,7 @@ class P2PHTTP(HTTPManager):
             upload_file: Path of the file, or its content
             filename: File name sent with the content; a path's own name by default
         """
-        content, name = _chat_file(upload_file, filename)
+        content, name = read_upload(upload_file, filename, field="upload_file")
         if self._native_client is None:
             raise RuntimeError("Bybit native client is required for private methods.")
         try:

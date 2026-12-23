@@ -4,6 +4,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
     @extend; HyperliquidClient;
     public [
         get_outcome_templates(),
+        get_gossip_priority_auction_status(),
     ];
     private [
     ];

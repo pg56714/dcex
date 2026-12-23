@@ -16,14 +16,14 @@
         "name": "startTime",
         "type": "int64",
         "required": true,
-        "description": "Start time, unit: day, only supports querying the latest 3 months. ",
+        "description": "Start time, unit: day. Only supports querying the latest 3 months. If both startTime and endTime are omitted, data for the current month is queried by default.",
         "kind": "int"
       },
       {
         "name": "endTime",
         "type": "int64",
         "required": true,
-        "description": "End time, unit: day, only supports querying the latest 3 months. ",
+        "description": "End time, unit: day. Only supports querying the latest 3 months. If both startTime and endTime are omitted, data for the current month is queried by default.",
         "kind": "int"
       },
       {
@@ -99,14 +99,14 @@
         "name": "startTime",
         "type": "date",
         "required": true,
-        "description": "Start timestamp, unit: days, maximum query window size is 7 days, window panning range is the most recent 366 days.",
+        "description": "Start timestamp, unit: millisecond timestamps; maximum query window size: 7 millisecond timestamps; rolling query range: the most recent 366 millisecond timestamps.",
         "kind": "str"
       },
       {
         "name": "endTime",
         "type": "date",
         "required": true,
-        "description": "End timestamp, unit: days; maximum query window size: 7 days; window scrolling range: the most recent 366 days.",
+        "description": "End timestamp, unit: millisecond timestamps; maximum query window size: 7 millisecond timestamps; window scrolling range: the most recent 366 millisecond timestamps.",
         "kind": "str"
       },
       {
@@ -126,7 +126,7 @@
       {
         "name": "recvWindow",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Request the valid time window value, in milliseconds.",
         "kind": "int"
       }
@@ -168,14 +168,14 @@
         "name": "startTime",
         "type": "date",
         "required": true,
-        "description": "Start timestamp (days), Only supports querying data after December 1, 2023.",
+        "description": "Start timestamp (millisecond timestamps), Only supports querying data after December 1, 2023.",
         "kind": "str"
       },
       {
         "name": "endTime",
         "type": "date",
         "required": true,
-        "description": "End timestamp (days). Only supports querying data after December 1, 2023.",
+        "description": "End timestamp (millisecond timestamps). Only supports querying data after December 1, 2023.",
         "kind": "str"
       },
       {
@@ -306,14 +306,14 @@
         "name": "startTime",
         "type": "long",
         "required": false,
-        "description": "Start timestamp in **milliseconds**. Maximum query window is 30 days. Omit together with `endTime` to query all data",
+        "description": "Start timestamp (milliseconds). The maximum query window is 30 days. If you want to retrieve all data, you can leave the startTime and endTime fields blank.",
         "kind": "int"
       },
       {
         "name": "endTime",
         "type": "long",
         "required": false,
-        "description": "End timestamp in **milliseconds**. Maximum query window is 30 days",
+        "description": "end timestamp (millisecond), The maximum query window is 30 days. If querying for all data, startTime and endTime can be left blank",
         "kind": "int"
       },
       {
@@ -356,6 +356,13 @@
         "required": true,
         "description": "Invited user UID to query",
         "kind": "int"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
+        "kind": "int"
       }
     ],
     "source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/agent/api-reference.md#L115",
@@ -386,14 +393,14 @@
         "name": "startTime",
         "type": "int64",
         "required": true,
-        "description": "Start timestamp (days); only supports last 90 days",
+        "description": "Start timestamp (millisecond timestamps), only supports querying the last 90 millisecond timestamps of data.",
         "kind": "int"
       },
       {
         "name": "endTime",
         "type": "int64",
         "required": true,
-        "description": "End timestamp (days); only supports last 90 days",
+        "description": "End timestamp (millisecond timestamps). Only the last 90 millisecond timestamps of data can be queried.",
         "kind": "int"
       },
       {
@@ -442,6 +449,13 @@
         "type": "long",
         "required": true,
         "description": "The account UID to check",
+        "kind": "int"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
         "kind": "int"
       }
     ],

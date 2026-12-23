@@ -315,6 +315,12 @@ INVALID = [
         [*BITGET_SWAP, ("autoBorrow", "yes")],
     ),
     (
+        "bitget-auto-borrow-spot",
+        _bitget,
+        "place_uta_order",
+        [*BITGET_SPOT, ("autoBorrow", "yes")],
+    ),
+    (
         "bybit-batch-tif",
         _bybit,
         "place_batch_order",
@@ -485,12 +491,14 @@ def test_bitget_python_wrappers_send_single_order_fields() -> None:
         "request_time": "1700000000000",
         "receive_window": "5000",
         "venue": "internal_market",
+        "r_token_time_in_force": "gtc",
     }
     expected = {
         "bboLevel": "counterparty1",
         "requestTime": "1700000000000",
         "receiveWindow": "5000",
         "venue": "internal_market",
+        "rTokenTimeInForce": "gtc",
     }
     with _http_server({"code": "00000", "data": {}}) as (base, received):
         client = Client(

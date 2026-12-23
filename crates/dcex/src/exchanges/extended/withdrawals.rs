@@ -62,9 +62,7 @@ mod account_requests {
                     "Extended amount requires a positive plain decimal string".into(),
                 ));
             }
-            if object["chainId"] != "STRK" {
-                json_string(object, "quoteId", true)?;
-            }
+            json_string(object, "quoteId", false)?;
             if let Some(description) = json_string(object, "description", false)?
                 && description.chars().count() > 250
             {

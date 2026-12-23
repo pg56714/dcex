@@ -135,10 +135,47 @@ class _FakeNativeBinanceEquityWebSocketClient:
         return b'{"e":"quote","s":"AAPLUSDC"}'
 
 
+class _FakeNativeBinanceTopicWebSocketClient:
+    def __init__(
+        self,
+        api_key: str,
+        api_secret: str,
+        timeout: float = 10.0,
+        base_url: str | None = None,
+    ) -> None:
+        self.credentials = (api_key, api_secret)
+        self.timeout = timeout
+        self.base_url = base_url
+        self.connected = False
+        self.sent: list[tuple[str, list[str]]] = []
+
+    def url(self) -> str:
+        return self.base_url or ""
+
+    async def connect(self) -> None:
+        self.connected = True
+
+    async def close(self) -> None:
+        self.connected = False
+
+    async def ping(self) -> None:
+        self.sent.append(("ping", []))
+
+    async def subscribe(self, topics: list[str]) -> None:
+        self.sent.append(("subscribe", topics))
+
+    async def unsubscribe(self, topics: list[str]) -> None:
+        self.sent.append(("unsubscribe", topics))
+
+    async def recv(self) -> bytes:
+        return b'{"type": "DATA", "topic": "com_announcement_en", "data": "{}"}'
+
+
 class _FakeNative:
     BinancePublicWebSocketClient = _FakeNativeBinancePublicWebSocketClient
     BinancePrivateWebSocketClient = _FakeNativeBinancePrivateWebSocketClient
     BinanceEquityWebSocketClient = _FakeNativeBinanceEquityWebSocketClient
+    BinanceTopicWebSocketClient = _FakeNativeBinanceTopicWebSocketClient
 
 
 @pytest.mark.asyncio
@@ -213,6 +250,33 @@ async def test_binance_private_ws_wrapper(monkeypatch: pytest.MonkeyPatch) -> No
     assert native_client.keep_alive_count == 1
     assert native_client.closed is True
     assert ws.listen_key() is None
+
+
+@pytest.mark.asyncio
+async def test_binance_topic_ws_wrapper(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("dcex._native")
+    from dcex.ws import binance
+
+    monkeypatch.setattr(binance, "_native", _FakeNative)
+
+    async with binance.topics("key", "secret", timeout=2, base_url="wss://example.test") as ws:
+        native_client = ws._native_client
+        assert native_client.connected is True
+        assert native_client.credentials == ("key", "secret")
+        assert native_client.timeout == 2
+        assert ws.url == "wss://example.test"
+        await ws.subscribe(["com_announcement_en"])
+        await ws.ping()
+        await ws.unsubscribe(["com_announcement_en"])
+        event = await ws.recv()
+
+    assert event == {"type": "DATA", "topic": "com_announcement_en", "data": "{}"}
+    assert native_client.sent == [
+        ("subscribe", ["com_announcement_en"]),
+        ("ping", []),
+        ("unsubscribe", ["com_announcement_en"]),
+    ]
+    assert native_client.connected is False
 
 
 @pytest.mark.asyncio

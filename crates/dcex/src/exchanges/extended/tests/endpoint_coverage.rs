@@ -265,6 +265,18 @@ fn public_info_routes_match_official_paths() {
         ),
         public(
             "get_markets",
+            &[
+                ("type", "SPOT"),
+                ("category", "Crypto"),
+                ("status", "REDUCE_ONLY_OI"),
+                ("limit", "20"),
+                ("cursor", "40"),
+            ],
+            "GET",
+            "/api/v1/info/markets?type=SPOT&category=Crypto&status=REDUCE_ONLY_OI&limit=20&cursor=40",
+        ),
+        public(
+            "get_markets",
             &[("product_symbol", "BTC-USD")],
             "GET",
             "/api/v1/info/markets?market=BTC-USD",
@@ -355,6 +367,12 @@ fn public_info_routes_match_official_paths() {
             "GET",
             "/api/v1/info/BTC-USD/open-interests?interval=P1D&startTime=1&endTime=2",
         ),
+        public(
+            "get_open_interest",
+            &[("market", "BTC-USD"), ("interval", "P1D")],
+            "GET",
+            "/api/v1/info/BTC-USD/open-interests?interval=P1D",
+        ),
     ]);
 }
 
@@ -423,15 +441,32 @@ fn private_account_routes_match_official_paths() {
         ),
         private(
             "get_trades_history",
-            &[("cursor", "9")],
+            &[("endTime", "200"), ("cursor", "9")],
             "GET",
-            "/api/v1/user/trades?cursor=9",
+            "/api/v1/user/trades?endTime=200&cursor=9",
         ),
         private(
             "get_funding_payments",
             &[("market", "BTC-USD"), ("startTime", "100"), ("limit", "20")],
             "GET",
             "/api/v1/user/funding/history?market=BTC-USD&startTime=100&limit=20",
+        ),
+        private(
+            "get_funding_payments",
+            &[],
+            "GET",
+            "/api/v1/user/funding/history",
+        ),
+        private(
+            "get_asset_operations",
+            &[
+                ("type", "VAULT_DEPOSIT"),
+                ("type", "VAULT_WITHDRAWAL"),
+                ("type", "VAULT_SHARES_LIQUIDATION"),
+                ("type", "BUILDER_REBATE"),
+            ],
+            "GET",
+            "/api/v1/user/assetOperations?type=VAULT_DEPOSIT&type=VAULT_WITHDRAWAL&type=VAULT_SHARES_LIQUIDATION&type=BUILDER_REBATE",
         ),
         private(
             "get_leverage",
@@ -465,6 +500,17 @@ fn private_account_routes_match_official_paths() {
             "GET",
             "/api/v1/user/bridge/quote?chainIn=ARB&chainOut=STRK&amount=5",
         ),
+        private(
+            "get_bridge_quote",
+            &[
+                ("chainIn", "STRK"),
+                ("chainOut", "ARB"),
+                ("amount", "5"),
+                ("operation", "WITHDRAWAL"),
+            ],
+            "GET",
+            "/api/v1/user/bridge/quote?chainIn=STRK&chainOut=ARB&amount=5&operation=WITHDRAWAL",
+        ),
     ]);
 }
 
@@ -486,9 +532,13 @@ fn private_order_routes_match_official_paths() {
         ),
         private(
             "get_orders_history",
-            &[("externalId", "abc"), ("limit", "3")],
+            &[
+                ("externalId", "abc"),
+                ("chaseOrder", "true"),
+                ("limit", "3"),
+            ],
             "GET",
-            "/api/v1/user/orders/history?externalId=abc&limit=3",
+            "/api/v1/user/orders/history?externalId=abc&chaseOrder=true&limit=3",
         ),
         private(
             "get_order",
@@ -703,6 +753,32 @@ fn sign_create_order_returns_signature_without_posting() {
 }
 
 #[test]
+fn evm_withdrawals_may_leave_out_the_bridge_quote() {
+    let withdrawal = json!({
+        "chainId": "ARB", "accountId": 100006, "amount": "2", "asset": "USD",
+        "settlement": {
+            "recipient": "0x123", "positionId": 300006, "collateralId": "0x456",
+            "amount": "2000000", "expiration": {"seconds": 1900000000u64},
+            "salt": 93763903, "signature": {"r": "123", "s": "456"},
+        },
+    });
+    for quote_id in [None, Some("quote-1")] {
+        let mut expected = withdrawal.clone();
+        if let Some(quote_id) = quote_id {
+            expected["quoteId"] = json!(quote_id);
+        }
+        let (result, requests) = run(
+            Kind::Private,
+            "create_withdrawal_signed",
+            vec![("body".to_string(), expected.to_string())],
+        );
+        result.expect("signed withdrawal");
+        let sent: Value = serde_json::from_str(body(&requests[0])).expect("JSON body");
+        assert_eq!(sent, expected);
+    }
+}
+
+#[test]
 fn unsafe_requests_are_rejected_before_any_request() {
     // Auto-signing only supports LIMIT orders.
     assert_rejected_offline(
@@ -726,6 +802,42 @@ fn unsafe_requests_are_rejected_before_any_request() {
             ("qty", "1"),
             ("price", "1"),
             ("timeInForce", "FOK"),
+        ]),
+    );
+    // TOB orders must be post-only, and RFQ markets take no post-only order.
+    assert_rejected_offline(
+        Kind::Private,
+        "place_limit_order",
+        pairs(&[
+            ("market", "BTC-USD"),
+            ("side", "BUY"),
+            ("qty", "1"),
+            ("price", "1"),
+            ("timeInForce", "TOB"),
+        ]),
+    );
+    let mut post_only = presigned_order("LIMIT", "TOB");
+    post_only["postOnly"] = json!(true);
+    assert_rejected_offline(
+        Kind::Private,
+        "place_rfq_order",
+        vec![("body".to_string(), post_only.to_string())],
+    );
+    // Documented enums and booleans.
+    assert_rejected_offline(Kind::Public, "get_markets", pairs(&[("status", "CLOSED")]));
+    assert_rejected_offline(
+        Kind::Private,
+        "get_orders_history",
+        pairs(&[("chaseOrder", "yes")]),
+    );
+    assert_rejected_offline(
+        Kind::Private,
+        "get_bridge_quote",
+        pairs(&[
+            ("chainIn", "ARB"),
+            ("chainOut", "STRK"),
+            ("amount", "5"),
+            ("operation", "SWAP"),
         ]),
     );
     // Both market aliases at once are ambiguous.

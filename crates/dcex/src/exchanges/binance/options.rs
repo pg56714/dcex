@@ -317,8 +317,9 @@ impl BinanceClient {
                 (OPTIONS_ORDERBOOK, options_symbol_query(params, &[]))
             }
             "get_options_block_trades" => {
-                params.ensure_allowed(&[])?;
-                (OPTIONS_BLOCK_TRADES, Vec::new())
+                params.ensure_allowed(&["product_symbol", "limit"])?;
+                params.optional_u64_range("limit", 1, u64::MAX)?;
+                (OPTIONS_BLOCK_TRADES, options_symbol_query(params, &[]))
             }
             "get_options_trades" => {
                 params.ensure_allowed(&["product_symbol", "limit"])?;
@@ -662,6 +663,7 @@ pub(in crate::exchanges::binance) fn validate_options_order(params: &PublicParam
         "postOnly",
         "newOrderRespType",
         "clientOrderId",
+        "isMmp",
         "selfTradePreventionMode",
         "recvWindow",
     ])?;
@@ -680,6 +682,7 @@ pub(in crate::exchanges::binance) fn validate_options_order(params: &PublicParam
     params.optional_one_of("newOrderRespType", &["ACK", "RESULT"])?;
     params.optional_bool("reduceOnly")?;
     params.optional_bool("postOnly")?;
+    params.optional_bool("isMmp")?;
     Ok(())
 }
 

@@ -220,3 +220,30 @@ async def test_ondo_private_unsubscribe_and_unfiltered_channels():
         "ordersSpot",
         "cancelAllOrdersAfterSpot",
     ]
+
+
+@pytest.mark.asyncio
+async def test_ondo_depth_and_trade_options():
+    async with authenticated_peer("ondo") as (url, received):
+        async with ondo.PublicClient(base_url=url, timeout=10) as client:
+            await client.subscribe_depth("BTC-USD.P", depth_levels="0.01", limit=20)
+            await client.recv()
+            await client.subscribe_spot_trades("SPY-USDC", num_past_trades=5)
+            await client.recv()
+            with pytest.raises((RuntimeError, ValueError)):
+                await client.subscribe("markPricesPerps", limit=5)
+    assert received == [
+        {
+            "op": "subscribe",
+            "channel": "depthBooksPerps",
+            "markets": ["BTC-USD.P"],
+            "depthLevels": "0.01",
+            "limit": 20,
+        },
+        {
+            "op": "subscribe",
+            "channel": "tradesSpot",
+            "markets": ["SPY-USDC"],
+            "numPastTrades": 5,
+        },
+    ]

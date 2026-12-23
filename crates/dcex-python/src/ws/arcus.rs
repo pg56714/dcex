@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use dcex::ws::arcus::{ArcusSubscription, ArcusWebSocket};
+use dcex::ws::arcus::{ArcusOptionsWebSocket, ArcusSubscription, ArcusWebSocket};
 
 use super::*;
 
@@ -23,19 +23,18 @@ impl PythonArcusWebSocketClient {
     }
 
     #[new]
-    #[pyo3(signature = (testnet=false, timeout=10.0, base_url=None))]
-    fn new(testnet: bool, timeout: f64, base_url: Option<String>) -> PyResult<Self> {
+    #[pyo3(signature = (testnet=false, timeout=10.0, base_url=None, session=false))]
+    fn new(testnet: bool, timeout: f64, base_url: Option<String>, session: bool) -> PyResult<Self> {
         let timeout = websocket_timeout(timeout)?;
+        let url = base_url.unwrap_or_else(|| ArcusWebSocket::default_url(testnet).to_string());
+        let client = if session {
+            ArcusWebSocket::with_session(url, timeout)
+        } else {
+            ArcusWebSocket::with_url(url, timeout)
+        }
+        .map_err(to_py_runtime_error)?;
         Ok(Self {
-            client: Arc::new(WsCell::new(
-                if let Some(url) = base_url {
-                    ArcusWebSocket::with_url(url, timeout)
-                } else {
-                    ArcusWebSocket::new(testnet, timeout)
-                }
-                .map_err(to_py_runtime_error)?,
-                timeout,
-            )),
+            client: Arc::new(WsCell::new(client, timeout)),
         })
     }
 
@@ -198,6 +197,101 @@ impl PythonArcusWebSocketClient {
     }
 }
 
+#[pyclass(name = "ArcusOptionsWebSocketClient")]
+struct PythonArcusOptionsWebSocketClient {
+    client: Arc<WsCell<ArcusOptionsWebSocket>>,
+}
+
+#[pymethods]
+impl PythonArcusOptionsWebSocketClient {
+    #[new]
+    #[pyo3(signature = (timeout=10.0, base_url=None))]
+    fn new(timeout: f64, base_url: Option<String>) -> PyResult<Self> {
+        let timeout = websocket_timeout(timeout)?;
+        Ok(Self {
+            client: Arc::new(WsCell::new(
+                match base_url {
+                    Some(url) => ArcusOptionsWebSocket::with_url(url, timeout),
+                    None => ArcusOptionsWebSocket::new(timeout),
+                }
+                .map_err(to_py_runtime_error)?,
+                timeout,
+            )),
+        })
+    }
+
+    fn is_connected(&self, py: Python<'_>) -> PyResult<bool> {
+        Ok(self.client.lock_sync(py)?.is_connected())
+    }
+
+    fn connect<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            let mut client = client.lock().await;
+            client.connect().await.map_err(to_py_runtime_error)
+        })
+    }
+
+    fn close<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            let mut client = client.lock().await;
+            client.close().await.map_err(to_py_runtime_error)
+        })
+    }
+
+    fn ping<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            let mut client = client.lock().await;
+            client.ping().await.map_err(to_py_runtime_error)
+        })
+    }
+
+    fn subscribe_book<'py>(
+        &self,
+        py: Python<'py>,
+        underlying: String,
+        expiry: u64,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            let mut client = client.lock().await;
+            client
+                .subscribe_book(&underlying, expiry)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn unsubscribe_book<'py>(
+        &self,
+        py: Python<'py>,
+        underlying: String,
+        expiry: u64,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            let mut client = client.lock().await;
+            client
+                .unsubscribe_book(&underlying, expiry)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .receive(|client| Box::pin(client.recv_bytes()))
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+}
+
 pub(super) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_class::<PythonArcusOptionsWebSocketClient>()?;
     module.add_class::<PythonArcusWebSocketClient>()
 }

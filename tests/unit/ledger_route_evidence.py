@@ -292,6 +292,14 @@ def route_evidence() -> tuple[RouteEvidence, ...]:
             "test_internal_transfer_is_wallet_signed_without_api_headers",
         ),
         (
+            "bitget",
+            "p2p_order_management_upload_chat_file",
+            "POST",
+            "/api/v3/p2p/upload-file",
+            "test_bitget_p2p",
+            "test_chat_files_upload_with_their_order_id",
+        ),
+        (
             "bybit",
             "upload_p2p_chat_file",
             "POST",
@@ -335,6 +343,25 @@ def route_evidence() -> tuple[RouteEvidence, ...]:
                 path,
                 "test_arcus_spot_public",
                 "test_arcus_spot_signed_submit_and_status_routes_are_complete",
+            )
+        )
+    for name, verb, path in [
+        ("get_deployment", "GET", "/v1/deployment"),
+        ("get_options_book", "GET", "/v1/options/book"),
+        ("get_option_price", "GET", "/v1/price"),
+        ("get_option_quote", "GET", "/v1/quote"),
+        ("get_option_status", "GET", "/v1/status"),
+        ("submit_signed_option_quote", "POST", "/v1/submit"),
+        ("submit_signed_deposit", "POST", "/v1/deposit"),
+    ]:
+        extras.append(
+            (
+                "arcus",
+                name,
+                verb,
+                path,
+                "test_arcus_spot_public",
+                "test_arcus_router_options_deployment_and_deposit_routes",
             )
         )
     for exchange, name, method, path, test, function in extras:

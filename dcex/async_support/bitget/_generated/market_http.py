@@ -125,15 +125,6 @@ class GeneratedMarketHTTP(MarketHTTP):
             self._native_params(**{"symbol": symbol, "period": period}),
         )
 
-    async def market_get_coins(self, *, coin: str | None = None) -> dict[str, Any]:
-        """
-        Get Coins.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/market/market-data#get-coins
-        """
-        return await self._native_public("market_get_coins", self._native_params(**{"coin": coin}))
-
     async def market_get_server_time(self) -> dict[str, Any]:
         """
         Get Server Time.
@@ -142,6 +133,15 @@ class GeneratedMarketHTTP(MarketHTTP):
         Source: https://www.bitget.com/docs/catalog/market/market-data#get-server-time
         """
         return await self._native_public("market_get_server_time", self._native_params(**{}))
+
+    async def market_get_coins(self, *, coin: str | None = None) -> dict[str, Any]:
+        """
+        Get Coins.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/market/market-data#get-coins
+        """
+        return await self._native_public("market_get_coins", self._native_params(**{"coin": coin}))
 
     async def reality_market_data_get_order_book_segmented(self, *, symbol: str) -> dict[str, Any]:
         """

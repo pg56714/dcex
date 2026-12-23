@@ -45,7 +45,7 @@ mod asset_requests {
     use crate::exchanges::bybit::funding::*;
 
     use crate::exchanges::bybit::params::{
-        BybitParams, generate_transfer_id, push_optional, string_body,
+        BybitParams, generate_transfer_id, insert_optional_i64, push_optional, string_body,
     };
     use serde_json::Value;
     impl BybitClient {
@@ -142,11 +142,12 @@ mod asset_requests {
                 let mut body = string_body(&[
                     ("coin", params.required("coin")?),
                     ("amount", params.required("amount")?),
-                    ("fromMemberId", params.required("fromMemberId")?),
-                    ("toMemberId", params.required("toMemberId")?),
                     ("fromAccountType", params.required("fromAccountType")?),
                     ("toAccountType", params.required("toAccountType")?),
                 ]);
+                for key in ["fromMemberId", "toMemberId"] {
+                    insert_optional_i64(&mut body, key, Some(params.required(key)?))?;
+                }
                 let transfer_id = params
                     .get("transferId")
                     .map(str::to_string)

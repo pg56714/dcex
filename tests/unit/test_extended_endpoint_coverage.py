@@ -342,8 +342,14 @@ CASES = [
     ),
     pub(
         "get_markets",
-        "/api/v1/info/markets?market=BTC-USD&market=ETH-USD",
+        "/api/v1/info/markets?market=BTC-USD&market=ETH-USD"
+        "&type=PERPETUAL&category=Crypto&status=ACTIVE&limit=20&cursor=40",
         market=["BTC-USD", "ETH-USD"],
+        type="PERPETUAL",
+        category="Crypto",
+        status="ACTIVE",
+        limit=20,
+        cursor=40,
     ),
     pub(
         "get_assets",
@@ -382,6 +388,12 @@ CASES = [
         startTime=1,
         endTime=2,
     ),
+    pub(
+        "get_open_interest",
+        "/api/v1/info/BTC-USD/open-interests?interval=P1D",
+        market="BTC-USD",
+        interval="P1D",
+    ),
     priv("get_account_details", "/api/v1/user/account/info"),
     priv("get_sub_accounts", "/api/v1/user/accounts"),
     priv("get_balance", "/api/v1/user/balance"),
@@ -411,10 +423,11 @@ CASES = [
     ),
     priv(
         "get_trades_history",
-        "/api/v1/user/trades?market=BTC-USD&type=TRADE&side=BUY",
+        "/api/v1/user/trades?market=BTC-USD&type=TRADE&side=BUY&endTime=200",
         market="BTC-USD",
         type="TRADE",
         side="BUY",
+        endTime=200,
     ),
     priv(
         "get_funding_payments",
@@ -422,6 +435,7 @@ CASES = [
         startTime=100,
         market="BTC-USD",
     ),
+    priv("get_funding_payments", "/api/v1/user/funding/history"),
     priv("get_leverage", "/api/v1/user/leverage?market=BTC-USD", market="BTC-USD"),
     priv("get_fees", "/api/v1/user/fees?market=BTC-USD&builderId=5", market="BTC-USD", builderId=5),
     priv("get_rebates", "/api/v1/user/rebates/stats"),
@@ -430,10 +444,11 @@ CASES = [
     priv("get_bridge_config", "/api/v1/user/bridge/config"),
     priv(
         "get_bridge_quote",
-        "/api/v1/user/bridge/quote?chainIn=ARB&chainOut=STRK&amount=100",
+        "/api/v1/user/bridge/quote?chainIn=ARB&chainOut=STRK&amount=100&operation=DEPOSIT",
         chainIn="ARB",
         chainOut="STRK",
         amount="100",
+        operation="DEPOSIT",
     ),
     priv(
         "get_open_orders",
@@ -443,9 +458,10 @@ CASES = [
     ),
     priv(
         "get_orders_history",
-        "/api/v1/user/orders/history?id=1&id=2&sort=ID",
+        "/api/v1/user/orders/history?id=1&id=2&chaseOrder=false&sort=ID",
         id=[1, 2],
         sort="ID",
+        chaseOrder=False,
     ),
     priv("get_order", "/api/v1/user/orders/42", id=42),
     priv("get_order_by_external_id", "/api/v1/user/orders/external/cid-1", externalId="cid-1"),
@@ -676,6 +692,10 @@ def test_unsafe_requests_are_rejected_before_the_wire(
             client.place_limit_order(**_order_kwargs(), type_="MARKET")
         with pytest.raises(errors):
             client.place_limit_order(**_order_kwargs(), time_in_force="FOK")
+        with pytest.raises(errors, match="TOB orders must be LIMIT and post-only"):
+            client.place_limit_order(**_order_kwargs(), time_in_force="TOB")
+        with pytest.raises(errors, match="RFQ markets do not support post-only"):
+            client.place_rfq_order(body={**_presigned_order(), "postOnly": True})
         with pytest.raises(errors):
             client.place_order(body=_presigned_order("MARKET", "GTT"))
         with pytest.raises(errors):

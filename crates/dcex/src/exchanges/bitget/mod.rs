@@ -7,6 +7,7 @@ mod endpoints;
 mod generated;
 mod loan;
 mod market;
+mod p2p;
 mod params;
 mod private;
 mod signing;

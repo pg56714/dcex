@@ -6,7 +6,8 @@
     "is_public": true,
     "fields": [
       "walletAddress",
-      "chainId"
+      "chainId",
+      "builderCode"
     ],
     "required": [
       "walletAddress",

@@ -30,6 +30,9 @@ pub(in crate::exchanges::bingx) const INCOME_TYPES: &[&str] = &[
     "GTD_PRICE",
 ];
 
+/// Settlement currencies of the balance, position and open-order routes; VST is demo trading.
+pub(in crate::exchanges::bingx) const SETTLEMENT_CURRENCIES: &[&str] = &["USDT", "USDC", "VST"];
+
 impl BingxClient {
     pub(super) async fn account_private_request(
         &self,
@@ -38,16 +41,21 @@ impl BingxClient {
     ) -> Result<Option<ValidatedResponse>> {
         let result = match method_name {
             "get_swap_account_balance" => {
-                params.ensure_allowed(&["recvWindow"])?;
+                params.ensure_allowed(&["currency", "recvWindow"])?;
+                validate_enum(params, "currency", SETTLEMENT_CURRENCIES)?;
                 validate_recv_window(params)?;
-                self.private_get(SWAP_ACCOUNT_BALANCE, params.only(&["recvWindow"]))
-                    .await
+                self.private_get(
+                    SWAP_ACCOUNT_BALANCE,
+                    params.only(&["currency", "recvWindow"]),
+                )
+                .await
             }
             "get_swap_commission_rate" => {
-                params.ensure_allowed(&["recvWindow"])?;
+                params.ensure_allowed(&["product_symbol", "symbol", "recvWindow"])?;
                 validate_recv_window(params)?;
-                self.private_get(SWAP_COMMISSION_RATE, params.only(&["recvWindow"]))
-                    .await
+                let mut query = params.only(&["recvWindow"]);
+                self.push_optional_symbol(&mut query, params)?;
+                self.private_get(SWAP_COMMISSION_RATE, query).await
             }
             "get_spot_account_balance" => {
                 params.ensure_allowed(&["recvWindow"])?;
@@ -106,8 +114,6 @@ impl BingxClient {
                     "limit",
                     "recvWindow",
                 ])?;
-                params.required("page")?;
-                params.required("limit")?;
                 validate_enum(params, "isFeeze", &["true", "false"])?;
                 validate_u64_range(params, "subUid", 1, u64::MAX)?;
                 validate_u64_range(params, "page", 1, u64::MAX)?;
@@ -142,8 +148,7 @@ impl BingxClient {
                     "accountType",
                     "recvWindow",
                 ])?;
-                params.required("pageIndex")?;
-                params.required("pageSize")?;
+                validate_enum(params, "accountType", ACCOUNT_TYPES)?;
                 validate_u64_range(params, "pageIndex", 1, u64::MAX)?;
                 validate_u64_range(params, "pageSize", 1, 10)?;
                 validate_u64_range(params, "subUid", 1, u64::MAX)?;
@@ -175,7 +180,7 @@ impl BingxClient {
             "get_open_positions" => {
                 params.ensure_allowed(&["product_symbol", "symbol", "currency", "recvWindow"])?;
                 validate_recv_window(params)?;
-                validate_enum(params, "currency", &["USDT", "USDC"])?;
+                validate_enum(params, "currency", SETTLEMENT_CURRENCIES)?;
                 let mut query = Vec::new();
                 self.push_optional_symbol(&mut query, params)?;
                 push_optional(&mut query, "currency", params.get("currency"));
@@ -301,6 +306,7 @@ impl BingxClient {
         let params = BingxParams::from_pairs(params);
         let fields = [
             "product_symbol",
+            "currency",
             "incomeType",
             "startTime",
             "endTime",
@@ -311,19 +317,8 @@ impl BingxClient {
         validate_u64_range(&params, "limit", 1, 1000)?;
         validate_u64_range(&params, "recvWindow", 1, 5000)?;
         validate_time_range(&params, "startTime", "endTime", None)?;
-        validate_enum(
-            &params,
-            "incomeType",
-            &[
-                "REALIZED_PNL",
-                "FUNDING_FEE",
-                "TRADING_FEE",
-                "INSURANCE_CLEAR",
-                "TRIAL_FUND",
-                "ADL",
-                "SYSTEM_DEDUCTION",
-            ],
-        )?;
+        validate_enum(&params, "currency", &["USDT", "USDC"])?;
+        validate_enum(&params, "incomeType", INCOME_TYPES)?;
         let mut query = params.only(&fields);
         query.retain(|(k, _)| k != "product_symbol");
         if let Some(symbol) = params.get("product_symbol") {

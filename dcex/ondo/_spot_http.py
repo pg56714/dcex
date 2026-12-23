@@ -19,11 +19,14 @@ class SpotTradeHTTP(HTTPManager):
         timeInForce: str | None = None,
         postOnly: bool | None = None,
         clientOrderId: str | None = None,
+        rejectAfter: int | None = None,
     ) -> Any:
         """
         POST /v1/spot/orders: market, side and base ``size``; limit orders need ``price``.
 
         Spot orders take no quoteSize. Client order IDs are not idempotency keys.
+        The server rejects an order that arrives after ``rejectAfter`` (Unix milliseconds, at
+        most 30 seconds ahead; 0 means no deadline).
         """
         return self._native_private(
             "place_spot_order",
@@ -35,6 +38,7 @@ class SpotTradeHTTP(HTTPManager):
             timeInForce=timeInForce,
             postOnly=postOnly,
             clientOrderId=clientOrderId,
+            rejectAfter=rejectAfter,
         )
 
     def place_spot_order_delayed(
@@ -47,6 +51,7 @@ class SpotTradeHTTP(HTTPManager):
         timeInForce: str | None = None,
         postOnly: bool | None = None,
         clientOrderId: str | None = None,
+        rejectAfter: int | None = None,
     ) -> Any:
         """POST /v1/spot/orders/delayed, when the server directs delayed placement."""
         return self._native_private(
@@ -59,6 +64,7 @@ class SpotTradeHTTP(HTTPManager):
             timeInForce=timeInForce,
             postOnly=postOnly,
             clientOrderId=clientOrderId,
+            rejectAfter=rejectAfter,
         )
 
     def place_spot_batch_orders(self, orders: list[dict[str, Any]]) -> Any:

@@ -113,19 +113,14 @@ impl HyperliquidClient {
         &self,
         params: &HyperliquidParams,
     ) -> Result<ValidatedResponse> {
-        let action = object(vec![
-            ("type", string("cancel")),
+        let cancels = array(vec![object(vec![
             (
-                "cancels",
-                array(vec![object(vec![
-                    (
-                        "a",
-                        uint(self.asset_id(params.required("product_symbol")?)?),
-                    ),
-                    ("o", uint(params.required_u64("oid")?)),
-                ])]),
+                "a",
+                uint(self.asset_id(params.required("product_symbol")?)?),
             ),
-        ]);
+            ("o", uint(params.required_u64("oid")?)),
+        ])]);
+        let action = cancel_action("cancel", cancels, params)?;
         self.submit_action(action, params).await
     }
 
@@ -133,19 +128,14 @@ impl HyperliquidClient {
         &self,
         params: &HyperliquidParams,
     ) -> Result<ValidatedResponse> {
-        let action = object(vec![
-            ("type", string("cancelByCloid")),
+        let cancels = array(vec![object(vec![
             (
-                "cancels",
-                array(vec![object(vec![
-                    (
-                        "asset",
-                        uint(self.asset_id(params.required("product_symbol")?)?),
-                    ),
-                    ("cloid", string(&params.cloid("cloid")?)),
-                ])]),
+                "asset",
+                uint(self.asset_id(params.required("product_symbol")?)?),
             ),
-        ]);
+            ("cloid", string(&params.cloid("cloid")?)),
+        ])]);
+        let action = cancel_action("cancelByCloid", cancels, params)?;
         self.submit_action(action, params).await
     }
 
@@ -188,12 +178,13 @@ impl HyperliquidClient {
         params: &HyperliquidParams,
     ) -> Result<ValidatedResponse> {
         let order = self.order_value_from_params(params, None, None)?;
-        let action = object(vec![
+        let mut fields = vec![
             ("type", string("modify")),
             ("oid", order_identifier(params.required("oid")?)?),
             ("order", order),
-        ]);
-        self.submit_action(action, params).await
+        ];
+        push_flag(&mut fields, "a", params, "always_place")?;
+        self.submit_action(object(fields), params).await
     }
 
     pub(in crate::exchanges::hyperliquid) async fn update_leverage_from_params(
@@ -328,25 +319,22 @@ impl HyperliquidClient {
         let mut fields = vec![
             ("type", string("order")),
             ("orders", array(orders)),
-            (
-                "grouping",
-                string(match params.get("grouping") {
-                    Some(_) => {
-                        params.required_one_of("grouping", &["na", "normalTpsl", "positionTpsl"])?
-                    }
-                    None => "na",
-                }),
-            ),
+            ("grouping", order_grouping(params)?),
         ];
         match (params.get("builder_address"), params.get("fee_ten_bp")) {
             (Some(_), Some(_)) => {
-                let address = params.address("builder_address")?;
-                fields.push((
-                    "builder",
-                    object(vec![
-                        ("b", string(&address)),
-                        ("f", uint(params.required_u64("fee_ten_bp")?)),
-                    ]),
+                let mut builder = vec![
+                    ("b", string(&params.address("builder_address")?)),
+                    ("f", uint(params.required_u64("fee_ten_bp")?)),
+                ];
+                if params.get("sub_builders").is_some() {
+                    builder.push(("s", sub_builders(params)?));
+                }
+                fields.push(("builder", object(builder)));
+            }
+            (None, None) if params.get("sub_builders").is_some() => {
+                return Err(DcexError::InvalidInput(
+                    "sub_builders requires builder_address and fee_ten_bp".to_string(),
                 ));
             }
             (None, None) => {}
@@ -587,6 +575,69 @@ impl HyperliquidClient {
     }
 }
 
+/// Appends an optional flag that Hyperliquid requires to be absent when it is false.
+pub(in crate::exchanges::hyperliquid) fn push_flag(
+    fields: &mut Vec<(&str, OrderedValue)>,
+    key: &'static str,
+    params: &HyperliquidParams,
+    name: &str,
+) -> Result<()> {
+    if params.optional_bool(name)?.unwrap_or(false) {
+        fields.push((key, bool_value(true)));
+    }
+    Ok(())
+}
+
+pub(in crate::exchanges::hyperliquid) fn cancel_action(
+    kind: &str,
+    cancels: OrderedValue,
+    params: &HyperliquidParams,
+) -> Result<OrderedValue> {
+    let mut fields = vec![("type", string(kind)), ("cancels", cancels)];
+    push_flag(&mut fields, "f", params, "fast")?;
+    Ok(object(fields))
+}
+
+/// `priority_rate` replaces the TP/SL grouping with `{"p": rate}`, a fraction of 1e8.
+fn order_grouping(params: &HyperliquidParams) -> Result<OrderedValue> {
+    let grouping = match params.get("grouping") {
+        Some(_) => params.required_one_of("grouping", &["na", "normalTpsl", "positionTpsl"])?,
+        None => "na",
+    };
+    let Some(rate) = params.optional_u64("priority_rate")? else {
+        return Ok(string(grouping));
+    };
+    if grouping != "na" || !(1..=100_000_000).contains(&rate) {
+        return Err(DcexError::InvalidInput(
+            "Hyperliquid priority_rate must be 1 to 100000000 and cannot be combined with TP/SL grouping"
+                .to_string(),
+        ));
+    }
+    Ok(object(vec![("p", uint(rate))]))
+}
+
+/// Up to five `{b: address, s: share}` entries; shares are in 0.001% and sum to at most 100%.
+fn sub_builders(params: &HyperliquidParams) -> Result<OrderedValue> {
+    let entries = batch_items(params, "sub_builders", &["b", "s"])?;
+    let mut total = 0_u64;
+    let mut wire = Vec::with_capacity(entries.len());
+    for entry in &entries {
+        let share = positive_u64(entry, "s")?;
+        total = total.saturating_add(share);
+        wire.push(object(vec![
+            ("b", string(&entry.address("b")?)),
+            ("s", uint(share)),
+        ]));
+    }
+    if entries.len() > 5 || total > 100_000 {
+        return Err(DcexError::InvalidInput(
+            "Hyperliquid sub_builders allows 5 entries with shares summing to at most 100000"
+                .to_string(),
+        ));
+    }
+    Ok(array(wire))
+}
+
 /// Spot asset ids are `10000 + spot index`; HIP-3 perp dex ids start at 100000.
 pub(in crate::exchanges::hyperliquid) const SPOT_ASSET_OFFSET: u64 = 10_000;
 pub(in crate::exchanges::hyperliquid) const HIP3_ASSET_OFFSET: u64 = 100_000;
@@ -739,6 +790,8 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
         "grouping",
         "builder_address",
         "fee_ten_bp",
+        "sub_builders",
+        "priority_rate",
         "vaultAddress",
         "expiresAfter",
     ];
@@ -754,6 +807,8 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
         "grouping",
         "builder_address",
         "fee_ten_bp",
+        "sub_builders",
+        "priority_rate",
         "vaultAddress",
         "expiresAfter",
     ];
@@ -793,6 +848,7 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
         "enable_agent_dex_abstraction" => &["nonce", "expiresAfter"],
         "transfer_hip3_liquidator" => &["dex", "ntl", "isDeposit", "nonce", "expiresAfter"],
         "deposit_staking_signed" => &["wei", "nonce", "signature", "signatureChainId"],
+        "deposit_staking_agent" => &["wei", "nonce", "expiresAfter"],
         "withdraw_staking_signed" => &["wei", "nonce", "signature", "signatureChainId"],
         "delegate_tokens_signed" => &[
             "validator",
@@ -818,6 +874,8 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
             "grouping",
             "builder_address",
             "fee_ten_bp",
+            "sub_builders",
+            "priority_rate",
             "vaultAddress",
             "expiresAfter",
         ],
@@ -831,6 +889,8 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
             "grouping",
             "builder_address",
             "fee_ten_bp",
+            "sub_builders",
+            "priority_rate",
             "vaultAddress",
             "expiresAfter",
         ],
@@ -843,6 +903,8 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
             "grouping",
             "builder_address",
             "fee_ten_bp",
+            "sub_builders",
+            "priority_rate",
             "vaultAddress",
             "expiresAfter",
         ],
@@ -851,17 +913,31 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
             "grouping",
             "builder_address",
             "fee_ten_bp",
+            "sub_builders",
+            "priority_rate",
             "vaultAddress",
             "expiresAfter",
         ],
         "cancel_batch_orders" | "cancel_batch_orders_by_cloid" => {
-            &["cancels", "vaultAddress", "expiresAfter"]
+            &["cancels", "fast", "vaultAddress", "expiresAfter"]
         }
-        "cancel_order" => &["product_symbol", "oid", "vaultAddress", "expiresAfter"],
-        "cancel_order_by_cloid" => &["product_symbol", "cloid", "vaultAddress", "expiresAfter"],
+        "cancel_order" => &[
+            "product_symbol",
+            "oid",
+            "fast",
+            "vaultAddress",
+            "expiresAfter",
+        ],
+        "cancel_order_by_cloid" => &[
+            "product_symbol",
+            "cloid",
+            "fast",
+            "vaultAddress",
+            "expiresAfter",
+        ],
         "schedule_cancel" => &["time", "vaultAddress", "expiresAfter"],
         "noop" => &["nonce", "vaultAddress", "expiresAfter"],
-        "reserve_request_weight" => &["weight", "expiresAfter"],
+        "reserve_request_weight" => &["weight", "destination", "expiresAfter"],
         "set_agent_abstraction" => &["abstraction", "vaultAddress", "expiresAfter"],
         "set_user_abstraction" => &[
             "user",
@@ -886,10 +962,11 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
             "triggerPx",
             "tpsl",
             "cloid",
+            "always_place",
             "vaultAddress",
             "expiresAfter",
         ],
-        "modify_batch_orders" => &["modifies", "vaultAddress", "expiresAfter"],
+        "modify_batch_orders" => &["modifies", "always_place", "vaultAddress", "expiresAfter"],
         "update_leverage" => &[
             "product_symbol",
             "isCross",

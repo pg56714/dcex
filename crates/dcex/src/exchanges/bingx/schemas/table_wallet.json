@@ -6,7 +6,6 @@
     "public": false,
     "fields": [
       "coin",
-      "displayName",
       "recvWindow"
     ],
     "required": [],

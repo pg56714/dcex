@@ -70,6 +70,11 @@ fn valid_bodies_of_every_order_type_pass() {
     .unwrap();
     check(&with(
         limit(),
+        json!({"timeInForce": "TOB", "postOnly": true}),
+    ))
+    .unwrap();
+    check(&with(
+        limit(),
         json!({
             "type": "CONDITIONAL",
             "trigger": {"triggerPrice": "9500", "triggerPriceType": "MARK",
@@ -92,6 +97,10 @@ fn common_fields_are_validated() {
     rejects(
         with(limit(), json!({"postOnly": true, "timeInForce": "IOC"})),
         "cannot use IOC",
+    );
+    rejects(
+        with(limit(), json!({"timeInForce": "TOB"})),
+        "TOB orders must be LIMIT and post-only",
     );
     rejects(
         with(limit(), json!({"selfTradeProtectionLevel": "NONE"})),

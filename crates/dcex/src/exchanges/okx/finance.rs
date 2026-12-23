@@ -37,11 +37,11 @@ impl OkxClient {
                 .await
             }
             "set_auto_earn" => {
-                params.ensure_allowed(&["action", "earnType", "ccy"])?;
+                params.ensure_allowed(&["action", "earnType", "ccy", "apr"])?;
                 let action = params.required("action")?;
-                if !["turn_on", "turn_off"].contains(&action) {
+                if !["turn_on", "turn_off", "amend"].contains(&action) {
                     return Err(DcexError::InvalidInput(
-                        "action must be turn_on or turn_off".to_string(),
+                        "action must be turn_on, turn_off or amend".to_string(),
                     ));
                 }
                 if let Some(earn_type) = params.get("earnType")
@@ -51,7 +51,16 @@ impl OkxClient {
                         "earnType must be 0 or 1".to_string(),
                     ));
                 }
+                // amend only changes the minimum lending APR of auto lend (earnType 0).
+                if action == "amend"
+                    && (params.get("earnType") == Some("1") || params.get("apr").is_none())
+                {
+                    return Err(DcexError::InvalidInput(
+                        "action=amend requires apr and earnType 0".to_string(),
+                    ));
+                }
                 let mut body = params.required_body(&["ccy", "action"])?;
+                insert_optional_string(&mut body, "apr", params.get("apr"));
                 insert_optional_string(&mut body, "earnType", params.get("earnType"));
                 self.post_request(ACCOUNT_SET_AUTO_EARN, Value::Object(body))
                     .await
@@ -297,10 +306,24 @@ impl OkxClient {
                     "eMode",
                 ])?;
                 let loan_data = params.json_required("loanData")?;
-                if !loan_data.is_array() {
+                if !loan_data.is_object() {
                     return Err(DcexError::InvalidInput(
-                        "loanData must be a JSON array".to_string(),
+                        "loanData must be a JSON object".to_string(),
                     ));
+                }
+                // E-Mode is fixed when the order is created, which also needs collateral.
+                if params.get("ordId").is_some() && params.get("eMode").is_some() {
+                    return Err(DcexError::InvalidInput(
+                        "eMode is only accepted when creating an order".to_string(),
+                    ));
+                }
+                if params.get("ordId").is_none() {
+                    params.required("collateralData")?;
+                }
+                if let Some(e_mode) = params.get("eMode")
+                    && !["0", "1"].contains(&e_mode)
+                {
+                    return Err(DcexError::InvalidInput("eMode must be 0 or 1".to_string()));
                 }
                 let mut body = Map::new();
                 body.insert("loanData".to_string(), loan_data);
@@ -317,7 +340,7 @@ impl OkxClient {
                     }
                     body.insert("collateralData".to_string(), collateral_data);
                 }
-                insert_optional_bool(&mut body, "eMode", params.get("eMode"))?;
+                insert_optional_string(&mut body, "eMode", params.get("eMode"));
                 self.post_request(FLEXIBLE_LOAN_BORROW, Value::Object(body))
                     .await
             }

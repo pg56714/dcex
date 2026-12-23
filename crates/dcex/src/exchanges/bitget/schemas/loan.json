@@ -1,5 +1,319 @@
 [
   {
+    "name": "margin_borrow_fixed_loan_borrow",
+    "method": "POST",
+    "path": "/api/v3/account/fixed-loan/borrow",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "coin",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Coin to borrow\n\nMust be a UTA borrowable coin with a fixed rate configured for the selected term"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "amount",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Amount to borrow\n\nMust be greater than 0. The precision follows the borrowing precision of the coin"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "term",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Term (days)\n\n`7` 7 days\n\n`14` 14 days\n\n`30` 30 days\n\n`60` 60 days\n\n`90` 90 days\n\n`180` 180 days\n\nAdditional terms may be supported later"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "autoToFloating",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "description": "Whether to convert the outstanding principal to floating-rate borrowing at maturity\n\n`yes` Convert to floating-rate borrowing\n\n`no` Repay automatically at maturity\n\nDefault:`no`"
+        },
+        "location": "body"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow#fixed-rate-loan-borrow",
+    "summary": "Fixed-rate Loan Borrow",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "margin_borrow_fixed_loan_get_orders",
+    "method": "GET",
+    "path": "/api/v3/account/fixed-loan/orders",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "coin",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "status",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow#get-fixed-rate-loan-orders",
+    "summary": "Get Fixed-rate Loan Orders",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "margin_borrow_fixed_loan_get_history_orders",
+    "method": "GET",
+    "path": "/api/v3/account/fixed-loan/history-orders",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "coin",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "status",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "startTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "endTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "limit",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "cursor",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow#get-fixed-rate-loan-history-orders",
+    "summary": "Get Fixed-rate Loan History Orders",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "margin_borrow_fixed_loan_repay",
+    "method": "POST",
+    "path": "/api/v3/account/fixed-loan/repay",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Fixed-rate order ID to repay"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "coin",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Coin"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "amount",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Principal to repay"
+        },
+        "location": "body"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow#fixed-rate-loan-repay",
+    "summary": "Fixed-rate Loan Repay",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "margin_borrow_fixed_loan_renew",
+    "method": "POST",
+    "path": "/api/v3/account/fixed-loan/renew",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Fixed-rate order ID to renew"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "coin",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Coin"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "amount",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Renewal amount\n\nMust be greater than 0 and must not exceed the maximum renewable amount"
+        },
+        "location": "body"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow#fixed-rate-loan-renew",
+    "summary": "Fixed-rate Loan Renew",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  {
+    "name": "margin_borrow_fixed_loan_get_max_renewable",
+    "method": "GET",
+    "path": "/api/v3/account/fixed-loan/max-renewable",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "coin",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow#get-max-renewable",
+    "summary": "Get Max Renewable"
+  },
+  {
+    "name": "margin_borrow_fixed_loan_get_rates",
+    "method": "GET",
+    "path": "/api/v3/account/fixed-loan/rates",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "coin",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "term",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow#get-fixed-rate-loan-rates",
+    "summary": "Get Fixed-rate Loan Rates"
+  },
+  {
     "name": "classic_common_apidata_margin_iso_borrow_ratio",
     "method": "GET",
     "path": "/api/v2/margin/market/isolated-borrow-rate",

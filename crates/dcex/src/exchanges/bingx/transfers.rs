@@ -7,9 +7,12 @@ mod account_requests {
 
     use crate::Result;
     use crate::exchanges::bingx::params::{
-        BingxParams, require_pair_or_identifier, validate_positive_number, validate_time_range,
-        validate_u64_range,
+        BingxParams, require_pair_or_identifier, validate_enum, validate_positive_number,
+        validate_time_range, validate_u64_range,
     };
+    /// Sub-account transfer account types: 1 fund, 2 standard futures, 3 perpetual futures,
+    /// 15 spot.
+    const SUBACCOUNT_TYPES: &[&str] = &["1", "2", "3", "15"];
     impl BingxClient {
         pub(in crate::exchanges::bingx) async fn dispatch_get_transferable_coins(
             &self,
@@ -147,8 +150,8 @@ mod account_requests {
                 }
                 validate_u64_range(params, "fromUid", 1, u64::MAX)?;
                 validate_u64_range(params, "toUid", 1, u64::MAX)?;
-                validate_u64_range(params, "fromAccountType", 1, 3)?;
-                validate_u64_range(params, "toAccountType", 1, 3)?;
+                validate_enum(params, "fromAccountType", SUBACCOUNT_TYPES)?;
+                validate_enum(params, "toAccountType", SUBACCOUNT_TYPES)?;
                 validate_recv_window(params)?;
                 self.private_post(
                     SUBACCOUNT_TRANSFERABLE_AMOUNTS,
@@ -190,7 +193,6 @@ mod account_requests {
                     "toUid",
                     "toType",
                     "toAccountType",
-                    "remark",
                 ] {
                     params.required(key)?;
                 }
@@ -199,8 +201,8 @@ mod account_requests {
                 validate_u64_range(params, "toUid", 1, u64::MAX)?;
                 validate_u64_range(params, "fromType", 1, 2)?;
                 validate_u64_range(params, "toType", 1, 2)?;
-                validate_u64_range(params, "fromAccountType", 1, 3)?;
-                validate_u64_range(params, "toAccountType", 1, 3)?;
+                validate_enum(params, "fromAccountType", SUBACCOUNT_TYPES)?;
+                validate_enum(params, "toAccountType", SUBACCOUNT_TYPES)?;
                 validate_recv_window(params)?;
                 self.private_post(
                     SUBACCOUNT_ASSET_TRANSFER,
@@ -254,8 +256,7 @@ mod wrappers {
                 from_account_type => "fromAccountType",
                 to_uid => "toUid",
                 to_type => "toType",
-                to_account_type => "toAccountType",
-                remark => "remark"
+                to_account_type => "toAccountType"
             ),
     set_sub_account_transfer_authorization(
                 sub_uids => "subUids",

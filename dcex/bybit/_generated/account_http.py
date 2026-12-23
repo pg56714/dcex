@@ -103,3 +103,19 @@ class GeneratedAccountHTTP(MarketHTTP):
         Source: https://bybit-exchange.github.io/docs/v5/institution/connection-limit
         """
         return self._native_private("get_ins_connection_limit", [])
+
+    def get_ins_liquidity_performance(self, *, target_id: str, date_hour: str) -> dict[str, Any]:
+        """
+        Get Hourly Liquidity Performance. GET /v5/ins/liquidity/performance.
+
+        Source: https://bybit-exchange.github.io/docs/v5/institution/liquidity/performance
+
+        Args:
+            target_id: Assessment target ID. Each request queries one target.
+            date_hour: UTC hour in `YYYY-MM-DDTHH:00:00` format, without `Z` or a time zone offset.
+                The rolling 30-day window includes the current hour.
+        """
+        return self._native_private(
+            "get_ins_liquidity_performance",
+            self._native_params(**{"targetId": target_id, "dateHour": date_hour}),
+        )

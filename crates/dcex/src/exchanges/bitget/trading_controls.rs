@@ -431,7 +431,15 @@ pub(super) fn validate(name: &str, params: &BitgetParams) -> Result<()> {
         }
         _ => {}
     }
-    positive(params, "rangeRate", false)?;
+    // Trailing plans: 0.01 to 10 percent with at most two decimals.
+    if let Some(value) = params.get("rangeRate").filter(|value| !value.is_empty())
+        && !crate::exchanges::bitget::trade::thousandths(value)
+            .is_some_and(|rate| (10..=10_000).contains(&rate) && rate % 10 == 0)
+    {
+        return Err(invalid(
+            "rangeRate must be 0.01 to 10 with at most 2 decimals",
+        ));
+    }
     for key in ["callbackRatio", "newCallbackRatio"] {
         if let Some(value) = params.get(key).filter(|s| !s.is_empty())
             && !value.parse::<f64>().is_ok_and(|v| v > 0.0 && v <= 10.0)

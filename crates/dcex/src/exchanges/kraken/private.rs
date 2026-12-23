@@ -22,6 +22,9 @@ impl KrakenClient {
         if let Some(result) = self.trading_controls_request(method_name, &params).await? {
             return Ok(result);
         }
+        if let Some(result) = self.group_request(method_name, &params).await? {
+            return Ok(result);
+        }
         if let Some(result) = self.account_private_request(method_name, &params).await? {
             return Ok(result);
         }

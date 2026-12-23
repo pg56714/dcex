@@ -1444,7 +1444,7 @@ def test_wrapper_params_reach_official_route(case: WrapperCase) -> None:
         assert requests[0]["method"] == completion["method"]
         expected = {key: value for key, value in completion["params"] if key != "authorization"}
         assert dict(parse_qsl(url.query or requests[0]["body"], keep_blank_values=True)) == expected
-        assert requests[0]["authorization"] == TOKEN
+        assert requests[0]["authorization"] == (TOKEN if case.kind == "private" else None)
         if completion["method"] == "POST":
             assert not url.query
         else:

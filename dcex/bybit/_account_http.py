@@ -1324,7 +1324,7 @@ class AccountHTTP(
         )
 
     def crypto_loan_common_adjust_ltv(
-        self, *, currency: str, amount: str, direction: str
+        self, *, currency: str, amount: str, direction: str, position_id: str | None = None
     ) -> dict[str, Any]:
         """
         POST /v5/crypto-loan-common/adjust-ltv.
@@ -1333,16 +1333,20 @@ class AccountHTTP(
         """
         return self._native_private(
             "crypto_loan_common_adjust_ltv",
-            self._native_params(currency=currency, amount=amount, direction=direction),
+            self._native_params(
+                currency=currency, amount=amount, direction=direction, positionId=position_id
+            ),
         )
 
-    def get_crypto_loan_common_position(self) -> dict[str, Any]:
+    def get_crypto_loan_common_position(self, *, position_id: str | None = None) -> dict[str, Any]:
         """
         GET /v5/crypto-loan-common/position.
 
         Decimal amounts are strings. Source: https://raw.githubusercontent.com/bybit-exchange/docs/master/docs/v5/new-crypto-loan/crypto-loan-position.mdx
         """
-        return self._native_private("get_crypto_loan_common_position", self._native_params())
+        return self._native_private(
+            "get_crypto_loan_common_position", self._native_params(positionId=position_id)
+        )
 
     def get_crypto_loan_fixed_available_inventory(
         self, *, currency: str, term: str, annual_rate: str
@@ -1366,6 +1370,7 @@ class AccountHTTP(
         term: str | None = None,
         limit: str | None = None,
         cursor: str | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         GET /v5/crypto-loan-fixed/borrow-contract-info.
@@ -1381,6 +1386,7 @@ class AccountHTTP(
                 term=term,
                 limit=limit,
                 cursor=cursor,
+                positionId=position_id,
             ),
         )
 
@@ -1393,6 +1399,7 @@ class AccountHTTP(
         term: str | None = None,
         limit: str | None = None,
         cursor: str | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         GET /v5/crypto-loan-fixed/borrow-order-info.
@@ -1408,6 +1415,7 @@ class AccountHTTP(
                 term=term,
                 limit=limit,
                 cursor=cursor,
+                positionId=position_id,
             ),
         )
 
@@ -1421,6 +1429,7 @@ class AccountHTTP(
         repay_type: str | None = None,
         strategy_type: str | None = None,
         collateral_list: list[dict[str, str]] | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         POST /v5/crypto-loan-fixed/borrow.
@@ -1437,6 +1446,7 @@ class AccountHTTP(
                 repayType=repay_type,
                 strategyType=strategy_type,
                 collateralList=collateral_list,
+                positionId=position_id,
             ),
         )
 
@@ -1497,7 +1507,13 @@ class AccountHTTP(
         )
 
     def crypto_loan_fixed_repay_collateral(
-        self, *, loan_currency: str, collateral_coin: str, amount: str, loan_id: str | None = None
+        self,
+        *,
+        loan_currency: str,
+        collateral_coin: str,
+        amount: str,
+        loan_id: str | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         POST /v5/crypto-loan-fixed/repay-collateral.
@@ -1511,6 +1527,7 @@ class AccountHTTP(
                 loanCurrency=loan_currency,
                 collateralCoin=collateral_coin,
                 amount=amount,
+                positionId=position_id,
             ),
         )
 
@@ -1521,6 +1538,7 @@ class AccountHTTP(
         loan_currency: str | None = None,
         limit: str | None = None,
         cursor: str | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         GET /v5/crypto-loan-fixed/repayment-history.
@@ -1530,12 +1548,20 @@ class AccountHTTP(
         return self._native_private(
             "get_crypto_loan_fixed_repayment_history",
             self._native_params(
-                repayId=repay_id, loanCurrency=loan_currency, limit=limit, cursor=cursor
+                repayId=repay_id,
+                loanCurrency=loan_currency,
+                limit=limit,
+                cursor=cursor,
+                positionId=position_id,
             ),
         )
 
     def crypto_loan_fixed_fully_repay(
-        self, *, loan_id: str | None = None, loan_currency: str | None = None
+        self,
+        *,
+        loan_id: str | None = None,
+        loan_currency: str | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         POST /v5/crypto-loan-fixed/fully-repay.
@@ -1544,7 +1570,7 @@ class AccountHTTP(
         """
         return self._native_private(
             "crypto_loan_fixed_fully_repay",
-            self._native_params(loanId=loan_id, loanCurrency=loan_currency),
+            self._native_params(loanId=loan_id, loanCurrency=loan_currency, positionId=position_id),
         )
 
     def get_crypto_loan_fixed_supply_order_info(
@@ -1615,6 +1641,7 @@ class AccountHTTP(
         loan_currency: str,
         loan_amount: str,
         collateral_list: list[dict[str, str]] | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         POST /v5/crypto-loan-flexible/borrow.
@@ -1624,7 +1651,10 @@ class AccountHTTP(
         return self._native_private(
             "crypto_loan_flexible_borrow",
             self._native_params(
-                loanCurrency=loan_currency, loanAmount=loan_amount, collateralList=collateral_list
+                loanCurrency=loan_currency,
+                loanAmount=loan_amount,
+                collateralList=collateral_list,
+                positionId=position_id,
             ),
         )
 
@@ -1635,6 +1665,7 @@ class AccountHTTP(
         loan_currency: str | None = None,
         limit: str | None = None,
         cursor: str | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         GET /v5/crypto-loan-flexible/borrow-history.
@@ -1644,12 +1675,21 @@ class AccountHTTP(
         return self._native_private(
             "get_crypto_loan_flexible_borrow_history",
             self._native_params(
-                orderId=order_id, loanCurrency=loan_currency, limit=limit, cursor=cursor
+                orderId=order_id,
+                loanCurrency=loan_currency,
+                limit=limit,
+                cursor=cursor,
+                positionId=position_id,
             ),
         )
 
     def crypto_loan_flexible_repay_collateral(
-        self, *, loan_currency: str, collateral_coin: str, amount: str
+        self,
+        *,
+        loan_currency: str,
+        collateral_coin: str,
+        amount: str,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         POST /v5/crypto-loan-flexible/repay-collateral.
@@ -1659,7 +1699,10 @@ class AccountHTTP(
         return self._native_private(
             "crypto_loan_flexible_repay_collateral",
             self._native_params(
-                loanCurrency=loan_currency, collateralCoin=collateral_coin, amount=amount
+                loanCurrency=loan_currency,
+                collateralCoin=collateral_coin,
+                amount=amount,
+                positionId=position_id,
             ),
         )
 
@@ -1670,6 +1713,7 @@ class AccountHTTP(
         loan_currency: str | None = None,
         limit: str | None = None,
         cursor: str | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         GET /v5/crypto-loan-flexible/repayment-history.
@@ -1679,11 +1723,17 @@ class AccountHTTP(
         return self._native_private(
             "get_crypto_loan_flexible_repayment_history",
             self._native_params(
-                repayId=repay_id, loanCurrency=loan_currency, limit=limit, cursor=cursor
+                repayId=repay_id,
+                loanCurrency=loan_currency,
+                limit=limit,
+                cursor=cursor,
+                positionId=position_id,
             ),
         )
 
-    def crypto_loan_flexible_repay(self, *, loan_currency: str, amount: str) -> dict[str, Any]:
+    def crypto_loan_flexible_repay(
+        self, *, loan_currency: str, amount: str, position_id: str | None = None
+    ) -> dict[str, Any]:
         """
         POST /v5/crypto-loan-flexible/repay.
 
@@ -1691,11 +1741,11 @@ class AccountHTTP(
         """
         return self._native_private(
             "crypto_loan_flexible_repay",
-            self._native_params(loanCurrency=loan_currency, amount=amount),
+            self._native_params(loanCurrency=loan_currency, amount=amount, positionId=position_id),
         )
 
     def get_crypto_loan_flexible_ongoing_coin(
-        self, *, loan_currency: str | None = None
+        self, *, loan_currency: str | None = None, position_id: str | None = None
     ) -> dict[str, Any]:
         """
         GET /v5/crypto-loan-flexible/ongoing-coin.
@@ -1703,7 +1753,8 @@ class AccountHTTP(
         Decimal amounts are strings. Source: https://raw.githubusercontent.com/bybit-exchange/docs/master/docs/v5/new-crypto-loan/flexible/unpaid-loan-order.mdx
         """
         return self._native_private(
-            "get_crypto_loan_flexible_ongoing_coin", self._native_params(loanCurrency=loan_currency)
+            "get_crypto_loan_flexible_ongoing_coin",
+            self._native_params(loanCurrency=loan_currency, positionId=position_id),
         )
 
     def get_crypto_loan_common_adjustment_history(
@@ -1713,6 +1764,7 @@ class AccountHTTP(
         collateral_currency: str | None = None,
         limit: str | None = None,
         cursor: str | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         GET /v5/crypto-loan-common/adjustment-history.
@@ -1726,11 +1778,16 @@ class AccountHTTP(
                 collateralCurrency=collateral_currency,
                 limit=limit,
                 cursor=cursor,
+                positionId=position_id,
             ),
         )
 
     def crypto_loan_common_max_loan(
-        self, *, currency: str, collateral_list: list[dict[str, str]] | None = None
+        self,
+        *,
+        currency: str,
+        collateral_list: list[dict[str, str]] | None = None,
+        position_id: str | None = None,
     ) -> dict[str, Any]:
         """
         POST /v5/crypto-loan-common/max-loan.
@@ -1739,17 +1796,22 @@ class AccountHTTP(
         """
         return self._native_private(
             "crypto_loan_common_max_loan",
-            self._native_params(currency=currency, collateralList=collateral_list),
+            self._native_params(
+                currency=currency, collateralList=collateral_list, positionId=position_id
+            ),
         )
 
-    def get_crypto_loan_common_max_collateral_amount(self, *, currency: str) -> dict[str, Any]:
+    def get_crypto_loan_common_max_collateral_amount(
+        self, *, currency: str, position_id: str | None = None
+    ) -> dict[str, Any]:
         """
         GET /v5/crypto-loan-common/max-collateral-amount.
 
         Decimal amounts are strings. Source: https://raw.githubusercontent.com/bybit-exchange/docs/master/docs/v5/new-crypto-loan/reduce-max-collateral-amt.mdx
         """
         return self._native_private(
-            "get_crypto_loan_common_max_collateral_amount", self._native_params(currency=currency)
+            "get_crypto_loan_common_max_collateral_amount",
+            self._native_params(currency=currency, positionId=position_id),
         )
 
     def get_fixed_loan_supply_contract_info(

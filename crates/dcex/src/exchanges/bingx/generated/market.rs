@@ -6,7 +6,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_swap_v1_quote_trading_schedule(),
     ];
     private [
-        post_api_lindorm_v1_ai_kline_query(indicator_type => "indicatorType", access_token => "access_token", proxy_user => "proxy_user"),
         get_swap_v1_quote_chart_symbols(),
         get_swap_v1_open_interest_history(symbol => "symbol", interval => "interval"),
         get_swap_v1_long_short_ratio_history(symbol => "symbol", interval => "interval"),

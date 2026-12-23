@@ -163,13 +163,21 @@ impl PythonLighterPublicWebSocketClient {
         })
     }
 
-    fn subscribe_all_market_stats<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+    #[pyo3(signature = (operation, channel, market_ids=None, partial=false))]
+    fn request_market_stats<'py>(
+        &self,
+        py: Python<'py>,
+        operation: String,
+        channel: String,
+        market_ids: Option<Vec<String>>,
+        partial: bool,
+    ) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
         future_into_py(py, async move {
             client
                 .lock()
                 .await
-                .subscribe_all_market_stats()
+                .request_market_stats(&operation, &channel, market_ids.as_deref(), partial)
                 .await
                 .map_err(to_py_runtime_error)
         })
@@ -240,18 +248,6 @@ impl PythonLighterPublicWebSocketClient {
                 .lock()
                 .await
                 .subscribe_spot_market_stats(market_id)
-                .await
-                .map_err(to_py_runtime_error)
-        })
-    }
-
-    fn subscribe_all_spot_market_stats<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.client.clone();
-        future_into_py(py, async move {
-            client
-                .lock()
-                .await
-                .subscribe_all_spot_market_stats()
                 .await
                 .map_err(to_py_runtime_error)
         })
@@ -610,6 +606,50 @@ impl PythonLighterPrivateWebSocketClient {
                 .lock()
                 .await
                 .subscribe_account_all_trades()
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    #[pyo3(signature = (auth=None))]
+    fn authenticate<'py>(
+        &self,
+        py: Python<'py>,
+        auth: Option<String>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .authenticate(auth)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn subscribe_account_aggregated_trades<'py>(
+        &self,
+        py: Python<'py>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .subscribe_account_aggregated_trades()
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn subscribe_live_points<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .subscribe_live_points()
                 .await
                 .map_err(to_py_runtime_error)
         })

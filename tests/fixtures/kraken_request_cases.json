@@ -823,6 +823,151 @@
     "body": null
   },
   {
+    "name": "get_spot_account_transfers",
+    "method": "POST",
+    "path": "/0/private/ListAccountTransfers",
+    "auth": "spot",
+    "kwargs": {
+      "account_id": "AA12",
+      "cursor": "next-1",
+      "limit": 50
+    },
+    "query": {
+      "account_id": "AA12"
+    },
+    "body": {
+      "cursor": "next-1",
+      "limit": 50
+    }
+  },
+  {
+    "name": "create_spot_account_transfer",
+    "method": "POST",
+    "path": "/transfer/v1/account-transfers",
+    "auth": "header",
+    "kwargs": {
+      "from_": {
+        "account_id": "ABCD 1234 EFGH 5678"
+      },
+      "to": {
+        "account_id": "IJKL 0987 MNOP 6543",
+        "wallet": {
+          "type": "default"
+        }
+      },
+      "amount": {
+        "asset_amount": {
+          "asset": {
+            "class": "currency",
+            "name": "USDC"
+          },
+          "amount": "0.01"
+        },
+        "rebase_multiplier": "rebased"
+      },
+      "note": "rebalance",
+      "idempotency_key": "2f1c5a0e-8f0b-4c39-9d5b-0a6f7a1f2b3c"
+    },
+    "headers": {
+      "Idempotency-Key": "2f1c5a0e-8f0b-4c39-9d5b-0a6f7a1f2b3c"
+    },
+    "query": {},
+    "body": {
+      "from": {
+        "account_id": "ABCD 1234 EFGH 5678"
+      },
+      "to": {
+        "account_id": "IJKL 0987 MNOP 6543",
+        "wallet": {
+          "type": "default"
+        }
+      },
+      "amount": {
+        "asset_amount": {
+          "asset": {
+            "class": "currency",
+            "name": "USDC"
+          },
+          "amount": "0.01"
+        },
+        "rebase_multiplier": "rebased"
+      },
+      "note": "rebalance"
+    }
+  },
+  {
+    "name": "place_spot_group_order",
+    "method": "POST",
+    "path": "/0/private/AddGroup",
+    "auth": "spot",
+    "kwargs": {
+      "product_symbol": "BTC-USD-SPOT",
+      "group_type": "bracket",
+      "primary_order": {
+        "ordertype": "limit",
+        "type": "buy",
+        "volume": "1",
+        "price": "50000"
+      },
+      "orders": [
+        {
+          "ordertype": "take-profit",
+          "type": "sell",
+          "volume": "1",
+          "price": "55000"
+        },
+        {
+          "ordertype": "stop-loss",
+          "type": "sell",
+          "volume": "1",
+          "price": "48500"
+        }
+      ],
+      "deadline": "2030-01-01T00:00:30Z"
+    },
+    "query": {},
+    "body": {
+      "group_type": "bracket",
+      "primary_order": {
+        "ordertype": "limit",
+        "type": "buy",
+        "volume": "1",
+        "price": "50000",
+        "pair": "XBTUSD"
+      },
+      "orders": [
+        {
+          "ordertype": "take-profit",
+          "type": "sell",
+          "volume": "1",
+          "price": "55000",
+          "pair": "XBTUSD"
+        },
+        {
+          "ordertype": "stop-loss",
+          "type": "sell",
+          "volume": "1",
+          "price": "48500",
+          "pair": "XBTUSD"
+        }
+      ],
+      "deadline": "2030-01-01T00:00:30Z"
+    }
+  },
+  {
+    "name": "cancel_spot_group_order",
+    "method": "POST",
+    "path": "/0/private/CancelGroup",
+    "auth": "spot",
+    "kwargs": {
+      "group_id": "GA5JGQ-SBMRC-SCJ7J7"
+    },
+    "query": {},
+    "body": {
+      "group_id": "GA5JGQ-SBMRC-SCJ7J7"
+    }
+  },
+  {
     "name": "create_otc_quote_request",
     "method": "POST",
     "path": "/0/private/CreateOtcQuoteRequest",
@@ -1656,6 +1801,18 @@
     "name": "get_custody_vault_policies",
     "method": "GET",
     "path": "/v0/insto/custody/vaults/VABCDEF234567A/policies",
+    "auth": "custody",
+    "kwargs": {
+      "vault_id": "VABCDEF234567A"
+    },
+    "query": {},
+    "query_pairs": [],
+    "body": null
+  },
+  {
+    "name": "get_custody_vault_assets",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/VABCDEF234567A/assets",
     "auth": "custody",
     "kwargs": {
       "vault_id": "VABCDEF234567A"

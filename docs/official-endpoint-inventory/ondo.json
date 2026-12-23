@@ -865,6 +865,18 @@
       "channel": "balanceSpot",
       "title": "Subscribe: Spot Balances",
       "official_source": "https://docs.ondoperps.xyz/api-reference/spot-private-channels/subscribe:-spot-balances"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/perps/fee_tier",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/fees/get-account-fee-tier",
+      "operation_id": "getAccountFeeTier"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/perps/fee_tiers",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/fees/get-fee-tiers",
+      "operation_id": "getFeeTiers"
     }
   ],
   "spot_spec_checked": "2026-09-30",

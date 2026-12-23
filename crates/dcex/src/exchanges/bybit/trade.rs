@@ -11,7 +11,7 @@ pub(in crate::exchanges::bybit) use crate::common::OrderSide;
 pub(in crate::exchanges::bybit) use crate::exchange::ValidatedResponse;
 
 /// Documented `/v5/order/create` body keys: <https://bybit-exchange.github.io/docs/v5/order/create-order>.
-const ORDER_STRING_KEYS: [&str; 21] = [
+const ORDER_STRING_KEYS: [&str; 22] = [
     "price",
     "marketUnit",
     "slippageToleranceType",
@@ -33,8 +33,9 @@ const ORDER_STRING_KEYS: [&str; 21] = [
     "orderLinkId",
     "smpType",
     "bboSideType",
+    "bboLevel",
 ];
-const ORDER_INT_KEYS: [&str; 4] = ["isLeverage", "triggerDirection", "positionIdx", "bboLevel"];
+const ORDER_INT_KEYS: [&str; 3] = ["isLeverage", "triggerDirection", "positionIdx"];
 const ORDER_BOOL_KEYS: [&str; 4] = ["rpiTakerAccess", "reduceOnly", "closeOnTrigger", "mmp"];
 
 /// Rejects undocumented keys and enum values before any request, so nothing is silently
@@ -982,7 +983,7 @@ mod tests {
 
         assert_eq!(body.get("isLeverage"), Some(&Value::Number(1.into())));
         assert_eq!(body.get("positionIdx"), Some(&Value::Number(2.into())));
-        assert_eq!(body.get("bboLevel"), Some(&Value::Number(3.into())));
+        assert_eq!(body.get("bboLevel"), Some(&Value::String("3".into())));
         assert_eq!(body.get("reduceOnly"), Some(&Value::Bool(true)));
         assert_eq!(body.get("closeOnTrigger"), Some(&Value::Bool(false)));
         assert_eq!(body.get("rpiTakerAccess"), Some(&Value::Bool(true)));

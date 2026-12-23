@@ -183,8 +183,9 @@ class MarketHTTP(HTTPManager):
         endTime: int | None = None,
         priceType: str | None = None,
         source: str | None = None,
+        fill: bool | None = None,
     ) -> dict[str, Any] | list[Any] | str:
-        """Retrieve Backpack candlesticks."""
+        """Retrieve Backpack candlesticks; fill applies only to source="External"."""
         return await self._native_public(
             "get_klines",
             self._native_params(
@@ -194,6 +195,7 @@ class MarketHTTP(HTTPManager):
                 endTime=endTime,
                 priceType=priceType,
                 source=source,
+                fill=fill,
             ),
         )
 

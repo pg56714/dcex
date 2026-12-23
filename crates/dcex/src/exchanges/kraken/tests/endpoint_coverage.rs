@@ -1296,6 +1296,247 @@ fn option_iv_simulation_sends_the_documented_body() {
 }
 
 #[test]
+fn account_transfers_select_one_account() {
+    let send = |params: &'static [(&'static str, &'static str)]| {
+        let (url, handle) = serve_one(r#"{"error":[],"result":{"transfers":[]}}"#, "{}");
+        let client = client_for(url);
+        crate::http::block_on(async move {
+            client
+                .private_request("get_spot_account_transfers", pairs(params))
+                .await
+        })
+        .expect("transfers");
+        handle.join().expect("server")
+    };
+    let header = |head: &str, name: &str| {
+        head.lines().find_map(|line| {
+            let (key, value) = line.split_once(':')?;
+            key.eq_ignore_ascii_case(name)
+                .then(|| value.trim().to_string())
+        })
+    };
+    // account_id is a query parameter, and the signature covers it.
+    let (head, body) = send(&[("account_id", "AA12"), ("cursor", "next"), ("limit", "50")]);
+    let target = "/0/private/ListAccountTransfers?account_id=AA12";
+    assert!(
+        head.starts_with(&format!("POST {target} HTTP/1.1")),
+        "{head}"
+    );
+    let sent: serde_json::Value = serde_json::from_str(&body).expect("JSON body");
+    assert_eq!(sent["cursor"], "next");
+    assert_eq!(sent["limit"], 50);
+    assert!(sent.get("account_id").is_none(), "{body}");
+    let nonce = sent["nonce"].to_string();
+    assert_eq!(
+        header(&head, "API-Sign"),
+        Some(spot_signature(target, &nonce, &body, SECRET).expect("sign"))
+    );
+    assert_eq!(header(&head, "x-account-id"), None);
+    // An IIBAN goes in the x-account-id header, spaces included.
+    let (head, body) = send(&[("x-account-id", "ABCD 1234 EFGH 5678")]);
+    assert!(
+        head.starts_with("POST /0/private/ListAccountTransfers HTTP/1.1"),
+        "{head}"
+    );
+    assert_eq!(
+        header(&head, "x-account-id").as_deref(),
+        Some("ABCD 1234 EFGH 5678")
+    );
+    assert!(!body.contains("ABCD"), "{body}");
+    for bad in [
+        &[("account_id", "AA12"), ("x-account-id", "ABCD 1234")][..],
+        &[("account_id", "all")][..],
+        &[("x-account-id", "ABCD 1234,EFGH 5678")][..],
+        &[("x-account-id", "ABCD\r\nX: 1")][..],
+        &[("limit", "51")][..],
+        &[("limit", "0")][..],
+    ] {
+        let client = client_for("http://127.0.0.1:9".to_string());
+        let error = crate::http::block_on(async move {
+            client
+                .private_request("get_spot_account_transfers", pairs(bad))
+                .await
+        })
+        .expect_err("invalid selection");
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{bad:?}: {error}"
+        );
+    }
+}
+
+/// Sends one private request to a local server; returns its head and JSON body.
+fn sent_json(
+    name: &'static str,
+    params: &'static [(&'static str, &'static str)],
+) -> (String, serde_json::Value) {
+    let (url, handle) = serve_one(r#"{"error":[],"result":{}}"#, "{}");
+    let client = client_for(url);
+    crate::http::block_on(async move { client.private_request(name, pairs(params)).await })
+        .expect(name);
+    let (head, body) = handle.join().expect("server");
+    (head, serde_json::from_str(&body).expect("JSON body"))
+}
+
+#[track_caller]
+fn rejects_offline(name: &'static str, params: &'static [(&'static str, &'static str)]) {
+    let client = client_for("http://127.0.0.1:9".to_string());
+    let error =
+        crate::http::block_on(async move { client.private_request(name, pairs(params)).await })
+            .expect_err(name);
+    assert!(
+        matches!(error, crate::DcexError::InvalidInput(_)),
+        "{params:?}: {error}"
+    );
+}
+
+#[test]
+fn ledger_reference_filters_use_a_json_body() {
+    let (head, mut body) = sent_json(
+        "get_spot_ledgers",
+        &[
+            ("account_id", "AA12"),
+            ("asset", r#"[{"asset":"AAPLx","aclass":"tokenized_asset"}]"#),
+            ("type", "trade"),
+            ("start", "1700000000"),
+            ("end", "L4UESK-KG3EQ-UFO4T5"),
+            ("without_count", "true"),
+            ("refids", r#"[{"type":"trade","id":"TQE4MS-W66A2-HNRLCE"}]"#),
+            ("quote", r#"{"asset":"USD","aclass":"currency"}"#),
+        ],
+    );
+    assert!(
+        head.starts_with("POST /0/private/Ledgers?account_id=AA12 HTTP/1.1"),
+        "{head}"
+    );
+    assert!(body["nonce"].is_u64(), "{body}");
+    body.as_object_mut().expect("object").remove("nonce");
+    assert_eq!(
+        body,
+        serde_json::json!({
+            "asset": [{"asset": "AAPLx", "aclass": "tokenized_asset"}],
+            "type": "trade",
+            "start": 1_700_000_000,
+            "end": "L4UESK-KG3EQ-UFO4T5",
+            "without_count": true,
+            "refids": [{"type": "trade", "id": "TQE4MS-W66A2-HNRLCE"}],
+            "quote": {"asset": "USD", "aclass": "currency"},
+        })
+    );
+    for bad in [
+        &[("refids", "T1,T2")][..],
+        &[("refids", r#"[{"type":"order","id":"O1"}]"#)][..],
+        &[("refids", r#"[{"type":"trade"}]"#)][..],
+        &[("quote", r#"{"asset":"AAPLx","aclass":"tokenized_asset"}"#)][..],
+        &[("asset", r#"[{"asset":"XBT"}]"#)][..],
+    ] {
+        rejects_offline("get_spot_ledgers", bad);
+    }
+}
+
+#[test]
+fn group_orders_carry_the_pair_on_every_order() {
+    let (head, body) = sent_json(
+        "place_spot_group_order",
+        &[
+            ("product_symbol", "AAPLx-USD-SPOT"),
+            ("group_type", "oto"),
+            (
+                "primary_order",
+                r#"{"ordertype":"limit","type":"buy","volume":"1","price":"200"}"#,
+            ),
+            (
+                "orders",
+                r#"[{"ordertype":"trailing-stop","type":"sell","volume":"1","price":"+5%"}]"#,
+            ),
+        ],
+    );
+    assert!(
+        head.starts_with("POST /0/private/AddGroup HTTP/1.1"),
+        "{head}"
+    );
+    assert_eq!(body["group_type"], "oto");
+    assert_eq!(
+        body["primary_order"],
+        serde_json::json!({"ordertype": "limit", "type": "buy", "volume": "1", "price": "200",
+            "pair": "AAPLxUSD", "asset_class": "tokenized_asset"})
+    );
+    assert_eq!(
+        body["orders"],
+        serde_json::json!([{"ordertype": "trailing-stop", "type": "sell", "volume": "1",
+            "price": "+5%", "pair": "AAPLxUSD", "asset_class": "tokenized_asset"}])
+    );
+    let (head, body) = sent_json("cancel_spot_group_order", &[("group_id", "G1")]);
+    assert!(
+        head.starts_with("POST /0/private/CancelGroup HTTP/1.1"),
+        "{head}"
+    );
+    assert_eq!(body["group_id"], "G1");
+    rejects_offline("cancel_spot_group_order", &[("group_id", " ")]);
+    rejects_offline(
+        "place_spot_group_order",
+        &[
+            ("product_symbol", "BTC-USD-SPOT"),
+            ("group_type", "oco"),
+            ("orders", "[]"),
+        ],
+    );
+}
+
+#[test]
+fn account_transfer_signs_the_header_nonce() {
+    const FROM: (&str, &str) = ("from", r#"{"account_id":"ABCD 1234 EFGH 5678"}"#);
+    const TO: (&str, &str) = ("to", r#"{"account_id":"IJKL 0987 MNOP 6543"}"#);
+    const AMOUNT: (&str, &str) = (
+        "amount",
+        r#"{"asset_amount":{"asset":{"name":"USDC"},"amount":"0.01"}}"#,
+    );
+    const KEY: &str = "2f1c5a0e-8f0b-4c39-9d5b-0a6f7a1f2b3c";
+    let (head, body) = sent_json(
+        "create_spot_account_transfer",
+        &[FROM, TO, AMOUNT, ("Idempotency-Key", KEY)],
+    );
+    assert!(
+        head.starts_with("POST /transfer/v1/account-transfers HTTP/1.1"),
+        "{head}"
+    );
+    let lower = head.to_ascii_lowercase();
+    assert!(lower.contains(&format!("idempotency-key: {KEY}")), "{head}");
+    assert!(lower.contains("api-nonce: "), "{head}");
+    assert_eq!(
+        body,
+        serde_json::json!({
+            "from": {"account_id": "ABCD 1234 EFGH 5678"},
+            "to": {"account_id": "IJKL 0987 MNOP 6543"},
+            "amount": {"asset_amount": {"asset": {"name": "USDC"}, "amount": "0.01"}},
+        })
+    );
+    for bad in [
+        &[FROM, TO][..],
+        &[
+            FROM,
+            TO,
+            (
+                "amount",
+                r#"{"asset_amount":{"asset":{"name":"USDC"},"amount":"0"}}"#,
+            ),
+        ][..],
+        &[("from", r#"{"wallet":{"type":"default"}}"#), TO, AMOUNT][..],
+        &[
+            (
+                "from",
+                r#"{"account_id":"ABCD","wallet":{"type":"margin"}}"#,
+            ),
+            TO,
+            AMOUNT,
+        ][..],
+        &[FROM, TO, AMOUNT, ("Idempotency-Key", "retry-1")][..],
+    ] {
+        rejects_offline("create_spot_account_transfer", bad);
+    }
+}
+
+#[test]
 fn pnl_preference_symbol_is_optional() {
     // futures-rest.yaml: PUT and DELETE /pnlpreferences take symbol only for one market;
     // without it they set or remove the account-wide preference.

@@ -39,8 +39,25 @@ impl ExtendedClient {
         }
         let response = match method_name {
             "get_markets" => {
-                params.ensure_allowed(&["market", "product_symbol"], &["market"])?;
-                let mut query = params.only(&["market"]);
+                const FILTERS: &[&str] =
+                    &["market", "type", "category", "status", "limit", "cursor"];
+                params.ensure_allowed(&[FILTERS, &["product_symbol"]].concat(), &["market"])?;
+                params.optional_one_of("type", &["PERPETUAL", "SPOT"])?;
+                params.optional_one_of(
+                    "status",
+                    &[
+                        "ACTIVE",
+                        "REDUCE_ONLY",
+                        "DELISTED",
+                        "PRELISTED",
+                        "DISABLED",
+                        "REDUCE_ONLY_OI",
+                        "PAUSED",
+                    ],
+                )?;
+                params.optional_u64_range("limit", 1, u64::MAX)?;
+                params.optional_u64_range("cursor", 0, u64::MAX)?;
+                let mut query = params.only(FILTERS);
                 if let Some(product_symbol) = params.get("product_symbol") {
                     query.push(("market".to_string(), self.exchange_symbol(product_symbol)?));
                 }
@@ -108,7 +125,7 @@ impl ExtendedClient {
                         "unsupported Extended candle interval: {interval}"
                     )));
                 }
-                params.required_u64_range("limit", 1, 10_000)?;
+                params.required_u64_range("limit", 1, u64::MAX)?;
                 params.u64("endTime")?;
                 let limit = params.required("limit")?;
                 let mut query = vec![
@@ -130,7 +147,7 @@ impl ExtendedClient {
                 params.required_u64_range("endTime", 0, u64::MAX)?;
                 params.ensure_time_order("startTime", "endTime")?;
                 params.optional_u64_range("cursor", 0, u64::MAX)?;
-                params.optional_u64_range("limit", 1, 10_000)?;
+                params.optional_u64_range("limit", 1, u64::MAX)?;
                 let market = self.required_market(&params)?;
                 self.public_get(
                     &format!("/api/v1/info/{market}/funding"),
@@ -146,10 +163,10 @@ impl ExtendedClient {
                 // Extended documents P1H and P1D, but answers P1H with HTTP 500 and serves the
                 // ISO 8601 hour PT1H, so both hourly spellings are sent as PT1H.
                 params.required_one_of("interval", &["P1H", "PT1H", "P1D"])?;
-                params.required_u64_range("startTime", 0, u64::MAX)?;
-                params.required_u64_range("endTime", 0, u64::MAX)?;
+                params.optional_u64_range("startTime", 0, u64::MAX)?;
+                params.optional_u64_range("endTime", 0, u64::MAX)?;
                 params.ensure_time_order("startTime", "endTime")?;
-                params.optional_u64_range("limit", 1, 300)?;
+                params.optional_u64_range("limit", 1, u64::MAX)?;
                 let market = self.required_market(&params)?;
                 let mut query = params.only(&["interval", "startTime", "endTime", "limit"]);
                 for (key, value) in &mut query {

@@ -92,5 +92,5 @@ async def test_bingx_client_order_ids_wire_name(asynchronous):
                 await result
         request = received.get_nowait()
     params = parse_qs(urlsplit(request["path"]).query or request["body"])
-    assert params["clientOrderIDs"] == ["client-1,client-2"]
-    assert "clientOrderIds" not in params
+    assert params["clientOrderIds"] == ["client-1,client-2"]
+    assert "clientOrderIDs" not in params

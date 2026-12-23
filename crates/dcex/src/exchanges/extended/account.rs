@@ -104,7 +104,19 @@ impl ExtendedClient {
                     ],
                     &["accountId", "type", "status"],
                 )?;
-                params.repeated_one_of("type", &["DEPOSIT", "CLAIM", "TRANSFER", "WITHDRAWAL"])?;
+                params.repeated_one_of(
+                    "type",
+                    &[
+                        "DEPOSIT",
+                        "CLAIM",
+                        "TRANSFER",
+                        "WITHDRAWAL",
+                        "VAULT_DEPOSIT",
+                        "VAULT_WITHDRAWAL",
+                        "VAULT_SHARES_LIQUIDATION",
+                        "BUILDER_REBATE",
+                    ],
+                )?;
                 params.repeated_one_of(
                     "status",
                     &["CREATED", "IN_PROGRESS", "COMPLETED", "REJECTED"],
@@ -164,12 +176,16 @@ impl ExtendedClient {
                 .await
             }
             "get_trades_history" => {
-                validate_history_params(params, &["market", "type", "side", "cursor", "limit"])?;
+                validate_history_params(
+                    params,
+                    &["market", "type", "side", "endTime", "cursor", "limit"],
+                )?;
+                params.optional_u64_range("endTime", 0, u64::MAX)?;
                 params.optional_one_of("type", &["TRADE", "LIQUIDATION", "DELEVERAGE"])?;
                 params.optional_one_of("side", &["BUY", "SELL"])?;
                 self.private_get(
                     FILLS,
-                    params.only(&["market", "type", "side", "cursor", "limit"]),
+                    params.only(&["market", "type", "side", "endTime", "cursor", "limit"]),
                 )
                 .await
             }
@@ -179,8 +195,7 @@ impl ExtendedClient {
                     &["market", "side", "startTime", "cursor", "limit"],
                 )?;
                 params.optional_one_of("side", &["LONG", "SHORT"])?;
-                params.required_u64_range("startTime", 0, u64::MAX)?;
-                params.optional_u64_range("limit", 1, 1_000)?;
+                params.optional_u64_range("startTime", 0, u64::MAX)?;
                 self.private_get(
                     FUNDING_PAYMENTS,
                     params.only(&["market", "side", "startTime", "cursor", "limit"]),
@@ -217,7 +232,8 @@ impl ExtendedClient {
             "get_builder_trades" => {
                 params.ensure_allowed(&["cursor", "limit"], &[])?;
                 params.optional_u64_range("cursor", 0, u64::MAX)?;
-                params.optional_u64_range("limit", 1, 1_000)?;
+                // Extended caps larger limits at 1000 instead of rejecting them.
+                params.optional_u64_range("limit", 1, u64::MAX)?;
                 self.private_get(BUILDER_TRADES, params.only(&["cursor", "limit"]))
                     .await
             }
@@ -227,7 +243,11 @@ impl ExtendedClient {
             }
             "commit_bridge_quote" => self.commit_bridge_quote_request(params).await,
             "get_bridge_quote" => {
-                params.ensure_allowed(&["chainIn", "chainOut", "amount", "asset"], &[])?;
+                params.ensure_allowed(
+                    &["chainIn", "chainOut", "amount", "asset", "operation"],
+                    &[],
+                )?;
+                params.optional_one_of("operation", &["DEPOSIT", "WITHDRAWAL"])?;
                 params.required_positive_decimal("amount")?;
                 let mut query = vec![
                     (
@@ -240,9 +260,7 @@ impl ExtendedClient {
                     ),
                     ("amount".to_string(), params.required("amount")?.to_string()),
                 ];
-                if let Some(asset) = params.get("asset") {
-                    query.push(("asset".to_string(), asset.to_string()));
-                }
+                query.extend(params.only(&["asset", "operation"]));
                 self.private_get(BRIDGE_QUOTE, query).await
             }
             _ => return Ok(None),
@@ -291,5 +309,5 @@ impl ExtendedClient {
 fn validate_history_params(params: &ExtendedParams, allowed: &[&str]) -> Result<()> {
     params.ensure_allowed(allowed, &["market"])?;
     params.optional_u64_range("cursor", 0, u64::MAX)?;
-    params.optional_u64_range("limit", 1, 10_000)
+    params.optional_u64_range("limit", 1, u64::MAX)
 }

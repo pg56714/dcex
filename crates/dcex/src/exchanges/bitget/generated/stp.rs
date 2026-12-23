@@ -5,9 +5,9 @@ crate::exchanges::impl_exchange_method_wrappers! {
     public [
     ];
     private [
-        uta_account_add_stp_group_members(uids => "uids", group_id => "groupId"),
         uta_account_create_stp_group(group_name => "groupName"),
         uta_account_get_stp_group_list(),
+        uta_account_add_stp_group_members(uids => "uids", group_id => "groupId"),
         uta_account_remove_stp_group_members(uids => "uids", group_id => "groupId"),
     ];
 }

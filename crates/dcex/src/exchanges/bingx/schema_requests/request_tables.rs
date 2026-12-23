@@ -2,7 +2,6 @@
 use crate::exchanges::bingx::{BingxClient, params::BingxParams};
 use crate::{Result, exchange::ValidatedResponse, http::HttpMethod};
 use serde::Deserialize;
-use serde_json::Value;
 use std::sync::OnceLock;
 
 use crate::exchanges::schema::Field;
@@ -78,38 +77,6 @@ impl BingxClient {
             _ => return Err(invalid("unsupported method")),
         };
         let fields: Vec<&str> = e.fields.iter().map(|f| f.name.as_str()).collect();
-        if e.path.starts_with("/api/lindorm/") {
-            let mut body = serde_json::Map::new();
-            for field in &e.fields {
-                if matches!(field.name.as_str(), "access_token" | "proxy_user") {
-                    continue;
-                }
-                if let Some(value) = p.get(&field.name) {
-                    body.insert(
-                        field.name.clone(),
-                        if field.kind == "int" {
-                            value
-                                .parse::<i64>()
-                                .map(Value::from)
-                                .map_err(|_| invalid("invalid integer"))?
-                        } else {
-                            Value::from(value)
-                        },
-                    );
-                }
-            }
-            return self
-                .lindorm_request(
-                    &e.path,
-                    Value::Object(body),
-                    vec![
-                        ("access_token".into(), p.required("access_token")?.into()),
-                        ("proxy_user".into(), p.required("proxy_user")?.into()),
-                    ],
-                )
-                .await
-                .map(Some);
-        }
         self.request(
             method,
             e.path.clone(),
@@ -143,6 +110,7 @@ fn documented_ranges(name: &str, p: &BingxParams) -> Result<()> {
             Some((None, 200))
         }
         "post_wealth_v1_product_dual_currency_invest_asset_list" => Some((Some(0), 20)),
+        "get_content_v1_announcement" => Some((None, 10)),
         _ => None,
     };
     let number = |key: &str| {
@@ -190,6 +158,9 @@ fn documented_ranges(name: &str, p: &BingxParams) -> Result<()> {
             params::validate_u64_range(p, "recvWindow", 1, 60_000)?;
         }
         "get_swap_v1_user_position_share_data" => params::validate_position_share(p)?,
+        "post_copy_trading_v1_swap_trace_set_tpsl" => {
+            params::require_one_identifier(p, &["takeProfitMarkPrice", "stopLossMarkPrice"])?;
+        }
         _ => {}
     }
     Ok(())
@@ -201,7 +172,6 @@ fn load_schemas() -> Vec<Endpoint> {
         include_str!("../schemas/market.json"),
         include_str!("../schemas/copy_trading.json"),
         include_str!("../schemas/earn.json"),
-        include_str!("../schemas/deposits.json"),
         include_str!("../schemas/announcements.json"),
         include_str!("../schemas/account.json"),
     ]

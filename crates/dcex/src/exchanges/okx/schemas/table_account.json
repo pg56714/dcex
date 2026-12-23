@@ -401,7 +401,7 @@
       "questionnaire"
     ],
     "bools": [],
-    "schema": "{\"type\":\"object\",\"properties\":{\"depId\":{\"type\":\"string\"},\"questionnaire\":{\"type\":\"object\",\"properties\":{\"personType\":{\"type\":\"string\",\"enum\":[\"1\",\"2\"]},\"walletType\":{\"type\":\"string\",\"enum\":[\"exchange\",\"private\"]},\"exchId\":{\"type\":\"string\"},\"exchName\":{\"type\":\"string\"},\"origFirstName\":{\"type\":\"string\"},\"origLastName\":{\"type\":\"string\"},\"origCompanyName\":{\"type\":\"string\"},\"origCountry\":{\"type\":\"string\"},\"origGeoAddress\":{\"type\":\"string\"},\"origDob\":{\"type\":\"string\"},\"origPob\":{\"type\":\"string\"},\"origNationality\":{\"type\":\"string\"},\"brazilClassificationCode\":{\"type\":\"string\"}},\"required\":[\"personType\",\"walletType\"]}},\"required\":[\"depId\",\"questionnaire\"]}"
+    "schema": "{\"type\":\"object\",\"properties\":{\"depId\":{\"type\":\"string\"},\"questionnaire\":{\"type\":\"object\",\"properties\":{\"personType\":{\"type\":\"string\",\"enum\":[\"1\",\"2\"]},\"walletType\":{\"type\":\"string\",\"enum\":[\"exchange\",\"private\"]},\"exchId\":{\"type\":\"string\"},\"exchName\":{\"type\":\"string\"},\"origFirstName\":{\"type\":\"string\"},\"origLastName\":{\"type\":\"string\"},\"origCompanyName\":{\"type\":\"string\"},\"origCountry\":{\"type\":\"string\"},\"origGeoAddress\":{\"type\":\"string\"},\"origDob\":{\"type\":\"string\"},\"origPob\":{\"type\":\"string\"},\"origNationality\":{\"type\":\"string\"},\"origCompanyType\":{\"type\":\"string\"},\"brazilClassificationCode\":{\"type\":\"string\"}},\"required\":[\"personType\",\"walletType\"]}},\"required\":[\"depId\",\"questionnaire\"]}"
   },
   {
     "name": "get_auto_earn_info",

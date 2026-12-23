@@ -42,6 +42,7 @@ impl KrakenClient {
         query: Vec<(String, String)>,
         body: Option<serde_json::Value>,
         otp: Option<&str>,
+        headers: Vec<(String, String)>,
     ) -> Result<ValidatedResponse> {
         let (api_key, api_secret) = self.spot_credentials()?;
         let nonce = super::signing::next_nonce()?.to_string();
@@ -63,6 +64,7 @@ impl KrakenClient {
         if let Some(otp) = otp {
             request = request.header("API-OTP", otp);
         }
+        request.headers.extend(headers);
         if let Some(body) = body {
             request = request.header("Content-Type", "application/json");
             request.body = RequestBody::Raw(body.into_bytes());
@@ -140,6 +142,29 @@ impl KrakenClient {
         let response = self
             .request_raw(method, auth, path, params, json_body, signed)
             .await?;
+        let data = validate_response(&response)?;
+        Ok(ValidatedResponse {
+            status: response.status,
+            headers: response.headers,
+            data,
+        })
+    }
+
+    /// Signed request that also carries documented non-auth headers, such as `x-account-id`.
+    pub(super) async fn request_with_headers(
+        &self,
+        method: HttpMethod,
+        auth: KrakenAuth,
+        path: String,
+        params: Vec<(String, String)>,
+        json_body: Option<Vec<u8>>,
+        headers: Vec<(String, String)>,
+    ) -> Result<ValidatedResponse> {
+        let nonce = super::signing::next_nonce()?.to_string();
+        let mut request =
+            self.build_request(method, auth, path, params, json_body, true, &nonce)?;
+        request.headers.extend(headers);
+        let response = self.transport.execute(request).await?;
         let data = validate_response(&response)?;
         Ok(ValidatedResponse {
             status: response.status,

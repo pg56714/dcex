@@ -12,5 +12,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_ins_whitelist_ip(),
         get_user_invitation_code(),
         get_ins_connection_limit(),
+        get_ins_liquidity_performance(target_id => "targetId", date_hour => "dateHour"),
     ];
 }

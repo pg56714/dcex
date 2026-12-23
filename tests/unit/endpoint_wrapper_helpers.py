@@ -106,12 +106,12 @@ class FakeSyncResponse:
 
 
 class FakeArcusSigning:
-    def sign_websocket_request(self, request_id, method_name, params):
+    def sign_websocket_request(self, request_id, method_name, params, session_id=None):
         self.calls.append({"method": "NATIVE_SIGN_WS", "path": method_name, "params": params})
         return json.dumps({"id": request_id, "request": {"method": method_name}})
 
-    async def sign_websocket_request_async(self, request_id, method_name, params):
-        return self.sign_websocket_request(request_id, method_name, params)
+    async def sign_websocket_request_async(self, request_id, method_name, params, session_id=None):
+        return self.sign_websocket_request(request_id, method_name, params, session_id)
 
     def build_signed_quote_json(self, quote, taker, signature, permits, route_tag, builder_fee_bps):
         self.calls.append({"method": "NATIVE_BUILD_QUOTE", "quote": json.loads(quote)})
@@ -131,7 +131,7 @@ class FakeSyncNativePublicClient(FakeArcusSigning):
         )
         return b"binary-response"
 
-    def retrieve_spot_export(self, id: str) -> bytes:
+    def retrieve_spot_export(self, id: str, packaging: str | None = None) -> bytes:
         self.calls.append({"method": "NATIVE_BYTES", "path": "retrieve_spot_export", "params": id})
         return b"binary-response"
 
@@ -230,7 +230,9 @@ class FakeAsyncNativePublicClient(FakeArcusSigning):
         )
         return b"binary-response"
 
-    async def retrieve_spot_export_async(self, id: str) -> bytes:
+    async def retrieve_spot_export_async(
+        self, id: str, packaging: str | None = None
+    ) -> bytes:
         self.calls.append({"method": "NATIVE_BYTES", "path": "retrieve_spot_export", "params": id})
         return b"binary-response"
 
@@ -590,7 +592,13 @@ def _sample_value(case: EndpointCase, parameter: inspect.Parameter) -> Any:
 
     if case.exchange == "arcus" and name == "signed_transfer":
         return {"amount": "1", "sourceSubaccount": "1", "targetSubaccount": "2"}
-    if case.exchange == "arcus" and name in {"quote", "signed_quote", "preferences", "body"}:
+    if case.exchange == "arcus" and name in {
+        "quote",
+        "signed_quote",
+        "signed_deposit",
+        "preferences",
+        "body",
+    }:
         return {"id": "fixture", "amount": "1"}
     if case.exchange == "arcus" and name == "cancels":
         return [{"product_symbol": "BTC-USD-SWAP", "order_id": "1"}]

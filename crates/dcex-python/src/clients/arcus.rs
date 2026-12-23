@@ -161,35 +161,34 @@ impl PythonArcusHttpClient {
         Ok(Self { client })
     }
 
+    #[pyo3(signature = (id, method_name, params, session_id=None))]
     fn sign_websocket_request(
         &self,
         py: Python<'_>,
         id: u64,
         method_name: String,
         params: Vec<(String, String)>,
+        session_id: Option<String>,
     ) -> PyResult<String> {
         let client = self.client.clone();
         py.detach(move || {
-            dcex::http::block_on(async move {
-                client
-                    .sign_websocket_request(id, &method_name, params)
-                    .await
-            })
+            dcex::http::block_on(sign_frame(client, id, method_name, params, session_id))
         })
         .map(|v| v.to_string())
         .map_err(to_py_runtime_error)
     }
+    #[pyo3(signature = (id, method_name, params, session_id=None))]
     fn sign_websocket_request_async<'py>(
         &self,
         py: Python<'py>,
         id: u64,
         method_name: String,
         params: Vec<(String, String)>,
+        session_id: Option<String>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
         future_into_py(py, async move {
-            client
-                .sign_websocket_request(id, &method_name, params)
+            sign_frame(client, id, method_name, params, session_id)
                 .await
                 .map(|v| v.to_string())
                 .map_err(to_py_runtime_error)
@@ -246,6 +245,28 @@ impl PythonArcusHttpClient {
         python_validated_json_request_async(py, method_name, params, |name, params| async move {
             client.private_request(&name, params).await
         })
+    }
+}
+
+/// Sign a WebSocket trading frame, bound to the connection's `session_id` when given.
+async fn sign_frame(
+    client: ArcusClient,
+    id: u64,
+    method_name: String,
+    params: Vec<(String, String)>,
+    session_id: Option<String>,
+) -> dcex::Result<serde_json::Value> {
+    match session_id {
+        Some(session_id) => {
+            client
+                .sign_websocket_session_request(id, &method_name, params, &session_id)
+                .await
+        }
+        None => {
+            client
+                .sign_websocket_request(id, &method_name, params)
+                .await
+        }
     }
 }
 

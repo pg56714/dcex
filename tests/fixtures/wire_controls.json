@@ -799,5 +799,37 @@
         "fee-quote-1"
       ]
     }
+  },
+  "extended/get_bridge_quote": {
+    "operation": {
+      "reason": "bridge direction",
+      "values": [
+        "DEPOSIT"
+      ]
+    }
+  },
+  "lighter/get_guilds": {
+    "offset": {
+      "reason": "pagination offset",
+      "values": [
+        "0"
+      ]
+    }
+  },
+  "lighter/get_guild_leaderboard": {
+    "offset": {
+      "reason": "pagination offset",
+      "values": [
+        "0"
+      ]
+    }
+  },
+  "lighter/create_guild_duel_challenge": {
+    "duration_secs": {
+      "reason": "duel length in seconds",
+      "values": [
+        "172800"
+      ]
+    }
   }
 }

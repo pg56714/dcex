@@ -308,7 +308,11 @@ fn validate(name: &str, params: &BitgetParams, endpoint: &Endpoint) -> Result<()
         choices(params, "accountType", &["uta", "funding"])?;
     }
     if name == "move_uta_positions" {
-        choices(params, "category", &["USDT-FUTURES", "USDC-FUTURES"])?;
+        choices(
+            params,
+            "category",
+            &["USDT-FUTURES", "COIN-FUTURES", "USDC-FUTURES"],
+        )?;
         if params.get("fromUid") == params.get("toUid") {
             return Err(invalid("source and target accounts must differ"));
         }
@@ -347,8 +351,8 @@ fn validate(name: &str, params: &BitgetParams, endpoint: &Endpoint) -> Result<()
             4,
             &["read", "spot_trade", "margin_trade", "contract_trade"][..],
         ),
-        ("ips", 30, &[][..]),
-        ("ipList", 30, &[][..]),
+        ("ips", 60, &[][..]),
+        ("ipList", 60, &[][..]),
         ("uids", 50, &[][..]),
     ] {
         if endpoint.arrays.contains(&key)
@@ -362,8 +366,8 @@ fn validate(name: &str, params: &BitgetParams, endpoint: &Endpoint) -> Result<()
     choices(params, "deduct", &["on", "off"])?;
     if name == "create_uta_sub_account" {
         let username = required(params, "username")?;
-        if username.len() > 20 || !username.bytes().all(|b| b.is_ascii_lowercase()) {
-            return Err(invalid("username must contain 1..20 lowercase letters"));
+        if username.chars().count() > 20 {
+            return Err(invalid("username must not exceed 20 characters"));
         }
         if params.get("note").is_some_and(|s| s.chars().count() > 50) {
             return Err(invalid("note must not exceed 50 characters"));
@@ -433,7 +437,7 @@ fn validate(name: &str, params: &BitgetParams, endpoint: &Endpoint) -> Result<()
             &["none", "cancel_taker", "cancel_maker", "cancel_both"][..],
         ),
         ("collateralType", &["mainstream", "all", "custom"][..]),
-        ("allowCashplus", &["yes", "no"][..]),
+        ("allowCashPlus", &["yes", "no"][..]),
         ("autoBorrow", &["yes", "no"][..]),
         ("allowBorrow", &["yes", "no"][..]),
         ("role", &["initiator", "receiver"][..]),

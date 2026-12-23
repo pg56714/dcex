@@ -38,12 +38,12 @@ mod trade_requests {
                     "product_symbol",
                     "symbol",
                     "orderIds",
-                    "clientOrderIDs",
+                    "clientOrderIds",
                     "process",
                     "recvWindow",
                 ])?;
                 // The docs make both ID lists optional; one of them names the orders.
-                require_one_identifier(params, &["orderIds", "clientOrderIDs"])?;
+                require_one_identifier(params, &["orderIds", "clientOrderIds"])?;
                 validate_enum(params, "process", &["0", "1"])?;
                 validate_u64_range(params, "recvWindow", 1, 5000)?;
                 let mut query = Vec::new();
@@ -52,8 +52,8 @@ mod trade_requests {
                     query.push(("orderIds".to_string(), comma_list(value)));
                 }
                 push_optional(&mut query, "process", params.get("process"));
-                if let Some(value) = params.get("clientOrderIDs") {
-                    query.push(("clientOrderIDs".to_string(), comma_list(value)));
+                if let Some(value) = params.get("clientOrderIds") {
+                    query.push(("clientOrderIds".to_string(), comma_list(value)));
                 }
                 push_optional(&mut query, "recvWindow", params.get("recvWindow"));
                 self.private_post(SPOT_CANCEL_BATCH_ORDERS, query).await
@@ -157,7 +157,6 @@ mod trade_requests {
                     for (k, v) in query {
                         let value = if [
                             "quantity",
-                            "quoteOrderQty",
                             "price",
                             "stopPrice",
                             "priceRate",

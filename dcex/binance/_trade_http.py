@@ -170,11 +170,36 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """Get open stock orders."""
         return self._native_private("get_open_equity_orders", [])
 
-    def get_equity_order_history(self, start_time: int, end_time: int) -> dict:
-        """Get stock order history for a time range."""
+    def get_equity_order_history(
+        self,
+        start_time: int,
+        end_time: int,
+        *,
+        product_symbol: str | None = None,
+        order_type: str | None = None,
+        side: OrderSide | str | None = None,
+        order_status: str | None = None,
+        current: int | None = None,
+        size: int | None = None,
+    ) -> dict:
+        """
+        Get stock order history for a time range.
+
+        order_status takes comma-separated FILLED, PARTIALLY_FILLED, CANCELED, EXPIRED and
+        REJECTED.
+        """
         return self._native_private(
             "get_equity_order_history",
-            self._params(startTime=start_time, endTime=end_time),
+            self._params(
+                startTime=start_time,
+                endTime=end_time,
+                product_symbol=product_symbol,
+                orderType=order_type,
+                side=self._side(side) if side is not None else None,
+                orderStatus=order_status,
+                current=current,
+                size=size,
+            ),
         )
 
     def get_equity_trade_history(
@@ -303,6 +328,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         newOrderRespType: str | None = None,
         clientOrderId: str | None = None,
         selfTradePreventionMode: str | None = None,
+        isMmp: bool | None = None,
     ) -> dict[str, Any]:
         """Place a Binance Options limit order."""
         return self._native_private(
@@ -319,6 +345,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 newOrderRespType=newOrderRespType,
                 clientOrderId=clientOrderId,
                 selfTradePreventionMode=selfTradePreventionMode,
+                isMmp=isMmp,
             ),
         )
 
@@ -1411,6 +1438,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         isIsolated: bool = False,
         selfTradePreventionMode: str | None = None,
         autoRepayAtCancel: bool | None = None,
+        trailingDelta: int | None = None,
         recvWindow: int | None = None,
     ) -> dict[str, Any]:
         """Place a margin order with optional automatic borrowing or repayment."""
@@ -1432,6 +1460,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 isIsolated=isIsolated,
                 selfTradePreventionMode=selfTradePreventionMode,
                 autoRepayAtCancel=autoRepayAtCancel,
+                trailingDelta=trailingDelta,
                 recvWindow=recvWindow,
             ),
         )
@@ -1634,9 +1663,17 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         position_side: str | None = None,
         reduce_only: bool | None = None,
         client_order_id: str | None = None,
+        price_match: str | None = None,
+        new_order_resp_type: str | None = None,
+        self_trade_prevention_mode: str | None = None,
+        good_till_date: int | None = None,
         recv_window: int | None = None,
     ) -> dict:
-        """Place a Portfolio Margin USD-M LIMIT or MARKET order."""
+        """
+        Place a Portfolio Margin USD-M LIMIT or MARKET order.
+
+        A LIMIT order takes price or price_match, not both.
+        """
         return self._native_private(
             "place_pm_um_order",
             self._params(
@@ -1649,6 +1686,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 positionSide=position_side,
                 reduceOnly=reduce_only,
                 newClientOrderId=client_order_id,
+                priceMatch=price_match,
+                newOrderRespType=new_order_resp_type,
+                selfTradePreventionMode=self_trade_prevention_mode,
+                goodTillDate=good_till_date,
                 recvWindow=recv_window,
             ),
         )
@@ -1671,6 +1712,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         client_algo_id: str | None = None,
         working_type: str | None = None,
         price_protect: bool | None = None,
+        price_match: str | None = None,
+        new_order_resp_type: str | None = None,
+        self_trade_prevention_mode: str | None = None,
+        good_till_date: int | None = None,
         recv_window: int | None = None,
     ) -> dict:
         """Place a Portfolio Margin USD-M conditional order on the current algo route."""
@@ -1692,6 +1737,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 clientAlgoId=client_algo_id,
                 workingType=working_type,
                 priceProtect=price_protect,
+                priceMatch=price_match,
+                newOrderRespType=new_order_resp_type,
+                selfTradePreventionMode=self_trade_prevention_mode,
+                goodTillDate=good_till_date,
                 recvWindow=recv_window,
             ),
         )
@@ -1746,12 +1795,13 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         self,
         product_symbol: str | None = None,
         *,
+        algo_id: int | None = None,
         recv_window: int | None = None,
     ) -> dict:
         """Get open Portfolio Margin USD-M conditional orders."""
         return self._native_private(
             "get_pm_um_open_algo_orders",
-            self._params(product_symbol=product_symbol, recvWindow=recv_window),
+            self._params(product_symbol=product_symbol, algoId=algo_id, recvWindow=recv_window),
         )
 
     def get_pm_um_algo_order_history(
@@ -1777,34 +1827,113 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             ),
         )
 
-    def get_pm_um_all_orders(self, product_symbol: str) -> dict:
+    def get_pm_um_all_orders(
+        self,
+        product_symbol: str,
+        *,
+        order_id: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin um all orders."""
         return self._native_private(
-            "get_pm_um_all_orders", self._params(product_symbol=product_symbol)
+            "get_pm_um_all_orders",
+            self._params(
+                product_symbol=product_symbol,
+                orderId=order_id,
+                startTime=start_time,
+                endTime=end_time,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
         )
 
-    def get_pm_um_user_trades(self, product_symbol: str) -> dict:
+    def get_pm_um_user_trades(
+        self,
+        product_symbol: str,
+        *,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        from_id: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin um user trades."""
         return self._native_private(
-            "get_pm_um_user_trades", self._params(product_symbol=product_symbol)
+            "get_pm_um_user_trades",
+            self._params(
+                product_symbol=product_symbol,
+                startTime=start_time,
+                endTime=end_time,
+                fromId=from_id,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
         )
 
-    def get_pm_cm_open_orders(self, product_symbol: str | None = None) -> dict:
+    def get_pm_cm_open_orders(
+        self,
+        product_symbol: str | None = None,
+        *,
+        pair: str | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin cm open orders."""
         return self._native_private(
-            "get_pm_cm_open_orders", self._params(product_symbol=product_symbol)
+            "get_pm_cm_open_orders",
+            self._params(product_symbol=product_symbol, pair=pair, recvWindow=recv_window),
         )
 
-    def get_pm_cm_all_orders(self, product_symbol: str) -> dict:
+    def get_pm_cm_all_orders(
+        self,
+        product_symbol: str,
+        *,
+        pair: str | None = None,
+        order_id: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin cm all orders."""
         return self._native_private(
-            "get_pm_cm_all_orders", self._params(product_symbol=product_symbol)
+            "get_pm_cm_all_orders",
+            self._params(
+                product_symbol=product_symbol,
+                pair=pair,
+                orderId=order_id,
+                startTime=start_time,
+                endTime=end_time,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
         )
 
-    def get_pm_cm_user_trades(self, product_symbol: str) -> dict:
+    def get_pm_cm_user_trades(
+        self,
+        product_symbol: str,
+        *,
+        pair: str | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        from_id: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin cm user trades."""
         return self._native_private(
-            "get_pm_cm_user_trades", self._params(product_symbol=product_symbol)
+            "get_pm_cm_user_trades",
+            self._params(
+                product_symbol=product_symbol,
+                pair=pair,
+                startTime=start_time,
+                endTime=end_time,
+                fromId=from_id,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
         )
 
     def get_pm_margin_open_orders(self, product_symbol: str | None = None) -> dict:
@@ -1813,16 +1942,52 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             "get_pm_margin_open_orders", self._params(product_symbol=product_symbol)
         )
 
-    def get_pm_margin_all_orders(self, product_symbol: str) -> dict:
+    def get_pm_margin_all_orders(
+        self,
+        product_symbol: str,
+        *,
+        order_id: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin margin all orders."""
         return self._native_private(
-            "get_pm_margin_all_orders", self._params(product_symbol=product_symbol)
+            "get_pm_margin_all_orders",
+            self._params(
+                product_symbol=product_symbol,
+                orderId=order_id,
+                startTime=start_time,
+                endTime=end_time,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
         )
 
-    def get_pm_margin_trades(self, product_symbol: str) -> dict:
+    def get_pm_margin_trades(
+        self,
+        product_symbol: str,
+        *,
+        order_id: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        from_id: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin margin trades."""
         return self._native_private(
-            "get_pm_margin_trades", self._params(product_symbol=product_symbol)
+            "get_pm_margin_trades",
+            self._params(
+                product_symbol=product_symbol,
+                orderId=order_id,
+                startTime=start_time,
+                endTime=end_time,
+                fromId=from_id,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
         )
 
     def place_pm_cm_order(
@@ -1835,9 +2000,17 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         price: str | None = None,
         time_in_force: str | None = None,
         client_order_id: str | None = None,
+        position_side: str | None = None,
+        reduce_only: bool | None = None,
+        price_match: str | None = None,
+        new_order_resp_type: str | None = None,
         recv_window: int | None = None,
     ) -> dict:
-        """Place a Portfolio Margin CM LIMIT or MARKET order."""
+        """
+        Place a Portfolio Margin CM LIMIT or MARKET order.
+
+        A LIMIT order takes price or price_match, not both.
+        """
         return self._native_private(
             "place_pm_cm_order",
             self._params(
@@ -1848,6 +2021,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 price=price,
                 timeInForce=time_in_force,
                 newClientOrderId=client_order_id,
+                positionSide=position_side,
+                reduceOnly=reduce_only,
+                priceMatch=price_match,
+                newOrderRespType=new_order_resp_type,
                 recvWindow=recv_window,
             ),
         )
@@ -1909,12 +2086,18 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         *,
         order_id: int | None = None,
         client_order_id: str | None = None,
+        new_client_order_id: str | None = None,
+        recv_window: int | None = None,
     ) -> dict:
         """Cancel a Portfolio Margin MARGIN order."""
         return self._native_private(
             "cancel_pm_margin_order",
             self._params(
-                product_symbol=product_symbol, orderId=order_id, origClientOrderId=client_order_id
+                product_symbol=product_symbol,
+                orderId=order_id,
+                origClientOrderId=client_order_id,
+                newClientOrderId=new_client_order_id,
+                recvWindow=recv_window,
             ),
         )
 
@@ -1929,14 +2112,27 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         product_symbol: str,
         side: OrderSide | str,
         order_type: str,
-        quantity: str,
+        quantity: str | None = None,
         *,
         price: str | None = None,
         time_in_force: str | None = None,
         client_order_id: str | None = None,
+        quote_order_qty: str | None = None,
+        stop_price: str | None = None,
+        iceberg_qty: str | None = None,
+        new_order_resp_type: str | None = None,
+        side_effect_type: str | None = None,
+        self_trade_prevention_mode: str | None = None,
+        auto_repay_at_cancel: bool | None = None,
         recv_window: int | None = None,
     ) -> dict:
-        """Place a Portfolio Margin MARGIN LIMIT or MARKET order."""
+        """
+        Place a Portfolio Margin MARGIN order.
+
+        order_type is LIMIT, MARKET, LIMIT_MAKER, STOP_LOSS, STOP_LOSS_LIMIT, TAKE_PROFIT or
+        TAKE_PROFIT_LIMIT; the stop types need stop_price. A MARKET order takes quantity or
+        quote_order_qty.
+        """
         return self._native_private(
             "place_pm_margin_order",
             self._params(
@@ -1947,6 +2143,13 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 price=price,
                 timeInForce=time_in_force,
                 newClientOrderId=client_order_id,
+                quoteOrderQty=quote_order_qty,
+                stopPrice=stop_price,
+                icebergQty=iceberg_qty,
+                newOrderRespType=new_order_resp_type,
+                sideEffectType=side_effect_type,
+                selfTradePreventionMode=self_trade_prevention_mode,
+                autoRepayAtCancel=auto_repay_at_cancel,
                 recvWindow=recv_window,
             ),
         )
@@ -1955,13 +2158,15 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         self,
         product_symbol: str,
         side: OrderSide | str,
-        order_id: int,
+        order_id: int | None,
         quantity: str,
         price: str,
         *,
+        client_order_id: str | None = None,
+        modify_id: int | None = None,
         recv_window: int | None = None,
     ) -> dict:
-        """Modify a Portfolio Margin USD-M LIMIT order."""
+        """Modify a Portfolio Margin USD-M LIMIT order by order_id or client_order_id."""
         return self._native_private(
             "modify_pm_um_order",
             self._params(
@@ -1970,6 +2175,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 orderId=order_id,
                 quantity=quantity,
                 price=price,
+                origClientOrderId=client_order_id,
+                modifyId=modify_id,
                 recvWindow=recv_window,
             ),
         )
@@ -1978,13 +2185,15 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         self,
         product_symbol: str,
         side: OrderSide | str,
-        order_id: int,
+        order_id: int | None,
         quantity: str,
         price: str,
         *,
+        client_order_id: str | None = None,
+        modify_id: int | None = None,
         recv_window: int | None = None,
     ) -> dict:
-        """Modify a Portfolio Margin COIN-M LIMIT order."""
+        """Modify a Portfolio Margin COIN-M LIMIT order by order_id or client_order_id."""
         return self._native_private(
             "modify_pm_cm_order",
             self._params(
@@ -1993,6 +2202,143 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 orderId=order_id,
                 quantity=quantity,
                 price=price,
+                origClientOrderId=client_order_id,
+                modifyId=modify_id,
+                recvWindow=recv_window,
+            ),
+        )
+
+    def place_pm_cm_algo_order(
+        self,
+        product_symbol: str,
+        side: OrderSide | str,
+        order_type: str,
+        *,
+        quantity: str | None = None,
+        trigger_price: str | None = None,
+        price: str | None = None,
+        close_position: bool | None = None,
+        position_side: str | None = None,
+        reduce_only: bool | None = None,
+        time_in_force: str | None = None,
+        callback_rate: str | None = None,
+        activate_price: str | None = None,
+        client_algo_id: str | None = None,
+        working_type: str | None = None,
+        price_protect: bool | None = None,
+        price_match: str | None = None,
+        new_order_resp_type: str | None = None,
+        self_trade_prevention_mode: str | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
+        """
+        POST /papi/v1/cm/algo/order: place a Portfolio Margin COIN-M conditional order.
+
+        It replaces place_pm_cm_conditional_order; Binance answers -4084 until the route opens.
+        """
+        return self._native_private(
+            "place_pm_cm_algo_order",
+            self._params(
+                product_symbol=product_symbol,
+                side=self._side(side),
+                type_=order_type,
+                quantity=quantity,
+                triggerPrice=trigger_price,
+                price=price,
+                closePosition=close_position,
+                positionSide=position_side,
+                reduceOnly=reduce_only,
+                timeInForce=time_in_force,
+                callbackRate=callback_rate,
+                activatePrice=activate_price,
+                clientAlgoId=client_algo_id,
+                workingType=working_type,
+                priceProtect=price_protect,
+                priceMatch=price_match,
+                newOrderRespType=new_order_resp_type,
+                selfTradePreventionMode=self_trade_prevention_mode,
+                recvWindow=recv_window,
+            ),
+        )
+
+    def get_pm_cm_algo_order(
+        self,
+        *,
+        algo_id: int | None = None,
+        client_algo_id: str | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
+        """Look up a Portfolio Margin COIN-M conditional order."""
+        return self._native_private(
+            "get_pm_cm_algo_order",
+            self._params(
+                algoId=algo_id,
+                clientAlgoId=client_algo_id,
+                recvWindow=recv_window,
+            ),
+        )
+
+    def cancel_pm_cm_algo_order(
+        self,
+        *,
+        algo_id: int | None = None,
+        client_algo_id: str | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
+        """Cancel a Portfolio Margin COIN-M conditional order."""
+        return self._native_private(
+            "cancel_pm_cm_algo_order",
+            self._params(
+                algoId=algo_id,
+                clientAlgoId=client_algo_id,
+                recvWindow=recv_window,
+            ),
+        )
+
+    def cancel_all_pm_cm_algo_orders(
+        self,
+        product_symbol: str,
+        *,
+        recv_window: int | None = None,
+    ) -> dict:
+        """Cancel all active conditional orders for a Portfolio Margin COIN-M symbol."""
+        return self._native_private(
+            "cancel_all_pm_cm_algo_orders",
+            self._params(product_symbol=product_symbol, recvWindow=recv_window),
+        )
+
+    def get_pm_cm_open_algo_orders(
+        self,
+        product_symbol: str | None = None,
+        *,
+        algo_id: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
+        """Get open Portfolio Margin COIN-M conditional orders."""
+        return self._native_private(
+            "get_pm_cm_open_algo_orders",
+            self._params(product_symbol=product_symbol, algoId=algo_id, recvWindow=recv_window),
+        )
+
+    def get_pm_cm_algo_order_history(
+        self,
+        product_symbol: str,
+        *,
+        algo_id: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
+        """Get Portfolio Margin COIN-M conditional order history."""
+        return self._native_private(
+            "get_pm_cm_algo_order_history",
+            self._params(
+                product_symbol=product_symbol,
+                algoId=algo_id,
+                startTime=start_time,
+                endTime=end_time,
+                limit=limit,
                 recvWindow=recv_window,
             ),
         )
@@ -2010,9 +2356,17 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         position_side: str | None = None,
         reduce_only: bool | None = None,
         client_strategy_id: str | None = None,
+        time_in_force: str | None = None,
+        working_type: str | None = None,
+        price_protect: bool | None = None,
+        activation_price: str | None = None,
         recv_window: int | None = None,
     ) -> dict:
-        """Place a Portfolio Margin COIN-M conditional order."""
+        """
+        Place a Portfolio Margin COIN-M conditional order.
+
+        Binance is replacing this route with place_pm_cm_algo_order.
+        """
         return self._native_private(
             "place_pm_cm_conditional_order",
             self._params(
@@ -2026,6 +2380,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 positionSide=position_side,
                 reduceOnly=reduce_only,
                 newClientStrategyId=client_strategy_id,
+                timeInForce=time_in_force,
+                workingType=working_type,
+                priceProtect=price_protect,
+                activationPrice=activation_price,
                 recvWindow=recv_window,
             ),
         )
@@ -2107,10 +2465,24 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
     def get_pm_cm_all_conditional_orders(
         self,
         product_symbol: str | None = None,
+        *,
+        strategy_id: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
     ) -> dict:
         """List Portfolio Margin COIN-M conditional orders."""
         return self._native_private(
-            "get_pm_cm_all_conditional_orders", self._params(product_symbol=product_symbol)
+            "get_pm_cm_all_conditional_orders",
+            self._params(
+                product_symbol=product_symbol,
+                strategyId=strategy_id,
+                startTime=start_time,
+                endTime=end_time,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
         )
 
     def place_pm_margin_oco(
@@ -2123,6 +2495,14 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         *,
         stop_limit_price: str | None = None,
         stop_limit_time_in_force: str | None = None,
+        list_client_order_id: str | None = None,
+        limit_client_order_id: str | None = None,
+        limit_iceberg_qty: str | None = None,
+        stop_client_order_id: str | None = None,
+        stop_iceberg_qty: str | None = None,
+        new_order_resp_type: str | None = None,
+        side_effect_type: str | None = None,
+        recv_window: int | None = None,
     ) -> dict:
         """Place a Portfolio Margin OCO order."""
         return self._native_private(
@@ -2135,6 +2515,14 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 stopPrice=stop_price,
                 stopLimitPrice=stop_limit_price,
                 stopLimitTimeInForce=stop_limit_time_in_force,
+                listClientOrderId=list_client_order_id,
+                limitClientOrderId=limit_client_order_id,
+                limitIcebergQty=limit_iceberg_qty,
+                stopClientOrderId=stop_client_order_id,
+                stopIcebergQty=stop_iceberg_qty,
+                newOrderRespType=new_order_resp_type,
+                sideEffectType=side_effect_type,
+                recvWindow=recv_window,
             ),
         )
 
@@ -2170,9 +2558,26 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         """List open Portfolio Margin OCO order lists."""
         return self._native_private("get_pm_margin_open_oco", self._params())
 
-    def get_pm_margin_all_oco(self) -> dict:
+    def get_pm_margin_all_oco(
+        self,
+        *,
+        from_id: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """List Portfolio Margin OCO order history."""
-        return self._native_private("get_pm_margin_all_oco", self._params())
+        return self._native_private(
+            "get_pm_margin_all_oco",
+            self._params(
+                fromId=from_id,
+                startTime=start_time,
+                endTime=end_time,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
+        )
 
     def get_pm_um_order_amendments(
         self,
@@ -3838,6 +4243,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         pending_peg_price_type: str | None = None,
         pending_peg_offset_type: str | None = None,
         pending_peg_offset_value: int | None = None,
+        working_quote_notional_limit: str | None = None,
         recv_window: str | None = None,
     ) -> Any:  # noqa: ANN401
         """
@@ -3881,6 +4287,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 pendingPegPriceType=pending_peg_price_type,
                 pendingPegOffsetType=pending_peg_offset_type,
                 pendingPegOffsetValue=pending_peg_offset_value,
+                workingQuoteNotionalLimit=working_quote_notional_limit,
                 recvWindow=recv_window,
             ),
         )
@@ -3929,6 +4336,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         pending_below_peg_price_type: str | None = None,
         pending_below_peg_offset_type: str | None = None,
         pending_below_peg_offset_value: int | None = None,
+        working_quote_notional_limit: str | None = None,
         recv_window: str | None = None,
     ) -> Any:  # noqa: ANN401
         """
@@ -3984,6 +4392,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 pendingBelowPegPriceType=pending_below_peg_price_type,
                 pendingBelowPegOffsetType=pending_below_peg_offset_type,
                 pendingBelowPegOffsetValue=pending_below_peg_offset_value,
+                workingQuoteNotionalLimit=working_quote_notional_limit,
                 recvWindow=recv_window,
             ),
         )

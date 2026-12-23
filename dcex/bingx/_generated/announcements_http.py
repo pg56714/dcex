@@ -11,9 +11,10 @@ class GeneratedAnnouncementsHTTP(MarketHTTP):
     def get_content_v1_announcement(
         self,
         *,
-        content_type: str | None = None,
+        content_type: str,
         language: str | None = None,
         page: int | None = None,
+        page_size: int | None = None,
     ) -> Any:  # noqa: ANN401
         """1. Get Announcements.
 
@@ -23,7 +24,12 @@ class GeneratedAnnouncementsHTTP(MarketHTTP):
         return self._native_public(
             "get_content_v1_announcement",
             self._native_params(
-                **{"contentType": content_type, "language": language, "page": page}
+                **{
+                    "contentType": content_type,
+                    "language": language,
+                    "page": page,
+                    "pageSize": page_size,
+                }
             ),
         )
 

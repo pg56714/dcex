@@ -46,7 +46,7 @@
       "startTime",
       "endTime",
       "limit",
-      "timeZone",
+      "timezone",
       "recvWindow"
     ],
     "required": [
@@ -57,7 +57,7 @@
       "startTime",
       "endTime",
       "limit",
-      "timeZone",
+      "timezone",
       "recvWindow"
     ]
   },
@@ -534,6 +534,7 @@
     "verb": "GET",
     "public": false,
     "fields": [
+      "product_symbol",
       "recvWindow"
     ],
     "required": [],

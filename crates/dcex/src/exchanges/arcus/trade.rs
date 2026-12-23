@@ -85,6 +85,34 @@ impl ArcusClient {
         }}))
     }
 
+    /// `sign_websocket_request` for a session-mode connection (`?session=1`): the signature
+    /// also binds the `session_id` from that connection's `connected` greeting.
+    ///
+    /// The session ID never appears in the frame. It changes on every reconnect, so sign with
+    /// the current connection's value.
+    pub async fn sign_websocket_session_request(
+        &self,
+        id: u64,
+        method_name: &str,
+        params: Vec<(String, String)>,
+        session_id: &str,
+    ) -> Result<Value> {
+        if session_id.len() != 32
+            || !session_id
+                .bytes()
+                .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+            || session_id.bytes().all(|byte| byte == b'0')
+        {
+            return Err(DcexError::InvalidInput(
+                "Arcus session_id must be the 32 lowercase hex characters of the connected greeting"
+                    .into(),
+            ));
+        }
+        let mut client = self.clone();
+        client.ws_session = Some(session_id.to_string());
+        client.sign_websocket_request(id, method_name, params).await
+    }
+
     pub(in crate::exchanges::arcus) async fn build_private_request(
         &self,
         method_name: &str,
@@ -167,6 +195,9 @@ impl ArcusClient {
         canonical.insert("ct", json!(timestamp));
         canonical.insert("m", json!(market_id));
         canonical.insert("v", json!(1));
+        if let Some(session_id) = &self.ws_session {
+            canonical.insert("sid", json!(session_id));
+        }
         let (path, body) = match method_name {
             "place_order" | "modify_order" => {
                 let is_modify = method_name == "modify_order";

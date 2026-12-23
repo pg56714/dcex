@@ -11,6 +11,10 @@ class MarketHTTP(HTTPManager):
     async def get_status(self) -> Any:
         return await self._native_public("get_status")
 
+    async def get_fee_tiers(self) -> Any:
+        """GET /v1/perps/fee_tiers: every fee tier and its requirements."""
+        return await self._native_public("get_fee_tiers")
+
     async def get_markets(self) -> Any:
         return await self._native_public("get_markets")
 
@@ -85,10 +89,19 @@ class MarketHTTP(HTTPManager):
         """Get the public service greeting and health response."""
         return await self._native_public("hello")
 
-    async def get_login_challenge(self, wallet_address: str, chain_id: str) -> Any:
-        """Request a SIWE challenge for Ethereum (1) or Avalanche (43114)."""
+    async def get_login_challenge(
+        self, wallet_address: str, chain_id: str, builder_code: str | None = None
+    ) -> Any:
+        """
+        Request a SIWE challenge for Ethereum (1) or Avalanche (43114).
+
+        ``builder_code`` attributes a new account to a builder.
+        """
         return await self._native_public(
-            "get_login_challenge", walletAddress=wallet_address, chainId=chain_id
+            "get_login_challenge",
+            walletAddress=wallet_address,
+            chainId=chain_id,
+            builderCode=builder_code,
         )
 
     async def complete_login_challenge(

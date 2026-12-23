@@ -909,6 +909,253 @@
     }
   },
   {
+    "name": "p2p_order_management_get_chat_list",
+    "method": "GET",
+    "path": "/api/v3/p2p/chat-list",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "startTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "endTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "limit",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "default": "10"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "cursor",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management#get-chat-list",
+    "summary": "Get Chat List",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "p2p_order_management_get_chat_messages",
+    "method": "GET",
+    "path": "/api/v3/p2p/chat-messages",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "examples": [
+            "1328765432109876543"
+          ]
+        },
+        "location": "query"
+      },
+      {
+        "wire": "startTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "endTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "limit",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "default": "10"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "cursor",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management#get-chat-messages",
+    "summary": "Get Chat Messages",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "p2p_order_management_download_file",
+    "method": "GET",
+    "path": "/api/v3/p2p/download-file",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "examples": [
+            "1328765432109876543"
+          ]
+        },
+        "location": "query"
+      },
+      {
+        "wire": "msgId",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "paymentUrl",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management#download-file",
+    "summary": "Download File",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "p2p_order_management_send_chat_message",
+    "method": "POST",
+    "path": "/api/v3/p2p/chat-send",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Order ID. Your account must be the buyer or seller on this order.",
+          "examples": [
+            "1328765432109876543"
+          ]
+        },
+        "location": "body"
+      },
+      {
+        "wire": "msgType",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Message type: `text`, `image`, `pdf`, or `video`. For attachments, match the `fileType` from `upload-file`.",
+          "enum": [
+            "text",
+            "image",
+            "pdf",
+            "video"
+          ]
+        },
+        "location": "body"
+      },
+      {
+        "wire": "content",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "description": "Required for `msgType=text`: 1–1,000 characters. For an attachment, pass the `filePath` returned by `upload-file`."
+        },
+        "location": "body"
+      },
+      {
+        "wire": "clientRequestId",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "description": "Client message ID for deduplication. Must be unique per UID and contain only letters and digits, up to 32 characters.",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9]+$"
+        },
+        "location": "body"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management#send-chat-message",
+    "summary": "Send Chat Message",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "p2p_order_management_mark_chat_messages_as_read",
+    "method": "POST",
+    "path": "/api/v3/p2p/chat-read",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Order ID. Your account must be the buyer or seller on this order.",
+          "examples": [
+            "1328765432109876543"
+          ]
+        },
+        "location": "body"
+      },
+      {
+        "wire": "msgId",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "description": "Last message ID to mark as read, inclusive. Omit to mark through the latest message."
+        },
+        "location": "body"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management#mark-chat-messages-as-read",
+    "summary": "Mark Chat Messages as Read",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
     "name": "p2p_user_info_get_user_info",
     "method": "GET",
     "path": "/api/v3/p2p/user-info",
@@ -937,5 +1184,27 @@
     "fields": [],
     "source": "https://www.bitget.com/docs/catalog/p2p/user-info#get-pay-methods",
     "summary": "Get Pay Methods"
+  },
+  {
+    "name": "p2p_user_info_get_counterparty_info",
+    "method": "GET",
+    "path": "/api/v3/p2p/counterparty-info",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "examples": [
+            "1328765432109876543"
+          ]
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/p2p/user-info#get-counterparty-info",
+    "summary": "Get Counterparty Info"
   }
 ]

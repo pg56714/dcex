@@ -16,6 +16,8 @@ class TradeHTTPBatchHTTP(HTTPManager):
         fee_ten_bp: int | None = None,
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        sub_builders: list[dict[str, Any]] | None = None,
+        priority_rate: int | None = None,
     ) -> dict[str, Any]:
         """
         Place several orders in one signed ``order`` action.
@@ -34,6 +36,7 @@ class TradeHTTPBatchHTTP(HTTPManager):
         cancels: list[dict[str, Any]],
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        fast: bool | None = None,
     ) -> dict[str, Any]:
         """Cancel several orders (``product_symbol`` + ``oid`` each) in one action."""
         return self._native_private("cancel_batch_orders", self._native_params(**locals()))
@@ -43,6 +46,7 @@ class TradeHTTPBatchHTTP(HTTPManager):
         cancels: list[dict[str, Any]],
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        fast: bool | None = None,
     ) -> dict[str, Any]:
         """Cancel several orders (``product_symbol`` + ``cloid`` each) in one action."""
         return self._native_private(
@@ -55,6 +59,7 @@ class TradeHTTPBatchHTTP(HTTPManager):
         modifies: list,
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        always_place: bool | None = None,
     ) -> dict[str, Any]:
         """Modify multiple orders in batch."""
         return self._native_private(

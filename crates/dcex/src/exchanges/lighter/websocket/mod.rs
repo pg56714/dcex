@@ -78,6 +78,8 @@ pub(crate) fn normalize_channel(channel: &str) -> Result<String> {
                     | "pool_info"
                     | "notification"
                     | "account_all_trades"
+                    | "account_aggregated_trades"
+                    | "live_points"
                     | "account_all_positions"
                     | "account_all_assets"
                     | "account_spot_avg_entry_prices"
@@ -146,7 +148,7 @@ pub(crate) fn normalize_resolution(resolution: &str) -> Result<String> {
     }
 }
 
-fn normalize_auth(auth: &str) -> Result<String> {
+pub(crate) fn normalize_auth(auth: &str) -> Result<String> {
     let auth = auth.trim();
     if auth.is_empty() {
         return Err(DcexError::InvalidInput(
@@ -229,6 +231,8 @@ mod tests {
             "notification/1",
             "account_orders/2048/1",
             "account_all_trades/1",
+            "account_aggregated_trades/1",
+            "live_points/1",
             "account_all_positions/1",
             "spot_market_stats/all",
             "spot_market_stats/2048",

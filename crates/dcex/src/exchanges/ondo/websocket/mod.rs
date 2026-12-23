@@ -4,4 +4,4 @@ mod public;
 mod public_tests;
 
 pub use private::OndoPrivateWebSocket;
-pub use public::OndoPublicWebSocket;
+pub use public::{OndoPublicWebSocket, OndoSubscriptionOptions};

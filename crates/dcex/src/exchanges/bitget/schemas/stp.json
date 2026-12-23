@@ -1,34 +1,5 @@
 [
   {
-    "name": "uta_account_add_stp_group_members",
-    "method": "POST",
-    "path": "/api/v3/account/add-groups-members",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "uids",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "description": "Sub-account UIDs to add to the group\n\nMax 50 per call; can only add sub-accounts under this master account. Multiple UIDs separated by commas."
-        },
-        "location": "body"
-      },
-      {
-        "wire": "groupId",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "description": "STP Group ID"
-        },
-        "location": "body"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#add-stp-group-members",
-    "summary": "Add STP Group Members"
-  },
-  {
     "name": "uta_account_create_stp_group",
     "method": "POST",
     "path": "/api/v3/account/create-stp-groups",
@@ -57,6 +28,35 @@
     "fields": [],
     "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#get-stp-group-list",
     "summary": "Get STP Group List"
+  },
+  {
+    "name": "uta_account_add_stp_group_members",
+    "method": "POST",
+    "path": "/api/v3/account/add-groups-members",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "uids",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Sub-account UIDs to add to the group\n\nMax 50 per call; can only add sub-accounts under this master account. Multiple UIDs separated by commas."
+        },
+        "location": "body"
+      },
+      {
+        "wire": "groupId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "STP Group ID"
+        },
+        "location": "body"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group#add-stp-group-members",
+    "summary": "Add STP Group Members"
   },
   {
     "name": "uta_account_remove_stp_group_members",

@@ -93,6 +93,12 @@ mod trade_operations {
                     "transfer amount must be positive quote quantums".into(),
                 ));
             }
+            if amount > super::MAX_TRANSFER_QUANTUMS {
+                return Err(DcexError::InvalidInput(
+                    "transfer amount must be at most 20000000000000000 quote quantums ($20M)"
+                        .into(),
+                ));
+            }
             let nonce = object
                 .get("nonce")
                 .and_then(Value::as_str)
@@ -141,6 +147,9 @@ mod trade_operations {
         }
     }
 }
+
+/// Arcus rejects a single internal transfer above $20M (1e9 quantums = $1).
+const MAX_TRANSFER_QUANTUMS: i64 = 20_000_000_000_000_000;
 
 fn strip_hex_prefix(value: &str) -> &str {
     value
@@ -208,9 +217,12 @@ impl super::client::ArcusClient {
             return Err(invalid("transfer account indexes must differ"));
         }
         let amount = value["amount"].as_str().expect("validated amount");
-        if !amount.parse::<i64>().is_ok_and(|amount| amount > 0) {
+        if !amount
+            .parse::<i64>()
+            .is_ok_and(|amount| (1..=MAX_TRANSFER_QUANTUMS).contains(&amount))
+        {
             return Err(invalid(
-                "transfer amount must be a positive int64 quote-quantum string",
+                "transfer amount must be a quote-quantum string from 1 to 20000000000000000 ($20M)",
             ));
         }
         Ok(())

@@ -314,7 +314,7 @@
     "field": "client_order_ids",
     "official_source": "https://bingx-api.github.io/docs-v3/#/en/Spot/Trades%20Endpoints/Cancel%20multiple%20orders",
     "argument": "client_order_ids",
-    "wire_field": "clientOrderIDs",
+    "wire_field": "clientOrderIds",
     "representation": "csv",
     "values": [
       "1",

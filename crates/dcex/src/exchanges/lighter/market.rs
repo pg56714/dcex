@@ -19,6 +19,12 @@ impl LighterClient {
             return Ok(response);
         }
         if let Some(response) = self
+            .public_field_schema_request(method_name, &params)
+            .await?
+        {
+            return Ok(response);
+        }
+        if let Some(response) = self
             .account_schema_request(method_name, &params, true)
             .await?
         {

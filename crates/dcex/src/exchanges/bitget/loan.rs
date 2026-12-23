@@ -117,7 +117,7 @@ impl BitgetClient {
             }
             "revise_crypto_loan_pledge" => {
                 params.ensure_allowed(&["orderId", "amount", "pledgeCoin", "reviseType"], false)?;
-                for key in ["orderId", "amount", "pledgeCoin", "reviseType"] {
+                for key in ["orderId", "amount", "pledgeCoin"] {
                     params.required(key)?;
                 }
                 self.post_private(

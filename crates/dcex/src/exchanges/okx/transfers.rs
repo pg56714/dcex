@@ -7,7 +7,7 @@ mod asset_requests {
     use crate::exchanges::okx::funding::*;
 
     use crate::exchanges::okx::params::{
-        OkxParams, insert_optional_bool, insert_optional_string, okx_account_id,
+        OkxParams, insert_bool_string, insert_optional_bool, insert_optional_string, okx_account_id,
     };
     use serde_json::Value;
     impl OkxClient {
@@ -36,7 +36,7 @@ mod asset_requests {
                     insert_optional_string(&mut body, key, params.get(key));
                 }
                 insert_optional_bool(&mut body, "loanTrans", params.get("loanTrans"))?;
-                insert_optional_bool(&mut body, "omitPosRisk", params.get("omitPosRisk"))?;
+                insert_bool_string(&mut body, "omitPosRisk", params.get("omitPosRisk"))?;
                 self.post_request(ASSET_TRANSFER, Value::Object(body)).await
             }
         }
@@ -67,7 +67,9 @@ mod subaccount_requests {
     use crate::exchange::ValidatedResponse;
     use crate::exchanges::okx::client::OkxClient;
     use crate::exchanges::okx::endpoints::*;
-    use crate::exchanges::okx::params::{OkxParams, insert_optional_bool, okx_account_id};
+    use crate::exchanges::okx::params::{
+        OkxParams, insert_bool_string, insert_optional_bool, okx_account_id,
+    };
 
     use serde_json::Value;
     impl OkxClient {
@@ -93,7 +95,7 @@ mod subaccount_requests {
                     body.insert(key.to_string(), Value::String(okx_account_id(params, key)?));
                 }
                 insert_optional_bool(&mut body, "loanTrans", params.get("loanTrans"))?;
-                insert_optional_bool(&mut body, "omitPosRisk", params.get("omitPosRisk"))?;
+                insert_bool_string(&mut body, "omitPosRisk", params.get("omitPosRisk"))?;
                 self.post_request(SUBACCOUNT_TRANSFER, Value::Object(body))
                     .await
             }

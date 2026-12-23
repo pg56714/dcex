@@ -52,6 +52,8 @@ pub(super) fn payload(id: u64, kind: &str, payload: Value) -> Result<Value> {
             "updateIsolatedMargin",
             "twapOrder",
             "twapCancel",
+            "trailingStop",
+            "topUpIsolatedOnlyMargin",
             "noop",
             "reserveRequestWeight",
             "agentSetAbstraction",

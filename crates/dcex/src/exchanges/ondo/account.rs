@@ -19,6 +19,7 @@ impl OndoClient {
                 self.dispatch_create_withdrawal(method_name, params).await
             }
             "get_account" => self.empty_private_get(params, ACCOUNT).await,
+            "get_account_fee_tier" => self.empty_private_get(params, FEE_TIER).await,
             "get_open_order_counts" => self.empty_private_get(params, ORDER_COUNTS).await,
             "get_deposits" => self.empty_private_get(params, DEPOSITS).await,
             "get_withdrawals" => self.empty_private_get(params, WITHDRAWALS).await,

@@ -171,5 +171,36 @@
     "has_example": true,
     "source_file": "v5/institution/connection-limit.mdx",
     "spec_commit": "c06c15fd1e01ff64893e074d1d9d0c7d225e95b8"
+  },
+  {
+    "method": "GET",
+    "path": "/v5/ins/liquidity/performance",
+    "title": "Get Hourly Liquidity Performance",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/institution/liquidity/performance",
+    "name": "get_ins_liquidity_performance",
+    "public": false,
+    "fields": [
+      {
+        "name": "targetId",
+        "python_name": "target_id",
+        "type": "string",
+        "required": true,
+        "description": "Assessment target ID. Each request queries one target."
+      },
+      {
+        "name": "dateHour",
+        "python_name": "date_hour",
+        "type": "string",
+        "required": true,
+        "description": "UTC hour in `YYYY-MM-DDTHH:00:00` format, without `Z` or a time zone offset. The rolling 30-day window includes the current hour."
+      }
+    ],
+    "example": {
+      "targetId": "lr261216a-core",
+      "dateHour": "2026-12-15T00:00:00"
+    },
+    "has_example": true,
+    "source_file": "v5/institution/liquidity/performance.mdx",
+    "spec_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd"
   }
 ]

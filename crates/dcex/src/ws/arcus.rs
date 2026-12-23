@@ -57,12 +57,26 @@ impl ArcusWebSocket {
     }
 
     pub fn new(testnet: bool, timeout: Duration) -> Result<Self> {
-        let url = if testnet {
+        Self::with_url(Self::default_url(testnet).to_string(), timeout)
+    }
+
+    pub fn default_url(testnet: bool) -> &'static str {
+        if testnet {
             "wss://api.testnet.arcus.xyz/v1/ws"
         } else {
             "wss://api.arcus.xyz/v1/ws"
-        };
-        Self::with_url(url.to_string(), timeout)
+        }
+    }
+
+    /// Connect in session mode (`?session=1`), which Arcus recommends for trading.
+    ///
+    /// The `connected` greeting then carries a `session_id`; sign every trading frame with it
+    /// through `ArcusClient::sign_websocket_session_request`. Each connection has its own.
+    pub fn with_session(url: String, timeout: Duration) -> Result<Self> {
+        let mut url = url::Url::parse(&url)
+            .map_err(|_| DcexError::InvalidInput("invalid Arcus WebSocket URL".into()))?;
+        url.query_pairs_mut().append_pair("session", "1");
+        Self::with_url(url.into(), timeout)
     }
 
     pub fn with_url(url: String, timeout: Duration) -> Result<Self> {
@@ -357,6 +371,78 @@ impl ArcusWebSocket {
     }
 }
 
+/// Streams the indicative options book, one underlying and expiry per subscription.
+///
+/// Mainnet only and unauthenticated. Arcus closes a connection that sends nothing for
+/// 60 seconds, so call `ping` about every 30; one connection holds at most 8 subscriptions.
+pub struct ArcusOptionsWebSocket {
+    connection: WebSocketConnection,
+}
+
+impl ArcusOptionsWebSocket {
+    pub fn new(timeout: Duration) -> Result<Self> {
+        Self::with_url(
+            "wss://router.options.arcus.xyz/v1/options/ws".into(),
+            timeout,
+        )
+    }
+
+    pub fn with_url(url: String, timeout: Duration) -> Result<Self> {
+        Ok(Self {
+            connection: WebSocketConnection::new(WebSocketConfig::new(url, timeout)?),
+        })
+    }
+
+    pub fn is_connected(&self) -> bool {
+        self.connection.is_connected()
+    }
+
+    pub async fn connect(&mut self) -> Result<()> {
+        self.connection.connect().await
+    }
+
+    pub async fn close(&mut self) -> Result<()> {
+        self.connection.close().await
+    }
+
+    /// Send the `{"op":"ping"}` keep-alive; Arcus answers `{"type":"pong"}`.
+    pub async fn ping(&mut self) -> Result<()> {
+        self.connection.send_json(&json!({"op": "ping"})).await
+    }
+
+    /// Subscribe to an underlying such as NVDA and an expiry in Unix seconds. A `snapshot`
+    /// comes first, then `update` messages whose `seq` rises by one; resubscribe on a gap.
+    pub async fn subscribe_book(&mut self, underlying: &str, expiry: u64) -> Result<()> {
+        self.send_book("subscribe", underlying, expiry).await
+    }
+
+    pub async fn unsubscribe_book(&mut self, underlying: &str, expiry: u64) -> Result<()> {
+        self.send_book("unsubscribe", underlying, expiry).await
+    }
+
+    async fn send_book(&mut self, op: &str, underlying: &str, expiry: u64) -> Result<()> {
+        if underlying.is_empty() || underlying.len() > 32 {
+            return Err(DcexError::InvalidInput(
+                "Arcus option underlying must be 1 to 32 characters".into(),
+            ));
+        }
+        if !(1..100_000_000_000).contains(&expiry) {
+            return Err(DcexError::InvalidInput(
+                "Arcus option expiry must be Unix seconds".into(),
+            ));
+        }
+        self.connection
+            .send_json(
+                &json!({"op": op, "channel": "book", "underlying": underlying, "expiry": expiry}),
+            )
+            .await
+    }
+
+    pub async fn recv_bytes(&mut self) -> Result<Vec<u8>> {
+        self.connection.recv_bytes().await
+    }
+}
+
 fn validate_signed_frame(frame: &Value) -> Result<()> {
     let invalid =
         || DcexError::InvalidInput("Arcus requires a complete signed trading RPC frame".into());
@@ -463,6 +549,49 @@ fn validate_signed_frame(frame: &Value) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn options_book_messages_match_the_documented_frames() {
+        let mut peer = crate::ws::test_peer::TestPeer::start().await;
+        let mut client =
+            ArcusOptionsWebSocket::with_url(peer.url.clone(), Duration::from_secs(5)).unwrap();
+        client.connect().await.unwrap();
+        assert!(client.is_connected());
+        client.subscribe_book("BTC", 1_797_494_400).await.unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"op": "subscribe", "channel": "book", "underlying": "BTC",
+                   "expiry": 1_797_494_400})
+        );
+        client.unsubscribe_book("BTC", 1_797_494_400).await.unwrap();
+        assert_eq!(
+            peer.next_json().await,
+            json!({"op": "unsubscribe", "channel": "book", "underlying": "BTC",
+                   "expiry": 1_797_494_400})
+        );
+        client.ping().await.unwrap();
+        assert_eq!(peer.next_json().await, json!({"op": "ping"}));
+        for (underlying, expiry) in [("", 1), ("BTC", 0), ("BTC", 1_797_494_400_000)] {
+            assert!(client.subscribe_book(underlying, expiry).await.is_err());
+        }
+    }
+
+    #[test]
+    fn session_mode_extends_the_url_query() {
+        let with = |url: &str| {
+            ArcusWebSocket::with_session(url.into(), Duration::from_secs(1))
+                .map(|client| client.connection.config().url.clone())
+        };
+        assert_eq!(
+            with(ArcusWebSocket::default_url(false)).unwrap(),
+            "wss://api.arcus.xyz/v1/ws?session=1"
+        );
+        assert_eq!(
+            with("wss://api.arcus.xyz/v1/ws?compression=1").unwrap(),
+            "wss://api.arcus.xyz/v1/ws?compression=1&session=1"
+        );
+        assert!(with("not a url").is_err());
+    }
 
     #[tokio::test]
     async fn invalid_subscription_is_rejected_without_network() {

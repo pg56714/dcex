@@ -37,12 +37,10 @@ pub(super) fn sign(
     } else {
         format!("{path}?{query_string}")
     };
-    let payload = format!(
-        "{timestamp}{}{request_path}{}",
-        http_method_name(method),
-        String::from_utf8_lossy(body)
-    );
-    hmac_sha256_base64(api_secret.as_bytes(), payload.as_bytes())
+    // The body is signed as the bytes sent: a multipart upload is not UTF-8.
+    let mut payload = format!("{timestamp}{}{request_path}", http_method_name(method)).into_bytes();
+    payload.extend_from_slice(body);
+    hmac_sha256_base64(api_secret.as_bytes(), &payload)
 }
 
 pub(super) fn encode_params(params: &[(String, String)]) -> String {

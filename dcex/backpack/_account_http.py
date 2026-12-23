@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .._operation_guards import require_scope
 from ._http_manager import HTTPManager
 from ._withdrawals_http import AccountHTTPWithdrawalsHTTP
 
@@ -62,8 +63,10 @@ class AccountHTTP(AccountHTTPWithdrawalsHTTP, HTTPManager):
         limit: int | None = None,
         offset: int | None = None,
         sortDirection: str | None = None,
+        from_: int | None = None,
+        to: int | None = None,
     ) -> dict[str, Any] | list[Any] | str:
-        """Retrieve Backpack borrow/lend operation history."""
+        """Retrieve borrow/lend operations; from_ (inclusive) and to (exclusive) are Unix ms."""
         return self._native_private(
             "get_borrow_history",
             self._native_params(**locals()),
@@ -104,9 +107,14 @@ class AccountHTTP(AccountHTTPWithdrawalsHTTP, HTTPManager):
         """Retrieve Backpack balances."""
         return self._native_private("get_balances", [])
 
-    def convert_dust(self, symbol: str) -> dict[str, Any] | list[Any] | str:
-        """Convert a Backpack dust balance to USDC."""
-        return self._native_private("convert_dust", self._native_params(symbol=symbol))
+    def convert_dust(
+        self, symbol: str | None = None, *, all_symbols: bool = False
+    ) -> dict[str, Any] | list[Any] | str:
+        """Convert one asset's dust balance to USDC, or every dust balance with all_symbols=True."""
+        require_scope(symbol, all_symbols)
+        return self._native_private(
+            "convert_dust", self._native_params(symbol=symbol, all_symbols=all_symbols)
+        )
 
     def get_private_collateral(self) -> dict[str, Any] | list[Any] | str:
         """Retrieve Backpack private collateral data."""
@@ -154,8 +162,10 @@ class AccountHTTP(AccountHTTPWithdrawalsHTTP, HTTPManager):
         offset: int | None = None,
         source: str | None = None,
         sortDirection: str | None = None,
+        from_: int | None = None,
+        to: int | None = None,
     ) -> dict[str, Any] | list[Any] | str:
-        """Retrieve Backpack settlement history."""
+        """Retrieve settlements; from_ (inclusive) and to (exclusive) are Unix ms."""
         return self._native_private(
             "get_settlement_history",
             self._native_params(**locals()),

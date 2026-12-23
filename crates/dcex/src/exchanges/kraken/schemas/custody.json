@@ -1160,6 +1160,24 @@
     "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-policies"
   },
   {
+    "name": "get_custody_vault_assets",
+    "method": "GET",
+    "path": "/v0/insto/custody/vaults/{vault_id}/assets",
+    "auth": "custody",
+    "fields": [
+      {
+        "name": "vault_id",
+        "location": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-assets"
+  },
+  {
     "name": "get_custody_vault_asset_balances",
     "method": "GET",
     "path": "/v0/insto/custody/vaults/{vault_id}/assets/balances",

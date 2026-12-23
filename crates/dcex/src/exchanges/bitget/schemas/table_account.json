@@ -43,7 +43,7 @@
     "fields": [
       "collateralType",
       "collateralCoins",
-      "allowCashplus"
+      "allowCashPlus"
     ],
     "required": [
       "collateralType"

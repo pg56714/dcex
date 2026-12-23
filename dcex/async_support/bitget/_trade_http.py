@@ -42,18 +42,21 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         request_time: str | None = None,
         receive_window: str | None = None,
         venue: str | None = None,
+        r_token_time_in_force: str | None = None,
     ) -> dict[str, Any]:
         """
         Place a Bitget UTA order.
 
-        auto_borrow (SPOT only) and px_amend_type (limit orders) take the documented
-        "yes"/"no" values; unsupported fields or values are rejected before sending.
+        px_amend_type (limit orders) takes "yes" or "no"; unsupported fields or values are
+        rejected before sending. Bitget rejects auto_borrow="yes" from 2026-12-24: place
+        auto-borrow orders with category="MARGIN", which always borrows.
         bbo_level (limit orders only) takes queue1, queue5, counterparty1 or counterparty5;
         slippage_tolerance (market orders only) is "0.001" to "0.05" with at most three
         decimals. With request_time (Unix time in milliseconds), Bitget cancels the order if it
         arrives after request_time + receive_window (10 to 60000 ms); receive_window is
         rejected without request_time. venue ("internal_market" or "lit_market") routes an
-        rToken order; omit it for the default routing.
+        rToken order; omit it for the default routing. r_token_time_in_force keeps an rToken
+        limit order for the current session ("gtd", the default) or 90 days ("gtc").
         """
         return await self._native_private(
             "place_uta_order",
@@ -85,6 +88,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 requestTime=request_time,
                 receiveWindow=receive_window,
                 venue=venue,
+                rTokenTimeInForce=r_token_time_in_force,
             ),
         )
 
@@ -518,7 +522,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             self._native_params(
                 collateralType=collateral_type,
                 collateralCoins=collateral_coins,
-                allowCashplus=allow_cashplus,
+                allowCashPlus=allow_cashplus,
             ),
         )
 

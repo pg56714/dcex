@@ -60,6 +60,7 @@ impl KrakenClient {
         let mut query = Vec::new();
         let mut body = None;
         let mut body_fields = Map::new();
+        let mut headers = Vec::new();
         let mut path = e.path.clone();
         for f in &e.fields {
             let Some(raw) = params.get(&f.name) else {
@@ -134,7 +135,9 @@ impl KrakenClient {
                         ));
                     }
                 }
-                "header" => {}
+                // The one-time password travels as API-OTP, which the signing adapter adds.
+                "header" if f.name == "otp" => {}
+                "header" => headers.push((f.name.clone(), raw.to_owned())),
                 _ => return Err(invalid("unknown embedded parameter location")),
             }
             fields.insert(f.name.clone(), value);
@@ -148,8 +151,10 @@ impl KrakenClient {
             _ => return Err(invalid("unknown HTTP verb")),
         };
         if e.auth == "header" {
+            let body =
+                body.or_else(|| (!body_fields.is_empty()).then(|| Value::Object(body_fields)));
             return self
-                .request_header_nonce(method, path, query, body, params.get("otp"))
+                .request_header_nonce(method, path, query, body, params.get("otp"), headers)
                 .await
                 .map(Some);
         }
@@ -157,14 +162,14 @@ impl KrakenClient {
             // Custody v0 signs the same way without OTP; a POST sends `{}` when it has no fields.
             let body = (method == HttpMethod::Post).then(|| Value::Object(body_fields));
             return self
-                .request_header_nonce(method, path, query, body, None)
+                .request_header_nonce(method, path, query, body, None, Vec::new())
                 .await
                 .map(Some);
         }
         if e.auth == "spot" {
             let body = serde_json::to_vec(&Value::Object(body_fields)).map_err(invalid)?;
             return self
-                .request(method, KrakenAuth::Spot, path, Vec::new(), Some(body), true)
+                .request_with_headers(method, KrakenAuth::Spot, path, query, Some(body), headers)
                 .await
                 .map(Some);
         }
@@ -333,6 +338,32 @@ fn validate_endpoint(name: &str, fields: &Map<String, Value>) -> Result<()> {
             if fields["body"]["name"].as_str().is_none_or(|s| s.is_empty()) =>
         {
             return Err(invalid("body.name is required"));
+        }
+        "create_spot_account_transfer" => {
+            if !fields["amount"]["asset_amount"]["amount"]
+                .as_str()
+                .is_some_and(crate::common::is_positive_plain_decimal)
+            {
+                return Err(invalid("amount must be a positive plain decimal string"));
+            }
+        }
+        // Each request selects one account, by wallet ID or by public account ID (IIBAN).
+        "get_spot_account_transfers" => {
+            if has("account_id") && has("x-account-id") {
+                return Err(invalid(
+                    "account_id and x-account-id are mutually exclusive",
+                ));
+            }
+            for key in ["account_id", "x-account-id"] {
+                if let Some(id) = fields.get(key).and_then(Value::as_str)
+                    && (id.trim().is_empty()
+                        || id.eq_ignore_ascii_case("all")
+                        || id.contains(',')
+                        || !id.bytes().all(|b| b == b' ' || b.is_ascii_graphic()))
+                {
+                    return Err(invalid(format!("{key} must be a single account ID")));
+                }
+            }
         }
         "get_custody_deposit_methods"
         | "get_custody_whitelist_addresses"

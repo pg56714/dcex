@@ -42,18 +42,25 @@ mod spot {
             params: Vec<(String, String)>,
         ) -> Result<ValidatedResponse> {
             crate::exchanges::input_contracts::pairs("arcus", method_name, &params)?;
-            if method_name != "submit_signed_quote" {
-                return Err(DcexError::InvalidInput(format!(
-                    "unknown Arcus spot private method: {method_name}"
-                )));
-            }
+            let key = match method_name {
+                "submit_signed_quote" | "submit_signed_option_quote" => "signed_quote_json",
+                "submit_signed_deposit" => "signed_deposit_json",
+                _ => {
+                    return Err(DcexError::InvalidInput(format!(
+                        "unknown Arcus spot private method: {method_name}"
+                    )));
+                }
+            };
             let values: BTreeMap<_, _> = params.into_iter().collect();
-            ensure_allowed(&values, &["signed_quote_json"])?;
-            let signed_quote = serde_json::from_str(required(&values, "signed_quote_json")?)
-                .map_err(|error| {
-                    DcexError::InvalidInput(format!("invalid signed quote JSON: {error}"))
-                })?;
-            self.submit_signed_quote(signed_quote).await
+            ensure_allowed(&values, &[key])?;
+            let body = serde_json::from_str(required(&values, key)?).map_err(|error| {
+                DcexError::InvalidInput(format!("invalid Arcus {key}: {error}"))
+            })?;
+            match method_name {
+                "submit_signed_quote" => self.submit_signed_quote(body).await,
+                "submit_signed_option_quote" => self.submit_signed_option_quote(body).await,
+                _ => self.submit_signed_deposit(body).await,
+            }
         }
     }
 }
@@ -208,7 +215,10 @@ mod legacy {
                 _ => unreachable!("legacy method dispatch is restricted"),
             };
             let timestamp = timestamp_ns()?;
-            let message = legacy_signing_message(timestamp, action, &body)?;
+            let mut message = legacy_signing_message(timestamp, action, &body)?;
+            if let Some(session_id) = &self.ws_session {
+                message.splice(0..0, format!("{session_id}:").into_bytes());
+            }
             let signature = hex::encode(key.sign(&message).to_bytes());
             let request = HttpRequest::new(HttpMethod::Post, &self.base_url, path)
                 .query("address", address)

@@ -432,9 +432,22 @@ fn validate(name: &str, p: &BybitParams) -> Result<()> {
             .filter(|v| !v.is_empty() && v.len() <= 25)
             .ok_or_else(|| invalid("move positions requires 1..25 legs"))?;
         for leg in legs {
-            let obj = leg.as_object().filter(|v| v.len() == 5).ok_or_else(|| {
-                invalid("each leg requires category, symbol, price, side and qty")
-            })?;
+            let obj = leg
+                .as_object()
+                .filter(|v| {
+                    v.keys().all(|key| {
+                        matches!(
+                            key.as_str(),
+                            "category" | "symbol" | "price" | "side" | "qty" | "reduceOnly"
+                        )
+                    })
+                })
+                .ok_or_else(|| {
+                    invalid("each leg takes category, symbol, price, side, qty and reduceOnly")
+                })?;
+            if obj.get("reduceOnly").is_some_and(|v| !v.is_boolean()) {
+                return Err(invalid("move leg reduceOnly must be a boolean"));
+            }
             if !obj
                 .get("category")
                 .and_then(Value::as_str)

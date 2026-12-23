@@ -101,9 +101,16 @@ class MarketHTTP(HTTPManager):
             self._params(product_symbol=product_symbol, limit=limit),
         )
 
-    def get_options_block_trades(self) -> list[dict[str, Any]]:
+    def get_options_block_trades(
+        self,
+        *,
+        product_symbol: str | None = None,
+        limit: int | None = None,
+    ) -> list[dict[str, Any]]:
         """Get recent public option block trades."""
-        return self._native_public("get_options_block_trades", [])
+        return self._native_public(
+            "get_options_block_trades", self._params(product_symbol=product_symbol, limit=limit)
+        )
 
     def get_options_trades(
         self, product_symbol: str, limit: int | None = None
@@ -1036,6 +1043,165 @@ class MarketHTTP(HTTPManager):
         """
         return self._native_public(
             "coin_futures_taker_buy_sell_volume",
+            self._params(
+                pair=pair,
+                contractType=contract_type,
+                period=period,
+                limit=limit,
+                startTime=start_time,
+                endTime=end_time,
+            ),
+        )
+
+    def get_coin_futures_basis(
+        self,
+        *,
+        pair: str,
+        contract_type: str,
+        period: str,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        COIN-M basis.
+
+        GET /futures/data/basis on the COIN-M host.
+
+        pair is for example BTCUSD; contract_type is
+        PERPETUAL, CURRENT_QUARTER or NEXT_QUARTER. Only the latest 30 days are available.
+        Source: https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data#basis
+        """
+        return self._native_public(
+            "get_coin_futures_basis",
+            self._params(
+                pair=pair,
+                contractType=contract_type,
+                period=period,
+                limit=limit,
+                startTime=start_time,
+                endTime=end_time,
+            ),
+        )
+
+    def get_coin_futures_open_interest_history(
+        self,
+        *,
+        pair: str,
+        period: str,
+        contract_type: str | None = None,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        COIN-M open interest statistics.
+
+        GET /futures/data/openInterestHist on the COIN-M host.
+
+        pair is for example BTCUSD; contract_type is
+        PERPETUAL, CURRENT_QUARTER or NEXT_QUARTER. Only the latest 30 days are available.
+        Without contract_type the data covers every contract type.
+        Source: https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data#open-interest-statistics
+        """
+        return self._native_public(
+            "get_coin_futures_open_interest_history",
+            self._params(
+                pair=pair,
+                contractType=contract_type,
+                period=period,
+                limit=limit,
+                startTime=start_time,
+                endTime=end_time,
+            ),
+        )
+
+    def get_coin_futures_global_long_short_account_ratio(
+        self,
+        *,
+        pair: str,
+        period: str,
+        contract_type: str | None = None,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        COIN-M long/short account ratio of all traders.
+
+        GET /futures/data/globalLongShortAccountRatio on the COIN-M host.
+
+        pair is for example BTCUSD; contract_type is
+        PERPETUAL, CURRENT_QUARTER or NEXT_QUARTER. Only the latest 30 days are available.
+        Without contract_type the data covers every contract type.
+        Source: https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data#long-short-ratio
+        """
+        return self._native_public(
+            "get_coin_futures_global_long_short_account_ratio",
+            self._params(
+                pair=pair,
+                contractType=contract_type,
+                period=period,
+                limit=limit,
+                startTime=start_time,
+                endTime=end_time,
+            ),
+        )
+
+    def get_coin_futures_top_long_short_account_ratio(
+        self,
+        *,
+        pair: str,
+        period: str,
+        contract_type: str | None = None,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        COIN-M long/short account ratio of top traders.
+
+        GET /futures/data/topLongShortAccountRatio on the COIN-M host.
+
+        pair is for example BTCUSD; contract_type is
+        PERPETUAL, CURRENT_QUARTER or NEXT_QUARTER. Only the latest 30 days are available.
+        Without contract_type the data covers every contract type.
+        Source: https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data#top-trader-long-short-ratio-accounts
+        """
+        return self._native_public(
+            "get_coin_futures_top_long_short_account_ratio",
+            self._params(
+                pair=pair,
+                contractType=contract_type,
+                period=period,
+                limit=limit,
+                startTime=start_time,
+                endTime=end_time,
+            ),
+        )
+
+    def get_coin_futures_top_long_short_position_ratio(
+        self,
+        *,
+        pair: str,
+        period: str,
+        contract_type: str | None = None,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        COIN-M long/short position ratio of top traders.
+
+        GET /futures/data/topLongShortPositionRatio on the COIN-M host.
+
+        pair is for example BTCUSD; contract_type is
+        PERPETUAL, CURRENT_QUARTER or NEXT_QUARTER. Only the latest 30 days are available.
+        Without contract_type the data covers every contract type.
+        Source: https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data#top-trader-long-short-ratio-positions
+        """
+        return self._native_public(
+            "get_coin_futures_top_long_short_position_ratio",
             self._params(
                 pair=pair,
                 contractType=contract_type,

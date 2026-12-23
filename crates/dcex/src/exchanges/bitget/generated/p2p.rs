@@ -21,8 +21,14 @@ crate::exchanges::impl_exchange_method_wrappers! {
         p2p_order_management_get_order_info(order_id => "orderId"),
         p2p_order_management_confirm_payment(order_id => "orderId"),
         p2p_order_management_release_asset(order_id => "orderId"),
+        p2p_order_management_get_chat_list(),
+        p2p_order_management_get_chat_messages(order_id => "orderId"),
+        p2p_order_management_download_file(order_id => "orderId"),
+        p2p_order_management_send_chat_message(order_id => "orderId", msg_type => "msgType"),
+        p2p_order_management_mark_chat_messages_as_read(order_id => "orderId"),
         p2p_user_info_get_user_info(),
         p2p_user_info_get_currencies(),
         p2p_user_info_get_pay_methods(),
+        p2p_user_info_get_counterparty_info(order_id => "orderId"),
     ];
 }

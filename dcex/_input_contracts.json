@@ -252,6 +252,72 @@
             "description": "skips an integer number of invite codes records before returning the next page."
           }
         }
+      },
+      "get_option_price": {
+        "type": "object",
+        "properties": {
+          "builder_fee_bps": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "builderFeeBps": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "buy_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "buyAmount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sell_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sellAmount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "get_option_quote": {
+        "type": "object",
+        "properties": {
+          "builder_fee_bps": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "builderFeeBps": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "buy_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "buyAmount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sell_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sellAmount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "slippage_bps": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "slippageBps": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
       }
     },
     "aster": {
@@ -2539,6 +2605,10 @@
         "type": "object",
         "properties": {}
       },
+      "cancel_all_pm_cm_algo_orders": {
+        "type": "object",
+        "properties": {}
+      },
       "cancel_all_pm_cm_conditional_orders": {
         "type": "object",
         "properties": {}
@@ -2670,6 +2740,10 @@
         "properties": {}
       },
       "cancel_order": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_pm_cm_algo_order": {
         "type": "object",
         "properties": {}
       },
@@ -2812,6 +2886,10 @@
         }
       },
       "cancel_spot_order_list": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_withdrawal": {
         "type": "object",
         "properties": {}
       },
@@ -4593,7 +4671,12 @@
       },
       "get_equity_order_history": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "limits the number of equity order history records per response page; this integer counts records."
+          }
+        }
       },
       "get_equity_trade_history": {
         "type": "object",
@@ -5055,9 +5138,26 @@
         "type": "object",
         "properties": {}
       },
-      "get_pm_cm_all_conditional_orders": {
+      "get_pm_cm_algo_order": {
         "type": "object",
         "properties": {}
+      },
+      "get_pm_cm_algo_order_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_all_conditional_orders": {
+        "type": "object",
+        "properties": {
+          "strategy_id": {
+            "type": "integer",
+            "description": "get_pm_cm_all_conditional_orders/strategy_id: identifies a strategy rather than specifying its investment."
+          },
+          "strategyId": {
+            "type": "integer",
+            "description": "get_pm_cm_all_conditional_orders/strategyId: identifies a strategy rather than specifying its investment."
+          }
+        }
       },
       "get_pm_cm_all_orders": {
         "type": "object",
@@ -5110,6 +5210,10 @@
         "properties": {}
       },
       "get_pm_cm_futures_order_download_link_by_id": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_pm_cm_open_algo_orders": {
         "type": "object",
         "properties": {}
       },
@@ -5584,6 +5688,14 @@
           "quantity": {
             "type": "string",
             "format": "decimal"
+          },
+          "priceMatch": {
+            "type": "string",
+            "description": "modify_pm_cm_order/priceMatch: selects the documented mode, unit, or reference used by this operation."
+          },
+          "price_match": {
+            "type": "string",
+            "description": "modify_pm_cm_order/price_match: selects the documented mode, unit, or reference used by this operation."
           }
         }
       },
@@ -5597,6 +5709,14 @@
           "quantity": {
             "type": "string",
             "format": "decimal"
+          },
+          "priceMatch": {
+            "type": "string",
+            "description": "modify_pm_um_order/priceMatch: selects the documented mode, unit, or reference used by this operation."
+          },
+          "price_match": {
+            "type": "string",
+            "description": "modify_pm_um_order/price_match: selects the documented mode, unit, or reference used by this operation."
           }
         }
       },
@@ -5852,6 +5972,14 @@
           "quantity": {
             "type": "string",
             "format": "decimal"
+          },
+          "priceMatch": {
+            "type": "string",
+            "description": "place_coin_futures_order/priceMatch: selects the documented mode, unit, or reference used by this operation."
+          },
+          "price_match": {
+            "type": "string",
+            "description": "place_coin_futures_order/price_match: selects the documented mode, unit, or reference used by this operation."
           }
         }
       },
@@ -6231,6 +6359,14 @@
           "stop_price": {
             "type": "string",
             "format": "decimal"
+          },
+          "trailingDelta": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "trailing_delta": {
+            "type": "string",
+            "format": "decimal"
           }
         }
       },
@@ -6574,6 +6710,59 @@
           }
         }
       },
+      "place_pm_cm_algo_order": {
+        "type": "object",
+        "properties": {
+          "activatePrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "activate_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "callbackRate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "callback_rate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "triggerPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "trigger_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "price_protect": {
+            "type": "boolean",
+            "description": "For place pm cm algo order, enables trigger-price protection with a boolean flag rather than specifying a price."
+          },
+          "priceProtect": {
+            "type": "boolean",
+            "description": "For place pm cm algo order, enables trigger-price protection with a boolean flag rather than specifying a price."
+          },
+          "priceMatch": {
+            "type": "string",
+            "description": "place_pm_cm_algo_order/priceMatch: selects the documented mode, unit, or reference used by this operation."
+          },
+          "price_match": {
+            "type": "string",
+            "description": "place_pm_cm_algo_order/price_match: selects the documented mode, unit, or reference used by this operation."
+          }
+        }
+      },
       "place_pm_cm_conditional_order": {
         "type": "object",
         "properties": {
@@ -6624,6 +6813,14 @@
           "newClientStrategyId": {
             "type": "string",
             "description": "place_pm_cm_conditional_order/newClientStrategyId: identifies a strategy rather than specifying its investment."
+          },
+          "price_protect": {
+            "type": "string",
+            "description": "place_pm_cm_conditional_order/price_protect: turns price protection on or off; a flag, never a price."
+          },
+          "priceProtect": {
+            "type": "string",
+            "description": "place_pm_cm_conditional_order/priceProtect: turns price protection on or off; a flag, never a price."
           }
         }
       },
@@ -6637,6 +6834,14 @@
           "quantity": {
             "type": "string",
             "format": "decimal"
+          },
+          "priceMatch": {
+            "type": "string",
+            "description": "place_pm_cm_order/priceMatch: selects the documented mode, unit, or reference used by this operation."
+          },
+          "price_match": {
+            "type": "string",
+            "description": "place_pm_cm_order/price_match: selects the documented mode, unit, or reference used by this operation."
           }
         }
       },
@@ -6764,6 +6969,14 @@
           "priceProtect": {
             "type": "boolean",
             "description": "For place pm um algo order, enables trigger-price protection with a boolean flag rather than specifying a price."
+          },
+          "priceMatch": {
+            "type": "string",
+            "description": "place_pm_um_algo_order/priceMatch: selects the documented mode, unit, or reference used by this operation."
+          },
+          "price_match": {
+            "type": "string",
+            "description": "place_pm_um_algo_order/price_match: selects the documented mode, unit, or reference used by this operation."
           }
         }
       },
@@ -6777,6 +6990,14 @@
           "quantity": {
             "type": "string",
             "format": "decimal"
+          },
+          "priceMatch": {
+            "type": "string",
+            "description": "place_pm_um_order/priceMatch: selects the documented mode, unit, or reference used by this operation."
+          },
+          "price_match": {
+            "type": "string",
+            "description": "place_pm_um_order/price_match: selects the documented mode, unit, or reference used by this operation."
           }
         }
       },
@@ -6967,6 +7188,10 @@
             "description": "For place spot opo, selects the strategy category of the pending leg rather than specifying its price or quantity."
           },
           "workingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_quote_notional_limit": {
             "type": "string",
             "format": "decimal"
           }
@@ -7192,6 +7417,10 @@
             "description": "For place spot opoco, selects the strategy category of the pending below leg rather than specifying its price or quantity."
           },
           "workingQuoteNotionalLimit": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "working_quote_notional_limit": {
             "type": "string",
             "format": "decimal"
           }
@@ -9099,19 +9328,6 @@
           }
         }
       },
-      "post_api_lindorm_v1_ai_kline_query": {
-        "type": "object",
-        "properties": {
-          "size": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "offset": {
-            "type": "string",
-            "description": "post_api_lindorm_v1_ai_kline_query/offset: identifies the pagination cursor or result offset for this query."
-          }
-        }
-      },
       "post_copy_trading_v1_swap_trace_set_tpsl": {
         "type": "object",
         "properties": {
@@ -10588,6 +10804,24 @@
           "showPnlAmount": {
             "type": "boolean",
             "description": "get_swap_position_share_image/showPnlAmount: true or false flag choosing whether the share image shows the PnL amount."
+          }
+        }
+      },
+      "get_content_v1_announcement": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "limits the number of announcement records per response page; this integer counts records."
+          }
+        }
+      },
+      "get_copy_trading_v1_spot_trader_detail": {
+        "type": "object",
+        "properties": {
+          "day_size": {
+            "type": "integer",
+            "description": "selects how many recent days the spot trader statistics cover; this integer counts days."
           }
         }
       }
@@ -12961,6 +13195,65 @@
       "institutional_loan_get_max_transferable": {
         "type": "object",
         "properties": {}
+      },
+      "margin_borrow_fixed_loan_borrow": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "margin_borrow_fixed_loan_renew": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "margin_borrow_fixed_loan_repay": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "margin_borrow_fixed_loan_get_history_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "margin_borrow_fixed_loan_get_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "p2p_order_management_download_file": {
+        "type": "object",
+        "properties": {}
+      },
+      "p2p_order_management_get_chat_list": {
+        "type": "object",
+        "properties": {}
+      },
+      "p2p_order_management_get_chat_messages": {
+        "type": "object",
+        "properties": {}
+      },
+      "p2p_order_management_mark_chat_messages_as_read": {
+        "type": "object",
+        "properties": {}
+      },
+      "p2p_order_management_send_chat_message": {
+        "type": "object",
+        "properties": {}
+      },
+      "p2p_order_management_upload_chat_file": {
+        "type": "object",
+        "properties": {}
       }
     },
     "bybit": {
@@ -13348,10 +13641,6 @@
           "fee_type": {
             "type": "integer",
             "description": "For create withdrawal, selects the withdrawal fee treatment using the documented integer enumeration."
-          },
-          "beneficiary": {
-            "type": "object",
-            "description": "For create withdrawal, carries identity, signing, permission, or travel-rule metadata for this operation."
           }
         }
       },
@@ -16089,6 +16378,10 @@
           "amount": {
             "type": "string",
             "format": "decimal"
+          },
+          "operation": {
+            "type": "string",
+            "description": "get_bridge_quote/operation: DEPOSIT or WITHDRAWAL; derived from the chains when omitted."
           }
         }
       },
@@ -16414,6 +16707,22 @@
                 }
               }
             }
+          },
+          "priority_rate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sub_builders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -16431,6 +16740,22 @@
           "size": {
             "type": "string",
             "format": "decimal"
+          },
+          "priority_rate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sub_builders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -16448,6 +16773,22 @@
           "size": {
             "type": "string",
             "format": "decimal"
+          },
+          "priority_rate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sub_builders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -16465,6 +16806,22 @@
           "size": {
             "type": "string",
             "format": "decimal"
+          },
+          "priority_rate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sub_builders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -16490,6 +16847,22 @@
           "slippage": {
             "type": "number",
             "description": "Local price tolerance fraction consumed by the market-order price calculation; not an exchange wire amount."
+          },
+          "priority_rate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sub_builders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -16515,6 +16888,22 @@
           "slippage": {
             "type": "number",
             "description": "Local price tolerance fraction consumed by the market-order price calculation; not an exchange wire amount."
+          },
+          "priority_rate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sub_builders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -16566,6 +16955,22 @@
                 }
               }
             }
+          },
+          "priority_rate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sub_builders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -16591,6 +16996,22 @@
           "trigger_px": {
             "type": "string",
             "format": "decimal"
+          },
+          "priority_rate": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sub_builders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
           }
         }
       },
@@ -18133,6 +18554,64 @@
           }
         }
       },
+      "place_spot_group_order": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "displayvol": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "price": {
+                  "type": "string",
+                  "format": "decimal",
+                  "x-relative": "kraken_relative_price"
+                },
+                "price2": {
+                  "type": "string",
+                  "format": "decimal",
+                  "x-relative": "kraken_relative_price"
+                },
+                "volume": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          },
+          "primary_order": {
+            "type": "object",
+            "properties": {
+              "displayvol": {
+                "type": "string",
+                "format": "decimal"
+              },
+              "price": {
+                "type": "string",
+                "format": "decimal",
+                "x-relative": "kraken_relative_price"
+              },
+              "price2": {
+                "type": "string",
+                "format": "decimal",
+                "x-relative": "kraken_relative_price"
+              },
+              "volume": {
+                "type": "string",
+                "format": "decimal"
+              }
+            }
+          }
+        }
+      },
+      "cancel_spot_group_order": {
+        "type": "object",
+        "properties": {}
+      },
       "manage_futures_batch_orders": {
         "type": "object",
         "properties": {
@@ -18445,6 +18924,41 @@
       "get_futures_transfer_assets": {
         "type": "object",
         "properties": {}
+      },
+      "get_spot_account_transfers": {
+        "type": "object",
+        "properties": {}
+      },
+      "create_spot_account_transfer": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "object",
+            "properties": {
+              "asset_amount": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "format": "decimal"
+                  }
+                }
+              }
+            }
+          },
+          "from_": {
+            "type": "object",
+            "description": "Source account, and optionally the wallet in it, of the transfer."
+          },
+          "to": {
+            "type": "object",
+            "description": "Destination account, and optionally the wallet in it, of the transfer."
+          },
+          "from": {
+            "type": "object",
+            "description": "Source account, and optionally the wallet in it, of the transfer."
+          }
+        }
       },
       "get_spot_open_strategies": {
         "type": "object",
@@ -19584,6 +20098,37 @@
       "register_binary_options_event_order_book": {
         "type": "object",
         "properties": {}
+      },
+      "create_guild_duel_challenge": {
+        "type": "object",
+        "properties": {
+          "stake_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "duration_secs": {
+            "type": "integer",
+            "description": "For create guild duel challenge, the length of the duel in seconds; a time span, never an amount."
+          }
+        }
+      },
+      "get_guild_leaderboard": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of guild leaderboard records before returning the next page."
+          }
+        }
+      },
+      "get_guilds": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "skips an integer number of guild records before returning the next page."
+          }
+        }
       }
     },
     "okx": {
@@ -22421,13 +22966,11 @@
             }
           },
           "loanData": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "amt": {
-                  "format": "decimal"
-                }
+            "type": "object",
+            "properties": {
+              "amt": {
+                "type": "string",
+                "format": "decimal"
               }
             }
           }

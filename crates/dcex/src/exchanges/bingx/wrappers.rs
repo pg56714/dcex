@@ -28,7 +28,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_swap_instrument_info(),
         get_ticker(),
         get_swap_premium_index(),
-        get_swap_funding_rate(),
+        get_swap_funding_rate(product_symbol => "product_symbol"),
         get_swap_book_ticker(product_symbol => "product_symbol"),
         get_swap_trading_rules(product_symbol => "product_symbol"),
     ];
@@ -73,7 +73,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_spot_open_oco(page_index => "pageIndex", page_size => "pageSize"),
         get_spot_oco_history(page_index => "pageIndex", page_size => "pageSize"),
         get_deposit_history(),
-        set_swap_cancel_all_after(type_ => "type", time_out => "timeOut"),
+        set_swap_cancel_all_after(type_ => "type"),
         get_swap_open_order(product_symbol => "product_symbol"),
         get_swap_force_orders(),
         get_swap_trade_fills(
@@ -111,9 +111,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
         set_swap_asset_mode(asset_mode => "assetMode"),
         get_swap_multi_asset_rules(),
         get_swap_margin_assets(),
-        get_swap_full_orders(limit => "limit"),
+        get_swap_full_orders(),
         get_swap_fill_history(
-            product_symbol => "product_symbol",
             start_ts => "startTs",
             end_ts => "endTs"
         ),
@@ -127,14 +126,14 @@ crate::exchanges::impl_exchange_method_wrappers! {
             position_id => "positionId",
             start_time => "startTime",
             end_time => "endTime",
-            page_index => "pageIndex",
-            page_size => "pageSize"
+            page_index => "pageIndex"
         ),
         get_swap_maintenance_margin_ratios(product_symbol => "product_symbol"),
         set_swap_auto_add_margin(
             product_symbol => "product_symbol",
             position_id => "positionId",
-            function_switch => "functionSwitch"
+            function_switch => "functionSwitch",
+            amount => "amount"
         ),
 
 
@@ -164,15 +163,15 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_position_mode(),
         get_spot_account_balance(),
         get_spot_commission_rate(product_symbol => "product_symbol"),
-        get_spot_my_trades(product_symbol => "product_symbol"),
+        get_spot_my_trades(),
         get_spot_open_orders(),
         get_spot_order(product_symbol => "product_symbol"),
         get_spot_order_history(),
-        get_subaccount_all_account_balance(page_index => "pageIndex", page_size => "pageSize"),
+        get_subaccount_all_account_balance(),
         get_subaccount_assets(sub_uid => "subUid"),
 
 
-        get_subaccounts(page => "page", limit => "limit"),
+        get_subaccounts(),
         get_swap_account_balance(),
         get_swap_commission_rate(),
 
@@ -293,7 +292,11 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_coin_network_config(),
         get_deposit_addresses(coin => "coin"),
         get_deposit_risk_records(),
-        reverse_swap_position(type_ => "type", product_symbol => "product_symbol"),
+        reverse_swap_position(
+            type_ => "type",
+            product_symbol => "product_symbol",
+            position_id => "positionId"
+        ),
         adjust_simulated_trading_balance(),
         get_standard_futures_positions(),
         get_standard_futures_orders(product_symbol => "product_symbol"),

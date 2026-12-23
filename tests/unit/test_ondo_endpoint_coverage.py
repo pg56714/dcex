@@ -101,9 +101,10 @@ CASES = [
     case(
         "get_login_challenge",
         "/v1/auth/erc-4361/login/get_challenge",
-        {"walletAddress": "0x" + "11" * 20, "chainId": "1"},
+        {"walletAddress": "0x" + "11" * 20, "chainId": "1", "builderCode": "builder-1"},
         wallet_address="0x" + "11" * 20,
         chain_id="1",
+        builder_code="builder-1",
     ),
     case(
         "complete_login_challenge",
@@ -131,6 +132,7 @@ CASES = [
         endTime=2,
     ),
     case("get_mark_prices", "/v1/perps/mark_prices"),
+    case("get_fee_tiers", "/v1/perps/fee_tiers"),
     case("get_open_interest", "/v1/perps/open_interest"),
     case("get_volume", "/v1/perps/volume"),
     case("get_contracts", "/v1/perps/contracts?sparkline=true", sparkline=True),
@@ -150,11 +152,18 @@ CASES = [
     case(
         "place_spot_order",
         "/v1/spot/orders",
-        {"market": "SPY-USDC", "side": "buy", "price": "500", "size": "1"},
+        {
+            "market": "SPY-USDC",
+            "side": "buy",
+            "price": "500",
+            "size": "1",
+            "rejectAfter": 1766480000000,
+        },
         market="SPY-USDC",
         side="buy",
         price="500",
         size="1",
+        rejectAfter=1766480000000,
     ),
     case(
         "place_spot_order_delayed",
@@ -321,11 +330,13 @@ CASES = [
             "positionDirection": "long",
             "type": "takeProfit",
             "triggerPrice": "300",
+            "clientOrderId": "tp_1",
         },
         market=MARKET,
         positionDirection="long",
         type="takeProfit",
         triggerPrice="300",
+        clientOrderId="tp_1",
     ),
     case(
         "remove_stop_order",
@@ -335,6 +346,7 @@ CASES = [
     ),
     # Account / positions / leverage
     case("get_account", "/v1/account"),
+    case("get_account_fee_tier", "/v1/perps/fee_tier"),
     case("get_balance", "/v1/perps/balance"),
     case("get_positions", "/v1/perps/positions"),
     case("get_open_order_counts", "/v1/counts/orders"),

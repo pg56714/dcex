@@ -204,7 +204,7 @@ class CexAdapter:
             "bybit": ("orderLinkId", "orderId"),
             "okx": ("clOrdId", "ordId"),
             "bitget": ("clientOid", "orderId"),
-            "bingx": ("clientOrderID" if self.spot else "clientOrderId", "orderId"),
+            "bingx": ("clientOrderId", "orderId"),
             "backpack": ("clientId", "id"),
             "kraken": ("cl_ord_id" if self.spot else "cliOrdId", "id" if self.spot else "order_id"),
             "extended": ("externalId", "id"),

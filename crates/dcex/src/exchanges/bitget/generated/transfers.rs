@@ -8,6 +8,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         cfd_account_transfer(coin => "coin", amount => "amount", account_type => "accountType", direction => "direction"),
         cfd_account_get_transfer_records(),
         classic_instloan_account_get_transferred_amount_from_spot_account(coin => "coin"),
+        copy_trading_follower_get_copy_max_transferable(project_id => "projectId", coin => "coin"),
         copy_trading_follower_copy_transfer(project_id => "projectId", type_ => "type", coin => "coin", amount => "amount"),
         copy_trading_follower_get_copy_transfer_record(project_id => "projectId"),
         copy_trading_public_private_get_max_transferable(coin => "coin"),
@@ -16,6 +17,5 @@ crate::exchanges::impl_exchange_method_wrappers! {
         institutional_loan_get_transferred_quantity(coin => "coin"),
         stock_plus_assets_transfer(),
         stock_plus_assets_get_transfer_records(),
-        copy_trading_follower_get_copy_max_transferable(project_id => "projectId", coin => "coin"),
     ];
 }

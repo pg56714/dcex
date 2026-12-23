@@ -324,6 +324,23 @@ CASES.extend(
             },
         ),
         read(
+            "get_spot_candles",
+            "/v1/api-meta/candles",
+            {"market": "AAPL", "timeframe": "5m", "to": "1776600000", "countback": "300"},
+            **{"market": "AAPL", "timeframe": "5m", "end_time": 1776600000, "countback": 300},
+        ),
+        read(
+            "get_spot_candles",
+            "/v1/api-meta/candles",
+            {"market": "AAPL", "timeframe": "D", "to": "1776600000", "from": "1776000000"},
+            **{
+                "market": "AAPL",
+                "timeframe": "D",
+                "end_time": 1776600000,
+                "start_time": 1776000000,
+            },
+        ),
+        read(
             "get_candles",
             "/v1/candles",
             {"market": "BTC-USD", "timeframe": "1m", "to": "1700000060000000", "countback": "20"},

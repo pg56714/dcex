@@ -12,9 +12,9 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
         self,
         *,
         position_id: int,
-        take_profit_mark_price: str,
-        stop_loss_mark_price: str,
-        recv_window: int,
+        take_profit_mark_price: str | None = None,
+        stop_loss_mark_price: str | None = None,
+        recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """Traders set take profit and stop loss based on order numbers.
 
@@ -33,7 +33,9 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
             ),
         )
 
-    async def get_copy_trading_v1_p_futures_trading_pairs(self, *, contract_type: str) -> Any:  # noqa: ANN401
+    async def get_copy_trading_v1_p_futures_trading_pairs(
+        self, *, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
         """Trader Gets Copy Trading Pairs.
 
         Use native BingX symbols. Decimal fields are strings to preserve precision.
@@ -41,26 +43,29 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
         """
         return await self._native_private(
             "get_copy_trading_v1_p_futures_trading_pairs",
-            self._native_params(**{"contractType": contract_type}),
+            self._native_params(**{"recvWindow": recv_window}),
         )
 
-    async def get_copy_trading_v1_p_futures_profit_history_summarys(self) -> Any:  # noqa: ANN401
+    async def get_copy_trading_v1_p_futures_profit_history_summarys(
+        self, *, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
         """Profit Overview.
 
         Use native BingX symbols. Decimal fields are strings to preserve precision.
         Source: https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/USDT-M%20Perpetual%20Contracts/Profit%20Overview
         """
         return await self._native_private(
-            "get_copy_trading_v1_p_futures_profit_history_summarys", self._native_params(**{})
+            "get_copy_trading_v1_p_futures_profit_history_summarys",
+            self._native_params(**{"recvWindow": recv_window}),
         )
 
     async def get_copy_trading_v1_p_futures_profit_detail(
         self,
         *,
-        page_index: int,
-        page_size: int,
         start_time: int | None = None,
         end_time: int | None = None,
+        page_index: int | None = None,
+        page_size: int | None = None,
     ) -> Any:  # noqa: ANN401
         """Profit Details.
 
@@ -71,16 +76,16 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
             "get_copy_trading_v1_p_futures_profit_detail",
             self._native_params(
                 **{
-                    "pageIndex": page_index,
-                    "pageSize": page_size,
                     "startTime": start_time,
                     "endTime": end_time,
+                    "pageIndex": page_index,
+                    "pageSize": page_size,
                 }
             ),
         )
 
     async def get_copy_trading_v1_p_futures_trader_detail(
-        self, *, day_size: int | None = None
+        self, *, day_size: int | None = None, recv_window: int | None = None
     ) -> Any:  # noqa: ANN401
         """Personal Trading Overview.
 
@@ -89,11 +94,11 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
         """
         return await self._native_private(
             "get_copy_trading_v1_p_futures_trader_detail",
-            self._native_params(**{"daySize": day_size}),
+            self._native_params(**{"daySize": day_size, "recvWindow": recv_window}),
         )
 
     async def get_copy_trading_v1_spot_trader_detail(
-        self, *, recv_window: int | None = None
+        self, *, recv_window: int | None = None, day_size: int | None = None
     ) -> Any:  # noqa: ANN401
         """Personal Trading Overview.
 
@@ -102,16 +107,16 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
         """
         return await self._native_private(
             "get_copy_trading_v1_spot_trader_detail",
-            self._native_params(**{"recvWindow": recv_window}),
+            self._native_params(**{"recvWindow": recv_window, "daySize": day_size}),
         )
 
     async def get_copy_trading_v1_spot_profit_detail(
         self,
         *,
-        page_index: int,
-        page_size: int,
         start_time: int | None = None,
         end_time: int | None = None,
+        page_index: int | None = None,
+        page_size: int | None = None,
     ) -> Any:  # noqa: ANN401
         """Profit Details.
 
@@ -122,10 +127,10 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
             "get_copy_trading_v1_spot_profit_detail",
             self._native_params(
                 **{
-                    "pageIndex": page_index,
-                    "pageSize": page_size,
                     "startTime": start_time,
                     "endTime": end_time,
+                    "pageIndex": page_index,
+                    "pageSize": page_size,
                 }
             ),
         )
@@ -133,11 +138,11 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
     async def get_copy_trading_v1_spot_history_order(
         self,
         *,
-        page_index: int,
-        page_size: int,
         symbol: str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
+        page_index: int | None = None,
+        page_size: int | None = None,
         recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """Query Historical Orders.
@@ -149,11 +154,11 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
             "get_copy_trading_v1_spot_history_order",
             self._native_params(
                 **{
-                    "pageIndex": page_index,
-                    "pageSize": page_size,
                     "symbol": symbol,
                     "startTime": start_time,
                     "endTime": end_time,
+                    "pageIndex": page_index,
+                    "pageSize": page_size,
                     "recvWindow": recv_window,
                 }
             ),
@@ -181,12 +186,15 @@ class GeneratedCopyTradingHTTP(MarketHTTP):
             self._native_params(**{"newCommission": new_commission}),
         )
 
-    async def get_copy_trading_v1_spot_profit_history_summarys(self) -> Any:  # noqa: ANN401
+    async def get_copy_trading_v1_spot_profit_history_summarys(
+        self, *, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
         """Profit Summary.
 
         Use native BingX symbols. Decimal fields are strings to preserve precision.
         Source: https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/Spot%20Trading/Profit%20Summary
         """
         return await self._native_private(
-            "get_copy_trading_v1_spot_profit_history_summarys", self._native_params(**{})
+            "get_copy_trading_v1_spot_profit_history_summarys",
+            self._native_params(**{"recvWindow": recv_window}),
         )

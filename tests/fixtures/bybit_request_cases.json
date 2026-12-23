@@ -2780,6 +2780,64 @@
       "note": "Offline fixture setting every documented request field (docs commit c06c15f)."
     },
     {
+      "name": "set_crypto_loan_common_loan_position",
+      "method": "POST",
+      "path": "/v5/crypto-loan-common/loan-position",
+      "signed": true,
+      "kwargs": {
+        "position_id": "2",
+        "mode": 0,
+        "alias": ""
+      },
+      "wire": {
+        "positionId": "2",
+        "mode": 0,
+        "alias": ""
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position",
+      "note": "Offline fixture setting every documented request field (docs commit 521b735)."
+    },
+    {
+      "name": "get_crypto_loan_common_loan_position_list",
+      "method": "GET",
+      "path": "/v5/crypto-loan-common/loan-position-list",
+      "signed": true,
+      "kwargs": {
+        "position_id": "1"
+      },
+      "wire": {
+        "positionId": "1"
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position-list",
+      "note": "Offline fixture setting every documented request field (docs commit 521b735)."
+    },
+    {
+      "name": "get_crypto_loan_common_supply_position",
+      "method": "GET",
+      "path": "/v5/crypto-loan-common/supply-position",
+      "signed": true,
+      "kwargs": {},
+      "wire": {},
+      "source": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/supply-position",
+      "note": "Offline fixture setting every documented request field (docs commit 521b735)."
+    },
+    {
+      "name": "get_ins_liquidity_performance",
+      "method": "GET",
+      "path": "/v5/ins/liquidity/performance",
+      "signed": true,
+      "kwargs": {
+        "target_id": "lr261216a-core",
+        "date_hour": "2026-12-15T00:00:00"
+      },
+      "wire": {
+        "targetId": "lr261216a-core",
+        "dateHour": "2026-12-15T00:00:00"
+      },
+      "source": "https://bybit-exchange.github.io/docs/v5/institution/liquidity/performance",
+      "note": "Offline fixture setting every documented request field (docs commit 521b735)."
+    },
+    {
       "name": "get_margin_trade_auto_repay",
       "method": "GET",
       "path": "/v5/spot-margin-trade/get-trade-auto-repay",

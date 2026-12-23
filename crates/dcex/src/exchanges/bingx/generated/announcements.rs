@@ -3,7 +3,7 @@ use super::super::BingxClient;
 crate::exchanges::impl_exchange_method_wrappers! {
     @extend; BingxClient;
     public [
-        get_content_v1_announcement(),
+        get_content_v1_announcement(content_type => "contentType"),
         get_activity_v1_get_public_activity_list(),
     ];
     private [

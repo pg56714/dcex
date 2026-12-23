@@ -126,10 +126,13 @@ class AccountHTTPTransfersHTTP(HTTPManager):
         to_uid: int | str,
         to_type: int,
         to_account_type: int,
-        remark: str,
+        remark: str | None = None,
         recv_window: int | None = None,
     ) -> dict[str, Any]:
-        """Transfer assets among BingX master and sub-accounts."""
+        """Transfer assets among BingX master and sub-accounts.
+
+        Account types are 1 fund, 2 standard futures, 3 perpetual futures and 15 spot.
+        """
         return self._native_private(
             "transfer_subaccount_assets",
             self._native_params(
@@ -168,6 +171,7 @@ class TradeHTTPTransfersHTTP(HTTPManager):
         self,
         *,
         coin: str,
+        id_: str | None = None,
         transfer_client_id: str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
@@ -182,6 +186,7 @@ class TradeHTTPTransfersHTTP(HTTPManager):
             "get_internal_transfer_records",
             self._native_params(
                 coin=coin,
+                id=id_,
                 transferClientId=transfer_client_id,
                 startTime=start_time,
                 endTime=end_time,
@@ -195,6 +200,7 @@ class TradeHTTPTransfersHTTP(HTTPManager):
         self,
         *,
         coin: str,
+        id_: str | None = None,
         transfer_client_id: str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
@@ -211,6 +217,7 @@ class TradeHTTPTransfersHTTP(HTTPManager):
             "get_sub_account_internal_transfer_records",
             self._native_params(
                 coin=coin,
+                id=id_,
                 transferClientId=transfer_client_id,
                 startTime=start_time,
                 endTime=end_time,

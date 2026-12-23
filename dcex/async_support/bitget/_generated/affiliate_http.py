@@ -8,6 +8,36 @@ from .._market_http import MarketHTTP
 class GeneratedAffiliateHTTP(MarketHTTP):
     """Affiliate API methods."""
 
+    async def affiliate_get_customer_list(
+        self,
+        *,
+        start_time: str | None = None,
+        end_time: str | None = None,
+        page_no: str | None = None,
+        page_size: str | None = None,
+        uid: str | None = None,
+        referral_code: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        Get Agent Customer List.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-list
+        """
+        return await self._native_private(
+            "affiliate_get_customer_list",
+            self._native_params(
+                **{
+                    "startTime": start_time,
+                    "endTime": end_time,
+                    "pageNo": page_no,
+                    "pageSize": page_size,
+                    "uid": uid,
+                    "referralCode": referral_code,
+                }
+            ),
+        )
+
     async def affiliate_get_customer_asset(
         self,
         *,
@@ -29,35 +59,31 @@ class GeneratedAffiliateHTTP(MarketHTTP):
             ),
         )
 
-    async def affiliate_get_customer_commission(
+    async def affiliate_get_customer_trade_volume(
         self,
         *,
         start_time: str | None = None,
         end_time: str | None = None,
-        cursor: str | None = None,
-        limit: str | None = None,
+        page_no: str | None = None,
+        page_size: str | None = None,
         uid: str | None = None,
-        coin: str | None = None,
-        symbol: str | None = None,
         show_sub: str | None = None,
     ) -> dict[str, Any]:
         """
-        Get Agent Customer Commission.
+        Get Agent Customer Trade Volume.
 
         Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-commission
+        Source: https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-trade-volume
         """
         return await self._native_private(
-            "affiliate_get_customer_commission",
+            "affiliate_get_customer_trade_volume",
             self._native_params(
                 **{
                     "startTime": start_time,
                     "endTime": end_time,
-                    "cursor": cursor,
-                    "limit": limit,
+                    "pageNo": page_no,
+                    "pageSize": page_size,
                     "uid": uid,
-                    "coin": coin,
-                    "symbol": symbol,
                     "showSub": show_sub,
                 }
             ),
@@ -123,61 +149,35 @@ class GeneratedAffiliateHTTP(MarketHTTP):
             ),
         )
 
-    async def affiliate_get_customer_list(
+    async def affiliate_get_customer_commission(
         self,
         *,
         start_time: str | None = None,
         end_time: str | None = None,
-        page_no: str | None = None,
-        page_size: str | None = None,
+        cursor: str | None = None,
+        limit: str | None = None,
         uid: str | None = None,
-        referral_code: str | None = None,
-    ) -> dict[str, Any]:
-        """
-        Get Agent Customer List.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-list
-        """
-        return await self._native_private(
-            "affiliate_get_customer_list",
-            self._native_params(
-                **{
-                    "startTime": start_time,
-                    "endTime": end_time,
-                    "pageNo": page_no,
-                    "pageSize": page_size,
-                    "uid": uid,
-                    "referralCode": referral_code,
-                }
-            ),
-        )
-
-    async def affiliate_get_customer_trade_volume(
-        self,
-        *,
-        start_time: str | None = None,
-        end_time: str | None = None,
-        page_no: str | None = None,
-        page_size: str | None = None,
-        uid: str | None = None,
+        coin: str | None = None,
+        symbol: str | None = None,
         show_sub: str | None = None,
     ) -> dict[str, Any]:
         """
-        Get Agent Customer Trade Volume.
+        Get Agent Customer Commission.
 
         Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-trade-volume
+        Source: https://www.bitget.com/docs/catalog/affiliate/affiliate#get-agent-customer-commission
         """
         return await self._native_private(
-            "affiliate_get_customer_trade_volume",
+            "affiliate_get_customer_commission",
             self._native_params(
                 **{
                     "startTime": start_time,
                     "endTime": end_time,
-                    "pageNo": page_no,
-                    "pageSize": page_size,
+                    "cursor": cursor,
+                    "limit": limit,
                     "uid": uid,
+                    "coin": coin,
+                    "symbol": symbol,
                     "showSub": show_sub,
                 }
             ),
@@ -213,27 +213,6 @@ class GeneratedAffiliateHTTP(MarketHTTP):
             ),
         )
 
-    async def affiliate_get_sub_affiliate_commission(
-        self,
-        *,
-        start_time: str | None = None,
-        end_time: str | None = None,
-        limit: str | None = None,
-        cursor: str | None = None,
-    ) -> dict[str, Any]:
-        """
-        Get Sub Affiliate Commission.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/affiliate/affiliate#get-sub-affiliate-commission
-        """
-        return await self._native_private(
-            "affiliate_get_sub_affiliate_commission",
-            self._native_params(
-                **{"startTime": start_time, "endTime": end_time, "limit": limit, "cursor": cursor}
-            ),
-        )
-
     async def affiliate_get_sub_affiliate_info(
         self,
         *,
@@ -261,5 +240,26 @@ class GeneratedAffiliateHTTP(MarketHTTP):
                     "limit": limit,
                     "includeDownLine": include_down_line,
                 }
+            ),
+        )
+
+    async def affiliate_get_sub_affiliate_commission(
+        self,
+        *,
+        start_time: str | None = None,
+        end_time: str | None = None,
+        limit: str | None = None,
+        cursor: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        Get Sub Affiliate Commission.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/affiliate/affiliate#get-sub-affiliate-commission
+        """
+        return await self._native_private(
+            "affiliate_get_sub_affiliate_commission",
+            self._native_params(
+                **{"startTime": start_time, "endTime": end_time, "limit": limit, "cursor": cursor}
             ),
         )

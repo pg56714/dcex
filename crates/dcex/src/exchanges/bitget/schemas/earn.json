@@ -1,51 +1,13 @@
 [
   {
-    "name": "cash_plus_redeem",
-    "method": "POST",
-    "path": "/api/v3/earn/cashplus/redeem",
+    "name": "get_cash_plus_subscribe_info",
+    "method": "GET",
+    "path": "/api/v3/earn/cashplus/subscribe-info",
     "public": false,
     "confirm": false,
-    "fields": [
-      {
-        "wire": "productSubId",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "description": "Product sub-ID"
-        },
-        "location": "body"
-      },
-      {
-        "wire": "amount",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "description": "Amount of Cash+ to redeem"
-        },
-        "location": "body"
-      },
-      {
-        "wire": "accountType",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "description": "Credit account type<br/>`funding` Funding account<br/>`uta` Unified account<br/>Defaults to the funding account when omitted"
-        },
-        "location": "body"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#cash-redeem",
-    "summary": "Cash+ Redeem",
-    "input_schema": {
-      "type": "object",
-      "properties": {
-        "amount": {
-          "type": "string",
-          "format": "decimal",
-          "x-positive": true
-        }
-      }
-    }
+    "fields": [],
+    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-info",
+    "summary": "Get Cash+ Subscribe Info"
   },
   {
     "name": "cash_plus_subscribe",
@@ -105,6 +67,112 @@
     }
   },
   {
+    "name": "get_cash_plus_subscribe_result",
+    "method": "GET",
+    "path": "/api/v3/earn/cashplus/subscribe-result",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-result",
+    "summary": "Get Cash+ Subscribe Result"
+  },
+  {
+    "name": "get_cash_plus_redeem_info",
+    "method": "GET",
+    "path": "/api/v3/earn/cashplus/redeem-info",
+    "public": false,
+    "confirm": false,
+    "fields": [],
+    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-info",
+    "summary": "Get Cash+ Redeem Info"
+  },
+  {
+    "name": "cash_plus_redeem",
+    "method": "POST",
+    "path": "/api/v3/earn/cashplus/redeem",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "productSubId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Product sub-ID"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "amount",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Amount of Cash+ to redeem"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "accountType",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "description": "Credit account type<br/>`funding` Funding account<br/>`uta` Unified account<br/>Defaults to the funding account when omitted"
+        },
+        "location": "body"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#cash-redeem",
+    "summary": "Cash+ Redeem",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        }
+      }
+    }
+  },
+  {
+    "name": "get_cash_plus_redeem_result",
+    "method": "GET",
+    "path": "/api/v3/earn/cashplus/redeem-result",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-result",
+    "summary": "Get Cash+ Redeem Result"
+  },
+  {
+    "name": "get_cash_plus_positions",
+    "method": "GET",
+    "path": "/api/v3/earn/cashplus/positions",
+    "public": false,
+    "confirm": false,
+    "fields": [],
+    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-positions",
+    "summary": "Get Cash+ Positions"
+  },
+  {
     "name": "get_cash_plus_history_orders",
     "method": "GET",
     "path": "/api/v3/earn/cashplus/history-orders",
@@ -160,74 +228,6 @@
     }
   },
   {
-    "name": "get_cash_plus_positions",
-    "method": "GET",
-    "path": "/api/v3/earn/cashplus/positions",
-    "public": false,
-    "confirm": false,
-    "fields": [],
-    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-positions",
-    "summary": "Get Cash+ Positions"
-  },
-  {
-    "name": "get_cash_plus_redeem_info",
-    "method": "GET",
-    "path": "/api/v3/earn/cashplus/redeem-info",
-    "public": false,
-    "confirm": false,
-    "fields": [],
-    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-info",
-    "summary": "Get Cash+ Redeem Info"
-  },
-  {
-    "name": "get_cash_plus_redeem_result",
-    "method": "GET",
-    "path": "/api/v3/earn/cashplus/redeem-result",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "orderId",
-        "required": true,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-result",
-    "summary": "Get Cash+ Redeem Result"
-  },
-  {
-    "name": "get_cash_plus_subscribe_info",
-    "method": "GET",
-    "path": "/api/v3/earn/cashplus/subscribe-info",
-    "public": false,
-    "confirm": false,
-    "fields": [],
-    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-info",
-    "summary": "Get Cash+ Subscribe Info"
-  },
-  {
-    "name": "get_cash_plus_subscribe_result",
-    "method": "GET",
-    "path": "/api/v3/earn/cashplus/subscribe-result",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "orderId",
-        "required": true,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-result",
-    "summary": "Get Cash+ Subscribe Result"
-  },
-  {
     "name": "get_savings_product",
     "method": "GET",
     "path": "/api/v3/earn/savings/product",
@@ -252,64 +252,7 @@
       }
     ],
     "source": "https://www.bitget.com/docs/catalog/earn/savings#get-savings-product-list",
-    "summary": "Get Savings Product List"
-  },
-  {
-    "name": "savings_redeem",
-    "method": "POST",
-    "path": "/api/v3/earn/savings/redeem",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "productId",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "description": "Product ID"
-        },
-        "location": "body"
-      },
-      {
-        "wire": "orderId",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "description": "Assets Order ID\n\nget this for `/assets` orderId"
-        },
-        "location": "body"
-      },
-      {
-        "wire": "periodType",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "description": "Period type\n\n`flexible` flexible period\n\n`fixed` fixed period"
-        },
-        "location": "body"
-      },
-      {
-        "wire": "amount",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "description": "Subscribe amount"
-        },
-        "location": "body"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/earn/savings#redeem-savings",
-    "summary": "Redeem Savings",
-    "input_schema": {
-      "type": "object",
-      "properties": {
-        "amount": {
-          "type": "string",
-          "format": "decimal",
-          "x-positive": true
-        }
-      }
-    }
+    "summary": "Get Simple Earn Product List"
   },
   {
     "name": "get_savings_account",
@@ -319,7 +262,7 @@
     "confirm": false,
     "fields": [],
     "source": "https://www.bitget.com/docs/catalog/earn/savings#savings-account",
-    "summary": "Savings Account"
+    "summary": "Simple Earn Account"
   },
   {
     "name": "get_savings_assets",
@@ -370,7 +313,7 @@
       }
     ],
     "source": "https://www.bitget.com/docs/catalog/earn/savings#savings-assets",
-    "summary": "Savings Assets"
+    "summary": "Simple Earn Assets"
   },
   {
     "name": "get_savings_records",
@@ -437,34 +380,7 @@
       }
     ],
     "source": "https://www.bitget.com/docs/catalog/earn/savings#savings-records",
-    "summary": "Savings Records"
-  },
-  {
-    "name": "get_savings_redeem_result",
-    "method": "GET",
-    "path": "/api/v3/earn/savings/redeem-result",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "orderId",
-        "required": true,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "periodType",
-        "required": true,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/earn/savings#savings-redemption-results",
-    "summary": "Savings Redemption Results"
+    "summary": "Simple Earn Records"
   },
   {
     "name": "get_savings_subscribe_info",
@@ -491,34 +407,7 @@
       }
     ],
     "source": "https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-detail",
-    "summary": "Savings Subscription Detail"
-  },
-  {
-    "name": "get_savings_subscribe_result",
-    "method": "GET",
-    "path": "/api/v3/earn/savings/subscribe-result",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "orderId",
-        "required": true,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "periodType",
-        "required": true,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-result",
-    "summary": "Savings Subscription Result"
+    "summary": "Simple Earn Subscription Detail"
   },
   {
     "name": "savings_subscribe",
@@ -556,7 +445,7 @@
       }
     ],
     "source": "https://www.bitget.com/docs/catalog/earn/savings#subscribe-savings",
-    "summary": "Subscribe Savings",
+    "summary": "Subscribe Simple Earn",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -567,6 +456,117 @@
         }
       }
     }
+  },
+  {
+    "name": "get_savings_subscribe_result",
+    "method": "GET",
+    "path": "/api/v3/earn/savings/subscribe-result",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "periodType",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-result",
+    "summary": "Simple Earn Subscription Result"
+  },
+  {
+    "name": "savings_redeem",
+    "method": "POST",
+    "path": "/api/v3/earn/savings/redeem",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "productId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Product ID"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "orderId",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "description": "Assets Order ID\n\nget this for `/assets` orderId"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "periodType",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Period type\n\n`flexible` flexible period\n\n`fixed` fixed period"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "amount",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Subscribe amount"
+        },
+        "location": "body"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/earn/savings#redeem-savings",
+    "summary": "Redeem Simple Earn",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "decimal",
+          "x-positive": true
+        }
+      }
+    }
+  },
+  {
+    "name": "get_savings_redeem_result",
+    "method": "GET",
+    "path": "/api/v3/earn/savings/redeem-result",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "periodType",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/earn/savings#savings-redemption-results",
+    "summary": "Simple Earn Redemption Results"
   },
   {
     "name": "get_sharkfin_product",
@@ -743,25 +743,6 @@
     "summary": "SharkFin Subscription Detail"
   },
   {
-    "name": "get_sharkfin_subscribe_result",
-    "method": "GET",
-    "path": "/api/v3/earn/sharkfin/subscribe-result",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "orderId",
-        "required": true,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-subscription-result",
-    "summary": "SharkFin Subscription Result"
-  },
-  {
     "name": "sharkfin_subscribe",
     "method": "POST",
     "path": "/api/v3/earn/sharkfin/subscribe",
@@ -799,5 +780,24 @@
         }
       }
     }
+  },
+  {
+    "name": "get_sharkfin_subscribe_result",
+    "method": "GET",
+    "path": "/api/v3/earn/sharkfin/subscribe-result",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "orderId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-subscription-result",
+    "summary": "SharkFin Subscription Result"
   }
 ]

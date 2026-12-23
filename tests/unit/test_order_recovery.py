@@ -16,7 +16,7 @@ CASES = [
     ("bybit", "orderLinkId", "orderLinkId", "orderId"),
     ("okx", "clOrdId", "clOrdId", "ordId"),
     ("bitget", "client_oid", "clientOid", "orderId"),
-    ("bingx", "new_client_order_id", "clientOrderID", "orderId"),
+    ("bingx", "new_client_order_id", "clientOrderId", "orderId"),
     ("backpack", "clientId", "clientId", "id"),
     ("kraken", "cl_ord_id", "cl_ord_id", "id"),
 ]

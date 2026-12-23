@@ -8,7 +8,7 @@
       {
         "name": "contentType",
         "type": "string",
-        "required": false,
+        "required": true,
         "description": "Module type: `LatestAnnouncements`, `LatestPromotions`, `ProductUpdates`, `AssetMaintenance`, `SystemMaintenance`, `SpotListing`, `FuturesListing`, `InnovationListing`, `FundingRate`, `Delisting`, `CryptoScout`. Omit for default.",
         "kind": "str"
       },
@@ -25,11 +25,27 @@
         "required": false,
         "description": "Page number for pagination; minimum `1`.",
         "kind": "int"
+      },
+      {
+        "name": "pageSize",
+        "type": "int64",
+        "required": false,
+        "description": "Page size",
+        "kind": "int"
       }
     ],
     "source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/announcement/api-reference.md#L7",
     "summary": "1. Get Announcements",
-    "scoped": false
+    "scoped": false,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "description": "limits the number of announcement records per response page; this integer counts records."
+        }
+      }
+    }
   },
   {
     "name": "get_activity_v1_get_public_activity_list",

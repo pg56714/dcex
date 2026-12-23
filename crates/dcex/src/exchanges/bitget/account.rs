@@ -124,7 +124,15 @@ impl BitgetClient {
                     false,
                 )?;
                 params.required("category")?;
-                params.required("leverage")?;
+                // Isolated hedge mode sets longLeverage and shortLeverage instead of leverage.
+                if ["leverage", "longLeverage", "shortLeverage"]
+                    .iter()
+                    .all(|key| params.get(key).is_none())
+                {
+                    return Err(crate::DcexError::InvalidInput(
+                        "leverage, longLeverage or shortLeverage is required".into(),
+                    ));
+                }
                 let mut body = params.body(&[
                     "category",
                     "leverage",

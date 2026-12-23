@@ -278,6 +278,17 @@ class TradeHTTPCustodyHTTP(HTTPManager):
             "get_custody_vault_policies", self._native_params(vault_id=vault_id)
         )
 
+    async def get_custody_vault_assets(self, *, vault_id: str) -> Any:  # noqa: ANN401
+        """
+        GET /v0/insto/custody/vaults/{vault_id}/assets.
+
+        Assets the vault supports.
+        Source: https://docs.kraken.com/api-reference/custody-external-api/list-vault-assets
+        """
+        return await self._native_private(
+            "get_custody_vault_assets", self._native_params(vault_id=vault_id)
+        )
+
     async def get_custody_vault_asset_balances(
         self, *, vault_id: str, quote_asset: str | None = None
     ) -> Any:  # noqa: ANN401

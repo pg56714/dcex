@@ -303,6 +303,8 @@ impl BinanceClient {
                     "reduceOnly",
                     "newClientOrderId",
                     "newOrderRespType",
+                    "priceMatch",
+                    "selfTradePreventionMode",
                     "recvWindow",
                 ],
             ),
@@ -342,8 +344,14 @@ impl BinanceClient {
                 params.required("quantity")?;
                 positive(params, "quantity")?;
                 if params.get("type") == Some("LIMIT") {
-                    params.required("price")?;
-                    positive(params, "price")?;
+                    if params.get("price").is_some() == params.get("priceMatch").is_some() {
+                        return Err(DcexError::InvalidInput(
+                            "provide price or priceMatch, exclusively".into(),
+                        ));
+                    }
+                    if params.get("price").is_some() {
+                        positive(params, "price")?;
+                    }
                     params.required("timeInForce")?;
                 }
                 params.optional_one_of("timeInForce", &["GTC", "IOC", "FOK", "GTX"])?;

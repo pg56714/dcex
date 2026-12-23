@@ -647,6 +647,36 @@ const P2P_AD: &[(&str, &str)] = &[
 ];
 
 #[tokio::test]
+async fn universal_transfers_send_member_ids_as_numbers() {
+    let (address, handle) = single_shot_server();
+    let client = client(format!("http://{address}"));
+    let mut params = vec![
+        ("coin", "USDT"),
+        ("amount", "1"),
+        ("fromMemberId", "592334"),
+        ("toMemberId", "592335"),
+        ("fromAccountType", "FUND"),
+        ("toAccountType", "UNIFIED"),
+    ];
+    client
+        .private_request("create_universal_transfer", owned(&params))
+        .await
+        .expect("transfer");
+    let request = handle.join().expect("server");
+    let body: serde_json::Value =
+        serde_json::from_str(request.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+    assert_eq!(body["fromMemberId"], 592_334);
+    assert_eq!(body["toMemberId"], 592_335);
+    assert_eq!(body["amount"], "1");
+    params[2].1 = "main";
+    let error = client
+        .private_request("create_universal_transfer", owned(&params))
+        .await
+        .expect_err("member ids are numeric");
+    assert!(error.to_string().contains("fromMemberId"), "{error}");
+}
+
+#[tokio::test]
 async fn p2p_fixed_rate_ads_send_the_official_empty_premium() {
     let (address, handle) = single_shot_server();
     let client = client(format!("http://{address}"));

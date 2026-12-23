@@ -182,7 +182,11 @@ class PrivateClient(AsyncWebSocketMixin):
         return await self.trade_request("amend_order", params)
 
     async def edit_order(self, params: dict[str, Any]) -> int:
-        """Send edit_order by order_id and symbol; Kraken replaces the order under a new id."""
+        """
+        Send edit_order by order_id and symbol; Kraken replaces the order under a new id.
+
+        Kraken stops edit_order on 2027-02-01; use amend_order.
+        """
         return await self.trade_request("edit_order", params)
 
     async def cancel_order(self, params: dict[str, Any]) -> int:
@@ -196,6 +200,19 @@ class PrivateClient(AsyncWebSocketMixin):
     async def batch_cancel(self, params: dict[str, Any]) -> int:
         """Send batch_cancel; numeric order fields must be JSON numbers and symbols use BTC/USD."""
         return await self.trade_request("batch_cancel", params)
+
+    async def add_group(self, params: dict[str, Any]) -> int:
+        """
+        Send add_group: an ``oco``, ``oto`` or ``bracket`` order group.
+
+        Pass ``group_type``, ``orders`` and, except for ``oco``, ``primary_order``. Every order
+        uses the same symbol and quantity. Kraken rejects the whole group if one order fails.
+        """
+        return await self.trade_request("add_group", params)
+
+    async def cancel_group(self, group_id: str) -> int:
+        """Cancel the orders of one group and close it."""
+        return await self.trade_request("cancel_group", {"group_id": group_id})
 
     async def cancel_all(self) -> int:
         """Cancel all open Spot orders."""

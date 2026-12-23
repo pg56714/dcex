@@ -210,6 +210,16 @@
     "summary": "Get Open Interest History"
   },
   {
+    "name": "market_get_server_time",
+    "method": "GET",
+    "path": "/api/v3/market/time",
+    "public": true,
+    "confirm": false,
+    "fields": [],
+    "source": "https://www.bitget.com/docs/catalog/market/market-data#get-server-time",
+    "summary": "Get Server Time"
+  },
+  {
     "name": "market_get_coins",
     "method": "GET",
     "path": "/api/v3/market/coins",
@@ -227,16 +237,6 @@
     ],
     "source": "https://www.bitget.com/docs/catalog/market/market-data#get-coins",
     "summary": "Get Coins"
-  },
-  {
-    "name": "market_get_server_time",
-    "method": "GET",
-    "path": "/api/v3/market/time",
-    "public": true,
-    "confirm": false,
-    "fields": [],
-    "source": "https://www.bitget.com/docs/catalog/market/market-data#get-server-time",
-    "summary": "Get Server Time"
   },
   {
     "name": "reality_market_data_get_order_book_segmented",

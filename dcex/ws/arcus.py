@@ -16,11 +16,24 @@ class PublicClient(AsyncWebSocketMixin):
         self._native_client.set_product_table(table)
 
     def __init__(
-        self, *, testnet: bool = False, timeout: float = 10.0, base_url: str | None = None
+        self,
+        *,
+        testnet: bool = False,
+        timeout: float = 10.0,
+        base_url: str | None = None,
+        session: bool = False,
     ) -> None:
+        """
+        Set up the connection; session=True opens it in session mode.
+
+        Arcus recommends session mode for trading. Its `connected` greeting carries a
+        session_id to pass to the REST client's sign_websocket_request.
+        """
         kwargs: dict[str, Any] = {"testnet": testnet, "timeout": timeout}
         if base_url is not None:
             kwargs["base_url"] = base_url
+        if session:
+            kwargs["session"] = True
         self._native_client = load_native().ArcusWebSocketClient(**kwargs)
 
     def is_connected(self) -> bool:
@@ -136,8 +149,9 @@ class PrivateClient(PublicClient):
         timeout: float = 10.0,
         base_url: str | None = None,
         account_index: int | None = None,
+        session: bool = False,
     ) -> None:
-        super().__init__(testnet=testnet, timeout=timeout, base_url=base_url)
+        super().__init__(testnet=testnet, timeout=timeout, base_url=base_url, session=session)
         self.address = address or os.getenv("ARCUS_ADDRESS")
         if not self.address:
             raise ValueError("Arcus account WebSocket requires a wallet address.")
@@ -180,11 +194,65 @@ class PrivateClient(PublicClient):
         await self.subscribe("positions", self.address, account_index=self.account_index)
 
 
+class OptionsClient(AsyncWebSocketMixin):
+    """
+    Indicative Arcus options book, one underlying and expiry per subscription (mainnet only).
+
+    Call ping about every 30 seconds; Arcus closes a connection that sends nothing for 60.
+    """
+
+    def __init__(self, *, timeout: float = 10.0, base_url: str | None = None) -> None:
+        kwargs: dict[str, Any] = {"timeout": timeout}
+        if base_url is not None:
+            kwargs["base_url"] = base_url
+        self._native_client = load_native().ArcusOptionsWebSocketClient(**kwargs)
+
+    def is_connected(self) -> bool:
+        """Return whether the socket is connected."""
+        return bool(self._native_client.is_connected())
+
+    async def connect(self) -> None:
+        """Open the socket."""
+        await self._native_client.connect()
+
+    async def close(self) -> None:
+        """Close the socket."""
+        await self._native_client.close()
+
+    async def ping(self) -> None:
+        """Send the keep-alive message; Arcus answers with a `pong` event."""
+        await self._native_client.ping()
+
+    async def subscribe_book(self, underlying: str, expiry: int) -> None:
+        """
+        Subscribe to an underlying such as NVDA and an expiry in Unix seconds.
+
+        A `snapshot` comes first, then `update` events whose `seq` rises by one; on a gap,
+        unsubscribe and subscribe again. One connection holds at most 8 subscriptions.
+        """
+        await self._native_client.subscribe_book(underlying, expiry)
+
+    async def unsubscribe_book(self, underlying: str, expiry: int) -> None:
+        """Stop one underlying and expiry."""
+        await self._native_client.unsubscribe_book(underlying, expiry)
+
+    async def recv(self) -> dict[str, Any] | list[Any]:
+        """Receive and decode a WebSocket event."""
+        event = json.loads(await self._native_client.recv())
+        if isinstance(event, dict | list):
+            return event
+        raise RuntimeError("Unexpected Arcus options WebSocket event payload.")
+
+
 def public(
-    *, testnet: bool = False, timeout: float = 10.0, base_url: str | None = None
+    *,
+    testnet: bool = False,
+    timeout: float = 10.0,
+    base_url: str | None = None,
+    session: bool = False,
 ) -> PublicClient:
     """Create an Arcus market WebSocket client."""
-    return PublicClient(testnet=testnet, timeout=timeout, base_url=base_url)
+    return PublicClient(testnet=testnet, timeout=timeout, base_url=base_url, session=session)
 
 
 def private(
@@ -194,6 +262,7 @@ def private(
     timeout: float = 10.0,
     base_url: str | None = None,
     account_index: int | None = None,
+    session: bool = False,
 ) -> PrivateClient:
     """Create an Arcus address-scoped WebSocket client."""
     return PrivateClient(
@@ -202,7 +271,13 @@ def private(
         timeout=timeout,
         base_url=base_url,
         account_index=account_index,
+        session=session,
     )
 
 
-__all__ = ["PrivateClient", "PublicClient", "private", "public"]
+def options(*, timeout: float = 10.0, base_url: str | None = None) -> OptionsClient:
+    """Create an Arcus options-book WebSocket client."""
+    return OptionsClient(timeout=timeout, base_url=base_url)
+
+
+__all__ = ["OptionsClient", "PrivateClient", "PublicClient", "options", "private", "public"]

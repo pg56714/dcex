@@ -50,10 +50,10 @@ def test_sync_okx_finance_wrappers_forward_official_fields() -> None:
     client.get_flexible_loan_max_loan("USDT", [{"ccy": "BTC", "amt": "0.1"}])
     client.adjust_flexible_loan_collateral("add", "BTC", "0.1")
     client.borrow_flexible_loan(
-        [{"ccy": "USDT", "amt": "10"}],
+        {"ccy": "USDT", "amt": "10"},
         "client-1",
         collateralData=[{"ccy": "BTC", "amt": "0.1"}],
-        eMode=True,
+        eMode="1",
     )
     client.repay_flexible_loan("order", "USDT", "10", "client-2")
     client.get_dual_investment_currency_pairs()
@@ -76,7 +76,8 @@ def test_sync_okx_finance_wrappers_forward_official_fields() -> None:
         "supCollateral",
         '[{"ccy":"BTC","amt":"0.1"}]',
     )
-    assert native.calls[12][2][-1] == ("eMode", "true")
+    assert native.calls[12][2][-1] == ("eMode", "1")
+    assert ("loanData", '{"ccy":"USDT","amt":"10"}') in native.calls[12][2]
     assert native.calls[15][0] == "private"
     assert native.calls[16][2] == [
         ("productId", "product"),

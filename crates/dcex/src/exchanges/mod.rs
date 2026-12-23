@@ -1624,6 +1624,7 @@ pub mod okx;
 pub mod ondo;
 
 pub(crate) mod input_contracts;
+pub(crate) mod multipart;
 mod operation_guards;
 pub(crate) mod schema;
 

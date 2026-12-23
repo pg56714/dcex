@@ -429,7 +429,7 @@ async def test_bingx_replace_without_new_id_resolves_by_client_id(spot):
     client = CaseMock("bingx", spot, "sync", "amend")
     client.omit_new_id = True
     original = client.payload
-    field = "clientOrderID" if spot else "clientOrderId"
+    field = "clientOrderId"
     adapter = cex_adapter(client, "bingx", spot)
 
     def payload(method, kw):

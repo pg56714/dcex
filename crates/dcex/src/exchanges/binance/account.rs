@@ -112,6 +112,11 @@ impl BinanceClient {
     ) -> Result<ValidatedResponse> {
         let mut params = Vec::new();
         push_optional(&mut params, "quoteAsset", request.quote_asset);
+        push_optional(
+            &mut params,
+            "needBalanceDetail",
+            request.need_balance_detail,
+        );
         self.request(
             HttpMethod::Get,
             BinanceMarket::Spot,

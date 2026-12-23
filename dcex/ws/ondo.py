@@ -48,29 +48,71 @@ class PublicClient(AsyncWebSocketMixin):
     async def ping(self) -> None:
         await self._native_client.ping()
 
-    async def subscribe(self, channel: str, markets: str | list[str] | None = None) -> None:
-        await self._native_client.subscribe(channel, _markets(markets))
+    async def subscribe(
+        self,
+        channel: str,
+        markets: str | list[str] | None = None,
+        *,
+        depth_levels: str | None = None,
+        limit: int | None = None,
+        num_past_trades: int | None = None,
+    ) -> None:
+        """
+        Subscribe to a public channel.
 
-    async def unsubscribe(self, channel: str, markets: str | list[str] | None = None) -> None:
-        await self._native_client.unsubscribe(channel, _markets(markets))
+        depth_levels (price grouping) and limit (levels to return, 0 for unlimited) belong to
+        the depth channels, num_past_trades to the trade channels.
+        """
+        await self._native_client.subscribe(
+            channel, _markets(markets), depth_levels, limit, num_past_trades
+        )
 
-    async def subscribe_trades(self, markets: str | list[str]) -> None:
-        await self.subscribe("tradesPerps", markets)
+    async def unsubscribe(
+        self,
+        channel: str,
+        markets: str | list[str] | None = None,
+        *,
+        depth_levels: str | None = None,
+        limit: int | None = None,
+        num_past_trades: int | None = None,
+    ) -> None:
+        await self._native_client.unsubscribe(
+            channel, _markets(markets), depth_levels, limit, num_past_trades
+        )
+
+    async def subscribe_trades(
+        self, markets: str | list[str], *, num_past_trades: int | None = None
+    ) -> None:
+        await self.subscribe("tradesPerps", markets, num_past_trades=num_past_trades)
 
     async def subscribe_top_of_book(self, markets: str | list[str]) -> None:
         await self.subscribe("topOfBooksPerps", markets)
 
-    async def subscribe_depth(self, markets: str | list[str]) -> None:
-        await self.subscribe("depthBooksPerps", markets)
+    async def subscribe_depth(
+        self,
+        markets: str | list[str],
+        *,
+        depth_levels: str | None = None,
+        limit: int | None = None,
+    ) -> None:
+        await self.subscribe("depthBooksPerps", markets, depth_levels=depth_levels, limit=limit)
 
     async def subscribe_spot_top_of_book(self, markets: str | list[str]) -> None:
         await self.subscribe("topOfBooksSpot", markets)
 
-    async def subscribe_spot_depth(self, markets: str | list[str]) -> None:
-        await self.subscribe("depthBooksSpot", markets)
+    async def subscribe_spot_depth(
+        self,
+        markets: str | list[str],
+        *,
+        depth_levels: str | None = None,
+        limit: int | None = None,
+    ) -> None:
+        await self.subscribe("depthBooksSpot", markets, depth_levels=depth_levels, limit=limit)
 
-    async def subscribe_spot_trades(self, markets: str | list[str]) -> None:
-        await self.subscribe("tradesSpot", markets)
+    async def subscribe_spot_trades(
+        self, markets: str | list[str], *, num_past_trades: int | None = None
+    ) -> None:
+        await self.subscribe("tradesSpot", markets, num_past_trades=num_past_trades)
 
     async def subscribe_mark_prices(self, markets: str | list[str]) -> None:
         await self.subscribe("markPricesPerps", markets)

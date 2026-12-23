@@ -125,9 +125,9 @@
       "summary": "Get Sub-affiliate Info",
       "slug": "get-sub-affiliate-info",
       "method": "GET",
-      "operationId": "classicBrokerCommissionGetSubAffiliateInfo",
+      "operationId": "classicAffiliateCustomerInfoGetSubAffiliateInfo",
       "path": "/api/v2/broker/sub-affiliate-info",
-      "official_source": "https://www.bitget.com/docs/catalog/classic-broker-commission/classic-broker-commission#get-sub-affiliate-info"
+      "official_source": "https://www.bitget.com/docs/catalog/classic-affiliate-customer-info/classic-affiliate-customerinfo#get-sub-affiliate-info"
     },
     {
       "summary": "Get Broker Info",
@@ -3199,7 +3199,7 @@
       "method": "GET",
       "operationId": "utaUserRateLimitGetRateLimitQuota",
       "path": "/api/v3/user/rate-limit-quota",
-      "official_source": "https://www.bitget.com/docs/catalog/account/rate-limit-quota#get-ratelimit-quota"
+      "official_source": "https://www.bitget.com/docs/catalog/institutional-rate-limit/uta-user-rate-limit#get-ratelimit-quota"
     },
     {
       "summary": "Set RateLimit Quota",
@@ -3207,7 +3207,7 @@
       "method": "POST",
       "operationId": "utaUserRateLimitSetRateLimitQuota",
       "path": "/api/v3/user/set-rate-limit-quota",
-      "official_source": "https://www.bitget.com/docs/catalog/account/rate-limit-quota#set-ratelimit-quota"
+      "official_source": "https://www.bitget.com/docs/catalog/institutional-rate-limit/uta-user-rate-limit#set-ratelimit-quota"
     },
     {
       "summary": "Create Broker Sub-Account",
@@ -4421,17 +4421,17 @@
       "summary": "Place Reality Order",
       "slug": "place-reality-order",
       "method": "POST",
-      "operationId": "realityTradingPlaceOrder",
+      "operationId": "utaTradeOrderPlaceRealityOrder",
       "path": "/api/v3/trade/place-reality-order",
-      "official_source": "https://www.bitget.com/docs/catalog/reality/trading#place-reality-order"
+      "official_source": "https://www.bitget.com/docs/catalog/trading/order-management#place-reality-order"
     },
     {
       "summary": "Cancel Reality Order",
       "slug": "cancel-reality-order",
       "method": "POST",
-      "operationId": "realityTradingCancelOrder",
+      "operationId": "utaTradeOrderCancelRealityOrder",
       "path": "/api/v3/trade/cancel-reality-order",
-      "official_source": "https://www.bitget.com/docs/catalog/reality/trading#cancel-reality-order"
+      "official_source": "https://www.bitget.com/docs/catalog/trading/order-management#cancel-reality-order"
     },
     {
       "summary": "Check Option Real-time Quote",
@@ -5374,19 +5374,19 @@
     },
     {
       "summary": "Get Order Commission",
-      "slug": "get-order-commission",
+      "slug": "get-order-commission-v3",
       "method": "GET",
-      "operationId": "brokerGetOrderCommission",
+      "operationId": "classicBrokerCommissionGetOrderCommissionV3",
       "path": "/api/v3/broker/order-commission",
-      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-order-commission"
+      "official_source": "https://www.bitget.com/docs/catalog/classic-broker-commission/classic-broker-commission#get-order-commission-v3"
     },
     {
       "summary": "Get Rebate Info",
-      "slug": "get-rebate-info",
+      "slug": "get-rebate-info-v3",
       "method": "GET",
-      "operationId": "brokerGetRebateInfo",
+      "operationId": "classicBrokerCommissionGetRebateInfoV3",
       "path": "/api/v3/broker/rebate-info",
-      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-rebate-info"
+      "official_source": "https://www.bitget.com/docs/catalog/classic-broker-commission/classic-broker-commission#get-rebate-info-v3"
     },
     {
       "summary": "Get Subaccount Email",
@@ -5398,11 +5398,11 @@
     },
     {
       "summary": "Get Total Commission",
-      "slug": "get-total-commission",
+      "slug": "get-total-commission-v3",
       "method": "GET",
-      "operationId": "brokerGetTotalCommission",
+      "operationId": "classicBrokerCommissionGetTotalCommissionV3",
       "path": "/api/v3/broker/total-commission",
-      "official_source": "https://www.bitget.com/docs/catalog/broker/broker#get-total-commission"
+      "official_source": "https://www.bitget.com/docs/catalog/classic-broker-commission/classic-broker-commission#get-total-commission-v3"
     },
     {
       "summary": "Modify Subaccount Email",
@@ -5763,6 +5763,118 @@
       "channel": "Reality-Fills-Channel",
       "host": "uta",
       "official_source": "https://www.bitget.com/docs/uta/websocket/reality/public/Reality-Fills-Channel"
+    },
+    {
+      "summary": "Fixed-rate Loan Borrow",
+      "slug": "fixed-rate-loan-borrow",
+      "method": "POST",
+      "operationId": "marginBorrowFixedLoanBorrow",
+      "path": "/api/v3/account/fixed-loan/borrow",
+      "official_source": "https://www.bitget.com/docs/catalog/account/margin-borrow#fixed-rate-loan-borrow"
+    },
+    {
+      "summary": "Get Fixed-rate Loan Orders",
+      "slug": "get-fixed-rate-loan-orders",
+      "method": "GET",
+      "operationId": "marginBorrowFixedLoanGetOrders",
+      "path": "/api/v3/account/fixed-loan/orders",
+      "official_source": "https://www.bitget.com/docs/catalog/account/margin-borrow#get-fixed-rate-loan-orders"
+    },
+    {
+      "summary": "Get Fixed-rate Loan History Orders",
+      "slug": "get-fixed-rate-loan-history-orders",
+      "method": "GET",
+      "operationId": "marginBorrowFixedLoanGetHistoryOrders",
+      "path": "/api/v3/account/fixed-loan/history-orders",
+      "official_source": "https://www.bitget.com/docs/catalog/account/margin-borrow#get-fixed-rate-loan-history-orders"
+    },
+    {
+      "summary": "Fixed-rate Loan Repay",
+      "slug": "fixed-rate-loan-repay",
+      "method": "POST",
+      "operationId": "marginBorrowFixedLoanRepay",
+      "path": "/api/v3/account/fixed-loan/repay",
+      "official_source": "https://www.bitget.com/docs/catalog/account/margin-borrow#fixed-rate-loan-repay"
+    },
+    {
+      "summary": "Fixed-rate Loan Renew",
+      "slug": "fixed-rate-loan-renew",
+      "method": "POST",
+      "operationId": "marginBorrowFixedLoanRenew",
+      "path": "/api/v3/account/fixed-loan/renew",
+      "official_source": "https://www.bitget.com/docs/catalog/account/margin-borrow#fixed-rate-loan-renew"
+    },
+    {
+      "summary": "Get Max Renewable",
+      "slug": "get-max-renewable",
+      "method": "GET",
+      "operationId": "marginBorrowFixedLoanGetMaxRenewable",
+      "path": "/api/v3/account/fixed-loan/max-renewable",
+      "official_source": "https://www.bitget.com/docs/catalog/account/margin-borrow#get-max-renewable"
+    },
+    {
+      "summary": "Get Fixed-rate Loan Rates",
+      "slug": "get-fixed-rate-loan-rates",
+      "method": "GET",
+      "operationId": "marginBorrowFixedLoanGetRates",
+      "path": "/api/v3/account/fixed-loan/rates",
+      "official_source": "https://www.bitget.com/docs/catalog/account/margin-borrow#get-fixed-rate-loan-rates"
+    },
+    {
+      "summary": "Get Chat List",
+      "slug": "get-chat-list",
+      "method": "GET",
+      "operationId": "p2pOrderManagementGetChatList",
+      "path": "/api/v3/p2p/chat-list",
+      "official_source": "https://www.bitget.com/docs/catalog/p2p/order-management#get-chat-list"
+    },
+    {
+      "summary": "Get Chat Messages",
+      "slug": "get-chat-messages",
+      "method": "GET",
+      "operationId": "p2pOrderManagementGetChatMessages",
+      "path": "/api/v3/p2p/chat-messages",
+      "official_source": "https://www.bitget.com/docs/catalog/p2p/order-management#get-chat-messages"
+    },
+    {
+      "summary": "Upload Chat File",
+      "slug": "upload-chat-file",
+      "method": "POST",
+      "operationId": "p2pOrderManagementUploadChatFile",
+      "path": "/api/v3/p2p/upload-file",
+      "official_source": "https://www.bitget.com/docs/catalog/p2p/order-management#upload-chat-file"
+    },
+    {
+      "summary": "Download File",
+      "slug": "download-file",
+      "method": "GET",
+      "operationId": "p2pOrderManagementDownloadFile",
+      "path": "/api/v3/p2p/download-file",
+      "official_source": "https://www.bitget.com/docs/catalog/p2p/order-management#download-file"
+    },
+    {
+      "summary": "Send Chat Message",
+      "slug": "send-chat-message",
+      "method": "POST",
+      "operationId": "p2pOrderManagementSendChatMessage",
+      "path": "/api/v3/p2p/chat-send",
+      "official_source": "https://www.bitget.com/docs/catalog/p2p/order-management#send-chat-message"
+    },
+    {
+      "summary": "Mark Chat Messages as Read",
+      "slug": "mark-chat-messages-as-read",
+      "method": "POST",
+      "operationId": "p2pOrderManagementMarkChatMessagesasRead",
+      "path": "/api/v3/p2p/chat-read",
+      "official_source": "https://www.bitget.com/docs/catalog/p2p/order-management#mark-chat-messages-as-read"
+    },
+    {
+      "summary": "Get Counterparty Info",
+      "slug": "get-counterparty-info",
+      "method": "GET",
+      "operationId": "p2pUserInfoGetCounterpartyInfo",
+      "path": "/api/v3/p2p/counterparty-info",
+      "official_source": "https://www.bitget.com/docs/catalog/p2p/user-info#get-counterparty-info"
     }
   ],
   "errors": []

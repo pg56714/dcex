@@ -86,6 +86,8 @@ impl BackpackClient {
                         "sources",
                         "positionId",
                         "symbol",
+                        "from",
+                        "to",
                         "limit",
                         "offset",
                         "sortDirection",
@@ -173,7 +175,7 @@ impl BackpackClient {
             "get_settlement_history" => {
                 self.private_get(
                     SETTLEMENT_HISTORY,
-                    params.only(&["limit", "offset", "source", "sortDirection"]),
+                    params.only(&["from", "to", "limit", "offset", "source", "sortDirection"]),
                     "settlementHistoryQueryAll",
                 )
                 .await
@@ -212,11 +214,13 @@ impl BackpackClient {
                 }
                 Ok(())
             }
-            "get_max_borrow_quantity" | "convert_dust" => {
+            "get_max_borrow_quantity" => {
                 params.ensure_allowed(&["symbol"], &[])?;
                 params.required("symbol")?;
                 Ok(())
             }
+            // Without a symbol every dust balance is converted (all_symbols=true).
+            "convert_dust" => params.ensure_allowed(&["symbol"], &[]),
             "get_max_order_quantity" => {
                 params.ensure_allowed(
                     &[
@@ -251,6 +255,8 @@ impl BackpackClient {
                         "sources",
                         "positionId",
                         "symbol",
+                        "from",
+                        "to",
                         "limit",
                         "offset",
                         "sortDirection",
@@ -258,6 +264,7 @@ impl BackpackClient {
                     &[],
                 )?;
                 params.optional_one_of("type", &["Borrow", "BorrowRepay", "Lend", "LendRedeem"])?;
+                params.ensure_time_order("from", "to")?;
                 validate_history_pagination(params)
             }
             "get_interest_history" => {
@@ -323,7 +330,11 @@ impl BackpackClient {
                 validate_history_pagination(params)
             }
             "get_settlement_history" => {
-                params.ensure_allowed(&["limit", "offset", "source", "sortDirection"], &[])?;
+                params.ensure_allowed(
+                    &["from", "to", "limit", "offset", "source", "sortDirection"],
+                    &[],
+                )?;
+                params.ensure_time_order("from", "to")?;
                 params.optional_one_of(
                     "source",
                     &[

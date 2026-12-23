@@ -138,8 +138,14 @@ impl BackpackClient {
                 self.public_get(FUNDING_RATES, query).await
             }
             "get_klines" => {
-                let mut query =
-                    params.only(&["interval", "startTime", "endTime", "priceType", "source"]);
+                let mut query = params.only(&[
+                    "interval",
+                    "startTime",
+                    "endTime",
+                    "priceType",
+                    "source",
+                    "fill",
+                ]);
                 self.push_required_symbol(&mut query, &params)?;
                 self.public_get(KLINES, query).await
             }
@@ -176,7 +182,15 @@ impl BackpackClient {
     }
 
     fn validate_public_params(&self, method_name: &str, params: &BackpackParams) -> Result<()> {
-        const MARKET_TYPES: &[&str] = &["SPOT", "PERP", "IPERP", "DATED", "PREDICTION", "RFQ"];
+        const MARKET_TYPES: &[&str] = &[
+            "SPOT",
+            "PERP",
+            "IPERP",
+            "DATED",
+            "PREDICTION",
+            "RFQ",
+            "OPTION",
+        ];
         const KLINE_INTERVALS: &[&str] = &[
             "1s", "1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d", "3d",
             "1w", "1month",
@@ -284,6 +298,7 @@ impl BackpackClient {
                         "endTime",
                         "priceType",
                         "source",
+                        "fill",
                     ],
                     &[],
                 )?;
@@ -299,6 +314,12 @@ impl BackpackClient {
                 {
                     return Err(DcexError::InvalidInput(
                         "Backpack External K-line data requires priceType=Last".to_string(),
+                    ));
+                }
+                params.optional_bool("fill")?;
+                if params.get("fill").is_some() && params.get("source") != Some("External") {
+                    return Err(DcexError::InvalidInput(
+                        "Backpack K-line fill requires source=External".to_string(),
                     ));
                 }
                 Ok(())

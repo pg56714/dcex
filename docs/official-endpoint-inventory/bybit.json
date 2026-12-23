@@ -1,7 +1,7 @@
 {
-  "reviewed": "2026-09-28",
+  "reviewed": "2026-12-23",
   "repository": "https://github.com/bybit-exchange/docs",
-  "commit": "d193e92e52bc48a60512ca95a79ab79f4bb16f75",
+  "commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
   "endpoints": [
     {
       "method": "GET",
@@ -2809,6 +2809,20 @@
     },
     {
       "method": "WS",
+      "path": "/v5/private",
+      "channel": "p2p_chat_open_api",
+      "title": "P2P Chat Message WebSocket",
+      "official_source": "https://bybit-exchange.github.io/docs/p2p/chat/chat-websocket"
+    },
+    {
+      "method": "WS",
+      "path": "/v5/private",
+      "channel": "fiat.compliance.appeal",
+      "title": "WebSocket Appeal Status Push",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/tm-onchain/ws-appeal"
+    },
+    {
+      "method": "WS",
       "path": "/v5/public",
       "channel": "adl-alert",
       "title": "ADL Alert",
@@ -3204,6 +3218,30 @@
       "path": "/v5/p2p/user/payment/list",
       "title": "Get User Payment",
       "official_source": "https://bybit-exchange.github.io/docs/p2p/user/user-payment"
+    },
+    {
+      "method": "POST",
+      "path": "/v5/crypto-loan-common/loan-position",
+      "title": "Create or Update Normal Loan Position",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position"
+    },
+    {
+      "method": "GET",
+      "path": "/v5/crypto-loan-common/loan-position-list",
+      "title": "Get Normal Loan Position List",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position-list"
+    },
+    {
+      "method": "GET",
+      "path": "/v5/crypto-loan-common/supply-position",
+      "title": "Get Supply Position",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/supply-position"
+    },
+    {
+      "method": "GET",
+      "path": "/v5/ins/liquidity/performance",
+      "title": "Get Hourly Liquidity Performance",
+      "official_source": "https://bybit-exchange.github.io/docs/v5/institution/liquidity/performance"
     }
   ]
 }

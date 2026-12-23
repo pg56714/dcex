@@ -9,7 +9,12 @@ class GeneratedEarnHTTP(MarketHTTP):
     """Earn API methods."""
 
     async def get_wealth_v1_product_dual_currency_order_records(
-        self, *, page_id: int, page_size: int, order_no: str | None = None
+        self,
+        *,
+        page_id: int,
+        page_size: int,
+        order_no: str | None = None,
+        recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """Dual-Currency Order Records.
 
@@ -18,11 +23,18 @@ class GeneratedEarnHTTP(MarketHTTP):
         """
         return await self._native_private(
             "get_wealth_v1_product_dual_currency_order_records",
-            self._native_params(**{"pageId": page_id, "pageSize": page_size, "orderNo": order_no}),
+            self._native_params(
+                **{
+                    "pageId": page_id,
+                    "pageSize": page_size,
+                    "orderNo": order_no,
+                    "recvWindow": recv_window,
+                }
+            ),
         )
 
     async def get_wealth_v1_product_dual_currency_position(
-        self, *, order_no: str | None = None
+        self, *, order_no: str | None = None, recv_window: int | None = None
     ) -> Any:  # noqa: ANN401
         """Dual-Currency Position Query.
 
@@ -31,7 +43,7 @@ class GeneratedEarnHTTP(MarketHTTP):
         """
         return await self._native_private(
             "get_wealth_v1_product_dual_currency_position",
-            self._native_params(**{"orderNo": order_no}),
+            self._native_params(**{"orderNo": order_no, "recvWindow": recv_window}),
         )
 
     async def post_wealth_v1_product_dual_currency_invest_asset_list(
@@ -79,6 +91,7 @@ class GeneratedEarnHTTP(MarketHTTP):
         exercise_asset: str | None = None,
         select_accounts: list[Any] | None = None,
         settle_target_account: str | None = None,
+        recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """Dual-Currency Place Order.
 
@@ -98,12 +111,13 @@ class GeneratedEarnHTTP(MarketHTTP):
                     "exerciseAsset": exercise_asset,
                     "selectAccounts": select_accounts,
                     "settleTargetAccount": settle_target_account,
+                    "recvWindow": recv_window,
                 }
             ),
         )
 
     async def get_wealth_v1_product_dual_currency_pre_order(
-        self, *, sku: str, strike_price: str, product_id: int
+        self, *, sku: str, strike_price: str, product_id: int, recv_window: int | None = None
     ) -> Any:  # noqa: ANN401
         """Dual-Currency Pre-Order Quote.
 
@@ -113,6 +127,11 @@ class GeneratedEarnHTTP(MarketHTTP):
         return await self._native_private(
             "get_wealth_v1_product_dual_currency_pre_order",
             self._native_params(
-                **{"sku": sku, "strikePrice": strike_price, "productId": product_id}
+                **{
+                    "sku": sku,
+                    "strikePrice": strike_price,
+                    "productId": product_id,
+                    "recvWindow": recv_window,
+                }
             ),
         )

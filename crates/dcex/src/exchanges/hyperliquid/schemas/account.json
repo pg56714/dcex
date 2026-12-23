@@ -26,5 +26,33 @@
     "required_fields": [
       "user"
     ]
+  },
+  {
+    "row": 5864,
+    "name": "get_user_auth_state",
+    "type": "userAuthState",
+    "variant": "",
+    "public": true,
+    "user": true,
+    "signed": false,
+    "testnet_only": false,
+    "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint#query-a-users-authentication-state",
+    "required_fields": [
+      "user"
+    ]
+  },
+  {
+    "row": 5865,
+    "name": "get_user_star_state",
+    "type": "userStarState",
+    "variant": "",
+    "public": true,
+    "user": true,
+    "signed": false,
+    "testnet_only": false,
+    "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions#user-star-state",
+    "required_fields": [
+      "user"
+    ]
   }
 ]

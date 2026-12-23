@@ -156,6 +156,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         offset: int | None = None,
         sort_direction: str | None = None,
         deferred_settlement: bool | None = None,
+        asset_class: str | None = None,
+        recurring: bool | None = None,
     ) -> dict[str, Any] | list[Any] | str:
         """Get RFQ fills."""
         return self._native_private(
@@ -170,6 +172,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
                 offset=offset,
                 sortDirection=sort_direction,
                 deferredSettlement=deferred_settlement,
+                assetClass=asset_class,
+                recurring=recurring,
             ),
         )
 
@@ -650,8 +654,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         self,
         *,
         rfq_id: str,
-        bid_price: str,
-        ask_price: str,
+        bid_price: str | None = None,
+        ask_price: str | None = None,
         client_id: int | None = None,
         auto_lend: bool | None = None,
         auto_lend_redeem: bool | None = None,
@@ -661,6 +665,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
         """
         Submit a maker quote before the RFQ submission deadline.
 
+        Give bid_price, ask_price or both; omit one to quote a single side.
         API quotes settle immediately on acceptance; inventory must be available.
         Source: https://docs.backpack.exchange/#tag/RFQ/operation/submit_quote
         """

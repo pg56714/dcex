@@ -50,7 +50,7 @@ def test_async_swap_market_and_commission_wrappers() -> None:
         market = object.__new__(AsyncMarketHTTP)
         market._native_public = AsyncMock(return_value={"code": 0})
         await market.get_swap_premium_index()
-        await market.get_swap_funding_rate()
+        await market.get_swap_funding_rate("BTC-USDT")
         await market.get_swap_book_ticker("BTC-USDT")
         await market.get_swap_trading_rules("BTC-USDT")
         assert [call.args[0] for call in market._native_public.call_args_list] == [

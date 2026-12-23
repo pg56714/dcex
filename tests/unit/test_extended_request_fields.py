@@ -17,13 +17,15 @@ from tests.unit.native_http_helpers import _http_server
 @pytest.mark.parametrize(
     ("method_name", "expected"),
     [
-        ("get_markets", {"market"}),
+        ("get_markets", {"market", "type", "category", "status", "limit", "cursor"}),
         ("get_assets", {"asset", "type", "collateral"}),
         ("get_asset_operations", {"accountId", "id", "type", "status", "startTime", "endTime"}),
         ("get_spot_balances", {"accountId"}),
-        ("get_orders_history", {"id", "externalId", "market", "type", "side", "sort"}),
+        ("get_orders_history", {"id", "externalId", "market", "type", "side", "sort", "chaseOrder"}),
         ("get_funding_payments", {"startTime", "market", "side", "cursor", "limit"}),
         ("get_fees", {"market", "builderId"}),
+        ("get_trades_history", {"market", "type", "side", "endTime", "cursor", "limit"}),
+        ("get_bridge_quote", {"chainIn", "chainOut", "amount", "asset", "operation"}),
     ],
 )
 def test_extended_sync_and_async_expose_current_official_fields(
@@ -38,11 +40,18 @@ def test_extended_sync_and_async_expose_current_official_fields(
     assert sync_fields == async_fields
 
 
-def test_extended_funding_payments_requires_start_time() -> None:
+@pytest.mark.parametrize(
+    ("method_name", "field"),
+    [
+        ("get_funding_payments", "startTime"),
+        ("get_open_interest", "startTime"),
+        ("get_open_interest", "endTime"),
+    ],
+)
+def test_extended_optional_time_filters_have_defaults(method_name: str, field: str) -> None:
     from dcex.extended.client import Client
 
-    parameter = inspect.signature(Client.get_funding_payments).parameters["startTime"]
-    assert parameter.default is inspect.Parameter.empty
+    assert inspect.signature(getattr(Client, method_name)).parameters[field].default is None
 
 
 def test_extended_native_params_expand_repeated_values() -> None:
@@ -200,7 +209,7 @@ def test_extended_rejects_invalid_current_parameters_before_transport() -> None:
             "get_candles",
             [("market", "BTC-USD"), ("interval", "1m"), ("limit", "100")],
         )
-    with pytest.raises(ValueError, match="between 1 and 300"):
+    with pytest.raises(ValueError, match="limit must be between 1 and"):
         public.public_request_json(
             "get_open_interest",
             [
@@ -208,7 +217,7 @@ def test_extended_rejects_invalid_current_parameters_before_transport() -> None:
                 ("interval", "P1H"),
                 ("startTime", "100"),
                 ("endTime", "200"),
-                ("limit", "301"),
+                ("limit", "0"),
             ],
         )
     with pytest.raises(ValueError, match="must not be after"):
@@ -218,8 +227,8 @@ def test_extended_rejects_invalid_current_parameters_before_transport() -> None:
         )
 
     private = _native_client(private=True)
-    with pytest.raises(ValueError, match="missing required parameter: startTime"):
-        private.private_request_json("get_funding_payments", [("limit", "20")])
+    with pytest.raises(ValueError, match="invalid Extended integer startTime"):
+        private.private_request_json("get_funding_payments", [("startTime", "now")])
     with pytest.raises(ValueError, match="expected one of"):
         private.private_request_json("get_open_orders", [("type", "MARKET")])
     with pytest.raises(ValueError, match="at least one field"):

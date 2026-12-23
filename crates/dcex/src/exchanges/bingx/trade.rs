@@ -66,8 +66,7 @@ pub(in crate::exchanges::bingx) const SWAP_REPLACE_OPTIONAL_KEYS: &[&str] = &[
     "reduceOnly",
     "price",
     "quantity",
-    "quoteOrderQty",
-    "cancelRestrictions",
+    "cancelRestriction",
     "stopPrice",
     "priceRate",
     "workingType",
@@ -133,7 +132,7 @@ impl BingxClient {
                     "product_symbol",
                     "symbol",
                     "cancelOrderId",
-                    "cancelClientOrderID",
+                    "cancelClientOrderId",
                     "cancelRestrictions",
                     "cancelReplaceMode",
                     "side",
@@ -146,9 +145,9 @@ impl BingxClient {
                     "newClientOrderId",
                     "recvWindow",
                 ])?;
-                require_one_identifier(params, &["cancelOrderId", "cancelClientOrderID"])?;
+                require_one_identifier(params, &["cancelOrderId", "cancelClientOrderId"])?;
                 validate_u64_range(params, "cancelOrderId", 1, u64::MAX)?;
-                validate_client_id(params, "cancelClientOrderID", false)?;
+                validate_client_id(params, "cancelClientOrderId", false)?;
                 validate_enum(
                     params,
                     "cancelRestrictions",
@@ -163,7 +162,7 @@ impl BingxClient {
                 validate_spot_order(params, params.required("type")?, &["IOC", "POC"])?;
                 let mut query = params.only(&[
                     "cancelOrderId",
-                    "cancelClientOrderID",
+                    "cancelClientOrderId",
                     "cancelRestrictions",
                     "cancelReplaceMode",
                     "timeInForce",
@@ -184,12 +183,12 @@ impl BingxClient {
                     "product_symbol",
                     "symbol",
                     "orderId",
-                    "clientOrderID",
+                    "clientOrderId",
                     "cancelRestrictions",
                     "recvWindow",
                 ])?;
-                require_one_identifier(params, &["orderId", "clientOrderID"])?;
-                validate_client_id(params, "clientOrderID", false)?;
+                require_one_identifier(params, &["orderId", "clientOrderId"])?;
+                validate_client_id(params, "clientOrderId", false)?;
                 validate_enum(
                     params,
                     "cancelRestrictions",
@@ -198,7 +197,7 @@ impl BingxClient {
                 validate_u64_range(params, "recvWindow", 1, 5000)?;
                 let mut query = params.only(&[
                     "orderId",
-                    "clientOrderID",
+                    "clientOrderId",
                     "cancelRestrictions",
                     "recvWindow",
                 ]);
@@ -239,13 +238,13 @@ impl BingxClient {
                     "product_symbol",
                     "symbol",
                     "orderId",
-                    "clientOrderID",
+                    "clientOrderId",
                     "recvWindow",
                 ])?;
-                require_one_identifier(params, &["orderId", "clientOrderID"])?;
-                validate_client_id(params, "clientOrderID", false)?;
+                require_one_identifier(params, &["orderId", "clientOrderId"])?;
+                validate_client_id(params, "clientOrderId", false)?;
                 validate_u64_range(params, "recvWindow", 1, 5000)?;
-                let mut query = params.only(&["orderId", "clientOrderID", "recvWindow"]);
+                let mut query = params.only(&["orderId", "clientOrderId", "recvWindow"]);
                 self.push_required_symbol(&mut query, params)?;
                 self.private_get(SPOT_QUERY_ORDER, query).await
             }
@@ -320,7 +319,7 @@ impl BingxClient {
                     "limit",
                     "recvWindow",
                 ]);
-                self.push_required_symbol(&mut query, params)?;
+                self.push_optional_symbol(&mut query, params)?;
                 self.private_get(SPOT_QUERY_MY_TRADES, query).await
             }
             "get_spot_commission_rate" => {
@@ -517,10 +516,17 @@ impl BingxClient {
                 self.private_get(SWAP_PLACE_ORDER, query).await
             }
             "get_open_orders" => {
-                params.ensure_allowed(&["product_symbol", "symbol", "type", "recvWindow"])?;
+                params.ensure_allowed(&[
+                    "product_symbol",
+                    "symbol",
+                    "currency",
+                    "type",
+                    "recvWindow",
+                ])?;
+                validate_enum(params, "currency", super::account::SETTLEMENT_CURRENCIES)?;
                 validate_enum(params, "type", SWAP_ORDER_TYPES)?;
                 validate_u64_range(params, "recvWindow", 1, 5000)?;
-                let mut query = params.only(&["type", "recvWindow"]);
+                let mut query = params.only(&["currency", "type", "recvWindow"]);
                 self.push_optional_symbol(&mut query, params)?;
                 self.private_get(SWAP_QUERY_ALL_OPEN_ORDERS, query).await
             }
@@ -745,8 +751,7 @@ impl BingxClient {
             "reduceOnly",
             "price",
             "quantity",
-            "quoteOrderQty",
-            "cancelRestrictions",
+            "cancelRestriction",
             "stopPrice",
             "priceRate",
             "workingType",
@@ -768,7 +773,7 @@ impl BingxClient {
         )?;
         validate_enum(
             params,
-            "cancelRestrictions",
+            "cancelRestriction",
             &["ONLY_NEW", "ONLY_PENDING", "ONLY_PARTIALLY_FILLED"],
         )?;
         validate_client_id(params, "cancelClientOrderId", false)?;

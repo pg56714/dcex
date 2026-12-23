@@ -93,6 +93,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
         side: str | None = None,
         cursor: int | None = None,
         limit: int | None = None,
+        endTime: int | None = None,  # noqa: N803
     ) -> Any:  # noqa: ANN401
         return await self._native_private(
             "get_trades_history",
@@ -100,6 +101,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
                 market=market,
                 type=type,
                 side=side,
+                endTime=endTime,
                 cursor=cursor,
                 limit=limit,
             ),
@@ -107,7 +109,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
 
     async def get_funding_payments(
         self,
-        startTime: int,  # noqa: N803
+        startTime: int | None = None,  # noqa: N803
         market: str | Sequence[str] | None = None,
         side: str | None = None,
         cursor: int | None = None,
@@ -176,6 +178,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
         chainOut: str,  # noqa: N803
         amount: str | int | float,
         asset: str | None = None,
+        operation: str | None = None,
     ) -> Any:  # noqa: ANN401
         """Get a non-binding bridge quote."""
         return await self._native_private(
@@ -185,6 +188,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
                 chainOut=chainOut,
                 amount=amount,
                 asset=asset,
+                operation=operation,
             ),
         )
 

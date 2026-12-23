@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use super::OndoPublicWebSocket;
+use super::{OndoPublicWebSocket, OndoSubscriptionOptions};
 use crate::ws::test_peer::TestPeer;
 
 #[tokio::test]
@@ -281,4 +281,61 @@ async fn public_helpers_and_unscoped_channels() {
     assert!(peer.quiet(Duration::from_millis(200)).await);
     peer.push(r#"{"channel":"markPricesPerps"}"#);
     assert_eq!(ws.recv().await.unwrap()["channel"], "markPricesPerps");
+}
+
+#[tokio::test]
+async fn depth_and_trade_options_reach_the_wire() {
+    let mut peer = TestPeer::start().await;
+    let mut ws = OndoPublicWebSocket::with_url(peer.url.clone(), Duration::from_secs(5)).unwrap();
+    ws.connect().await.unwrap();
+    let depth = OndoSubscriptionOptions {
+        depth_levels: Some("0.01".into()),
+        limit: Some(0),
+        ..Default::default()
+    };
+    let trades = OndoSubscriptionOptions {
+        num_past_trades: Some(50),
+        ..Default::default()
+    };
+    ws.subscribe_with_options(
+        "depthBooksSpot",
+        vec!["SPY-USDC-SPOT".into()],
+        depth.clone(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        peer.next_json().await,
+        json!({
+            "op": "subscribe",
+            "channel": "depthBooksSpot",
+            "markets": ["SPY-USDC"],
+            "depthLevels": "0.01",
+            "limit": 0,
+        })
+    );
+    ws.subscribe_with_options("tradesPerps", vec![], trades.clone())
+        .await
+        .unwrap();
+    assert_eq!(
+        peer.next_json().await,
+        json!({"op": "subscribe", "channel": "tradesPerps", "numPastTrades": 50})
+    );
+    let bad_level = OndoSubscriptionOptions {
+        depth_levels: Some("0".into()),
+        ..Default::default()
+    };
+    for (channel, options) in [
+        ("tradesPerps", depth),
+        ("depthBooksPerps", trades),
+        ("depthBooksPerps", bad_level),
+    ] {
+        assert!(
+            ws.subscribe_with_options(channel, vec![], options)
+                .await
+                .is_err(),
+            "{channel}"
+        );
+    }
+    assert!(peer.quiet(Duration::from_millis(200)).await);
 }

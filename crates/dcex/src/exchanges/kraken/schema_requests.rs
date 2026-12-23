@@ -245,16 +245,33 @@ impl KrakenClient {
 impl KrakenClient {
     /// Download a completed Spot export as ZIP bytes, validating JSON error responses.
     pub async fn retrieve_spot_export(&self, id: impl Into<String>) -> Result<Vec<u8>> {
+        self.retrieve_spot_export_as(id, None).await
+    }
+
+    /// Download a completed Spot export, choosing how it is delivered: `none` returns the CSV,
+    /// TSV or PDF file itself, `zip` (Kraken's default) an archive holding it. An export with no
+    /// file inside is a ZIP archive either way.
+    pub async fn retrieve_spot_export_as(
+        &self,
+        id: impl Into<String>,
+        packaging: Option<&str>,
+    ) -> Result<Vec<u8>> {
         let id = id.into();
         if id.trim().is_empty() {
             return Err(invalid("report id is required"));
+        }
+        let mut fields = vec![("id".to_string(), id)];
+        match packaging {
+            None => {}
+            Some(value @ ("zip" | "none")) => fields.push(("packaging".into(), value.into())),
+            Some(_) => return Err(invalid("packaging must be zip or none")),
         }
         let response = self
             .request_raw(
                 HttpMethod::Post,
                 KrakenAuth::Spot,
                 "/0/private/RetrieveExport",
-                vec![("id".into(), id)],
+                fields,
                 None,
                 true,
             )
@@ -268,10 +285,10 @@ impl KrakenClient {
         {
             super::signing::validate_response(&response)?;
             return Err(crate::DcexError::Decode(
-                "Kraken export returned JSON instead of ZIP bytes".into(),
+                "Kraken export returned JSON instead of a report".into(),
             ));
         }
-        if !response.body.starts_with(b"PK") {
+        if packaging != Some("none") && !response.body.starts_with(b"PK") {
             return Err(crate::DcexError::Decode(
                 "Kraken export did not return a ZIP archive".into(),
             ));

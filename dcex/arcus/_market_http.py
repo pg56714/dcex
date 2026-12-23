@@ -180,6 +180,34 @@ class MarketHTTP(HTTPManager):
             },
         )
 
+    def get_spot_candles(
+        self,
+        *,
+        market: str,
+        timeframe: str,
+        end_time: int,
+        start_time: int | None = None,
+        countback: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /v1/api-meta/candles: OHLCV bars of a spot or equity ticker such as AAPL.
+
+        Time bounds are Unix seconds. Give start_time, or countback (1-1500) for that many
+        bars ending at end_time. timeframe takes platform tokens (1m to 1w), bare minutes
+        (60), or D and W.
+        Source: https://docs.arcus.xyz/api-reference/marketmetadata/get-spot-candles
+        """
+        return self.public_request(
+            "get_spot_candles",
+            **{
+                "market": market,
+                "timeframe": timeframe,
+                "to": end_time,
+                "from": start_time,
+                "countback": countback,
+            },
+        )
+
     def get_trades(
         self,
         *,
@@ -475,6 +503,10 @@ class SpotMarketHTTP(SpotHTTPManager):
         """Get supported spot tokens and their on-chain addresses."""
         return self._call("public_request", "get_tokens", [])
 
+    def get_deployment(self) -> Any:  # noqa: ANN401
+        """GET /v1/deployment: Permit2, settlement and deposit-proxy contract addresses."""
+        return self._call("public_request", "get_deployment", [])
+
     def get_price(
         self,
         sell_token: str,
@@ -482,8 +514,18 @@ class SpotMarketHTTP(SpotHTTPManager):
         sell_amount: str,
         *,
         builder_fee_bps: int | None = None,
+        allow_wrapped: bool | None = None,
+        smart_wallet: str | None = None,
+        source_include: str | None = None,
+        source_exclude: str | None = None,
     ) -> Any:  # noqa: ANN401
-        """Get indicative prices. Amount is in sell-token atomic units."""
+        """
+        Get indicative prices. Amount is in sell-token atomic units.
+
+        source_include and source_exclude are comma-separated venues (zerox, bebop, arcus,
+        rialto, lifi) that may or may not win `recommended`; smart_wallet is the taker's
+        EIP-7702 implementation address.
+        """
         return self._call(
             "public_request",
             "get_price",
@@ -492,6 +534,10 @@ class SpotMarketHTTP(SpotHTTPManager):
                 buyToken=buy_token,
                 sellAmount=sell_amount,
                 builderFeeBps=builder_fee_bps,
+                allowWrapped=allow_wrapped,
+                smartWallet=smart_wallet,
+                sourceInclude=source_include,
+                sourceExclude=source_exclude,
             ),
         )
 
@@ -505,6 +551,9 @@ class SpotMarketHTTP(SpotHTTPManager):
         slippage_bps: int | None = None,
         allow_wrapped: bool | None = None,
         builder_fee_bps: int | None = None,
+        smart_wallet: str | None = None,
+        source_include: str | None = None,
+        source_exclude: str | None = None,
     ) -> Any:  # noqa: ANN401
         """Get firm quotes for wallet signing; this does not place a trade."""
         return self._call(
@@ -518,6 +567,9 @@ class SpotMarketHTTP(SpotHTTPManager):
                 slippageBps=slippage_bps,
                 allowWrapped=allow_wrapped,
                 builderFeeBps=builder_fee_bps,
+                smartWallet=smart_wallet,
+                sourceInclude=source_include,
+                sourceExclude=source_exclude,
             ),
         )
 
@@ -529,6 +581,123 @@ class SpotMarketHTTP(SpotHTTPManager):
         """Read a transaction receipt; returns None while still pending."""
         return self._call("public_request", "get_transaction_receipt", _params(tx_hash=tx_hash))
 
-    def get_status(self, tx_hash: str) -> Any:  # noqa: ANN401
-        """Get normalized execution status for a submitted Arcus spot trade."""
-        return self._call("public_request", "get_status", _params(venue="arcus", id=tx_hash))
+    def get_status(self, tx_hash: str, *, venue: str = "arcus") -> Any:  # noqa: ANN401
+        """Get normalized execution status for a spot trade submitted through ``venue``."""
+        return self._call("public_request", "get_status", _params(venue=venue, id=tx_hash))
+
+    def get_options_book(
+        self, underlying: str, *, expiry: int | None = None, strike: str | None = None
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /v1/options/book: indicative bid and ask of each listed series (mainnet only).
+
+        expiry is in Unix seconds. Each entry's `instrument` holds the series terms.
+        Source: https://docs.arcus.xyz/api-reference/options/introduction
+        """
+        return self._call(
+            "public_request",
+            "get_options_book",
+            _params(underlying=underlying, expiry=expiry, strike=strike),
+        )
+
+    def get_option_price(
+        self,
+        sell_token: str,
+        buy_token: str,
+        *,
+        underlying: str,
+        oracle: str,
+        kind: str,
+        strike: str,
+        expiry: int,
+        start_time: int = 0,
+        sell_amount: str | None = None,
+        buy_amount: str | None = None,
+        allow_wrapped: bool | None = None,
+        builder_fee_bps: int | None = None,
+        smart_wallet: str | None = None,
+        source_include: str | None = None,
+        source_exclude: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Get an indicative option price from the options router (mainnet only).
+
+        Copy underlying, oracle, kind (call or put), strike, start_time and expiry from the
+        book entry's `instrument`. Give exactly one of sell_amount or buy_amount; buy_amount
+        is an exact number of contracts in 18-decimal units.
+        """
+        return self._call(
+            "public_request",
+            "get_option_price",
+            _params(
+                sellToken=sell_token,
+                buyToken=buy_token,
+                optionUnderlying=underlying,
+                optionOracle=oracle,
+                optionKind=kind,
+                optionStrike=strike,
+                optionStartTime=start_time,
+                optionExpiry=expiry,
+                sellAmount=sell_amount,
+                buyAmount=buy_amount,
+                allowWrapped=allow_wrapped,
+                builderFeeBps=builder_fee_bps,
+                smartWallet=smart_wallet,
+                sourceInclude=source_include,
+                sourceExclude=source_exclude,
+            ),
+        )
+
+    def get_option_quote(
+        self,
+        sell_token: str,
+        buy_token: str,
+        taker: str,
+        *,
+        underlying: str,
+        oracle: str,
+        kind: str,
+        strike: str,
+        expiry: int,
+        start_time: int = 0,
+        sell_amount: str | None = None,
+        buy_amount: str | None = None,
+        slippage_bps: int | None = None,
+        allow_wrapped: bool | None = None,
+        builder_fee_bps: int | None = None,
+        smart_wallet: str | None = None,
+        source_include: str | None = None,
+        source_exclude: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Get firm option quotes for wallet signing; this does not place a trade.
+
+        Takes the series terms of get_option_price. Arcus answers allowlisted wallets only.
+        """
+        return self._call(
+            "public_request",
+            "get_option_quote",
+            _params(
+                sellToken=sell_token,
+                buyToken=buy_token,
+                taker=taker,
+                optionUnderlying=underlying,
+                optionOracle=oracle,
+                optionKind=kind,
+                optionStrike=strike,
+                optionStartTime=start_time,
+                optionExpiry=expiry,
+                sellAmount=sell_amount,
+                buyAmount=buy_amount,
+                slippageBps=slippage_bps,
+                allowWrapped=allow_wrapped,
+                builderFeeBps=builder_fee_bps,
+                smartWallet=smart_wallet,
+                sourceInclude=source_include,
+                sourceExclude=source_exclude,
+            ),
+        )
+
+    def get_option_status(self, tx_hash: str, *, venue: str = "arcus") -> Any:  # noqa: ANN401
+        """Get normalized execution status for an option trade (mainnet only)."""
+        return self._call("public_request", "get_option_status", _params(venue=venue, id=tx_hash))

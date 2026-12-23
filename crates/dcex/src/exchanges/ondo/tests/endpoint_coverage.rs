@@ -361,6 +361,7 @@ fn public_market_data_routes_match_official_paths() {
             "/v1/perps/funding_rate_history?market=AAPL-USD.P&limit=5&cursor=c1",
         ),
         public("get_mark_prices", &[], "GET", "/v1/perps/mark_prices"),
+        public("get_fee_tiers", &[], "GET", "/v1/perps/fee_tiers"),
         public("get_open_interest", &[], "GET", "/v1/perps/open_interest"),
         public("get_volume", &[], "GET", "/v1/perps/volume"),
         public(
@@ -726,6 +727,103 @@ fn private_order_routes_match_official_paths() {
 }
 
 #[test]
+fn order_deadlines_and_client_ids_reach_the_wire() {
+    assert_cases(&[
+        private_body(
+            "place_order",
+            &[
+                ("market", MARKET),
+                ("side", "buy"),
+                ("price", "100"),
+                ("size", "1"),
+                ("rejectAfter", "1766480000000"),
+            ],
+            "POST",
+            "/v1/perps/orders",
+            r#"{"market":"AAPL-USD.P","side":"buy","price":"100","size":"1","rejectAfter":1766480000000}"#,
+        ),
+        private_body(
+            "place_spot_order",
+            &[
+                ("market", "SPY-USDC"),
+                ("side", "buy"),
+                ("price", "500"),
+                ("size", "1"),
+                ("rejectAfter", "0"),
+            ],
+            "POST",
+            "/v1/spot/orders",
+            r#"{"market":"SPY-USDC","side":"buy","price":"500","size":"1","rejectAfter":0}"#,
+        ),
+        private_body(
+            "set_stop_order",
+            &[
+                ("market", MARKET),
+                ("positionDirection", "long"),
+                ("type", "stopLoss"),
+                ("triggerPrice", "90"),
+                ("clientOrderId", "stop_1"),
+            ],
+            "POST",
+            "/v1/perps/stop_order",
+            r#"{"market":"AAPL-USD.P","positionDirection":"long","type":"stopLoss","triggerPrice":"90","clientOrderId":"stop_1"}"#,
+        ),
+        Case {
+            kind: Kind::Public,
+            name: "get_login_challenge",
+            params: &[
+                (
+                    "walletAddress",
+                    "0x1111111111111111111111111111111111111111",
+                ),
+                ("chainId", "1"),
+                ("builderCode", "builder-1"),
+            ],
+            method: "POST",
+            target: "/v1/auth/erc-4361/login/get_challenge",
+            body: Some(
+                r#"{"walletAddress":"0x1111111111111111111111111111111111111111","chainId":"1","builderCode":"builder-1"}"#,
+            ),
+        },
+    ]);
+    for (name, orders) in [
+        (
+            "place_batch_orders",
+            r#"[{"market":"AAPL-USD.P","side":"buy","price":"1","size":"1","rejectAfter":"1"}]"#,
+        ),
+        (
+            "place_spot_batch_orders",
+            r#"[{"market":"SPY-USDC","side":"buy","price":"1","size":"1","rejectAfter":-1}]"#,
+        ),
+    ] {
+        assert_rejected_offline(Kind::Private, name, &[("orders", orders)]);
+    }
+    assert_rejected_offline(
+        Kind::Private,
+        "set_stop_order",
+        &[
+            ("market", MARKET),
+            ("positionDirection", "long"),
+            ("type", "stopLoss"),
+            ("triggerPrice", "90"),
+            ("clientOrderId", "stop 1"),
+        ],
+    );
+    assert_rejected_offline(
+        Kind::Public,
+        "get_login_challenge",
+        &[
+            (
+                "walletAddress",
+                "0x1111111111111111111111111111111111111111",
+            ),
+            ("chainId", "1"),
+            ("builderCode", "builder code"),
+        ],
+    );
+}
+
+#[test]
 fn amends_need_a_version_and_a_change() {
     for name in [
         "amend_order",
@@ -766,6 +864,7 @@ fn amends_need_a_version_and_a_change() {
 fn private_account_routes_match_official_paths() {
     assert_cases(&[
         private("get_account", &[], "GET", "/v1/account"),
+        private("get_account_fee_tier", &[], "GET", "/v1/perps/fee_tier"),
         private("get_open_order_counts", &[], "GET", "/v1/counts/orders"),
         private("get_positions", &[], "GET", "/v1/perps/positions"),
         private("get_balance", &[], "GET", "/v1/perps/balance"),

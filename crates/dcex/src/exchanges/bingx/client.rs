@@ -141,22 +141,6 @@ impl BingxClient {
             .await
     }
 
-    pub(super) async fn lindorm_request(
-        &self,
-        path: &str,
-        body: Value,
-        headers: Vec<(String, String)>,
-    ) -> Result<ValidatedResponse> {
-        let base = if self.base_url.trim_end_matches('/') == BASE_URL {
-            "https://ox-bigdata-api.houtai.io"
-        } else {
-            &self.base_url
-        };
-        let mut request = HttpRequest::new(HttpMethod::Post, base, path).json(body);
-        request.headers.extend(headers);
-        self.inner.execute(request, false).await
-    }
-
     pub(super) async fn private_post(
         &self,
         path: &str,

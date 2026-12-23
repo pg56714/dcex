@@ -2339,6 +2339,12 @@
     },
     {
       "method": "GET",
+      "title": "Get invitee relation",
+      "official_source": "https://www.okx.com/docs-v5/en/#affiliate-rest-api-get-invitee-relation",
+      "path": "/api/v5/affiliate/invitee/relation"
+    },
+    {
+      "method": "GET",
       "title": "Get link list",
       "official_source": "https://www.okx.com/docs-v5/en/#affiliate-rest-api-get-link-list",
       "path": "/api/v5/affiliate/link/list"

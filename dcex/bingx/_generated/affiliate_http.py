@@ -44,11 +44,11 @@ class GeneratedAffiliateHTTP(MarketHTTP):
         end_time: str,
         page_index: int,
         page_size: int,
-        recv_window: int,
         uid: int | None = None,
         invitation_code: str | None = None,
         business_type: str | None = None,
         distance_type: int | None = None,
+        recv_window: int | None = None,
     ) -> Any:  # noqa: ANN401
         """Daily commission details.
 
@@ -63,11 +63,11 @@ class GeneratedAffiliateHTTP(MarketHTTP):
                     "endTime": end_time,
                     "pageIndex": page_index,
                     "pageSize": page_size,
-                    "recvWindow": recv_window,
                     "uid": uid,
                     "invitationCode": invitation_code,
                     "businessType": business_type,
                     "distanceType": distance_type,
+                    "recvWindow": recv_window,
                 }
             ),
         )
@@ -163,14 +163,17 @@ class GeneratedAffiliateHTTP(MarketHTTP):
             ),
         )
 
-    def get_agent_v1_account_invite_relation_check(self, *, uid: int) -> Any:  # noqa: ANN401
+    def get_agent_v1_account_invite_relation_check(
+        self, *, uid: int, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
         """3. Query Agent User Information.
 
         Use native BingX symbols. Decimal fields are strings to preserve precision.
         Source: https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/agent/api-reference.md#L115
         """
         return self._native_private(
-            "get_agent_v1_account_invite_relation_check", self._native_params(**{"uid": uid})
+            "get_agent_v1_account_invite_relation_check",
+            self._native_params(**{"uid": uid, "recvWindow": recv_window}),
         )
 
     def get_agent_v1_asset_deposit_detail_list(
@@ -204,14 +207,17 @@ class GeneratedAffiliateHTTP(MarketHTTP):
             ),
         )
 
-    def get_agent_v1_account_superior_check(self, *, uid: int) -> Any:  # noqa: ANN401
+    def get_agent_v1_account_superior_check(
+        self, *, uid: int, recv_window: int | None = None
+    ) -> Any:  # noqa: ANN401
         """8. Superior Verification.
 
         Use native BingX symbols. Decimal fields are strings to preserve precision.
         Source: https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/agent/api-reference.md#L333
         """
         return self._native_private(
-            "get_agent_v1_account_superior_check", self._native_params(**{"uid": uid})
+            "get_agent_v1_account_superior_check",
+            self._native_params(**{"uid": uid, "recvWindow": recv_window}),
         )
 
     def get_agent_v1_reward_channel_commission_list(

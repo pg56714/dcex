@@ -679,6 +679,86 @@ fn partner_stats_and_next_nonce_use_configured_indexes_without_auth() {
 }
 
 #[test]
+fn guild_routes_follow_the_api_reference() {
+    let recorded = record_public("get_guild_duels", &[("status", "open"), ("limit", "100")]);
+    assert_eq!(recorded.path, "/api/v1/guild/duel/list");
+    assert_eq!(
+        recorded.query,
+        owned(&[("status", "open"), ("limit", "100")])
+    );
+    assert!(!recorded.headers.contains_key("authorization"));
+    let recorded = record_private(
+        "get_my_guild_duel",
+        &[
+            ("account_index", "12"),
+            ("duel_id", "5"),
+            ("authorization", TOKEN),
+        ],
+    );
+    assert_eq!(recorded.path, "/api/v1/guild/myDuel");
+    assert_eq!(
+        recorded.query,
+        owned(&[("account_index", "12"), ("duel_id", "5")])
+    );
+    assert_eq!(
+        recorded.headers.get("authorization").map(String::as_str),
+        Some(TOKEN)
+    );
+
+    let client = public_client("http://127.0.0.1:9".to_string());
+    let challenge = [
+        ("account_index", "12"),
+        ("metric", "pnl_sqrt_capital"),
+        ("stake_amount", "1000000000"),
+        ("start_time", "1797494400000"),
+        ("duration_secs", "172800"),
+        ("min_members", "3"),
+        ("authorization", TOKEN),
+    ];
+    for (key, value) in [
+        ("metric", "volume"),
+        ("stake_amount", "999999999"),
+        ("duration_secs", "172801"),
+        ("duration_secs", "608400"),
+        ("min_members", "0"),
+        ("offer_id", "1"),
+    ] {
+        let mut params = challenge.to_vec();
+        params.retain(|(name, _)| *name != key);
+        params.push((key, value));
+        let params = pairs(&params);
+        let client = client.clone();
+        let error = block_on(async move {
+            client
+                .private_request("create_guild_duel_challenge", params)
+                .await
+        })
+        .expect_err(value);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{error}"
+        );
+    }
+    for (method, params) in [
+        ("get_guilds", vec![("limit", "101")]),
+        ("get_guilds", vec![("offset", "100001")]),
+        ("get_guild", vec![]),
+        ("get_guild_leaderboard", vec![("time_window", "1y")]),
+        ("get_guild_duels", vec![("status", "active")]),
+        ("get_guild_duel", vec![("duel_id", "0")]),
+        ("get_guild_membership", vec![("account_index", "12")]),
+    ] {
+        let (client, params) = (client.clone(), pairs(&params));
+        let error =
+            block_on(async move { client.public_request(method, params).await }).expect_err(method);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{error}"
+        );
+    }
+}
+
+#[test]
 fn send_tx_routes_post_form_bodies() {
     let (base_url, server) = serve(vec!["{\"code\":200}", "{\"code\":200}"]);
     let client = public_client(base_url);

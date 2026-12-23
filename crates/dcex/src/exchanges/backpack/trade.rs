@@ -192,7 +192,15 @@ impl BackpackClient {
         method_name: &str,
         params: &BackpackParams,
     ) -> Result<()> {
-        const MARKET_TYPES: &[&str] = &["SPOT", "PERP", "IPERP", "DATED", "PREDICTION", "RFQ"];
+        const MARKET_TYPES: &[&str] = &[
+            "SPOT",
+            "PERP",
+            "IPERP",
+            "DATED",
+            "PREDICTION",
+            "RFQ",
+            "OPTION",
+        ];
         match method_name {
             "get_open_order" | "cancel_order" => {
                 params.ensure_allowed(&["product_symbol", "symbol", "orderId", "clientId"], &[])?;

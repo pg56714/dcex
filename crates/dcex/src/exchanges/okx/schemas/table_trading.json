@@ -274,10 +274,8 @@
     "keys": [
       "instFamily"
     ],
-    "required": [
-      "instFamily"
-    ],
+    "required": [],
     "bools": [],
-    "schema": "{\"type\":\"object\",\"properties\":{\"instFamily\":{\"type\":\"string\"}},\"required\":[\"instFamily\"]}"
+    "schema": "{\"type\":\"object\",\"properties\":{\"instFamily\":{\"type\":\"string\"}},\"required\":[]}"
   }
 ]

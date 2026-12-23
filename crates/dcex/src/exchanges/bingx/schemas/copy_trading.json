@@ -15,21 +15,21 @@
       {
         "name": "takeProfitMarkPrice",
         "type": "float64",
-        "required": true,
+        "required": false,
         "description": "Set the price of the stop profit and stop loss mark, and the price of the stop profit and stop loss mark must be one of two options",
         "kind": "decimal"
       },
       {
         "name": "stopLossMarkPrice",
         "type": "float64",
-        "required": true,
+        "required": false,
         "description": "Set a stop loss marker price, and the stop loss marker price must be either",
         "kind": "decimal"
       },
       {
         "name": "recvWindow",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Request valid time empty window value, unit: milliseconds, default to 5 seconds if left blank",
         "kind": "int"
       }
@@ -66,11 +66,11 @@
     "signed": true,
     "fields": [
       {
-        "name": "contractType",
-        "type": "string",
-        "required": true,
-        "description": "Contract type, SFUTURES: Standard contract, PFUTURES: USDT-margined contract",
-        "kind": "str"
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
+        "kind": "int"
       }
     ],
     "source": "https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/USDT-M%20Perpetual%20Contracts/Trader%20Gets%20Copy%20Trading%20Pairs",
@@ -82,7 +82,15 @@
     "method": "GET",
     "path": "/openApi/copyTrading/v1/PFutures/profitHistorySummarys",
     "signed": true,
-    "fields": [],
+    "fields": [
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
+        "kind": "int"
+      }
+    ],
     "source": "https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/USDT-M%20Perpetual%20Contracts/Profit%20Overview",
     "summary": "Profit Overview",
     "scoped": false
@@ -110,14 +118,14 @@
       {
         "name": "pageIndex",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Page number, must be greater than 0",
         "kind": "int"
       },
       {
         "name": "pageSize",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Number of items per page, must be greater than 0, maximum 100",
         "kind": "int"
       }
@@ -147,6 +155,13 @@
         "required": false,
         "description": "Profit rate over the last N days, N must be 7, 30, 90, or 180",
         "kind": "int"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
+        "kind": "int"
       }
     ],
     "source": "https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/USDT-M%20Perpetual%20Contracts/Personal%20Trading%20Overview",
@@ -174,11 +189,27 @@
         "required": false,
         "description": "Request valid time window in milliseconds",
         "kind": "int"
+      },
+      {
+        "name": "daySize",
+        "type": "int64",
+        "required": false,
+        "description": "Statistics days, default 30",
+        "kind": "int"
       }
     ],
     "source": "https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/Spot%20Trading/Personal%20Trading%20Overview",
     "summary": "Personal Trading Overview",
-    "scoped": false
+    "scoped": false,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "day_size": {
+          "type": "integer",
+          "description": "selects how many recent days the spot trader statistics cover; this integer counts days."
+        }
+      }
+    }
   },
   {
     "name": "get_copy_trading_v1_spot_profit_detail",
@@ -203,14 +234,14 @@
       {
         "name": "pageIndex",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Page index, must be greater than 0",
         "kind": "int"
       },
       {
         "name": "pageSize",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Number of items per page, must be greater than 0, maximum 100",
         "kind": "int"
       }
@@ -258,14 +289,14 @@
       {
         "name": "pageIndex",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Page index, must be greater than 0",
         "kind": "int"
       },
       {
         "name": "pageSize",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Number of items per page, must be greater than 0, maximum 100",
         "kind": "int"
       },
@@ -335,7 +366,15 @@
     "method": "GET",
     "path": "/openApi/copyTrading/v1/spot/profitHistorySummarys",
     "signed": true,
-    "fields": [],
+    "fields": [
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
+        "kind": "int"
+      }
+    ],
     "source": "https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/Spot%20Trading/Profit%20Summary",
     "summary": "Profit Summary",
     "scoped": false

@@ -580,6 +580,103 @@ class MarketHTTP(MarketHTTPWithdrawalsHTTP, MarketHTTPBatchHTTP, HTTPManager):
         """Query the official Lighter explorer API."""
         return self._native_public("get_explorer_total", self._native_params(**{}))
 
+    def get_guilds(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int | None = None,
+        search: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        List active guilds, optionally filtered by a search string.
+
+        GET /api/v1/guild/list; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/guild-discovery/guildlist
+        """
+        return self._native_public("get_guilds", self._native_params(**locals()))
+
+    def get_guild_leaderboard(
+        self,
+        *,
+        time_window: str | None = None,
+        guild_id: int | None = None,
+        search: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Rank guilds over time_window (24h, 7d, 30d or all; the server defaults to 30d).
+
+        GET /api/v1/guild/leaderboard; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/guild-discovery/guildleaderboard
+        """
+        return self._native_public("get_guild_leaderboard", self._native_params(**locals()))
+
+    def get_guild(
+        self,
+        *,
+        guild_id: int,
+        include_positions: bool | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Look up one guild's members and 30-day stats, with open positions on request.
+
+        GET /api/v1/guild; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/guild-discovery/guild
+        """
+        return self._native_public("get_guild", self._native_params(**locals()))
+
+    def get_guild_by_referral_code(
+        self,
+        *,
+        code: str,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Look up the guild of a referral code's owner.
+
+        GET /api/v1/guild/byReferralCode; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/guild-discovery/guildbyreferralcode
+        """
+        return self._native_public("get_guild_by_referral_code", self._native_params(**locals()))
+
+    def get_guild_duel_metrics(self) -> dict[str, Any] | list[Any]:
+        """
+        List the scoring metrics a challenge can use.
+
+        GET /api/v1/guild/duel/metrics; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/duels/guildduelmetrics
+        """
+        return self._native_public("get_guild_duel_metrics", [])
+
+    def get_guild_duel(
+        self,
+        *,
+        duel_id: int,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Get a duel in any status, with its offer history.
+
+        GET /api/v1/guild/duel; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/duels/guildduel
+        """
+        return self._native_public("get_guild_duel", self._native_params(**locals()))
+
+    def get_guild_duels(
+        self,
+        *,
+        guild_id: int | None = None,
+        status: str | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        List duels by status: open, upcoming, live, finished or all.
+
+        GET /api/v1/guild/duel/list; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/duels/guildduellist
+        """
+        return self._native_public("get_guild_duels", self._native_params(**locals()))
+
 
 def _id_list(ids: list[int] | int | str | None) -> str | None:
     """Join IDs as the comma-separated list the events and partner stats endpoints take."""

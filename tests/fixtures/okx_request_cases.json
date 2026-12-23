@@ -373,12 +373,12 @@
     "method": "GET",
     "path": "/api/v5/affiliate/performance/summary",
     "kwargs": {
-      "period_type": "this_month",
+      "period_type": "custom",
       "begin": "1700000000000",
       "end": "1700000001000"
     },
     "wire": {
-      "periodType": "this_month",
+      "periodType": "custom",
       "begin": "1700000000000",
       "end": "1700000001000"
     },
@@ -406,11 +406,10 @@
     "path": "/api/v5/affiliate/invitee/list",
     "kwargs": {
       "page": "1",
-      "limit": "10",
-      "period_type": "this_month",
+      "limit": "1000",
+      "period_type": "custom",
       "begin": "1700000000000",
       "end": "1700000001000",
-      "keyword": "123",
       "commission_category": "SPOT",
       "order_by": "cTime",
       "order_dir": "desc",
@@ -422,11 +421,10 @@
     },
     "wire": {
       "page": "1",
-      "limit": "10",
-      "periodType": "this_month",
+      "limit": "1000",
+      "periodType": "custom",
       "begin": "1700000000000",
       "end": "1700000001000",
-      "keyword": "123",
       "commissionCategory": "SPOT",
       "orderBy": "cTime",
       "orderDir": "desc",
@@ -438,6 +436,19 @@
     },
     "public": false,
     "official_source": "https://www.okx.com/docs-v5/en/#affiliate-rest-api-get-invitee-list"
+  },
+  {
+    "name": "get_affiliate_invitee_relation",
+    "method": "GET",
+    "path": "/api/v5/affiliate/invitee/relation",
+    "kwargs": {
+      "uid": "855082962927686909"
+    },
+    "wire": {
+      "uid": "855082962927686909"
+    },
+    "public": false,
+    "official_source": "https://www.okx.com/docs-v5/en/#affiliate-rest-api-get-invitee-relation"
   },
   {
     "name": "get_affiliate_links",

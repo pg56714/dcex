@@ -5,14 +5,14 @@ crate::exchanges::impl_exchange_method_wrappers! {
     public [
     ];
     private [
-        post_copy_trading_v1_swap_trace_set_tpsl(position_id => "positionId", take_profit_mark_price => "takeProfitMarkPrice", stop_loss_mark_price => "stopLossMarkPrice", recv_window => "recvWindow"),
-        get_copy_trading_v1_p_futures_trading_pairs(contract_type => "contractType"),
+        post_copy_trading_v1_swap_trace_set_tpsl(position_id => "positionId"),
+        get_copy_trading_v1_p_futures_trading_pairs(),
         get_copy_trading_v1_p_futures_profit_history_summarys(),
-        get_copy_trading_v1_p_futures_profit_detail(page_index => "pageIndex", page_size => "pageSize"),
+        get_copy_trading_v1_p_futures_profit_detail(),
         get_copy_trading_v1_p_futures_trader_detail(),
         get_copy_trading_v1_spot_trader_detail(),
-        get_copy_trading_v1_spot_profit_detail(page_index => "pageIndex", page_size => "pageSize"),
-        get_copy_trading_v1_spot_history_order(page_index => "pageIndex", page_size => "pageSize"),
+        get_copy_trading_v1_spot_profit_detail(),
+        get_copy_trading_v1_spot_history_order(),
         post_copy_trading_v1_spot_trader_sell_order(order_id => "orderId"),
         post_copy_trading_v1_p_futures_set_commission(new_commission => "newCommission"),
         get_copy_trading_v1_spot_profit_history_summarys(),

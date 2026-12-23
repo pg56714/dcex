@@ -112,6 +112,17 @@ impl OndoClient {
                         "Ondo login chainId must be 1 or 43114".into(),
                     ));
                 }
+                if body["builderCode"].as_str().is_some_and(|code| {
+                    code.len() > 256
+                        || !code
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+                }) {
+                    return Err(DcexError::InvalidInput(
+                        "Ondo login builderCode must be at most 256 characters of [A-Za-z0-9_-]"
+                            .into(),
+                    ));
+                }
                 self.request(
                     crate::http::HttpMethod::Post,
                     path,
@@ -121,6 +132,10 @@ impl OndoClient {
                     std::collections::BTreeMap::new(),
                 )
                 .await
+            }
+            "get_fee_tiers" => {
+                params.ensure_allowed(&[])?;
+                self.public_get(FEE_TIERS, Vec::new()).await
             }
             "get_status" => {
                 params.ensure_allowed(&[])?;

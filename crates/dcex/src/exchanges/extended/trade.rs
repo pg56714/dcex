@@ -35,6 +35,7 @@ impl ExtendedClient {
                         "market",
                         "type",
                         "side",
+                        "chaseOrder",
                         "cursor",
                         "limit",
                         "sort",
@@ -47,7 +48,8 @@ impl ExtendedClient {
                 params.optional_one_of("side", &["BUY", "SELL"])?;
                 params.optional_one_of("sort", &["ID", "UPDATED_AT"])?;
                 params.optional_u64_range("cursor", 0, u64::MAX)?;
-                params.optional_u64_range("limit", 1, 10_000)?;
+                params.optional_u64_range("limit", 1, u64::MAX)?;
+                params.optional_bool("chaseOrder")?;
                 self.private_get(
                     ORDERS_HISTORY,
                     params.only(&[
@@ -56,6 +58,7 @@ impl ExtendedClient {
                         "market",
                         "type",
                         "side",
+                        "chaseOrder",
                         "cursor",
                         "limit",
                         "sort",
@@ -90,6 +93,9 @@ impl ExtendedClient {
                 Some(body) => {
                     params.ensure_allowed(&["body"], &[])?;
                     validate_order_body(&body, self.signing_domain())?;
+                    if body["postOnly"] == true {
+                        return Err(super::signing::rfq_post_only_error());
+                    }
                     self.private_post_value(RFQ_ORDER, body, Vec::new()).await
                 }
                 None => {
@@ -279,7 +285,7 @@ fn validate_signing_params(params: &ExtendedParams) -> Result<()> {
         params.optional_bool(key)?;
     }
     if let Some(time_in_force) = params.get("timeInForce")
-        && !matches!(time_in_force, "GTT" | "IOC")
+        && !matches!(time_in_force, "GTT" | "IOC" | "TOB")
     {
         return Err(DcexError::InvalidInput(format!(
             "unsupported Extended timeInForce: {time_in_force}"
@@ -288,6 +294,11 @@ fn validate_signing_params(params: &ExtendedParams) -> Result<()> {
     if params.get("timeInForce") == Some("IOC") && params.get("postOnly") == Some("true") {
         return Err(DcexError::InvalidInput(
             "Extended post-only orders cannot use IOC time in force".to_string(),
+        ));
+    }
+    if params.get("timeInForce") == Some("TOB") && params.get("postOnly") != Some("true") {
+        return Err(DcexError::InvalidInput(
+            "Extended TOB orders must be LIMIT and post-only".to_string(),
         ));
     }
     params.optional_u64_range("expiryEpochMillis", 1, u64::MAX)?;
@@ -351,7 +362,7 @@ fn validate_order_body(body: &Value, domain: StarknetDomain) -> Result<()> {
     required_json_enum(body, "side", &["BUY", "SELL"])?;
     let qty = json_decimal(body, "qty", true)?.expect("required qty");
     validate_non_negative_decimal("qty", qty)?;
-    required_json_enum(body, "timeInForce", &["GTT", "IOC"])?;
+    let time_in_force = required_json_enum(body, "timeInForce", &["GTT", "IOC", "TOB"])?;
     let expiry = json_u64(body, "expiryEpochMillis", true)?.expect("required expiry");
     validate_expiry(expiry, domain)?;
     let fee = json_decimal(body, "fee", true)?.expect("required fee");
@@ -369,9 +380,14 @@ fn validate_order_body(body: &Value, domain: StarknetDomain) -> Result<()> {
     )?;
     let reduce_only = json_bool(body, "reduceOnly")?.unwrap_or(false);
     let post_only = json_bool(body, "postOnly")?.unwrap_or(false);
-    if post_only && json_string(body, "timeInForce", true)? == Some("IOC") {
+    if post_only && time_in_force == "IOC" {
         return Err(DcexError::InvalidInput(
             "Extended post-only orders cannot use IOC time in force".to_string(),
+        ));
+    }
+    if time_in_force == "TOB" && (order_type != "LIMIT" || !post_only) {
+        return Err(DcexError::InvalidInput(
+            "Extended TOB orders must be LIMIT and post-only".to_string(),
         ));
     }
     let price = json_decimal(body, "price", order_type != "TPSL")?;
@@ -417,7 +433,7 @@ fn validate_order_body(body: &Value, domain: StarknetDomain) -> Result<()> {
             }
         }
         "MARKET" => {
-            if post_only || json_string(body, "timeInForce", true)? != Some("IOC") {
+            if post_only || time_in_force != "IOC" {
                 return Err(DcexError::InvalidInput(
                     "Extended MARKET orders require IOC and cannot be post-only".to_string(),
                 ));

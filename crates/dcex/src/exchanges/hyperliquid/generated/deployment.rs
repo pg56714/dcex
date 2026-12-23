@@ -36,5 +36,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
         spot_deploy_set_deployer_label(action => "action"),
         activate_outcome_deployer(action => "action"),
         outcome_deploy(action => "action"),
+        perp_deploy_set_funding_premium_formulas(action => "action"),
+        perp_deploy_set_external_perp_px_bounds(action => "action"),
+        perp_deploy_set_fee_trials_disabled(action => "action"),
     ];
 }

@@ -7,13 +7,15 @@
     "fields": [
       "type",
       "product_symbol",
+      "positionId",
       "triggerPrice",
       "workingType",
       "recvWindow"
     ],
     "required": [
       "type",
-      "product_symbol"
+      "product_symbol",
+      "positionId"
     ],
     "integers": [
       "recvWindow"

@@ -13,13 +13,21 @@ class TradeHTTP(HTTPManager):
     """Arcus perpetual trade methods."""
 
     async def sign_websocket_request(
-        self, request_id: int, method_name: str, **params: object
+        self,
+        request_id: int,
+        method_name: str,
+        *,
+        session_id: str | None = None,
+        **params: object,
     ) -> dict[str, Any]:
         """
         Build a signed WS frame using the named REST method and its parameters.
 
         Does not submit an order. May fetch public market metadata for tick/step
         conversion. Batch fields (orders, cancels, modifies) accept lists.
+
+        For a WebSocket opened with session=True, pass the session_id of that connection's
+        `connected` greeting: the signature binds it, and it changes on every reconnect.
         """
         if self._native_client is None:
             await self.async_init()
@@ -29,7 +37,7 @@ class TradeHTTP(HTTPManager):
         }
         result = json.loads(
             await self._native_client.sign_websocket_request_async(
-                request_id, method_name, _params(**encoded)
+                request_id, method_name, _params(**encoded), session_id
             )
         )
         if not isinstance(result, dict):
@@ -170,4 +178,41 @@ class SpotTradeHTTP(SpotHTTPManager):
             "private_request",
             "submit_signed_quote",
             [("signed_quote_json", json.dumps(dict(signed_quote), separators=(",", ":")))],
+        )
+
+    async def submit_signed_option_quote(
+        self,
+        signed_quote: Mapping[str, Any],
+        *,
+        instrument: Mapping[str, Any] | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Submit a wallet-signed option quote (mainnet only); this can execute a real trade.
+
+        Build signed_quote with build_signed_quote. instrument is the book entry's series
+        terms, required to buy a series that has not been created on-chain yet.
+        Source: https://docs.arcus.xyz/api-reference/options/introduction
+        """
+        body = dict(signed_quote)
+        if instrument is not None:
+            body["instrument"] = dict(instrument)
+        return await self._call(
+            "private_request",
+            "submit_signed_option_quote",
+            [("signed_quote_json", json.dumps(body, separators=(",", ":")))],
+        )
+
+    async def submit_signed_deposit(self, signed_deposit: Mapping[str, Any]) -> Any:  # noqa: ANN401
+        """
+        POST /v1/deposit: relay a wallet-signed gasless deposit to a perpetual account.
+
+        Moves real funds on submit. The body holds owner, accountIndex, token, amount,
+        destination (bridgeVault or paxosDepositProxy), anyoneCanExecuteCancel, permitNonce,
+        deadline, signature and an optional ERC-2612 permit.
+        Source: https://docs.arcus.xyz/api-reference/spot/introduction
+        """
+        return await self._call(
+            "private_request",
+            "submit_signed_deposit",
+            [("signed_deposit_json", json.dumps(dict(signed_deposit), separators=(",", ":")))],
         )

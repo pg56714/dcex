@@ -8,21 +8,14 @@ from .._market_http import MarketHTTP
 class GeneratedEarnHTTP(MarketHTTP):
     """Earn API methods."""
 
-    async def cash_plus_redeem(
-        self, *, product_sub_id: str, amount: str, account_type: str | None = None
-    ) -> dict[str, Any]:
+    async def get_cash_plus_subscribe_info(self) -> dict[str, Any]:
         """
-        Cash+ Redeem.
+        Get Cash+ Subscribe Info.
 
         Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/cashplus#cash-redeem
+        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-info
         """
-        return await self._native_private(
-            "cash_plus_redeem",
-            self._native_params(
-                **{"productSubId": product_sub_id, "amount": amount, "accountType": account_type}
-            ),
-        )
+        return await self._native_private("get_cash_plus_subscribe_info", self._native_params(**{}))
 
     async def cash_plus_subscribe(
         self,
@@ -49,6 +42,62 @@ class GeneratedEarnHTTP(MarketHTTP):
                 }
             ),
         )
+
+    async def get_cash_plus_subscribe_result(self, *, order_id: str) -> dict[str, Any]:
+        """
+        Get Cash+ Subscribe Result.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-result
+        """
+        return await self._native_private(
+            "get_cash_plus_subscribe_result", self._native_params(**{"orderId": order_id})
+        )
+
+    async def get_cash_plus_redeem_info(self) -> dict[str, Any]:
+        """
+        Get Cash+ Redeem Info.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-info
+        """
+        return await self._native_private("get_cash_plus_redeem_info", self._native_params(**{}))
+
+    async def cash_plus_redeem(
+        self, *, product_sub_id: str, amount: str, account_type: str | None = None
+    ) -> dict[str, Any]:
+        """
+        Cash+ Redeem.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/earn/cashplus#cash-redeem
+        """
+        return await self._native_private(
+            "cash_plus_redeem",
+            self._native_params(
+                **{"productSubId": product_sub_id, "amount": amount, "accountType": account_type}
+            ),
+        )
+
+    async def get_cash_plus_redeem_result(self, *, order_id: str) -> dict[str, Any]:
+        """
+        Get Cash+ Redeem Result.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-result
+        """
+        return await self._native_private(
+            "get_cash_plus_redeem_result", self._native_params(**{"orderId": order_id})
+        )
+
+    async def get_cash_plus_positions(self) -> dict[str, Any]:
+        """
+        Get Cash+ Positions.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-positions
+        """
+        return await self._native_private("get_cash_plus_positions", self._native_params(**{}))
 
     async def get_cash_plus_history_orders(
         self,
@@ -78,60 +127,11 @@ class GeneratedEarnHTTP(MarketHTTP):
             ),
         )
 
-    async def get_cash_plus_positions(self) -> dict[str, Any]:
-        """
-        Get Cash+ Positions.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-positions
-        """
-        return await self._native_private("get_cash_plus_positions", self._native_params(**{}))
-
-    async def get_cash_plus_redeem_info(self) -> dict[str, Any]:
-        """
-        Get Cash+ Redeem Info.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-info
-        """
-        return await self._native_private("get_cash_plus_redeem_info", self._native_params(**{}))
-
-    async def get_cash_plus_redeem_result(self, *, order_id: str) -> dict[str, Any]:
-        """
-        Get Cash+ Redeem Result.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-redeem-result
-        """
-        return await self._native_private(
-            "get_cash_plus_redeem_result", self._native_params(**{"orderId": order_id})
-        )
-
-    async def get_cash_plus_subscribe_info(self) -> dict[str, Any]:
-        """
-        Get Cash+ Subscribe Info.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-info
-        """
-        return await self._native_private("get_cash_plus_subscribe_info", self._native_params(**{}))
-
-    async def get_cash_plus_subscribe_result(self, *, order_id: str) -> dict[str, Any]:
-        """
-        Get Cash+ Subscribe Result.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/cashplus#get-cash-subscribe-result
-        """
-        return await self._native_private(
-            "get_cash_plus_subscribe_result", self._native_params(**{"orderId": order_id})
-        )
-
     async def get_savings_product(
         self, *, coin: str | None = None, filter: str | None = None
     ) -> dict[str, Any]:
         """
-        Get Savings Product List.
+        Get Simple Earn Product List.
 
         Use native exchange symbols. Optional fields retain their documented types.
         Source: https://www.bitget.com/docs/catalog/earn/savings#get-savings-product-list
@@ -140,30 +140,9 @@ class GeneratedEarnHTTP(MarketHTTP):
             "get_savings_product", self._native_params(**{"coin": coin, "filter": filter})
         )
 
-    async def savings_redeem(
-        self, *, product_id: str, period_type: str, amount: str, order_id: str | None = None
-    ) -> dict[str, Any]:
-        """
-        Redeem Savings.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/savings#redeem-savings
-        """
-        return await self._native_private(
-            "savings_redeem",
-            self._native_params(
-                **{
-                    "productId": product_id,
-                    "periodType": period_type,
-                    "amount": amount,
-                    "orderId": order_id,
-                }
-            ),
-        )
-
     async def get_savings_account(self) -> dict[str, Any]:
         """
-        Savings Account.
+        Simple Earn Account.
 
         Use native exchange symbols. Optional fields retain their documented types.
         Source: https://www.bitget.com/docs/catalog/earn/savings#savings-account
@@ -180,7 +159,7 @@ class GeneratedEarnHTTP(MarketHTTP):
         cursor: str | None = None,
     ) -> dict[str, Any]:
         """
-        Savings Assets.
+        Simple Earn Assets.
 
         Use native exchange symbols. Optional fields retain their documented types.
         Source: https://www.bitget.com/docs/catalog/earn/savings#savings-assets
@@ -210,7 +189,7 @@ class GeneratedEarnHTTP(MarketHTTP):
         cursor: str | None = None,
     ) -> dict[str, Any]:
         """
-        Savings Records.
+        Simple Earn Records.
 
         Use native exchange symbols. Optional fields retain their documented types.
         Source: https://www.bitget.com/docs/catalog/earn/savings#savings-records
@@ -230,23 +209,11 @@ class GeneratedEarnHTTP(MarketHTTP):
             ),
         )
 
-    async def get_savings_redeem_result(self, *, order_id: str, period_type: str) -> dict[str, Any]:
-        """
-        Savings Redemption Results.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/savings#savings-redemption-results
-        """
-        return await self._native_private(
-            "get_savings_redeem_result",
-            self._native_params(**{"orderId": order_id, "periodType": period_type}),
-        )
-
     async def get_savings_subscribe_info(
         self, *, product_id: str, period_type: str
     ) -> dict[str, Any]:
         """
-        Savings Subscription Detail.
+        Simple Earn Subscription Detail.
 
         Use native exchange symbols. Optional fields retain their documented types.
         Source: https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-detail
@@ -256,25 +223,11 @@ class GeneratedEarnHTTP(MarketHTTP):
             self._native_params(**{"productId": product_id, "periodType": period_type}),
         )
 
-    async def get_savings_subscribe_result(
-        self, *, order_id: str, period_type: str
-    ) -> dict[str, Any]:
-        """
-        Savings Subscription Result.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-result
-        """
-        return await self._native_private(
-            "get_savings_subscribe_result",
-            self._native_params(**{"orderId": order_id, "periodType": period_type}),
-        )
-
     async def savings_subscribe(
         self, *, product_id: str, period_type: str, amount: str
     ) -> dict[str, Any]:
         """
-        Subscribe Savings.
+        Subscribe Simple Earn.
 
         Use native exchange symbols. Optional fields retain their documented types.
         Source: https://www.bitget.com/docs/catalog/earn/savings#subscribe-savings
@@ -284,6 +237,53 @@ class GeneratedEarnHTTP(MarketHTTP):
             self._native_params(
                 **{"productId": product_id, "periodType": period_type, "amount": amount}
             ),
+        )
+
+    async def get_savings_subscribe_result(
+        self, *, order_id: str, period_type: str
+    ) -> dict[str, Any]:
+        """
+        Simple Earn Subscription Result.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/earn/savings#savings-subscription-result
+        """
+        return await self._native_private(
+            "get_savings_subscribe_result",
+            self._native_params(**{"orderId": order_id, "periodType": period_type}),
+        )
+
+    async def savings_redeem(
+        self, *, product_id: str, period_type: str, amount: str, order_id: str | None = None
+    ) -> dict[str, Any]:
+        """
+        Redeem Simple Earn.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/earn/savings#redeem-savings
+        """
+        return await self._native_private(
+            "savings_redeem",
+            self._native_params(
+                **{
+                    "productId": product_id,
+                    "periodType": period_type,
+                    "amount": amount,
+                    "orderId": order_id,
+                }
+            ),
+        )
+
+    async def get_savings_redeem_result(self, *, order_id: str, period_type: str) -> dict[str, Any]:
+        """
+        Simple Earn Redemption Results.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/earn/savings#savings-redemption-results
+        """
+        return await self._native_private(
+            "get_savings_redeem_result",
+            self._native_params(**{"orderId": order_id, "periodType": period_type}),
         )
 
     async def get_sharkfin_product(
@@ -378,17 +378,6 @@ class GeneratedEarnHTTP(MarketHTTP):
             "get_sharkfin_subscribe_info", self._native_params(**{"productId": product_id})
         )
 
-    async def get_sharkfin_subscribe_result(self, *, order_id: str) -> dict[str, Any]:
-        """
-        SharkFin Subscription Result.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-subscription-result
-        """
-        return await self._native_private(
-            "get_sharkfin_subscribe_result", self._native_params(**{"orderId": order_id})
-        )
-
     async def sharkfin_subscribe(self, *, product_id: str, amount: str) -> dict[str, Any]:
         """
         Subscribe SharkFin.
@@ -398,4 +387,15 @@ class GeneratedEarnHTTP(MarketHTTP):
         """
         return await self._native_private(
             "sharkfin_subscribe", self._native_params(**{"productId": product_id, "amount": amount})
+        )
+
+    async def get_sharkfin_subscribe_result(self, *, order_id: str) -> dict[str, Any]:
+        """
+        SharkFin Subscription Result.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/earn/sharkfin#sharkfin-subscription-result
+        """
+        return await self._native_private(
+            "get_sharkfin_subscribe_result", self._native_params(**{"orderId": order_id})
         )

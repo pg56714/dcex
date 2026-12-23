@@ -61,13 +61,10 @@ async def test_inventory_wire(asynchronous, op):
     prefix = "dcex.async_support" if asynchronous else "dcex"
     cls = importlib.import_module(prefix + ".bingx.client").Client
     values = fields(op)
-    lindorm = op["path"].startswith("/api/lindorm/")
-    if lindorm:
-        values.update(access_token="platform-token", proxy_user="platform-user")
     with _http_server({"code": 0, "data": {}}) as (base, received):
         client = cls(
-            api_key=None if lindorm else "key",
-            api_secret=None if lindorm else "secret",
+            api_key="key",
+            api_secret="secret",
             base_url=base,
             preload_product_table=False,
         )
@@ -85,13 +82,6 @@ async def test_inventory_wire(asynchronous, op):
         request = received.get_nowait()
     assert request["method"] == op["method"]
     assert urlsplit(request["path"]).path == op["path"]
-    if lindorm:
-        assert not urlsplit(request["path"]).query
-        assert request["access_token"] == values.pop("access_token")
-        assert request["proxy_user"] == values.pop("proxy_user")
-        assert "bingx_api_key" not in request
-        assert json.loads(request["body"]) == values
-        return
     assert request["body"] == ""
     params = dict(parse_qsl(urlsplit(request["path"]).query))
     if op["signed"]:

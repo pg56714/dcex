@@ -1,64 +1,13 @@
 //! Bybit P2P Upload Chat File, the one P2P route that takes multipart/form-data.
 use super::client::BybitClient;
-use super::params::invalid;
 use crate::Result;
 use crate::exchange::ValidatedResponse;
 
 const UPLOAD_CHAT_FILE: &str = "/v5/p2p/oss/upload_file";
-/// The boundary of the official request example. A file that contains it gets a numbered one.
-const BOUNDARY: &str = "boundary-for-file";
-
-/// Upload Chat File takes jpg, jpeg, png, pdf and mp4 files; the part type follows the extension.
-fn file_content_type(file_name: &str) -> Result<&'static str> {
-    let extension = file_name
-        .rsplit_once('.')
-        .map(|(_, extension)| extension.to_ascii_lowercase());
-    match extension.as_deref() {
-        Some("jpg" | "jpeg") => Ok("image/jpeg"),
-        Some("png") => Ok("image/png"),
-        Some("pdf") => Ok("application/pdf"),
-        Some("mp4") => Ok("video/mp4"),
-        _ => Err(invalid(
-            "upload_file must be a jpg, jpeg, png, pdf or mp4 file",
-        )),
-    }
-}
 
 /// A multipart/form-data body with the single `upload_file` part, and its boundary.
-pub(super) fn chat_file_body(file_name: &str, content: &[u8]) -> Result<(String, Vec<u8>)> {
-    if file_name.trim().is_empty()
-        || file_name
-            .chars()
-            .any(|character| matches!(character, '"' | '/' | '\\') || character.is_control())
-    {
-        return Err(invalid(
-            "filename must be a file name without quotes, slashes or control characters",
-        ));
-    }
-    if content.is_empty() {
-        return Err(invalid("upload_file must not be empty"));
-    }
-    let content_type = file_content_type(file_name)?;
-    let mut boundary = BOUNDARY.to_string();
-    let mut suffix = 0;
-    while contains(content, format!("--{boundary}").as_bytes()) {
-        suffix += 1;
-        boundary = format!("{BOUNDARY}-{suffix}");
-    }
-    let mut body = format!(
-        "--{boundary}\r\nContent-Disposition: form-data; name=\"upload_file\"; \
-         filename=\"{file_name}\"\r\nContent-Type: {content_type}\r\n\r\n"
-    )
-    .into_bytes();
-    body.extend_from_slice(content);
-    body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
-    Ok((boundary, body))
-}
-
-fn contains(haystack: &[u8], needle: &[u8]) -> bool {
-    haystack
-        .windows(needle.len())
-        .any(|window| window == needle)
+fn chat_file_body(file_name: &str, content: &[u8]) -> Result<(String, Vec<u8>)> {
+    crate::exchanges::multipart::chat_file_body(&[], "upload_file", file_name, content)
 }
 
 impl BybitClient {

@@ -521,6 +521,79 @@ fn exchange_actions_match_official_wire_format() {
             json!({"type": "cancel", "cancels": [{"a": 1, "o": 77}]}),
         ),
         (
+            "cancel_order",
+            vec![("product_symbol", ETH), ("oid", "77"), ("fast", "true")],
+            json!({"type": "cancel", "cancels": [{"a": 1, "o": 77}], "f": true}),
+        ),
+        // A false flag must be absent: hashing `f: false` is rejected by the exchange.
+        (
+            "cancel_order_by_cloid",
+            vec![("product_symbol", ETH), ("cloid", CLOID), ("fast", "false")],
+            json!({"type": "cancelByCloid", "cancels": [{"asset": 1, "cloid": CLOID_LOWER}]}),
+        ),
+        (
+            "modify_order",
+            vec![
+                ("oid", "77"),
+                ("product_symbol", ETH),
+                ("isBuy", "true"),
+                ("price", "2400"),
+                ("size", "0.2"),
+                ("reduceOnly", "false"),
+                ("tif", "Gtc"),
+                ("always_place", "true"),
+            ],
+            json!({
+                "type": "modify",
+                "oid": 77,
+                "order": {
+                    "a": 1, "b": true, "p": "2400", "s": "0.2", "r": false,
+                    "t": {"limit": {"tif": "Gtc"}}
+                },
+                "a": true
+            }),
+        ),
+        (
+            "place_order",
+            vec![
+                ("product_symbol", ETH),
+                ("isBuy", "true"),
+                ("price", "2400"),
+                ("size", "0.2"),
+                ("reduceOnly", "false"),
+                ("tif", "Ioc"),
+                ("priority_rate", "80000"),
+                ("builder_address", USER),
+                ("fee_ten_bp", "10"),
+                (
+                    "sub_builders",
+                    r#"[{"b":"0xabababababababababababababababababababab","s":50000}]"#,
+                ),
+            ],
+            json!({
+                "type": "order",
+                "orders": [{
+                    "a": 1, "b": true, "p": "2400", "s": "0.2", "r": false,
+                    "t": {"limit": {"tif": "Ioc"}}
+                }],
+                "grouping": {"p": 80000},
+                "builder": {
+                    "b": USER_LOWER, "f": 10,
+                    "s": [{"b": "0xabababababababababababababababababababab", "s": 50000}]
+                }
+            }),
+        ),
+        (
+            "deposit_staking_agent",
+            vec![("wei", "100")],
+            json!({"type": "cDeposit2", "wei": 100}),
+        ),
+        (
+            "reserve_request_weight",
+            vec![("weight", "1"), ("destination", USER)],
+            json!({"type": "reserveRequestWeight", "weight": 1, "destination": USER_LOWER}),
+        ),
+        (
             "cancel_order_by_cloid",
             vec![("product_symbol", ETH), ("cloid", CLOID)],
             json!({"type": "cancelByCloid", "cancels": [{"asset": 1, "cloid": CLOID_LOWER}]}),
@@ -1553,7 +1626,61 @@ fn account_risk_queries_and_actions_reject_invalid_parameters() {
         (
             false,
             "reserve_request_weight",
-            vec![("weight", "1"), ("destination", USER)],
+            vec![("weight", "1"), ("destination", "0x1234")],
+        ),
+        (false, "deposit_staking_agent", vec![("wei", "0")]),
+        (
+            false,
+            "transfer_hip3_liquidator",
+            vec![("dex", "xyz"), ("ntl", "100"), ("isDeposit", "true")],
+        ),
+        (
+            false,
+            "place_order",
+            vec![
+                ("product_symbol", ETH),
+                ("isBuy", "true"),
+                ("price", "1"),
+                ("size", "1"),
+                ("reduceOnly", "false"),
+                ("tif", "Ioc"),
+                ("grouping", "normalTpsl"),
+                ("priority_rate", "1"),
+            ],
+        ),
+        (
+            false,
+            "place_order",
+            vec![
+                ("product_symbol", ETH),
+                ("isBuy", "true"),
+                ("price", "1"),
+                ("size", "1"),
+                ("reduceOnly", "false"),
+                ("tif", "Ioc"),
+                ("builder_address", USER),
+                ("fee_ten_bp", "10"),
+                (
+                    "sub_builders",
+                    r#"[{"b":"0xabababababababababababababababababababab","s":100001}]"#,
+                ),
+            ],
+        ),
+        (
+            false,
+            "place_order",
+            vec![
+                ("product_symbol", ETH),
+                ("isBuy", "true"),
+                ("price", "1"),
+                ("size", "1"),
+                ("reduceOnly", "false"),
+                ("tif", "Ioc"),
+                (
+                    "sub_builders",
+                    r#"[{"b":"0xabababababababababababababababababababab","s":1}]"#,
+                ),
+            ],
         ),
         (
             false,
@@ -1634,11 +1761,11 @@ fn vault_staking_and_abstraction_actions() {
     );
     let body = private_payload(
         "transfer_hip3_liquidator",
-        &[("dex", "xyz"), ("ntl", "100"), ("isDeposit", "true")],
+        &[("dex", "xyz"), ("ntl", "1000000000"), ("isDeposit", "true")],
     );
     assert_eq!(
         body.body["action"],
-        json!({"type":"hip3LiquidatorTransfer","dex":"xyz","ntl":100,"isDeposit":true})
+        json!({"type":"hip3LiquidatorTransfer","dex":"xyz","ntl":1000000000,"isDeposit":true})
     );
     assert_eq!(
         body.body["action"]

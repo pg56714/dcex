@@ -1621,6 +1621,229 @@ fn spot_quote_notional_limits_reach_the_wire_and_are_checked() {
 }
 
 #[test]
+fn documented_order_options_reach_the_wire() {
+    const CM: &str = "BTCUSD_PERP";
+    // Each case is (method, params, path, fields the request must carry).
+    type Case = (
+        &'static str,
+        &'static [(&'static str, &'static str)],
+        &'static str,
+        &'static [&'static str],
+    );
+    let cases: &[Case] = &[
+        (
+            "place_pm_um_order",
+            &[
+                ("product_symbol", SWAP),
+                ("side", "BUY"),
+                ("type", "LIMIT"),
+                ("timeInForce", "GTC"),
+                ("quantity", "1"),
+                ("priceMatch", "QUEUE"),
+            ],
+            "/papi/v1/um/order",
+            &["priceMatch=QUEUE", "type=LIMIT"],
+        ),
+        (
+            "place_pm_um_algo_order",
+            &[
+                ("product_symbol", SWAP),
+                ("side", "SELL"),
+                ("type", "STOP"),
+                ("quantity", "1"),
+                ("triggerPrice", "90"),
+                ("priceMatch", "OPPONENT_5"),
+            ],
+            "/papi/v1/um/algo/order",
+            &["priceMatch=OPPONENT_5", "algoType=CONDITIONAL"],
+        ),
+        (
+            "place_pm_cm_algo_order",
+            &[
+                ("product_symbol", CM),
+                ("side", "SELL"),
+                ("type", "TRAILING_STOP_MARKET"),
+                ("quantity", "1"),
+                ("callbackRate", "20"),
+            ],
+            "/papi/v1/cm/algo/order",
+            &[
+                "symbol=BTCUSD_PERP",
+                "callbackRate=20",
+                "algoType=CONDITIONAL",
+            ],
+        ),
+        (
+            "place_pm_margin_order",
+            &[
+                ("product_symbol", SPOT),
+                ("side", "BUY"),
+                ("type", "MARKET"),
+                ("quoteOrderQty", "50"),
+            ],
+            "/papi/v1/margin/order",
+            &["quoteOrderQty=50"],
+        ),
+        (
+            "place_pm_margin_order",
+            &[
+                ("product_symbol", SPOT),
+                ("side", "SELL"),
+                ("type", "STOP_LOSS_LIMIT"),
+                ("quantity", "1"),
+                ("price", "89"),
+                ("stopPrice", "90"),
+                ("timeInForce", "GTC"),
+            ],
+            "/papi/v1/margin/order",
+            &["stopPrice=90", "type=STOP_LOSS_LIMIT"],
+        ),
+        (
+            "place_coin_futures_order",
+            &[
+                ("symbol", CM),
+                ("side", "BUY"),
+                ("type", "LIMIT"),
+                ("quantity", "1"),
+                ("timeInForce", "GTC"),
+                ("priceMatch", "QUEUE_5"),
+                ("selfTradePreventionMode", "EXPIRE_MAKER"),
+            ],
+            "/dapi/v1/order",
+            &["priceMatch=QUEUE_5", "selfTradePreventionMode=EXPIRE_MAKER"],
+        ),
+        (
+            "get_wallet_balance",
+            &[("needBalanceDetail", "true")],
+            "/sapi/v1/asset/wallet/balance",
+            &["needBalanceDetail=true"],
+        ),
+        (
+            "get_all_isolated_margin_symbols",
+            &[("product_symbol", SPOT)],
+            "/sapi/v1/margin/isolated/allPairs",
+            &["symbol=BTCUSDT"],
+        ),
+    ];
+    for &(method, params, path, fields) in cases {
+        let verb = if method.starts_with("get_") {
+            "GET"
+        } else {
+            "POST"
+        };
+        let request = capture(&private(method, params, verb, path));
+        for field in fields {
+            assert!(request.contains(field), "{method} {field}: {request}");
+        }
+    }
+    let request = capture(&public(
+        "get_options_block_trades",
+        &[("product_symbol", "BTC-261225-90000-C"), ("limit", "10")],
+        "GET",
+        "/eapi/v1/blockTrades",
+    ));
+    assert!(request.contains("symbol=BTC-261225-90000-C"), "{request}");
+    assert!(request.contains("limit=10"), "{request}");
+}
+
+#[test]
+fn conflicting_order_options_are_rejected_offline() {
+    const CM: &str = "BTCUSD_PERP";
+    assert_rejected_offline(&[
+        // price and priceMatch are alternatives, and one of them is required.
+        (
+            "place_pm_um_order",
+            &[
+                ("product_symbol", SWAP),
+                ("side", "BUY"),
+                ("type", "LIMIT"),
+                ("timeInForce", "GTC"),
+                ("quantity", "1"),
+                ("price", "90"),
+                ("priceMatch", "QUEUE"),
+            ],
+        ),
+        (
+            "place_pm_cm_algo_order",
+            &[
+                ("product_symbol", CM),
+                ("side", "SELL"),
+                ("type", "STOP"),
+                ("quantity", "1"),
+                ("triggerPrice", "90"),
+            ],
+        ),
+        (
+            "place_coin_futures_order",
+            &[
+                ("symbol", CM),
+                ("side", "BUY"),
+                ("type", "LIMIT"),
+                ("quantity", "1"),
+                ("timeInForce", "GTC"),
+            ],
+        ),
+        // COIN-M algo orders have no goodTillDate.
+        (
+            "place_pm_cm_algo_order",
+            &[
+                ("product_symbol", CM),
+                ("side", "SELL"),
+                ("type", "STOP_MARKET"),
+                ("quantity", "1"),
+                ("triggerPrice", "90"),
+                ("goodTillDate", "1893456000000"),
+            ],
+        ),
+        ("cancel_pm_cm_algo_order", &[]),
+        ("cancel_all_pm_cm_algo_orders", &[]),
+        ("get_pm_cm_algo_order_history", &[]),
+        (
+            "place_pm_margin_order",
+            &[
+                ("product_symbol", SPOT),
+                ("side", "BUY"),
+                ("type", "MARKET"),
+                ("quantity", "1"),
+                ("quoteOrderQty", "50"),
+            ],
+        ),
+        (
+            "place_pm_margin_order",
+            &[
+                ("product_symbol", SPOT),
+                ("side", "SELL"),
+                ("type", "STOP_LOSS"),
+                ("quantity", "1"),
+            ],
+        ),
+        ("cancel_withdrawal", &[]),
+        (
+            "public get_coin_futures_basis",
+            &[("pair", "BTCUSD"), ("period", "5m")],
+        ),
+        (
+            "public get_coin_futures_open_interest_history",
+            &[
+                ("pair", "BTCUSD"),
+                ("period", "5m"),
+                ("contractType", "ALL"),
+            ],
+        ),
+        // Convert dropped the one-minute quote.
+        (
+            "get_convert_quote",
+            &[
+                ("fromAsset", "BTC"),
+                ("toAsset", "USDT"),
+                ("fromAmount", "1"),
+                ("validTime", "1m"),
+            ],
+        ),
+    ]);
+}
+
+#[test]
 fn shared_time_paging_and_recv_window_rules_cover_every_route() {
     // Hand-written REST methods, the catalog (inventory) transport and the timed API-key
     // listen key all reject what the schema routes reject, before any network call.
@@ -2507,6 +2730,48 @@ fn portfolio_margin_trading_routes_match_official_paths() {
             &[("product_symbol", SWAP)],
             "GET",
             "/papi/v1/um/algo/allAlgoOrders",
+        ),
+        private(
+            "place_pm_cm_algo_order",
+            &[
+                ("product_symbol", CM),
+                ("side", "SELL"),
+                ("type", "STOP_MARKET"),
+                ("quantity", "1"),
+                ("triggerPrice", "90"),
+            ],
+            "POST",
+            "/papi/v1/cm/algo/order",
+        ),
+        private(
+            "get_pm_cm_algo_order",
+            &[("algoId", "1")],
+            "GET",
+            "/papi/v1/cm/algo/algoOrder",
+        ),
+        private(
+            "cancel_pm_cm_algo_order",
+            &[("algoId", "1")],
+            "DELETE",
+            "/papi/v1/cm/algo/order",
+        ),
+        private(
+            "cancel_all_pm_cm_algo_orders",
+            &[("product_symbol", CM)],
+            "DELETE",
+            "/papi/v1/cm/algo/allOpenOrders",
+        ),
+        private(
+            "get_pm_cm_open_algo_orders",
+            &[],
+            "GET",
+            "/papi/v1/cm/algo/openAlgoOrders",
+        ),
+        private(
+            "get_pm_cm_algo_order_history",
+            &[("product_symbol", CM)],
+            "GET",
+            "/papi/v1/cm/algo/allAlgoOrders",
         ),
         private(
             "place_pm_cm_order",
@@ -3563,6 +3828,40 @@ fn remaining_account_and_market_endpoints_use_documented_routes() {
             "/futures/data/takerBuySellVol",
         ),
         public(
+            "get_coin_futures_basis",
+            &[
+                ("pair", "BTCUSD"),
+                ("contractType", "PERPETUAL"),
+                ("period", "5m"),
+            ],
+            "GET",
+            "/futures/data/basis",
+        ),
+        public(
+            "get_coin_futures_open_interest_history",
+            &[("pair", "BTCUSD"), ("period", "5m")],
+            "GET",
+            "/futures/data/openInterestHist",
+        ),
+        public(
+            "get_coin_futures_global_long_short_account_ratio",
+            &[("pair", "BTCUSD"), ("period", "5m")],
+            "GET",
+            "/futures/data/globalLongShortAccountRatio",
+        ),
+        public(
+            "get_coin_futures_top_long_short_account_ratio",
+            &[("pair", "BTCUSD"), ("period", "5m")],
+            "GET",
+            "/futures/data/topLongShortAccountRatio",
+        ),
+        public(
+            "get_coin_futures_top_long_short_position_ratio",
+            &[("pair", "BTCUSD"), ("period", "5m")],
+            "GET",
+            "/futures/data/topLongShortPositionRatio",
+        ),
+        public(
             "coin_futures_test_connectivity",
             &[],
             "GET",
@@ -4491,6 +4790,12 @@ fn completion_account_endpoints_use_official_routes() {
             &[],
             "GET",
             "/sapi/v1/capital/withdraw/quota",
+        ),
+        private(
+            "cancel_withdrawal",
+            &[("id", "b6ae22b3aa844210a7041aee7589627c")],
+            "POST",
+            "/sapi/v1/capital/withdraw/cancel",
         ),
         private(
             "get_withdrawal_history",

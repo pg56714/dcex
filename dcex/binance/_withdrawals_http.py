@@ -31,6 +31,24 @@ class TradeHTTPWithdrawalsHTTP(HTTPManager):
         """
         return self._native_private("fetch_withdraw_quota", self._params())
 
+    def cancel_withdrawal(
+        self,
+        id: str,  # noqa: A002
+        *,
+        recv_window: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        POST /sapi/v1/capital/withdraw/cancel.
+
+        Cancels a withdrawal in status 7 (Pending Top-Up), which Binance uses from 2027-01-05;
+        any other status answers -4107. id is the withdrawal id from create_withdrawal or the
+        withdrawal histories, not trId.
+        Source: https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/capital#cancel-withdraw
+        """
+        return self._native_private(
+            "cancel_withdrawal", self._params(id=id, recvWindow=recv_window)
+        )
+
     def get_withdrawal_history(
         self,
         *,

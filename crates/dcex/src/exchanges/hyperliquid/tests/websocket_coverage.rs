@@ -79,6 +79,9 @@ fn raw_subscriptions_cover_types_without_dedicated_helpers() {
         json!({"type": "allDexsAssetCtxs"}),
         json!({"type": "fastAssetCtxs"}),
         json!({"type": "outcomeMetaUpdates"}),
+        json!({"type": "l2", "c": "BTC", "s": 5, "m": 2}),
+        json!({"type": "pac"}),
+        json!({"type": "sac"}),
         json!({"type": "activeAssetData", "user": USER_LOWER, "coin": "BTC"}),
         json!({"type": "l2Book", "coin": "BTC", "fast": true}),
     ] {

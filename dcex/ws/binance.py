@@ -190,6 +190,68 @@ class EquityClient(AsyncWebSocketMixin):
         raise RuntimeError(f"Unexpected Binance Equity WebSocket event payload: {event!r}")
 
 
+class TopicClient(AsyncWebSocketMixin):
+    """
+    Signed Binance topic streams: announcements and prediction trading.
+
+    Topics are com_announcement_en, web3_prediction_orderbook_<marketId> and the
+    web3_prediction_pm_* account notifications (claim_success, claim_partial_success,
+    claim_fail, transfer_success, transfer_fail, limit_submit_success, limit_submit_fail,
+    limit_order_filled, limit_order_partial_fill, market_buy_success, market_buy_fail,
+    market_sell_success, market_sell_fail, market_close). Data messages carry the payload in
+    data, for announcements as a JSON string.
+
+    Binance closes a connection that sends no ping for a minute (call ping every 30 seconds),
+    one that sends more than 5 messages a second, and any connection after 24 hours. Subscribe
+    again after reconnecting.
+    """
+
+    def __init__(
+        self,
+        api_key: str,
+        api_secret: str,
+        timeout: float = 10.0,
+        base_url: str | None = None,
+    ) -> None:
+        """Create a signed Binance topic stream client."""
+        self._native_client = _native.BinanceTopicWebSocketClient(
+            api_key=api_key, api_secret=api_secret, timeout=timeout, base_url=base_url
+        )
+
+    @property
+    def url(self) -> str:
+        """Return the stream endpoint without its signed query."""
+        return str(self._native_client.url())
+
+    async def connect(self) -> None:
+        """Sign and open the WebSocket connection."""
+        await self._native_client.connect()
+
+    async def close(self) -> None:
+        """Close the WebSocket connection."""
+        await self._native_client.close()
+
+    async def ping(self) -> None:
+        """Send the ping Binance requires at least once a minute."""
+        await self._native_client.ping()
+
+    async def subscribe(self, topics: list[str]) -> None:
+        """Subscribe to topics; Binance answers with a COMMAND message."""
+        await self._native_client.subscribe(topics)
+
+    async def unsubscribe(self, topics: list[str]) -> None:
+        """Unsubscribe from topics; Binance answers with a COMMAND message."""
+        await self._native_client.unsubscribe(topics)
+
+    async def recv(self) -> dict[str, Any] | list[Any]:
+        """Receive and decode one message."""
+        body = await self._native_client.recv()
+        event = json.loads(bytes(body))
+        if isinstance(event, dict | list):
+            return event
+        raise RuntimeError(f"Unexpected Binance WebSocket event payload: {event!r}")
+
+
 def public(
     timeout: float = 10.0, base_url: str | None = None, profile: str = "spot"
 ) -> PublicClient:
@@ -243,7 +305,26 @@ def equity(
     )
 
 
-__all__ = ["EquityClient", "PrivateClient", "PublicClient", "equity", "private", "public"]
+def topics(
+    api_key: str,
+    api_secret: str,
+    timeout: float = 10.0,
+    base_url: str | None = None,
+) -> TopicClient:
+    """Create a signed announcement and prediction topic WebSocket client."""
+    return TopicClient(api_key=api_key, api_secret=api_secret, timeout=timeout, base_url=base_url)
+
+
+__all__ = [
+    "EquityClient",
+    "PrivateClient",
+    "PublicClient",
+    "TopicClient",
+    "equity",
+    "private",
+    "public",
+    "topics",
+]
 
 
 class ApiClient(AsyncWebSocketMixin):

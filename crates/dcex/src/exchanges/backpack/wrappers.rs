@@ -48,7 +48,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_interest_history(),
         get_borrow_position_history(),
         get_balances(),
-        convert_dust(symbol => "symbol"),
+        convert_dust(),
         get_private_collateral(),
         get_deposits(),
         get_deposit_address(blockchain => "blockchain"),
@@ -91,7 +91,7 @@ mod business_methods {
         BackpackClient;
         public [];
         private [
-            submit_rfq_quote(rfq_id => "rfqId", bid_price => "bidPrice", ask_price => "askPrice"),
+            submit_rfq_quote(rfq_id => "rfqId"),
             /// API withdrawals and external transfers have no second confirmation; they execute on submit.
             create_withdrawal(address => "address", blockchain => "blockchain", quantity => "quantity", symbol => "symbol"),
         ];

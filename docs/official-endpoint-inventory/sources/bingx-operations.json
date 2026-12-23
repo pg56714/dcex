@@ -15,25 +15,25 @@
       {
         "name": "startTime",
         "type": "int64",
-        "required": false,
-        "description": "Start time, unit: day, only supports querying the latest 3 months. "
+        "required": true,
+        "description": "Start time, unit: day. Only supports querying the latest 3 months. If both startTime and endTime are omitted, data for the current month is queried by default."
       },
       {
         "name": "endTime",
         "type": "int64",
-        "required": false,
-        "description": "End time, unit: day, only supports querying the latest 3 months. "
+        "required": true,
+        "description": "End time, unit: day. Only supports querying the latest 3 months. If both startTime and endTime are omitted, data for the current month is queried by default."
       },
       {
         "name": "pageIndex",
         "type": "int64",
-        "required": false,
+        "required": true,
         "description": "如果未填寫，預設值為1"
       },
       {
         "name": "pageSize",
         "type": "int64",
-        "required": false,
+        "required": true,
         "description": "the maximum value is 200"
       },
       {
@@ -197,13 +197,13 @@
       {
         "name": "takeProfitMarkPrice",
         "type": "float64",
-        "required": true,
+        "required": false,
         "description": "Set the price of the stop profit and stop loss mark, and the price of the stop profit and stop loss mark must be one of two options"
       },
       {
         "name": "stopLossMarkPrice",
         "type": "float64",
-        "required": true,
+        "required": false,
         "description": "Set a stop loss marker price, and the stop loss marker price must be either"
       },
       {
@@ -215,7 +215,7 @@
       {
         "name": "recvWindow",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Request valid time empty window value, unit: milliseconds, default to 5 seconds if left blank"
       }
     ],
@@ -265,15 +265,19 @@
     "signed": true,
     "parameters": [
       {
-        "name": "contractType",
-        "type": "string",
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
         "required": true,
-        "description": "Contract type, SFUTURES: Standard contract, PFUTURES: USDT-margined contract"
+        "description": "Request timestamp in ms (required)"
       }
     ],
-    "example": {
-      "contractType": "PFUTURES"
-    },
+    "example": {},
     "notes": ""
   },
   {
@@ -300,6 +304,18 @@
         "type": "integer",
         "required": true,
         "description": "Page size"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {
@@ -340,6 +356,18 @@
         "type": "string",
         "required": false,
         "description": "Order number, returns all positions if empty"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {
@@ -353,7 +381,20 @@
     "title": "Profit Overview",
     "official_source": "https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/USDT-M%20Perpetual%20Contracts/Profit%20Overview",
     "signed": true,
-    "parameters": [],
+    "parameters": [
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
+      }
+    ],
     "example": {},
     "notes": ""
   },
@@ -379,14 +420,20 @@
       {
         "name": "pageIndex",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Page number, must be greater than 0"
       },
       {
         "name": "pageSize",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Number of items per page, must be greater than 0, maximum 100"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {
@@ -409,6 +456,18 @@
         "type": "int64",
         "required": false,
         "description": "Profit rate over the last N days, N must be 7, 30, 90, or 180"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {
@@ -428,6 +487,18 @@
         "type": "int64",
         "required": false,
         "description": "Request valid time window in milliseconds"
+      },
+      {
+        "name": "daySize",
+        "type": "int64",
+        "required": false,
+        "description": "Statistics days, default 30"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {},
@@ -501,13 +572,13 @@
         "name": "startTime",
         "type": "date",
         "required": true,
-        "description": "Start timestamp, unit: days, maximum query window size is 7 days, window panning range is the most recent 366 days."
+        "description": "Start timestamp, unit: millisecond timestamps; maximum query window size: 7 millisecond timestamps; rolling query range: the most recent 366 millisecond timestamps."
       },
       {
         "name": "endTime",
         "type": "date",
         "required": true,
-        "description": "End timestamp, unit: days; maximum query window size: 7 days; window scrolling range: the most recent 366 days."
+        "description": "End timestamp, unit: millisecond timestamps; maximum query window size: 7 millisecond timestamps; window scrolling range: the most recent 366 millisecond timestamps."
       },
       {
         "name": "pageIndex",
@@ -524,7 +595,7 @@
       {
         "name": "recvWindow",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Request the valid time window value, in milliseconds."
       },
       {
@@ -726,6 +797,18 @@
         "type": "string",
         "required": false,
         "description": "Settlement target account, default FUND: FUND-Fund account, SPOT-Spot account"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {
@@ -766,13 +849,13 @@
         "name": "startTime",
         "type": "date",
         "required": true,
-        "description": "Start timestamp (days), Only supports querying data after December 1, 2023."
+        "description": "Start timestamp (millisecond timestamps), Only supports querying data after December 1, 2023."
       },
       {
         "name": "endTime",
         "type": "date",
         "required": true,
-        "description": "End timestamp (days). Only supports querying data after December 1, 2023."
+        "description": "End timestamp (millisecond timestamps). Only supports querying data after December 1, 2023."
       },
       {
         "name": "pageIndex",
@@ -862,14 +945,20 @@
       {
         "name": "pageIndex",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Page index, must be greater than 0"
       },
       {
         "name": "pageSize",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Number of items per page, must be greater than 0, maximum 100"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {
@@ -958,13 +1047,13 @@
       {
         "name": "pageIndex",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Page index, must be greater than 0"
       },
       {
         "name": "pageSize",
         "type": "int64",
-        "required": true,
+        "required": false,
         "description": "Number of items per page, must be greater than 0, maximum 100"
       },
       {
@@ -972,6 +1061,12 @@
         "type": "long",
         "required": false,
         "description": "Request valid window in milliseconds"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {
@@ -1004,6 +1099,18 @@
         "type": "integer",
         "required": true,
         "description": "Product ID"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {
@@ -1188,7 +1295,20 @@
     "title": "Profit Summary",
     "official_source": "https://bingx-api.github.io/docs-v3/#/en/Copy%20Trade/Spot%20Trading/Profit%20Summary",
     "signed": true,
-    "parameters": [],
+    "parameters": [
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
+      }
+    ],
     "example": {},
     "notes": ""
   },
@@ -1215,13 +1335,13 @@
         "name": "startTime",
         "type": "long",
         "required": false,
-        "description": "Start timestamp in **milliseconds**. Maximum query window is 30 days. Omit together with `endTime` to query all data"
+        "description": "Start timestamp (milliseconds). The maximum query window is 30 days. If you want to retrieve all data, you can leave the startTime and endTime fields blank."
       },
       {
         "name": "endTime",
         "type": "long",
         "required": false,
-        "description": "End timestamp in **milliseconds**. Maximum query window is 30 days"
+        "description": "end timestamp (millisecond), The maximum query window is 30 days. If querying for all data, startTime and endTime can be left blank"
       },
       {
         "name": "lastUid",
@@ -1234,6 +1354,12 @@
         "type": "int64",
         "required": false,
         "description": "Request valid time window in milliseconds; BingX uses 5 seconds when it is omitted"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in milliseconds"
       }
     ],
     "example": {},
@@ -1251,6 +1377,18 @@
         "type": "long",
         "required": true,
         "description": "Invited user UID to query"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {},
@@ -1279,13 +1417,13 @@
         "name": "startTime",
         "type": "int64",
         "required": true,
-        "description": "Start timestamp (days); only supports last 90 days"
+        "description": "Start timestamp (millisecond timestamps), only supports querying the last 90 millisecond timestamps of data."
       },
       {
         "name": "endTime",
         "type": "int64",
         "required": true,
-        "description": "End timestamp (days); only supports last 90 days"
+        "description": "End timestamp (millisecond timestamps). Only the last 90 millisecond timestamps of data can be queried."
       },
       {
         "name": "pageIndex",
@@ -1304,6 +1442,12 @@
         "type": "int64",
         "required": false,
         "description": "Request valid time window in milliseconds; BingX uses 5 seconds when it is omitted"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "request timestamp, unit: millisecond"
       }
     ],
     "example": {},
@@ -1321,6 +1465,18 @@
         "type": "long",
         "required": true,
         "description": "The account UID to check"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)"
+      },
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true,
+        "description": "Request timestamp in ms (required)"
       }
     ],
     "example": {},
@@ -1336,7 +1492,7 @@
       {
         "name": "contentType",
         "type": "string",
-        "required": false,
+        "required": true,
         "description": "Module type: `LatestAnnouncements`, `LatestPromotions`, `ProductUpdates`, `AssetMaintenance`, `SystemMaintenance`, `SpotListing`, `FuturesListing`, `InnovationListing`, `FundingRate`, `Delisting`, `CryptoScout`. Omit for default."
       },
       {
@@ -1350,6 +1506,12 @@
         "type": "integer",
         "required": false,
         "description": "Page number for pagination; minimum `1`."
+      },
+      {
+        "name": "pageSize",
+        "type": "int64",
+        "required": false,
+        "description": "Page size"
       }
     ],
     "example": {},

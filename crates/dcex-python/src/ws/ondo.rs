@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use dcex::ws::ondo::{OndoPrivateWebSocket, OndoPublicWebSocket};
+use dcex::ws::ondo::{OndoPrivateWebSocket, OndoPublicWebSocket, OndoSubscriptionOptions};
 
 use super::*;
 
@@ -76,37 +76,53 @@ impl PythonOndoPublicWebSocketClient {
         })
     }
 
-    #[pyo3(signature = (channel, markets=None))]
+    #[pyo3(signature = (channel, markets=None, depth_levels=None, limit=None, num_past_trades=None))]
     fn subscribe<'py>(
         &self,
         py: Python<'py>,
         channel: String,
         markets: Option<Vec<String>>,
+        depth_levels: Option<String>,
+        limit: Option<u64>,
+        num_past_trades: Option<u64>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
+        let options = OndoSubscriptionOptions {
+            depth_levels,
+            limit,
+            num_past_trades,
+        };
         future_into_py(py, async move {
             client
                 .lock()
                 .await
-                .subscribe(&channel, markets.unwrap_or_default())
+                .subscribe_with_options(&channel, markets.unwrap_or_default(), options)
                 .await
                 .map_err(to_py_runtime_error)
         })
     }
 
-    #[pyo3(signature = (channel, markets=None))]
+    #[pyo3(signature = (channel, markets=None, depth_levels=None, limit=None, num_past_trades=None))]
     fn unsubscribe<'py>(
         &self,
         py: Python<'py>,
         channel: String,
         markets: Option<Vec<String>>,
+        depth_levels: Option<String>,
+        limit: Option<u64>,
+        num_past_trades: Option<u64>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
+        let options = OndoSubscriptionOptions {
+            depth_levels,
+            limit,
+            num_past_trades,
+        };
         future_into_py(py, async move {
             client
                 .lock()
                 .await
-                .unsubscribe(&channel, markets.unwrap_or_default())
+                .unsubscribe_with_options(&channel, markets.unwrap_or_default(), options)
                 .await
                 .map_err(to_py_runtime_error)
         })

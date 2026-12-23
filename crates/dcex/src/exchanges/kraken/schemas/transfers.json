@@ -10,5 +10,239 @@
       "type": "object",
       "properties": {}
     }
+  },
+  {
+    "name": "get_spot_account_transfers",
+    "method": "POST",
+    "path": "/0/private/ListAccountTransfers",
+    "auth": "spot",
+    "fields": [
+      {
+        "name": "account_id",
+        "location": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "x-account-id",
+        "location": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      {
+        "name": "cursor",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "name": "limit",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/subaccounts/mastersubaccount-transfer-history",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "create_spot_account_transfer",
+    "method": "POST",
+    "path": "/transfer/v1/account-transfers",
+    "auth": "header",
+    "fields": [
+      {
+        "name": "from",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "object",
+          "required": [
+            "account_id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "account_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "wallet": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "default",
+                    "derivatives_multi_collateral"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "to",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "object",
+          "required": [
+            "account_id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "account_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "wallet": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "default",
+                    "derivatives_multi_collateral"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "location": "body_field",
+        "required": true,
+        "schema": {
+          "type": "object",
+          "required": [
+            "asset_amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "asset_amount": {
+              "type": "object",
+              "required": [
+                "asset",
+                "amount"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "asset": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "class": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16
+                    }
+                  }
+                },
+                "amount": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            },
+            "rebase_multiplier": {
+              "type": "string",
+              "enum": [
+                "rebased",
+                "base_tokens"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "name": "note",
+        "location": "body_field",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "location": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "official_source": "https://docs.kraken.com/api-reference/transfers/create-account-transfer",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "object",
+          "properties": {
+            "asset_amount": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          }
+        },
+        "from_": {
+          "type": "object",
+          "description": "Source account, and optionally the wallet in it, of the transfer."
+        },
+        "to": {
+          "type": "object",
+          "description": "Destination account, and optionally the wallet in it, of the transfer."
+        },
+        "from": {
+          "type": "object",
+          "description": "Source account, and optionally the wallet in it, of the transfer."
+        }
+      }
+    }
   }
 ]

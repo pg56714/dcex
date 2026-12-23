@@ -72,6 +72,12 @@ CASES: tuple[Case, ...] = (
         },
     ),
     Case(
+        "submit_rfq_quote",
+        {"rfq_id": "rfq-1", "bid_price": "100"},
+        "POST /api/v1/rfq/quote",
+        body={"rfqId": "rfq-1", "bidPrice": "100"},
+    ),
+    Case(
         "create_withdrawal",
         {
             "address": "offline-address",
@@ -278,9 +284,21 @@ CASES: tuple[Case, ...] = (
     ),
     Case(
         "get_klines",
-        {"product_symbol": PERP, "interval": "1m", "startTime": 1700000000},
+        {
+            "product_symbol": PERP,
+            "interval": "1m",
+            "startTime": 1700000000,
+            "source": "External",
+            "fill": True,
+        },
         "GET /api/v1/klines",
-        query={"symbol": "BTC_USDC_PERP", "interval": "1m", "startTime": "1700000000"},
+        query={
+            "symbol": "BTC_USDC_PERP",
+            "interval": "1m",
+            "startTime": "1700000000",
+            "source": "External",
+            "fill": "true",
+        },
         signed=False,
     ),
     Case(
@@ -339,9 +357,9 @@ CASES: tuple[Case, ...] = (
     Case("get_borrow_lend_positions", {}, "GET /api/v1/borrowLend/positions"),
     Case(
         "get_borrow_history",
-        {"limit": 10},
+        {"limit": 10, "from_": 1, "to": 2},
         "GET /wapi/v1/history/borrowLend",
-        query={"limit": "10"},
+        query={"limit": "10", "from": "1", "to": "2"},
     ),
     Case(
         "get_interest_history",
@@ -390,9 +408,9 @@ CASES: tuple[Case, ...] = (
     ),
     Case(
         "get_settlement_history",
-        {"limit": 10},
+        {"limit": 10, "from_": 1, "to": 2},
         "GET /wapi/v1/history/settlement",
-        query={"limit": "10"},
+        query={"limit": "10", "from": "1", "to": "2"},
     ),
     # Orders.
     Case(
@@ -524,9 +542,9 @@ CASES: tuple[Case, ...] = (
     ),
     Case(
         "get_rfq_fill_history",
-        {"limit": 10},
+        {"limit": 10, "asset_class": "STOCK", "recurring": True},
         "GET /wapi/v1/history/rfq/fill",
-        query={"limit": "10"},
+        query={"limit": "10", "assetClass": "STOCK", "recurring": "true"},
     ),
     Case(
         "get_quote_fill_history",

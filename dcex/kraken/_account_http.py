@@ -1,5 +1,6 @@
 """Kraken private account HTTP client."""
 
+from json import dumps
 from typing import Any
 
 from ._http_manager import HTTPManager
@@ -132,7 +133,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
 
     def get_spot_ledgers(
         self,
-        asset: str | None = None,
+        asset: str | list[dict[str, str]] | None = None,
         aclass: str | None = None,
         type_: str | None = None,
         start: int | str | None = None,
@@ -143,12 +144,21 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
         account_id: str | None = None,
         with_cursor: bool | None = None,
         cursor: str | None = None,
+        refids: list[dict[str, str]] | None = None,
+        quote: dict[str, str] | None = None,
     ) -> dict[str, Any]:
-        """Retrieve Kraken spot ledger entries."""
+        """
+        Retrieve Kraken spot ledger entries.
+
+        ``asset`` is ``all``, a comma-separated list or a list of ``{"asset", "aclass"}``.
+        ``refids`` keeps the entries of up to 10 ``{"type": "trade" | "flexline", "id"}``.
+        ``quote``, such as ``{"asset": "USD", "aclass": "currency"}``, adds ``quoted_amount``
+        and ``quoted_fee`` to each entry.
+        """
         return self._native_private(
             "get_spot_ledgers",
             self._native_params(
-                asset=asset,
+                asset=dumps(asset) if isinstance(asset, list) else asset,
                 aclass=aclass,
                 type_=type_,
                 start=start,
@@ -159,6 +169,8 @@ class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPMana
                 account_id=account_id,
                 with_cursor=with_cursor,
                 cursor=cursor,
+                refids=dumps(refids) if refids is not None else None,
+                quote=dumps(quote) if quote is not None else None,
             ),
         )
 

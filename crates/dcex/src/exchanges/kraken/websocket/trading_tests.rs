@@ -87,6 +87,110 @@ fn valid_requests_pass() {
         "batch_cancel",
         json!({"orders": ["O1"], "cl_ord_id": ["c1"]}),
     );
+    // The official add_group requests.
+    ok(
+        "add_group",
+        json!({"group_type": "bracket",
+        "primary_order": {"order_type": "limit", "side": "buy", "order_qty": 1, "symbol": "BTC/USD", "limit_price": 50000},
+        "orders": [
+            {"order_type": "take-profit", "side": "sell", "order_qty": 1, "symbol": "BTC/USD", "triggers": {"price": 55000, "price_type": "static"}},
+            {"order_type": "stop-loss", "side": "sell", "order_qty": 1, "symbol": "BTC/USD", "triggers": {"price": 48500, "price_type": "static"}},
+        ]}),
+    );
+    ok(
+        "add_group",
+        json!({"group_type": "oto",
+        "primary_order": {"order_type": "limit", "side": "buy", "order_qty": 1, "symbol": "ETH/USD", "limit_price": 2000},
+        "orders": [
+            {"order_type": "trailing-stop", "side": "sell", "order_qty": 1, "symbol": "ETH/USD", "triggers": {"price": 50, "price_type": "quote"}},
+        ]}),
+    );
+    ok("add_group", oco(json!({}), json!({})));
+    ok("cancel_group", json!({"group_id": "GA5JGQ-SBMRC-SCJ7J7"}));
+}
+
+/// The official OCO request with extra fields on its limit and stop-loss orders.
+fn oco(limit: Value, stop: Value) -> Value {
+    json!({"group_type": "oco", "orders": [
+        with(json!({"order_type": "limit", "side": "sell", "order_qty": 100, "symbol": "SOL/USD", "limit_price": 150}), limit),
+        with(json!({"order_type": "stop-loss", "side": "sell", "order_qty": 100, "symbol": "SOL/USD", "triggers": {"price": 118, "price_type": "static"}}), stop),
+    ]})
+}
+
+#[test]
+fn order_groups_follow_the_documented_restrictions() {
+    for (key, value) in [
+        ("conditional", json!({"order_type": "limit"})),
+        ("order_userref", json!(1)),
+        ("effective_time", json!("2030-01-01T00:00:00Z")),
+        ("cash_order_qty", json!(1)),
+        ("validate", json!(true)),
+    ] {
+        rejects(
+            "add_group",
+            oco(json!({key: value}), json!({})),
+            &format!("{key} is not supported in a group"),
+        );
+    }
+    for (limit, stop, reason) in [
+        (
+            json!({"time_in_force": "ioc"}),
+            json!({}),
+            "ioc is not supported",
+        ),
+        (
+            json!({}),
+            json!({"time_in_force": "fok"}),
+            "fok requires a limit order",
+        ),
+        (
+            json!({"stp_type": "cancel_both"}),
+            json!({}),
+            "stp_type cancel_newest",
+        ),
+        (
+            json!({"limit_price_type": "pct"}),
+            json!({}),
+            "trailing-stop-limit order",
+        ),
+        (
+            json!({}),
+            json!({"triggers": {"price": 5, "price_type": "pct"}}),
+            "relative prices",
+        ),
+        (
+            json!({"post_only": true}),
+            json!({}),
+            "post-only is only accepted",
+        ),
+        (json!({"symbol": "ETH/USD"}), json!({}), "same symbol"),
+        (json!({"order_qty": 99}), json!({}), "same quantity"),
+        (json!({"margin": true}), json!({}), "mix margin and spot"),
+        (json!({"side": "buy"}), json!({}), "same side"),
+        (
+            json!({"cl_ord_id": "a"}),
+            json!({"cl_ord_id": "a"}),
+            "cl_ord_id must be unique",
+        ),
+        (
+            json!({"leverage": 2}),
+            json!({}),
+            "unsupported or deprecated",
+        ),
+    ] {
+        rejects("add_group", oco(limit, stop), reason);
+    }
+    rejects(
+        "add_group",
+        json!({"group_type": "oco"}),
+        "orders must be an array",
+    );
+    rejects("cancel_group", json!({}), "group_id is required");
+    rejects(
+        "cancel_group",
+        json!({"group_id": ["G1"]}),
+        "group_id is required",
+    );
 }
 
 #[test]

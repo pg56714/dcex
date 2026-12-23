@@ -1153,6 +1153,87 @@
       "title": "Place a trailing stop",
       "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint",
       "action": "trailingStop"
+    },
+    {
+      "method": "POST",
+      "path": "/exchange",
+      "action": "perpDeploy",
+      "operation": "setFundingPremiumFormulas",
+      "title": "setFundingPremiumFormulas",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions"
+    },
+    {
+      "method": "POST",
+      "path": "/exchange",
+      "action": "perpDeploy",
+      "operation": "setExternalPerpPxBounds",
+      "title": "setExternalPerpPxBounds",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions"
+    },
+    {
+      "method": "POST",
+      "path": "/exchange",
+      "action": "perpDeploy",
+      "operation": "setFeeTrialsDisabled",
+      "title": "setFeeTrialsDisabled",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions"
+    },
+    {
+      "method": "POST",
+      "path": "/info",
+      "action": "userAuthState",
+      "title": "userAuthState",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint#query-a-users-authentication-state"
+    },
+    {
+      "method": "POST",
+      "path": "/info",
+      "action": "userStarState",
+      "title": "userStarState",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions#user-star-state"
+    },
+    {
+      "method": "POST",
+      "path": "/info",
+      "action": "gossipPriorityAuctionStatus",
+      "title": "gossipPriorityAuctionStatus",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/priority-fees#gossip-read-priority"
+    },
+    {
+      "method": "POST",
+      "path": "/exchange",
+      "action": "cDeposit2",
+      "title": "Deposit into staking (agent)",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint#deposit-into-staking-agent"
+    },
+    {
+      "method": "POST",
+      "path": "/core",
+      "action": "setAuthState",
+      "title": "Core endpoint",
+      "testnet_only": true,
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/core-endpoint"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "l2",
+      "title": "l2",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions#subscription-messages"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "pac",
+      "title": "pac",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions#subscription-messages"
+    },
+    {
+      "method": "WS",
+      "path": "/ws",
+      "channel": "sac",
+      "title": "sac",
+      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions#subscription-messages"
     }
   ]
 }

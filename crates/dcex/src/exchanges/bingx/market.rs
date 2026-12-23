@@ -138,7 +138,7 @@ impl BingxClient {
                 validate_time_range(&params, "startTime", "endTime", None)?;
                 validate_u64_range(&params, "limit", 1, 1000)?;
                 let mut query = Vec::new();
-                self.push_optional_symbol(&mut query, &params)?;
+                self.push_required_symbol(&mut query, &params)?;
                 push_optional_value(&mut query, "startTime", params.get("startTime"));
                 push_optional_value(&mut query, "endTime", params.get("endTime"));
                 push_optional_value(&mut query, "limit", params.get("limit"));

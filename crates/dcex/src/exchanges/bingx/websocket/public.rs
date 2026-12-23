@@ -144,7 +144,7 @@ impl BingxPublicWebSocket {
         speed: &str,
     ) -> Result<String> {
         let symbol = self.symbol_for_connection(product_symbol)?;
-        let depth = normalize_orderbook_depth(depth)?;
+        let depth = normalize_orderbook_depth(self.market, depth)?;
         match self.market {
             BingxPublicMarket::Spot => self.subscribe(&format!("{symbol}@depth{depth}")).await,
             BingxPublicMarket::CoinSwap => {
@@ -278,9 +278,10 @@ impl BingxPublicWebSocket {
     }
 }
 
-fn normalize_orderbook_depth(depth: u32) -> Result<u32> {
+fn normalize_orderbook_depth(market: BingxPublicMarket, depth: u32) -> Result<u32> {
     match depth {
         5 | 10 | 20 | 50 | 100 => Ok(depth),
+        500 | 1000 if market == BingxPublicMarket::Spot => Ok(depth),
         _ => Err(DcexError::InvalidInput(format!(
             "unsupported BingX orderbook depth: {depth}"
         ))),
@@ -399,8 +400,19 @@ mod tests {
     fn maps_public_data_types() {
         assert!(normalize_product_symbol("neiro-usdt-swap").is_err());
         assert!(normalize_product_symbol("NEIRO-USDT-SWAP").is_err());
-        assert_eq!(normalize_orderbook_depth(5).expect("depth"), 5);
-        assert_eq!(normalize_orderbook_depth(100).expect("depth"), 100);
+        for depth in [5, 100] {
+            assert_eq!(
+                normalize_orderbook_depth(BingxPublicMarket::Swap, depth).expect("depth"),
+                depth
+            );
+        }
+        assert_eq!(
+            normalize_orderbook_depth(BingxPublicMarket::Spot, 1000).expect("depth"),
+            1000
+        );
+        for market in [BingxPublicMarket::Swap, BingxPublicMarket::CoinSwap] {
+            assert!(normalize_orderbook_depth(market, 500).is_err());
+        }
         assert_eq!(normalize_orderbook_speed("500ms").expect("speed"), "500ms");
         assert_eq!(normalize_orderbook_speed("200ms").expect("speed"), "200ms");
         assert!(normalize_orderbook_speed("100ms").is_err());

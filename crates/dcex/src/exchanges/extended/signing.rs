@@ -272,6 +272,12 @@ pub(super) struct ExtendedSignedOrder {
     pub is_rfq: bool,
 }
 
+/// RFQ markets have no public book to post to, so post-only orders, which include every
+/// TOB order, are rejected there.
+pub(super) fn rfq_post_only_error() -> DcexError {
+    DcexError::InvalidInput("Extended RFQ markets do not support post-only orders".to_string())
+}
+
 pub(super) fn build_signed_order(
     params: &ExtendedParams,
     market: ExtendedMarket,
@@ -281,6 +287,9 @@ pub(super) fn build_signed_order(
     let is_rfq = market.is_rfq;
     let spec = ExtendedOrderSpec::from_params(params, market.name)?;
     spec.validate(domain)?;
+    if is_rfq && spec.post_only {
+        return Err(rfq_post_only_error());
+    }
 
     let private_key = parse_felt_hex(&credentials.stark_private_key, "stark_private_key")?;
     let public_key = parse_felt_hex(&credentials.stark_public_key, "stark_public_key")?;
@@ -514,7 +523,7 @@ impl ExtendedOrderSpec {
                 "Extended builder_fee and builder_id must be provided together".to_string(),
             ));
         }
-        if !matches!(self.time_in_force.as_str(), "GTT" | "IOC") {
+        if !matches!(self.time_in_force.as_str(), "GTT" | "IOC" | "TOB") {
             return Err(DcexError::InvalidInput(format!(
                 "unsupported Extended time_in_force: {}",
                 self.time_in_force
@@ -523,6 +532,11 @@ impl ExtendedOrderSpec {
         if self.post_only && self.time_in_force == "IOC" {
             return Err(DcexError::InvalidInput(
                 "Extended post-only orders cannot use IOC time in force".to_string(),
+            ));
+        }
+        if self.time_in_force == "TOB" && !self.post_only {
+            return Err(DcexError::InvalidInput(
+                "Extended TOB orders must be LIMIT and post-only".to_string(),
             ));
         }
         if !matches!(
@@ -933,6 +947,49 @@ mod tests {
             .validate(StarknetDomain::mainnet())
             .expect_err("post-only IOC is contradictory");
         assert!(error.to_string().contains("post-only"), "{error}");
+    }
+
+    #[test]
+    fn top_of_book_orders_must_be_post_only_and_off_rfq_markets() {
+        let sign = |post_only: &str, is_rfq: bool| {
+            build_signed_order(
+                &ExtendedParams::from_pairs(vec![
+                    ("side".to_string(), "BUY".to_string()),
+                    ("qty".to_string(), "0.001".to_string()),
+                    ("price".to_string(), "10000".to_string()),
+                    ("fee".to_string(), "0".to_string()),
+                    ("postOnly".to_string(), post_only.to_string()),
+                    ("timeInForce".to_string(), "TOB".to_string()),
+                ]),
+                ExtendedMarket {
+                    name: "BTC-USD".to_string(),
+                    is_rfq,
+                    l2_config: ExtendedL2Config {
+                        collateral_id: "0x555344430000000000000000000000".to_string(),
+                        collateral_resolution: 1_000_000,
+                        synthetic_id: "0x4254432d31300000000000000000000".to_string(),
+                        synthetic_resolution: 100_000_000,
+                    },
+                },
+                &ExtendedSigningCredentials::new(
+                    "0x1".to_string(),
+                    "0x1ef15c18599971b7beced415a40f0c7deacfd9b0d1819e03d723d8bc943cfca".to_string(),
+                    4_272_448_241_247_734_333,
+                ),
+                StarknetDomain::mainnet(),
+            )
+        };
+        assert_eq!(sign("true", false).unwrap().body["timeInForce"], "TOB");
+        let error = sign("false", false).unwrap_err().to_string();
+        assert!(
+            error.contains("TOB orders must be LIMIT and post-only"),
+            "{error}"
+        );
+        let error = sign("true", true).unwrap_err().to_string();
+        assert!(
+            error.contains("RFQ markets do not support post-only"),
+            "{error}"
+        );
     }
 
     #[test]

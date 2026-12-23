@@ -218,5 +218,79 @@
         }
       }
     }
+  },
+  {
+    "method": "POST",
+    "path": "/v5/crypto-loan-common/loan-position",
+    "title": "Create or Update Normal Loan Position",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position",
+    "name": "set_crypto_loan_common_loan_position",
+    "public": false,
+    "fields": [
+      {
+        "name": "positionId",
+        "python_name": "position_id",
+        "type": "string",
+        "required": false,
+        "description": "Omit to create a position. Provide an existing normal position ID to update its alias. An empty string is invalid."
+      },
+      {
+        "name": "mode",
+        "python_name": "mode",
+        "type": "integer",
+        "required": false,
+        "description": "Required for creation and must be `0`. Optional for an update, but must be `0` when provided."
+      },
+      {
+        "name": "alias",
+        "python_name": "alias",
+        "type": "string",
+        "required": false,
+        "description": "Optional alias. An empty string clears the alias; omitting it during an update preserves the current alias."
+      }
+    ],
+    "example": {
+      "mode": 0,
+      "alias": "BTC position"
+    },
+    "has_example": true,
+    "source_file": "v5/new-crypto-loan/loan-position.mdx",
+    "spec_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd"
+  },
+  {
+    "method": "GET",
+    "path": "/v5/crypto-loan-common/loan-position-list",
+    "title": "Get Normal Loan Position List",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position-list",
+    "name": "get_crypto_loan_common_loan_position_list",
+    "public": false,
+    "fields": [
+      {
+        "name": "positionId",
+        "python_name": "position_id",
+        "type": "string",
+        "required": false,
+        "description": "Optional normal position ID. Omit or pass an empty string to query all active normal positions."
+      }
+    ],
+    "example": {
+      "positionId": "1"
+    },
+    "has_example": true,
+    "source_file": "v5/new-crypto-loan/loan-position-list.mdx",
+    "spec_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd"
+  },
+  {
+    "method": "GET",
+    "path": "/v5/crypto-loan-common/supply-position",
+    "title": "Get Supply Position",
+    "official_source": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/supply-position",
+    "name": "get_crypto_loan_common_supply_position",
+    "public": false,
+    "fields": [],
+    "example": {},
+    "has_example": true,
+    "source_file": "v5/new-crypto-loan/supply-position.mdx",
+    "spec_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd"
   }
 ]

@@ -3,6 +3,7 @@ mod client;
 
 mod earn;
 mod endpoints;
+mod groups;
 mod market;
 mod params;
 mod private;

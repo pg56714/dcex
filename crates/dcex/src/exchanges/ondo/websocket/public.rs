@@ -7,6 +7,48 @@ use crate::{DcexError, Result};
 
 use super::super::endpoints::WS_URL;
 
+/// Optional fields of a public subscription. `depth_levels` (price grouping) and `limit`
+/// (levels to return, 0 for unlimited) belong to the depth channels, `num_past_trades` to
+/// the trade channels.
+#[derive(Clone, Debug, Default)]
+pub struct OndoSubscriptionOptions {
+    pub depth_levels: Option<String>,
+    pub limit: Option<u64>,
+    pub num_past_trades: Option<u64>,
+}
+
+impl OndoSubscriptionOptions {
+    fn add_to(&self, channel: &str, message: &mut Value) -> Result<()> {
+        let depth = matches!(channel, "depthBooksPerps" | "depthBooksSpot");
+        let trades = matches!(channel, "tradesPerps" | "tradesSpot");
+        if (!depth && (self.depth_levels.is_some() || self.limit.is_some()))
+            || (!trades && self.num_past_trades.is_some())
+        {
+            return Err(DcexError::InvalidInput(format!(
+                "option not supported by the Ondo {channel} channel"
+            )));
+        }
+        if let Some(levels) = &self.depth_levels {
+            if !levels
+                .parse::<f64>()
+                .is_ok_and(|value| value.is_finite() && value > 0.0)
+            {
+                return Err(DcexError::InvalidInput(format!(
+                    "Ondo depthLevels must be a positive number: {levels}"
+                )));
+            }
+            message["depthLevels"] = json!(levels);
+        }
+        if let Some(limit) = self.limit {
+            message["limit"] = json!(limit);
+        }
+        if let Some(count) = self.num_past_trades {
+            message["numPastTrades"] = json!(count);
+        }
+        Ok(())
+    }
+}
+
 pub struct OndoPublicWebSocket {
     product_table: Option<std::sync::Arc<crate::product_table::ProductTable>>,
     connection: WebSocketConnection,
@@ -67,11 +109,33 @@ impl OndoPublicWebSocket {
     }
 
     pub async fn subscribe(&mut self, channel: &str, markets: Vec<String>) -> Result<()> {
-        self.subscription("subscribe", channel, markets).await
+        self.subscribe_with_options(channel, markets, OndoSubscriptionOptions::default())
+            .await
+    }
+
+    pub async fn subscribe_with_options(
+        &mut self,
+        channel: &str,
+        markets: Vec<String>,
+        options: OndoSubscriptionOptions,
+    ) -> Result<()> {
+        self.subscription("subscribe", channel, markets, &options)
+            .await
     }
 
     pub async fn unsubscribe(&mut self, channel: &str, markets: Vec<String>) -> Result<()> {
-        self.subscription("unsubscribe", channel, markets).await
+        self.unsubscribe_with_options(channel, markets, OndoSubscriptionOptions::default())
+            .await
+    }
+
+    pub async fn unsubscribe_with_options(
+        &mut self,
+        channel: &str,
+        markets: Vec<String>,
+        options: OndoSubscriptionOptions,
+    ) -> Result<()> {
+        self.subscription("unsubscribe", channel, markets, &options)
+            .await
     }
 
     pub async fn subscribe_top_of_book(&mut self, markets: Vec<String>) -> Result<()> {
@@ -152,7 +216,13 @@ impl OndoPublicWebSocket {
         self.connection.recv_bytes().await
     }
 
-    async fn subscription(&mut self, op: &str, channel: &str, markets: Vec<String>) -> Result<()> {
+    async fn subscription(
+        &mut self,
+        op: &str,
+        channel: &str,
+        markets: Vec<String>,
+        options: &OndoSubscriptionOptions,
+    ) -> Result<()> {
         if !matches!(
             channel,
             "topOfBooksPerps"
@@ -172,14 +242,11 @@ impl OndoPublicWebSocket {
             .into_iter()
             .map(|market| self.exchange_symbol(&market, channel.ends_with("Spot")))
             .collect::<Result<Vec<_>>>()?;
-        if markets.is_empty() {
-            self.connection
-                .send_json(&json!({"op": op, "channel": channel}))
-                .await
-        } else {
-            self.connection
-                .send_json(&json!({"op": op, "channel": channel, "markets": markets}))
-                .await
+        let mut message = json!({"op": op, "channel": channel});
+        if !markets.is_empty() {
+            message["markets"] = json!(markets);
         }
+        options.add_to(channel, &mut message)?;
+        self.connection.send_json(&message).await
     }
 }

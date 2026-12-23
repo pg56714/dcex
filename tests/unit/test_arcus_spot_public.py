@@ -152,6 +152,130 @@ def test_arcus_spot_signed_submit_and_status_routes_are_complete() -> None:
         }
 
 
+SERIES = {
+    "underlying": "NVDA",
+    "oracle": TAKER,
+    "kind": "call",
+    "strike": "192.5",
+    "expiry": 1797494400,
+}
+SERIES_QUERY = {
+    "chainId": ["4663"],
+    "sellToken": [SELL],
+    "buyToken": [BUY],
+    "optionUnderlying": ["NVDA"],
+    "optionOracle": [TAKER],
+    "optionKind": ["call"],
+    "optionStrike": ["192.5"],
+    "optionStartTime": ["0"],
+    "optionExpiry": ["1797494400"],
+}
+DEPOSIT = {
+    "owner": TAKER,
+    "accountIndex": 0,
+    "token": SELL,
+    "amount": "1000000",
+    "destination": "bridgeVault",
+    "anyoneCanExecuteCancel": False,
+    "permitNonce": "7",
+    "deadline": "1797494400",
+    "signature": SIGNATURE,
+}
+
+
+@pytest.mark.parametrize("mode", ["sync", "async"])
+def test_arcus_router_options_deployment_and_deposit_routes(mode: str) -> None:
+    """Every new router method sends its documented route to a local server only."""
+    tx_hash = "0x" + "55" * 32
+    signed_quote = _signed_spot_quote(4663)
+    instrument = {**SERIES, "startTime": 0, "mintCutoff": 1797400000}
+    calls = [
+        ("get_deployment", (), {}, "/v1/deployment", {}),
+        (
+            "get_options_book",
+            ("NVDA",),
+            {"expiry": 1797494400, "strike": "205"},
+            "/v1/options/book",
+            {"underlying": ["NVDA"], "expiry": ["1797494400"], "strike": ["205"]},
+        ),
+        (
+            "get_option_price",
+            (SELL, BUY),
+            {**SERIES, "sell_amount": "1000"},
+            "/v1/price",
+            {**SERIES_QUERY, "sellAmount": ["1000"]},
+        ),
+        (
+            "get_option_quote",
+            (SELL, BUY, TAKER),
+            {**SERIES, "buy_amount": "1000", "slippage_bps": 50},
+            "/v1/quote",
+            {**SERIES_QUERY, "buyAmount": ["1000"], "taker": [TAKER], "slippageBps": ["50"]},
+        ),
+        (
+            "get_option_status",
+            (tx_hash,),
+            {},
+            "/v1/status",
+            {"chainId": ["4663"], "id": [tx_hash], "venue": ["arcus"]},
+        ),
+        (
+            "get_status",
+            (tx_hash,),
+            {"venue": "zerox"},
+            "/v1/status",
+            {"chainId": ["4663"], "id": [tx_hash], "venue": ["zerox"]},
+        ),
+        (
+            "submit_signed_option_quote",
+            (signed_quote,),
+            {"instrument": instrument},
+            "/v1/submit",
+            {**signed_quote, "instrument": instrument},
+        ),
+        ("submit_signed_deposit", (DEPOSIT,), {}, "/v1/deposit", DEPOSIT),
+    ]
+
+    async def check() -> None:
+        with _http_server({"ok": True}) as (base_url, received):
+            if mode == "sync":
+                client = SyncSpotClient(base_url=base_url)
+            else:
+                client = await AsyncSpotClient(base_url=base_url).async_init()
+            for method, args, kwargs, path, expected in calls:
+                result = getattr(client, method)(*args, **kwargs)
+                assert (await result if mode == "async" else result) == {"ok": True}
+                request = received.get_nowait()
+                url = urlsplit(request["path"])
+                assert url.path == path, method
+                if method.startswith("submit"):
+                    assert request["method"] == "POST"
+                    assert json.loads(request["body"]) == expected
+                else:
+                    assert request["method"] == "GET"
+                    assert parse_qs(url.query) == expected, method
+            closing = client.close()
+            if mode == "async":
+                await closing
+
+    asyncio.run(check())
+
+
+def test_arcus_options_reject_testnet_and_incomplete_series() -> None:
+    client = SyncSpotClient(testnet=True)
+    with pytest.raises(ValueError, match="mainnet only"):
+        client.get_options_book("NVDA")
+    client = SyncSpotClient()
+    with pytest.raises(ValueError, match="exactly one of sellAmount or buyAmount"):
+        client.get_option_price(SELL, BUY, **SERIES)
+    with pytest.raises(ValueError, match="mintCutoff"):
+        client.submit_signed_option_quote(
+            _signed_spot_quote(4663), instrument={**SERIES, "startTime": 0}
+        )
+    with pytest.raises(ValueError, match="accountIndex"):
+        client.submit_signed_deposit({**DEPOSIT, "accountIndex": 65536})
+
+
 def test_arcus_spot_builds_submit_body_from_external_signature() -> None:
     client = SyncSpotClient()
     body = client.build_signed_quote(

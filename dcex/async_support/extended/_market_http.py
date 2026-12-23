@@ -12,10 +12,22 @@ class MarketHTTP(HTTPManager):
     async def get_markets(
         self,
         market: str | Sequence[str] | None = None,
+        type: str | None = None,  # noqa: A002
+        category: str | None = None,
+        status: str | None = None,
+        limit: int | None = None,
+        cursor: int | None = None,
     ) -> Any:  # noqa: ANN401
         return await self._native_public(
             "get_markets",
-            self._native_params(market=market),
+            self._native_params(
+                market=market,
+                type=type,
+                category=category,
+                status=status,
+                limit=limit,
+                cursor=cursor,
+            ),
         )
 
     async def get_assets(
@@ -92,8 +104,8 @@ class MarketHTTP(HTTPManager):
         self,
         market: str,
         interval: str,
-        startTime: int,  # noqa: N803
-        endTime: int,  # noqa: N803
+        startTime: int | None = None,  # noqa: N803
+        endTime: int | None = None,  # noqa: N803
         limit: int | None = None,
     ) -> Any:  # noqa: ANN401
         """

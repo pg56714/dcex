@@ -5,6 +5,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
     public [
         get_user_to_multi_sig_signers(user => "user"),
         get_extra_agents(user => "user"),
+        get_user_auth_state(user => "user"),
+        get_user_star_state(user => "user"),
     ];
     private [
     ];

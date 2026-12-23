@@ -205,6 +205,47 @@ fn validate_conditions(path: &str, body: &Map<String, Value>) -> Result<()> {
         if !text("amount").is_some_and(crate::common::is_positive_plain_decimal) {
             return Err(invalid("amount requires a positive plain decimal string"));
         }
+        if text("questionnaire").is_some_and(|questionnaire| {
+            questionnaire.len() > 16_384
+                || !serde_json::from_str::<Value>(questionnaire).is_ok_and(|v| v.is_object())
+        }) {
+            return Err(invalid(
+                "questionnaire must be a JSON object string of at most 16384 bytes",
+            ));
+        }
+    }
+    if path == "/v5/crypto-loan-common/loan-position" {
+        // An empty alias clears the stored one, so only the position ID must not be blank.
+        if text("positionId").is_some_and(|id| id.trim().is_empty()) {
+            return Err(invalid("positionId must not be empty"));
+        }
+        if !body.contains_key("positionId") {
+            require("mode")?;
+        }
+        if body
+            .get("mode")
+            .is_some_and(|mode| mode.as_i64() != Some(0))
+        {
+            return Err(invalid("mode must be 0 (normal position)"));
+        }
+    }
+    if path == "/v5/ins/liquidity/performance"
+        && !text("dateHour").is_some_and(|hour| {
+            hour.len() == 19
+                && hour.ends_with(":00:00")
+                && hour
+                    .bytes()
+                    .zip(*b"0000-00-00T00:00:00")
+                    .all(|(have, want)| {
+                        if want == b'0' {
+                            have.is_ascii_digit()
+                        } else {
+                            have == want
+                        }
+                    })
+        })
+    {
+        return Err(invalid("dateHour must be a UTC hour, YYYY-MM-DDTHH:00:00"));
     }
     if path == "/v5/rwa/stocks/order" {
         if body.contains_key("qty") && body.contains_key("notional") {

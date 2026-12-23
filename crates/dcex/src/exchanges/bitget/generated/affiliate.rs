@@ -5,14 +5,14 @@ crate::exchanges::impl_exchange_method_wrappers! {
     public [
     ];
     private [
+        affiliate_get_customer_list(),
         affiliate_get_customer_asset(),
-        affiliate_get_customer_commission(),
+        affiliate_get_customer_trade_volume(),
         affiliate_get_customer_deposit(),
         affiliate_get_customer_kyc_result(),
-        affiliate_get_customer_list(),
-        affiliate_get_customer_trade_volume(),
+        affiliate_get_customer_commission(),
         affiliate_get_sub_customer_list(),
-        affiliate_get_sub_affiliate_commission(),
         affiliate_get_sub_affiliate_info(),
+        affiliate_get_sub_affiliate_commission(),
     ];
 }

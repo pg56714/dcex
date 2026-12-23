@@ -58,6 +58,8 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("DELETE", "/fapi/v1/order") => {
             Some(&["orderid", "origclientorderid", "recvwindow", "symbol"])
         }
+        ("DELETE", "/papi/v1/cm/algo/allOpenOrders") => Some(&["recvwindow", "symbol"]),
+        ("DELETE", "/papi/v1/cm/algo/order") => Some(&["algoid", "clientalgoid", "recvwindow"]),
         ("DELETE", "/papi/v1/cm/allOpenOrders") => Some(&["recvwindow", "symbol"]),
         ("DELETE", "/papi/v1/cm/conditional/allOpenOrders") => Some(&["recvwindow", "symbol"]),
         ("DELETE", "/papi/v1/cm/conditional/order") => {
@@ -137,6 +139,7 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("DELETE", "/sapi/v1/vip/vip-portal/futures/ip-whitelists") => {
             Some(&["endpoint", "ipaddresses", "recvwindow"])
         }
+        ("DELETE", "/sapi/v2/margin/listen-key") => Some(&[]),
         ("GET", "/api/v3/account") => Some(&["omitzerobalances", "recvwindow"]),
         ("GET", "/api/v3/account/commission") => Some(&["symbol"]),
         ("GET", "/api/v3/aggTrades") => {
@@ -650,6 +653,18 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("GET", "/papi/v1/balance") => Some(&["asset", "recvwindow"]),
         ("GET", "/papi/v1/cm/account") => Some(&["recvwindow"]),
         ("GET", "/papi/v1/cm/adlQuantile") => Some(&["recvwindow", "symbol"]),
+        ("GET", "/papi/v1/cm/algo/algoOrder") => Some(&["algoid", "clientalgoid", "recvwindow"]),
+        ("GET", "/papi/v1/cm/algo/allAlgoOrders") => Some(&[
+            "algoid",
+            "endtime",
+            "limit",
+            "recvwindow",
+            "starttime",
+            "symbol",
+        ]),
+        ("GET", "/papi/v1/cm/algo/openAlgoOrders") => {
+            Some(&["algoid", "algotype", "recvwindow", "symbol"])
+        }
         ("GET", "/papi/v1/cm/allOrders") => Some(&[
             "endtime",
             "limit",
@@ -1370,44 +1385,6 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("GET", "/sapi/v1/giftcard/buyCode/token-limit") => Some(&["basetoken", "recvwindow"]),
         ("GET", "/sapi/v1/giftcard/cryptography/rsa-public-key") => Some(&["recvwindow"]),
         ("GET", "/sapi/v1/giftcard/verify") => Some(&["recvwindow", "referenceno"]),
-        ("GET", "/sapi/v1/loan/borrow/history") => Some(&[
-            "collateralcoin",
-            "current",
-            "endtime",
-            "limit",
-            "loancoin",
-            "orderid",
-            "recvwindow",
-            "starttime",
-        ]),
-        ("GET", "/sapi/v1/loan/income") => Some(&[
-            "asset",
-            "endtime",
-            "limit",
-            "recvwindow",
-            "starttime",
-            "type",
-        ]),
-        ("GET", "/sapi/v1/loan/ltv/adjustment/history") => Some(&[
-            "collateralcoin",
-            "current",
-            "endtime",
-            "limit",
-            "loancoin",
-            "orderid",
-            "recvwindow",
-            "starttime",
-        ]),
-        ("GET", "/sapi/v1/loan/repay/history") => Some(&[
-            "collateralcoin",
-            "current",
-            "endtime",
-            "limit",
-            "loancoin",
-            "orderid",
-            "recvwindow",
-            "starttime",
-        ]),
         ("GET", "/sapi/v1/loan/vip/accruedInterest") => Some(&[
             "current",
             "endtime",
@@ -1696,6 +1673,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "recvwindow",
             "symbol",
         ]),
+        ("GET", "/sapi/v1/margin/oto/openOrderList") => Some(&["recvwindow", "symbol"]),
         ("GET", "/sapi/v1/margin/priceIndex") => Some(&["symbol"]),
         ("GET", "/sapi/v1/margin/rateLimit/order") => Some(&["isisolated", "recvwindow", "symbol"]),
         ("GET", "/sapi/v1/margin/restricted-asset") => Some(&[]),
@@ -2347,6 +2325,7 @@ pub(in crate::exchanges::binance) fn official_fields(
         ]),
         ("GET", "/sapi/v2/portfolio/account") => Some(&["recvwindow"]),
         ("GET", "/sapi/v2/portfolio/collateralRate") => Some(&["recvwindow"]),
+        ("GET", "/sapi/v2/portfolio/retail/collateralRate") => Some(&[]),
         ("GET", "/sapi/v2/sub-account/futures/account") => {
             Some(&["email", "futurestype", "recvwindow"])
         }
@@ -2928,6 +2907,28 @@ pub(in crate::exchanges::binance) fn official_fields(
         }
         ("POST", "/papi/v1/auto-collection") => Some(&["recvwindow"]),
         ("POST", "/papi/v1/bnb-transfer") => Some(&["amount", "recvwindow", "transferside"]),
+        ("POST", "/papi/v1/cm/algo/order") => Some(&[
+            "activateprice",
+            "algotype",
+            "callbackrate",
+            "clientalgoid",
+            "closeposition",
+            "neworderresptype",
+            "positionside",
+            "price",
+            "pricematch",
+            "priceprotect",
+            "quantity",
+            "recvwindow",
+            "reduceonly",
+            "selftradepreventionmode",
+            "side",
+            "symbol",
+            "timeinforce",
+            "triggerprice",
+            "type",
+            "workingtype",
+        ]),
         ("POST", "/papi/v1/cm/conditional/order") => Some(&[
             "activationprice",
             "callbackrate",
@@ -3231,6 +3232,7 @@ pub(in crate::exchanges::binance) fn official_fields(
             "wallettype",
             "withdraworderid",
         ]),
+        ("POST", "/sapi/v1/capital/withdraw/cancel") => Some(&["id", "recvwindow"]),
         ("POST", "/sapi/v1/convert/acceptQuote") => Some(&["quoteid", "recvwindow"]),
         ("POST", "/sapi/v1/convert/getQuote") => Some(&[
             "fromamount",
@@ -3253,9 +3255,6 @@ pub(in crate::exchanges::binance) fn official_fields(
             "side",
             "wallettype",
         ]),
-        ("POST", "/sapi/v1/dci/product/auto_compound/edit-status") => {
-            Some(&["autocompoundplan", "positionid", "recvwindow"])
-        }
         ("POST", "/sapi/v1/dci/product/subscribe") => {
             Some(&["depositamount", "id", "orderid", "recvwindow"])
         }
@@ -3852,9 +3851,26 @@ pub(in crate::exchanges::binance) fn official_fields(
             "repayamount",
             "repaymenttype",
         ]),
+        ("POST", "/sapi/v2/margin/listen-key") => Some(&[]),
         ("POST", "/sapi/v2/portfolio-account/trading-team/change-api-sharing-switch") => {
             Some(&["enabled", "portfolioaccountid", "recvwindow"])
         }
+        ("POST", "/sapi/v2/sub-account/subAccountApi") => Some(&[
+            "apiname",
+            "canfixapireading",
+            "canfixapitrading",
+            "canfuturestrade",
+            "canmarginloanrepay",
+            "cantrade",
+            "canuniversaltransfer",
+            "canvanillaoptions",
+            "email",
+            "ipaddress",
+            "publickey",
+            "recvwindow",
+            "status",
+            "thirdpartyname",
+        ]),
         ("POST", "/sapi/v2/sub-account/subAccountApi/ipRestriction") => Some(&[
             "email",
             "ipaddress",
@@ -3960,6 +3976,7 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("PUT", "/sapi/v2/localentity/deposit/provide-info") => {
             Some(&["depositid", "questionnaire"])
         }
+        ("PUT", "/sapi/v2/margin/listen-key") => Some(&[]),
         _ => None,
     }
 }

@@ -418,5 +418,438 @@
     "method": "POST",
     "path": 45,
     "kind": "sign"
+  },
+  {
+    "name": "get_guilds",
+    "kwargs": {
+      "limit": 10,
+      "offset": 0,
+      "search": "whale"
+    },
+    "params": [
+      [
+        "limit",
+        "10"
+      ],
+      [
+        "offset",
+        "0"
+      ],
+      [
+        "search",
+        "whale"
+      ]
+    ],
+    "method": "GET",
+    "path": "/api/v1/guild/list",
+    "kind": "public"
+  },
+  {
+    "name": "get_guild_leaderboard",
+    "kwargs": {
+      "time_window": "7d",
+      "guild_id": 7,
+      "search": "whale",
+      "limit": 10,
+      "offset": 0
+    },
+    "params": [
+      [
+        "time_window",
+        "7d"
+      ],
+      [
+        "guild_id",
+        "7"
+      ],
+      [
+        "search",
+        "whale"
+      ],
+      [
+        "limit",
+        "10"
+      ],
+      [
+        "offset",
+        "0"
+      ]
+    ],
+    "method": "GET",
+    "path": "/api/v1/guild/leaderboard",
+    "kind": "public"
+  },
+  {
+    "name": "get_guild",
+    "kwargs": {
+      "guild_id": 7,
+      "include_positions": true
+    },
+    "params": [
+      [
+        "guild_id",
+        "7"
+      ],
+      [
+        "include_positions",
+        "true"
+      ]
+    ],
+    "method": "GET",
+    "path": "/api/v1/guild",
+    "kind": "public"
+  },
+  {
+    "name": "get_guild_by_referral_code",
+    "kwargs": {
+      "code": "OFFLINE"
+    },
+    "params": [
+      [
+        "code",
+        "OFFLINE"
+      ]
+    ],
+    "method": "GET",
+    "path": "/api/v1/guild/byReferralCode",
+    "kind": "public"
+  },
+  {
+    "name": "get_guild_membership",
+    "kwargs": {
+      "account_index": 12,
+      "authorization": "test-token"
+    },
+    "params": [
+      [
+        "account_index",
+        "12"
+      ],
+      [
+        "authorization",
+        "test-token"
+      ]
+    ],
+    "method": "GET",
+    "path": "/api/v1/guild/membership",
+    "kind": "private"
+  },
+  {
+    "name": "request_guild_join",
+    "kwargs": {
+      "account_index": 12,
+      "guild_id": 7,
+      "source": "referral_prompt",
+      "authorization": "test-token"
+    },
+    "params": [
+      [
+        "account_index",
+        "12"
+      ],
+      [
+        "guild_id",
+        "7"
+      ],
+      [
+        "source",
+        "referral_prompt"
+      ],
+      [
+        "authorization",
+        "test-token"
+      ]
+    ],
+    "method": "POST",
+    "path": "/api/v1/guild/join/request",
+    "kind": "private"
+  },
+  {
+    "name": "leave_guild",
+    "kwargs": {
+      "account_index": 12,
+      "authorization": "test-token"
+    },
+    "params": [
+      [
+        "account_index",
+        "12"
+      ],
+      [
+        "authorization",
+        "test-token"
+      ]
+    ],
+    "method": "POST",
+    "path": "/api/v1/guild/leave",
+    "kind": "private"
+  },
+  {
+    "name": "get_guild_duel_metrics",
+    "kwargs": {},
+    "params": [],
+    "method": "GET",
+    "path": "/api/v1/guild/duel/metrics",
+    "kind": "public"
+  },
+  {
+    "name": "get_guild_duel",
+    "kwargs": {
+      "duel_id": 5
+    },
+    "params": [
+      [
+        "duel_id",
+        "5"
+      ]
+    ],
+    "method": "GET",
+    "path": "/api/v1/guild/duel",
+    "kind": "public"
+  },
+  {
+    "name": "get_guild_duels",
+    "kwargs": {
+      "guild_id": 7,
+      "status": "open",
+      "limit": 10,
+      "cursor": "next"
+    },
+    "params": [
+      [
+        "guild_id",
+        "7"
+      ],
+      [
+        "status",
+        "open"
+      ],
+      [
+        "limit",
+        "10"
+      ],
+      [
+        "cursor",
+        "next"
+      ]
+    ],
+    "method": "GET",
+    "path": "/api/v1/guild/duel/list",
+    "kind": "public"
+  },
+  {
+    "name": "get_my_guild_duels",
+    "kwargs": {
+      "account_index": 12,
+      "status": "live",
+      "limit": 10,
+      "cursor": "next",
+      "authorization": "test-token"
+    },
+    "params": [
+      [
+        "account_index",
+        "12"
+      ],
+      [
+        "status",
+        "live"
+      ],
+      [
+        "limit",
+        "10"
+      ],
+      [
+        "cursor",
+        "next"
+      ],
+      [
+        "authorization",
+        "test-token"
+      ]
+    ],
+    "method": "GET",
+    "path": "/api/v1/guild/myDuels",
+    "kind": "private"
+  },
+  {
+    "name": "get_my_guild_duel",
+    "kwargs": {
+      "account_index": 12,
+      "duel_id": 5,
+      "authorization": "test-token"
+    },
+    "params": [
+      [
+        "account_index",
+        "12"
+      ],
+      [
+        "duel_id",
+        "5"
+      ],
+      [
+        "authorization",
+        "test-token"
+      ]
+    ],
+    "method": "GET",
+    "path": "/api/v1/guild/myDuel",
+    "kind": "private"
+  },
+  {
+    "name": "create_guild_duel_challenge",
+    "kwargs": {
+      "account_index": 12,
+      "metric": "pnl_sqrt_capital",
+      "stake_amount": 1000000000,
+      "start_time": 1797494400000,
+      "duration_secs": 172800,
+      "min_members": 3,
+      "target_guild_id": 7,
+      "message": "gg",
+      "l1_addresses": "0x4444444444444444444444444444444444444444",
+      "authorization": "test-token"
+    },
+    "params": [
+      [
+        "account_index",
+        "12"
+      ],
+      [
+        "metric",
+        "pnl_sqrt_capital"
+      ],
+      [
+        "stake_amount",
+        "1000000000"
+      ],
+      [
+        "start_time",
+        "1797494400000"
+      ],
+      [
+        "duration_secs",
+        "172800"
+      ],
+      [
+        "min_members",
+        "3"
+      ],
+      [
+        "target_guild_id",
+        "7"
+      ],
+      [
+        "message",
+        "gg"
+      ],
+      [
+        "l1_addresses",
+        "0x4444444444444444444444444444444444444444"
+      ],
+      [
+        "authorization",
+        "test-token"
+      ]
+    ],
+    "method": "POST",
+    "path": "/api/v1/guild/duel/challenge",
+    "kind": "private"
+  },
+  {
+    "name": "accept_guild_duel",
+    "kwargs": {
+      "account_index": 12,
+      "duel_id": 5,
+      "offer_id": 3,
+      "l1_addresses": "0x4444444444444444444444444444444444444444",
+      "authorization": "test-token"
+    },
+    "params": [
+      [
+        "account_index",
+        "12"
+      ],
+      [
+        "duel_id",
+        "5"
+      ],
+      [
+        "offer_id",
+        "3"
+      ],
+      [
+        "l1_addresses",
+        "0x4444444444444444444444444444444444444444"
+      ],
+      [
+        "authorization",
+        "test-token"
+      ]
+    ],
+    "method": "POST",
+    "path": "/api/v1/guild/duel/accept",
+    "kind": "private"
+  },
+  {
+    "name": "decline_guild_duel",
+    "kwargs": {
+      "account_index": 12,
+      "duel_id": 5,
+      "offer_id": 3,
+      "authorization": "test-token"
+    },
+    "params": [
+      [
+        "account_index",
+        "12"
+      ],
+      [
+        "duel_id",
+        "5"
+      ],
+      [
+        "offer_id",
+        "3"
+      ],
+      [
+        "authorization",
+        "test-token"
+      ]
+    ],
+    "method": "POST",
+    "path": "/api/v1/guild/duel/decline",
+    "kind": "private"
+  },
+  {
+    "name": "submit_guild_duel_stake",
+    "kwargs": {
+      "account_index": 12,
+      "duel_id": 5,
+      "tx_hash": "0x5555555555555555555555555555555555555555555555555555555555555555",
+      "authorization": "test-token"
+    },
+    "params": [
+      [
+        "account_index",
+        "12"
+      ],
+      [
+        "duel_id",
+        "5"
+      ],
+      [
+        "tx_hash",
+        "0x5555555555555555555555555555555555555555555555555555555555555555"
+      ],
+      [
+        "authorization",
+        "test-token"
+      ]
+    ],
+    "method": "POST",
+    "path": "/api/v1/guild/duel/stake",
+    "kind": "private"
   }
 ]

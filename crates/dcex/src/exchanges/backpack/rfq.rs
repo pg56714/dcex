@@ -144,7 +144,9 @@ impl BackpackClient {
                     "quoteId",
                     "side",
                     "fillType",
+                    "assetClass",
                     "deferredSettlement",
+                    "recurring",
                     "limit",
                     "offset",
                     "sortDirection",
@@ -315,7 +317,9 @@ fn validate_rfq_fill_history(params: &BackpackParams) -> Result<()> {
             "quoteId",
             "side",
             "fillType",
+            "assetClass",
             "deferredSettlement",
+            "recurring",
             "limit",
             "offset",
             "sortDirection",
@@ -324,6 +328,8 @@ fn validate_rfq_fill_history(params: &BackpackParams) -> Result<()> {
     )?;
     validate_history_common(params)?;
     params.optional_one_of("side", &["Bid", "Ask"])?;
+    params.optional_one_of("assetClass", &["CRYPTO", "STOCK"])?;
+    params.optional_bool("recurring")?;
     params.optional_one_of("fillType", &["User", "CollateralConversion"])
 }
 
@@ -402,10 +408,13 @@ mod rfq_requests {
                     body.insert((*key).into(), Value::String(raw.into()));
                 }
             }
+            // Omit one price to quote a single side.
+            if decimals.iter().all(|key| p.get(key).is_none()) {
+                return Err(invalid("a quote requires bidPrice, askPrice or both"));
+            }
             for key in decimals {
-                if !p
-                    .get(key)
-                    .is_some_and(crate::common::is_positive_plain_decimal)
+                if p.get(key)
+                    .is_some_and(|raw| !crate::common::is_positive_plain_decimal(raw))
                 {
                     return Err(invalid(format!(
                         "{key} requires a positive plain decimal string"

@@ -232,7 +232,7 @@ impl BinanceClient {
                     HttpMethod::Get,
                     BinanceMarket::Spot,
                     MARGIN_ALL_PAIRS,
-                    params.without(&[]),
+                    self.margin_symbol_params(params, false)?,
                 )
                 .await?
             }
@@ -241,7 +241,7 @@ impl BinanceClient {
                     HttpMethod::Get,
                     BinanceMarket::Spot,
                     MARGIN_ALL_ISOLATED_SYMBOLS,
-                    params.without(&[]),
+                    self.margin_symbol_params(params, false)?,
                 )
                 .await?
             }

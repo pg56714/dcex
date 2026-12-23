@@ -174,13 +174,15 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
     async def get_wallet_balance(
         self,
         quoteAsset: str | None = None,
+        *,
+        needBalanceDetail: bool | None = None,
     ) -> list[dict[str, Any]]:
         """Get the estimated balance of every activated Binance wallet."""
         return cast(
             list[dict[str, Any]],
             await self._native_private(
                 "get_wallet_balance",
-                self._params(quoteAsset=quoteAsset),
+                self._params(quoteAsset=quoteAsset, needBalanceDetail=needBalanceDetail),
             ),
         )
 
@@ -198,25 +200,41 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
             ),
         )
 
-    async def get_all_margin_assets(self) -> list[dict[str, Any]]:
+    async def get_all_margin_assets(
+        self,
+        *,
+        asset: str | None = None,
+    ) -> list[dict[str, Any]]:
         """Return assets supported by Binance Margin."""
         return cast(
             list[dict[str, Any]],
-            await self._native_private("get_all_margin_assets", []),
+            await self._native_private("get_all_margin_assets", self._params(asset=asset)),
         )
 
-    async def get_all_cross_margin_pairs(self) -> list[dict[str, Any]]:
+    async def get_all_cross_margin_pairs(
+        self,
+        *,
+        product_symbol: str | None = None,
+    ) -> list[dict[str, Any]]:
         """Return all cross-margin trading pairs."""
         return cast(
             list[dict[str, Any]],
-            await self._native_private("get_all_cross_margin_pairs", []),
+            await self._native_private(
+                "get_all_cross_margin_pairs", self._params(product_symbol=product_symbol)
+            ),
         )
 
-    async def get_all_isolated_margin_symbols(self) -> list[dict[str, Any]]:
+    async def get_all_isolated_margin_symbols(
+        self,
+        *,
+        product_symbol: str | None = None,
+    ) -> list[dict[str, Any]]:
         """Return all isolated-margin symbols."""
         return cast(
             list[dict[str, Any]],
-            await self._native_private("get_all_isolated_margin_symbols", []),
+            await self._native_private(
+                "get_all_isolated_margin_symbols", self._params(product_symbol=product_symbol)
+            ),
         )
 
     async def get_margin_price_index(self, product_symbol: str) -> dict[str, Any]:
@@ -1309,21 +1327,72 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
         """Query Binance Portfolio Margin margin max borrowable."""
         return await self._native_private("get_pm_margin_max_borrowable", self._params(asset=asset))
 
-    async def get_pm_um_force_orders(self, product_symbol: str | None = None) -> dict:
+    async def get_pm_um_force_orders(
+        self,
+        product_symbol: str | None = None,
+        *,
+        auto_close_type: str | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin um force orders."""
         return await self._native_private(
-            "get_pm_um_force_orders", self._params(product_symbol=product_symbol)
+            "get_pm_um_force_orders",
+            self._params(
+                product_symbol=product_symbol,
+                autoCloseType=auto_close_type,
+                startTime=start_time,
+                endTime=end_time,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
         )
 
-    async def get_pm_cm_force_orders(self, product_symbol: str | None = None) -> dict:
+    async def get_pm_cm_force_orders(
+        self,
+        product_symbol: str | None = None,
+        *,
+        auto_close_type: str | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        limit: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin cm force orders."""
         return await self._native_private(
-            "get_pm_cm_force_orders", self._params(product_symbol=product_symbol)
+            "get_pm_cm_force_orders",
+            self._params(
+                product_symbol=product_symbol,
+                autoCloseType=auto_close_type,
+                startTime=start_time,
+                endTime=end_time,
+                limit=limit,
+                recvWindow=recv_window,
+            ),
         )
 
-    async def get_pm_margin_force_orders(self) -> dict:
+    async def get_pm_margin_force_orders(
+        self,
+        *,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        current: int | None = None,
+        size: int | None = None,
+        recv_window: int | None = None,
+    ) -> dict:
         """Query Binance Portfolio Margin margin force orders."""
-        return await self._native_private("get_pm_margin_force_orders", self._params())
+        return await self._native_private(
+            "get_pm_margin_force_orders",
+            self._params(
+                startTime=start_time,
+                endTime=end_time,
+                current=current,
+                size=size,
+                recvWindow=recv_window,
+            ),
+        )
 
     async def borrow_pm_margin(
         self,

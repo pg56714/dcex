@@ -42,6 +42,9 @@ PROSE_VALUES = {
         "passphrase": "abc12345",
     },
     "institutionalLoanGetMaxTransferable": {"inAccountType": "uta"},
+    "marginBorrowFixedLoanBorrow": {"term": "7", "autoToFloating": "yes"},
+    "marginBorrowFixedLoanGetOrders": {"status": "active"},
+    "marginBorrowFixedLoanGetHistoryOrders": {"status": "repaid,convertedToFloating"},
 }
 
 

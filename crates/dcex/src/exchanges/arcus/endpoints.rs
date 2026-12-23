@@ -23,6 +23,7 @@ pub(super) fn public_path(method_name: &str) -> Result<&'static str> {
         "get_trades" => "/v1/trades",
         "get_trade" => "/v1/trade",
         "get_candles" => "/v1/candles",
+        "get_spot_candles" => "/v1/api-meta/candles",
         "get_account" => "/v1/account",
         "get_account_stats" => "/v1/account/stats",
         "get_positions" => "/v1/positions",

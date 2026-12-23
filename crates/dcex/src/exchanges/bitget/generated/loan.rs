@@ -7,5 +7,12 @@ crate::exchanges::impl_exchange_method_wrappers! {
         classic_common_apidata_margin_loan_growth(symbol => "symbol"),
     ];
     private [
+        margin_borrow_fixed_loan_borrow(coin => "coin", amount => "amount", term => "term"),
+        margin_borrow_fixed_loan_get_orders(),
+        margin_borrow_fixed_loan_get_history_orders(),
+        margin_borrow_fixed_loan_repay(order_id => "orderId", coin => "coin", amount => "amount"),
+        margin_borrow_fixed_loan_renew(order_id => "orderId", coin => "coin", amount => "amount"),
+        margin_borrow_fixed_loan_get_max_renewable(order_id => "orderId", coin => "coin"),
+        margin_borrow_fixed_loan_get_rates(coin => "coin"),
     ];
 }

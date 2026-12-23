@@ -12,5 +12,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_ins_loan_loan_order(),
         get_ins_loan_repaid_history(),
         request_ins_loan_repay_loan(token => "token", quantity => "quantity"),
+        set_crypto_loan_common_loan_position(),
+        get_crypto_loan_common_loan_position_list(),
+        get_crypto_loan_common_supply_position(),
     ];
 }

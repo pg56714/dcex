@@ -121,7 +121,7 @@
         "name": "instFamily",
         "python_name": "inst_family",
         "type": "string",
-        "required": true,
+        "required": false,
         "description": "Instrument Family"
       }
     ],
@@ -132,9 +132,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "instFamily"
-      ]
+      "required": []
     },
     "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-mmp-config",
     "row": 1068

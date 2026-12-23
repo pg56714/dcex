@@ -2318,8 +2318,10 @@ CASES: tuple[Case, ...] = (
     post(
         "borrow_flexible_loan",
         "/api/v5/finance/flexible-loan/borrow",
-        [{"ccy": "USDT", "amt": "10"}],
+        {"ccy": "USDT", "amt": "10"},
         "c1",
+        collateralData=[{"ccy": "BTC", "amt": "0.02"}],
+        eMode="1",
     ),
     post("repay_flexible_loan", "/api/v5/finance/flexible-loan/repay", "o1", "USDT", "1", "c1"),
     get("get_flexible_loan_emode_info", "/api/v5/finance/flexible-loan/emode-info"),
@@ -2691,6 +2693,14 @@ def test_sync_cancel_all_orders_batches_only_matching_pending_orders() -> None:
                 ]
             },
         ),
+        ("get_affiliate_invitee_list", {"limit": "1001"}),
+        ("get_affiliate_invitee_list", {"period_type": "custom", "begin": "1700000000000"}),
+        (
+            "get_affiliate_performance_summary",
+            {"period_type": "last_7d", "begin": "1700000000000", "end": "1700000001000"},
+        ),
+        ("get_affiliate_invitee_detail", {"uid": "1", "period_type": "custom"}),
+        ("get_copytrading_public_lead_traders", {"inst_type": "SWAP", "limit": "21"}),
     ],
 )
 async def test_new_risk_controls_reject_invalid_input_before_transport(

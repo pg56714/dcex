@@ -74,11 +74,17 @@ class FinanceHTTP(HTTPManager):
         )
 
     def set_auto_earn(
-        self, ccy: str, action: str, *, earnType: str | None = None
+        self, ccy: str, action: str, *, earnType: str | None = None, apr: str | None = None
     ) -> dict[str, Any]:
+        """
+        POST /api/v5/account/set-auto-earn: action is turn_on, turn_off or amend.
+
+        apr is the minimum lending APR of auto lend (earnType 0); amend changes it. Source:
+        https://www.okx.com/docs-v5/en/#trading-account-rest-api-set-auto-earn
+        """
         return self._native_private(
             "set_auto_earn",
-            self._native_params(ccy=ccy, action=action, earnType=earnType),
+            self._native_params(ccy=ccy, action=action, earnType=earnType, apr=apr),
         )
 
     def get_auto_earn_info(
@@ -326,13 +332,20 @@ class FinanceHTTP(HTTPManager):
 
     def borrow_flexible_loan(
         self,
-        loanData: list[dict[str, Any]],
+        loanData: dict[str, Any],
         clOrdId: str,
         *,
         ordId: str | None = None,
         collateralData: list[dict[str, Any]] | None = None,
-        eMode: bool | None = None,
+        eMode: str | None = None,
     ) -> dict[str, Any]:
+        """
+        POST /api/v5/finance/flexible-loan/borrow: create a loan, or add to the one in ordId.
+
+        loanData holds the borrow ccy and amt. A new loan needs collateralData and may set
+        eMode to "0" (default) or "1". Source:
+        https://www.okx.com/docs-v5/en/#financial-product-flexible-loan-post-borrow
+        """
         return self._native_private(
             "borrow_flexible_loan",
             self._native_params(

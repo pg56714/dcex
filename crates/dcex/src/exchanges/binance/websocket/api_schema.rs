@@ -1194,7 +1194,7 @@ pub(super) fn schema(
                 },
                 Field {
                     name: "aboveIcebergQty",
-                    kind: Kind::Integer,
+                    kind: Kind::Decimal,
                     required: false,
                 },
                 Field {
@@ -1254,7 +1254,7 @@ pub(super) fn schema(
                 },
                 Field {
                     name: "belowIcebergQty",
-                    kind: Kind::Integer,
+                    kind: Kind::Decimal,
                     required: false,
                 },
                 Field {

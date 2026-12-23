@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use dcex::ws::binance::{
-    BinanceEquityWebSocket, BinancePrivateWebSocket, BinancePublicWebSocket, BinanceWebSocketApi,
-    BinanceWebSocketApiMarket,
+    BinanceEquityWebSocket, BinancePrivateWebSocket, BinancePublicWebSocket, BinanceTopicWebSocket,
+    BinanceWebSocketApi, BinanceWebSocketApiMarket,
 };
 
 use super::*;
@@ -406,7 +406,116 @@ pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PythonBinanceWebSocketApiClient>()?;
     m.add_class::<PythonBinancePublicWebSocketClient>()?;
     m.add_class::<PythonBinancePrivateWebSocketClient>()?;
+    m.add_class::<PythonBinanceTopicWebSocketClient>()?;
     m.add_class::<PythonBinanceEquityWebSocketClient>()
+}
+
+#[pyclass(name = "BinanceTopicWebSocketClient")]
+struct PythonBinanceTopicWebSocketClient {
+    client: Arc<WsCell<BinanceTopicWebSocket>>,
+}
+
+#[pymethods]
+impl PythonBinanceTopicWebSocketClient {
+    #[new]
+    #[pyo3(signature = (api_key, api_secret, timeout=10.0, base_url=None))]
+    fn new(
+        api_key: String,
+        api_secret: String,
+        timeout: f64,
+        base_url: Option<String>,
+    ) -> PyResult<Self> {
+        let timeout = websocket_timeout(timeout)?;
+        let client = if let Some(url) = base_url {
+            BinanceTopicWebSocket::with_url(api_key, api_secret, url, timeout)
+        } else {
+            BinanceTopicWebSocket::new(api_key, api_secret, timeout)
+        }
+        .map_err(to_py_runtime_error)?;
+        Ok(Self {
+            client: Arc::new(WsCell::new(client, timeout)),
+        })
+    }
+
+    fn url(&self, py: Python<'_>) -> PyResult<String> {
+        let client = self.client.lock_sync(py)?;
+        Ok(client.url().to_string())
+    }
+
+    fn connect<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .connect()
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn close<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .close()
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn ping<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .ping()
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn subscribe<'py>(&self, py: Python<'py>, topics: Vec<String>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .subscribe(topics)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn unsubscribe<'py>(
+        &self,
+        py: Python<'py>,
+        topics: Vec<String>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            client
+                .lock()
+                .await
+                .unsubscribe(topics)
+                .await
+                .map_err(to_py_runtime_error)
+        })
+    }
+
+    fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        future_into_py(py, async move {
+            let body = client
+                .receive(|client| Box::pin(client.recv_bytes()))
+                .await
+                .map_err(to_py_runtime_error)?;
+            Python::attach(|py| Ok(PyBytes::new(py, &body).unbind()))
+        })
+    }
 }
 
 #[pyclass(name = "BinanceWebSocketApiClient")]

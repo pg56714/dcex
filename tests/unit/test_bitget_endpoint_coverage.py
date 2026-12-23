@@ -32,6 +32,7 @@ WRAPPER_FILES = (
     "_account_http.py",
     "_earn_http.py",
     "_market_http.py",
+    "_p2p_http.py",
     "_trade_http.py",
 )
 WRAPPER_FILES += tuple(
@@ -203,6 +204,7 @@ VALUES: dict[str, Any] = {
 # Optional parameters that the documented endpoint requires.
 EXTRA: dict[str, dict[str, Any]] = {
     "get_uta_order": {"orderId": "1"},
+    "set_uta_leverage": {"leverage": "5"},
     "place_uta_batch_orders": {
         "order_list": [
             {
@@ -1515,7 +1517,8 @@ def test_route_table_matches_python_surface() -> None:
     assert sync_names == async_names
     from tests.unit.test_bitget_schema_requests import NAMES
 
-    assert sync_names == set(ROUTES) | NAMES
+    # The multipart upload has its own test in test_bitget_p2p.
+    assert sync_names == set(ROUTES) | NAMES | {"p2p_order_management_upload_chat_file"}
 
 
 @pytest.mark.parametrize("name", sorted(ROUTES))

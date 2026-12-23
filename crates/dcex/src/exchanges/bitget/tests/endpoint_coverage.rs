@@ -1934,13 +1934,13 @@ async fn nested_sub_account_and_position_requests() {
             ("confirm", "true"),
             ("fromUid", "1"),
             ("toUid", "2"),
-            ("category", "USDT-FUTURES"),
+            ("category", "COIN-FUTURES"),
             (
                 "positionList",
-                "[{\"symbol\":\"BTCUSDT\",\"side\":\"sell\",\"qty\":\"0.01\"}]",
+                "[{\"symbol\":\"BTCUSD\",\"side\":\"sell\",\"qty\":\"0.01\"}]",
             ),
         ],
-        "{\"fromUid\":\"1\",\"toUid\":\"2\",\"category\":\"USDT-FUTURES\",\"positionList\":[{\"symbol\":\"BTCUSDT\",\"side\":\"sell\",\"qty\":\"0.01\"}]}",
+        "{\"fromUid\":\"1\",\"toUid\":\"2\",\"category\":\"COIN-FUTURES\",\"positionList\":[{\"symbol\":\"BTCUSD\",\"side\":\"sell\",\"qty\":\"0.01\"}]}",
     )];
     for (name, path, params, body) in cases {
         client

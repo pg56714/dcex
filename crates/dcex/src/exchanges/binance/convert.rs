@@ -238,7 +238,7 @@ impl BinanceClient {
                         "SPOT_EARN",
                     ],
                 )?;
-                params.optional_one_of("validTime", &["10s", "30s", "1m"])?;
+                params.optional_one_of("validTime", &["10s", "30s"])?;
             }
             "accept_convert_quote" => {
                 params.required("quoteId")?;

@@ -116,8 +116,18 @@ class CoinFuturesHTTP(AccountHTTP, MarketHTTP):
         positionSide: str | None = None,
         reduceOnly: bool | None = None,
         newClientOrderId: str | None = None,
+        *,
+        newOrderRespType: str | None = None,
+        priceMatch: str | None = None,
+        selfTradePreventionMode: str | None = None,
+        recvWindow: int | None = None,
     ) -> dict[str, Any]:
-        """Call the Binance COIN-M private endpoint."""
+        """
+        Place a COIN-M LIMIT or MARKET order.
+
+        A LIMIT order takes price or priceMatch, not both. Conditional types go to
+        place_coin_futures_algo_order.
+        """
         return self._native_private(
             "place_coin_futures_order",
             self._params(
@@ -130,6 +140,10 @@ class CoinFuturesHTTP(AccountHTTP, MarketHTTP):
                 positionSide=positionSide,
                 reduceOnly=reduceOnly,
                 newClientOrderId=newClientOrderId,
+                newOrderRespType=newOrderRespType,
+                priceMatch=priceMatch,
+                selfTradePreventionMode=selfTradePreventionMode,
+                recvWindow=recvWindow,
             ),
         )
 

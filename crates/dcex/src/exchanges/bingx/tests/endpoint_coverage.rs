@@ -969,10 +969,10 @@ fn identifier_lists_and_client_ids_use_official_keys() {
     private_call(
         &client,
         "cancel_spot_order",
-        &[SPOT, ("clientOrderID", "cid-1")],
+        &[SPOT, ("clientOrderId", "cid-1")],
     );
     let recorded = next(&receiver, "cancel_spot_order");
-    assert_eq!(recorded.get("clientOrderID"), Some("cid-1"));
+    assert_eq!(recorded.get("clientOrderId"), Some("cid-1"));
 
     private_call(
         &client,
@@ -986,10 +986,10 @@ fn identifier_lists_and_client_ids_use_official_keys() {
     private_call(
         &client,
         "cancel_spot_batch_orders",
-        &[SPOT, ("clientOrderIDs", "[\"a\", \"b\"]")],
+        &[SPOT, ("clientOrderIds", "[\"a\", \"b\"]")],
     );
     let recorded = next(&receiver, "cancel_spot_batch_orders");
-    assert_eq!(recorded.get("clientOrderIDs"), Some("a,b"));
+    assert_eq!(recorded.get("clientOrderIds"), Some("a,b"));
     assert_eq!(recorded.get("orderIds"), None);
 
     private_call(&client, "get_asset_transfer_records", &[("tranId", "9")]);
@@ -1781,6 +1781,7 @@ async fn swap_trading_controls_use_documented_parameters() {
                 ("product_symbol".into(), "BTC-USDT".into()),
                 ("positionId".into(), "123".into()),
                 ("functionSwitch".into(), "true".into()),
+                ("amount".into(), "5".into()),
             ],
         )
         .await
@@ -1861,6 +1862,7 @@ fn coin_swap_and_oco_routes_match_official_paths() {
                 ("confirm", "true"),
                 ("type", "Reverse"),
                 ("product_symbol", "BTC-USDT"),
+                ("positionId", "123"),
             ],
             "POST",
             "/openApi/swap/v1/trade/reverse",
@@ -1872,6 +1874,7 @@ fn coin_swap_and_oco_routes_match_official_paths() {
                 ("confirm", "true"),
                 ("type", "TriggerReverse"),
                 ("product_symbol", "BTC-USDT"),
+                ("positionId", "123"),
                 ("triggerPrice", "60000"),
                 ("workingType", "INDEX_PRICE"),
             ],
@@ -2419,4 +2422,230 @@ async fn every_typed_wrapper_reaches_dispatch() {
         },
     )
     .await;
+}
+
+type Pairs = &'static [(&'static str, &'static str)];
+
+/// Fields the documentation added or renamed in December 2026.
+#[tokio::test]
+async fn december_2026_fields_reach_the_wire() {
+    let (url, receiver) = recording_server();
+    let client = signed_client(url);
+    let cases: &[(&str, Pairs, Pairs)] = &[
+        (
+            "get_swap_account_balance",
+            &[("currency", "USDT")],
+            &[("currency", "USDT")],
+        ),
+        (
+            "get_open_orders",
+            &[("currency", "VST")],
+            &[("currency", "VST")],
+        ),
+        (
+            "get_swap_commission_rate",
+            &[SWAP],
+            &[("symbol", "BTC-USDT")],
+        ),
+        (
+            "get_coin_swap_commission_rate",
+            &[("product_symbol", "BTC-USD")],
+            &[("symbol", "BTC-USD")],
+        ),
+        (
+            "get_swap_full_orders",
+            &[("currency", "USDC")],
+            &[("currency", "USDC")],
+        ),
+        (
+            "get_swap_twap_order",
+            &[SWAP, ("mainOrderId", "7")],
+            &[("symbol", "BTC-USDT"), ("mainOrderId", "7")],
+        ),
+        (
+            "cancel_swap_twap_order",
+            &[SWAP, ("mainOrderId", "7")],
+            &[("symbol", "BTC-USDT"), ("mainOrderId", "7")],
+        ),
+        (
+            "get_internal_transfer_records",
+            &[("coin", "USDT"), ("id", "9")],
+            &[("id", "9")],
+        ),
+        (
+            "get_sub_account_internal_transfer_records",
+            &[("coin", "USDT"), ("id", "9")],
+            &[("id", "9")],
+        ),
+        (
+            "get_subaccount_transferable_amounts",
+            &[
+                ("fromUid", "1"),
+                ("fromAccountType", "15"),
+                ("toUid", "2"),
+                ("toAccountType", "3"),
+            ],
+            &[("fromAccountType", "15")],
+        ),
+        (
+            "set_swap_cancel_all_after",
+            &[("type", "CLOSE")],
+            &[("type", "CLOSE")],
+        ),
+        (
+            "get_swap_fill_history",
+            &[("startTs", "1"), ("endTs", "2")],
+            &[("startTs", "1")],
+        ),
+        ("get_spot_my_trades", &[("limit", "5")], &[("limit", "5")]),
+        (
+            "reverse_swap_position",
+            &[
+                ("type", "Reverse"),
+                SWAP,
+                ("positionId", "123"),
+                ("confirm", "true"),
+            ],
+            &[("positionId", "123")],
+        ),
+        (
+            "replace_swap_order",
+            &[
+                SWAP,
+                ("cancelReplaceMode", "STOP_ON_FAILURE"),
+                ("cancelOrderId", "1"),
+                ("cancelRestriction", "ONLY_NEW"),
+                ("type", "MARKET"),
+                ("side", "BUY"),
+                ("positionSide", "LONG"),
+                ("quantity", "1"),
+            ],
+            &[("cancelRestriction", "ONLY_NEW")],
+        ),
+        (
+            "post_copy_trading_v1_swap_trace_set_tpsl",
+            &[("positionId", "1"), ("stopLossMarkPrice", "10")],
+            &[("stopLossMarkPrice", "10")],
+        ),
+    ];
+    for (method, params, expected) in cases {
+        client
+            .private_request(method, owned(params))
+            .await
+            .unwrap_or_else(|error| panic!("{method}: {error}"));
+        let request = next(&receiver, method);
+        for (key, value) in *expected {
+            assert_eq!(request.get(key), Some(*value), "{method} {key}");
+        }
+    }
+
+    client
+        .public_request(
+            "get_coin_swap_kline",
+            owned(&[
+                ("product_symbol", "BTC-USD"),
+                ("interval", "1d"),
+                ("timezone", "8"),
+                ("limit", "1000"),
+            ]),
+        )
+        .await
+        .expect("get_coin_swap_kline");
+    let request = next(&receiver, "get_coin_swap_kline");
+    assert_eq!(request.get("timezone"), Some("8"));
+    client
+        .public_request(
+            "get_content_v1_announcement",
+            owned(&[("contentType", "Delisting"), ("pageSize", "10")]),
+        )
+        .await
+        .expect("get_content_v1_announcement");
+    let request = next(&receiver, "get_content_v1_announcement");
+    assert_eq!(request.get("pageSize"), Some("10"));
+}
+
+#[tokio::test]
+async fn december_2026_limits_fail_before_sending() {
+    let client = signed_client("http://127.0.0.1:9".into());
+    let private: &[(&str, Pairs)] = &[
+        ("get_open_orders", &[("currency", "EUR")]),
+        ("get_swap_account_balance", &[("currency", "BTC")]),
+        ("set_swap_cancel_all_after", &[("type", "ACTIVATE")]),
+        ("reverse_swap_position", &[("type", "Reverse"), SWAP]),
+        (
+            "set_swap_auto_add_margin",
+            &[SWAP, ("positionId", "1"), ("functionSwitch", "true")],
+        ),
+        (
+            "get_swap_position_history",
+            &[
+                SWAP,
+                ("startTime", "1"),
+                ("endTime", "2"),
+                ("pageSize", "101"),
+            ],
+        ),
+        (
+            "get_subaccount_transferable_amounts",
+            &[
+                ("fromUid", "1"),
+                ("fromAccountType", "4"),
+                ("toUid", "2"),
+                ("toAccountType", "3"),
+            ],
+        ),
+        (
+            "get_subaccount_all_account_balance",
+            &[("accountType", "spot")],
+        ),
+        (
+            "post_copy_trading_v1_swap_trace_set_tpsl",
+            &[("positionId", "1")],
+        ),
+    ];
+    for (method, params) in private {
+        let error = client
+            .private_request(method, owned(params))
+            .await
+            .expect_err(method);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{method}: {error}"
+        );
+    }
+    let public: &[(&str, Pairs)] = &[
+        (
+            "get_coin_swap_kline",
+            &[
+                ("product_symbol", "BTC-USD"),
+                ("interval", "1d"),
+                ("limit", "1001"),
+            ],
+        ),
+        (
+            "get_coin_swap_kline",
+            &[
+                ("product_symbol", "BTC-USD"),
+                ("interval", "1d"),
+                ("timezone", "1"),
+            ],
+        ),
+        ("get_swap_historical_trades", &[SWAP, ("limit", "1001")]),
+        ("get_swap_funding_rate", &[]),
+        ("get_content_v1_announcement", &[]),
+        (
+            "get_content_v1_announcement",
+            &[("contentType", "Delisting"), ("pageSize", "11")],
+        ),
+    ];
+    for (method, params) in public {
+        let error = client
+            .public_request(method, owned(params))
+            .await
+            .expect_err(method);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{method}: {error}"
+        );
+    }
 }

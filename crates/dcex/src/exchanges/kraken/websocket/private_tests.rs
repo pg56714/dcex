@@ -141,6 +141,13 @@ async fn trading_requests_carry_the_token() {
         .await
         .unwrap();
     ws.batch_cancel(json!({"orders": ["OABC"]})).await.unwrap();
+    ws.add_group(json!({"group_type": "oco", "orders": [
+        {"order_type": "limit", "side": "sell", "order_qty": 1, "symbol": "SOL/USD", "limit_price": 150},
+        {"order_type": "stop-loss", "side": "sell", "order_qty": 1, "symbol": "SOL/USD", "triggers": {"price": 118}},
+    ]}))
+    .await
+    .unwrap();
+    ws.cancel_group("GA5JGQ-SBMRC-SCJ7J7").await.unwrap();
     ws.cancel_all().await.unwrap();
     ws.cancel_after(60).await.unwrap();
     for method in [
@@ -148,6 +155,8 @@ async fn trading_requests_carry_the_token() {
         "edit_order",
         "cancel_order",
         "batch_cancel",
+        "add_group",
+        "cancel_group",
         "cancel_all",
         "cancel_all_orders_after",
     ] {

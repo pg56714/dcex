@@ -32,7 +32,7 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
     def set_uta_leverage(
         self,
         category: str,
-        leverage: str | int,
+        leverage: str | int | None = None,
         product_symbol: str | None = None,
         symbol: str | None = None,
         coin: str | None = None,
@@ -41,7 +41,12 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
         long_leverage: str | int | None = None,
         short_leverage: str | int | None = None,
     ) -> dict[str, Any]:
-        """Set Bitget UTA leverage."""
+        """
+        Set Bitget UTA leverage.
+
+        Pass leverage, or long_leverage and short_leverage for an isolated position in hedge
+        mode with a different leverage for each direction.
+        """
         return self._native_private(
             "set_uta_leverage",
             self._native_params(
@@ -209,9 +214,9 @@ class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
         )
 
     def revise_crypto_loan_pledge(
-        self, order_id: str, amount: str, pledge_coin: str, revise_type: str
+        self, order_id: str, amount: str, pledge_coin: str, revise_type: str | None = None
     ) -> dict[str, Any]:
-        """Add or withdraw collateral for a Crypto Loan."""
+        """Add (revise_type IN) or withdraw (OUT) collateral for a Crypto Loan."""
         return self._native_private(
             "revise_crypto_loan_pledge",
             self._native_params(

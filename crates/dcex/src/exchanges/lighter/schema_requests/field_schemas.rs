@@ -1,4 +1,4 @@
-//! Referral, RFQ response and fast-withdraw REST operations.
+//! Guild, referral, RFQ response and fast-withdraw REST operations.
 use crate::exchanges::lighter::{
     LighterClient, LighterContentType, market::auth_header_required, params::LighterParams,
 };
@@ -24,6 +24,9 @@ struct Endpoint {
     path: String,
     method: String,
     fields: Vec<Field>,
+    /// Served without an auth token through `public_request`.
+    #[serde(default)]
+    public: bool,
 }
 fn invalid(message: impl std::fmt::Display) -> DcexError {
     DcexError::InvalidInput(format!("Lighter: {message}"))
@@ -51,13 +54,35 @@ impl LighterClient {
         name: &str,
         p: &LighterParams,
     ) -> Result<Option<ValidatedResponse>> {
+        self.send_field_schema(name, p, false).await
+    }
+
+    pub(in crate::exchanges::lighter) async fn public_field_schema_request(
+        &self,
+        name: &str,
+        p: &LighterParams,
+    ) -> Result<Option<ValidatedResponse>> {
+        self.send_field_schema(name, p, true).await
+    }
+
+    async fn send_field_schema(
+        &self,
+        name: &str,
+        p: &LighterParams,
+        public: bool,
+    ) -> Result<Option<ValidatedResponse>> {
         static ENDPOINTS: OnceLock<Vec<Endpoint>> = OnceLock::new();
         let endpoints = ENDPOINTS.get_or_init(load_schemas);
-        let Some(e) = endpoints.iter().find(|e| e.name == name) else {
+        let Some(e) = endpoints
+            .iter()
+            .find(|e| e.name == name && e.public == public)
+        else {
             return Ok(None);
         };
         let mut allowed: Vec<_> = e.fields.iter().map(|f| f.name.as_str()).collect();
-        allowed.push("authorization");
+        if !public {
+            allowed.push("authorization");
+        }
         p.ensure_allowed(&allowed)?;
         for f in &e.fields {
             let Some(value) = p.get(&f.name) else {
@@ -116,7 +141,18 @@ impl LighterClient {
                 }
             }
         }
-        let headers = auth_header_required(self, p)?;
+        if name == "create_guild_duel_challenge"
+            && !p
+                .required_u64_range("duration_secs", 172_800, 604_800)?
+                .is_multiple_of(3600)
+        {
+            return Err(invalid("duration_secs must be a whole number of hours"));
+        }
+        let headers = if public {
+            Default::default()
+        } else {
+            auth_header_required(self, p)?
+        };
         let fields: Vec<_> = e.fields.iter().map(|f| f.name.as_str()).collect();
         let pairs = p.query(&fields);
         let response = if e.method == "POST" {
@@ -139,6 +175,7 @@ impl LighterClient {
 fn load_schemas() -> Vec<Endpoint> {
     [
         include_str!("../schemas/fast_withdrawals.json"),
+        include_str!("../schemas/guild.json"),
         include_str!("../schemas/referral.json"),
         include_str!("../schemas/rfq.json"),
     ]

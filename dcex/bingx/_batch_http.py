@@ -40,7 +40,7 @@ class TradeHTTPBatchHTTP(HTTPManager):
                     locals(),
                     {
                         "orderIds": "order_ids",
-                        "clientOrderIDs": "client_order_ids",
+                        "clientOrderIds": "client_order_ids",
                         "recvWindow": "recv_window",
                     },
                 )

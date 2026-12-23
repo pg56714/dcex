@@ -238,6 +238,17 @@ const PUBLIC_CASES: &[(&str, &[(&str, &str)], &str)] = &[
         "/v1/candles?market=BTC-USD&timeframe=1m&to=1700000000000000",
     ),
     (
+        // A ticker with a perpetual twin still goes out unchanged.
+        "get_spot_candles",
+        &[
+            ("market", "AAPL"),
+            ("timeframe", "5m"),
+            ("to", "1776600000"),
+            ("countback", "300"),
+        ],
+        "/v1/api-meta/candles?countback=300&market=AAPL&timeframe=5m&to=1776600000",
+    ),
+    (
         "get_account",
         &[("address", ADDRESS), ("accountIndex", "0")],
         "/v1/account?accountIndex=0&address=0x4444444444444444444444444444444444444444",
@@ -572,6 +583,7 @@ fn key_signed_transfer_signs_the_transfer_payload() {
         params("0", "1", "0"),
         params("0", "10", "100"),
         params("0", "1", "1.5"),
+        params("0", "1", "20000000000000001"),
     ] {
         assert_rejected_offline(Kind::Private, "transfer_between_subaccounts", params);
     }
@@ -580,12 +592,120 @@ fn key_signed_transfer_signs_the_transfer_payload() {
     assert_rejected_offline(Kind::Private, "transfer_between_subaccounts", other);
 }
 
+fn option_series(amount: &str) -> Vec<(String, String)> {
+    pairs(&[
+        ("sellToken", TOKEN_A),
+        ("buyToken", TOKEN_B),
+        (amount, "1000"),
+        ("optionUnderlying", "NVDA"),
+        ("optionOracle", ADDRESS),
+        ("optionKind", "call"),
+        ("optionStrike", "192.5"),
+        ("optionStartTime", "0"),
+        ("optionExpiry", "1797494400"),
+    ])
+}
+
+#[test]
+fn invalid_router_queries_are_rejected_offline() {
+    let rfq = pairs(&[
+        ("sellToken", TOKEN_A),
+        ("buyToken", TOKEN_B),
+        ("sellAmount", "1000"),
+    ]);
+    for (key, value) in [
+        ("allowWrapped", "yes"),
+        ("smartWallet", "0x1"),
+        ("sourceInclude", "arcus,uniswap"),
+        ("sourceExclude", ""),
+        ("buyAmount", "1"),
+        ("taker", ADDRESS),
+    ] {
+        let params = [rfq.clone(), pairs(&[(key, value)])].concat();
+        assert_rejected_offline(Kind::Spot, "get_price", params);
+    }
+    let series = option_series("sellAmount");
+    assert_rejected_offline(
+        Kind::Spot,
+        "get_option_price",
+        [series.clone(), pairs(&[("buyAmount", "1")])].concat(),
+    );
+    for (key, value) in [
+        ("sellAmount", None),
+        ("optionUnderlying", None),
+        ("optionOracle", Some("0x1")),
+        ("optionKind", Some("CALL")),
+        ("optionStrike", Some("192.50")),
+        ("optionStartTime", Some("now")),
+        ("optionExpiry", Some("1797494400000")),
+    ] {
+        let mut params = series.clone();
+        params.retain(|(name, _)| name != key);
+        params.extend(value.map(|value| (key.to_string(), value.to_string())));
+        assert_rejected_offline(Kind::Spot, "get_option_price", params);
+    }
+    for params in [
+        pairs(&[]),
+        pairs(&[("underlying", "")]),
+        pairs(&[("underlying", "NVDA"), ("expiry", "0")]),
+        pairs(&[("underlying", "NVDA"), ("strike", "-1")]),
+    ] {
+        assert_rejected_offline(Kind::Spot, "get_options_book", params);
+    }
+}
+
+#[test]
+fn spot_candles_need_a_start_or_a_count_in_unix_seconds() {
+    let base = [
+        ("market", "AAPL"),
+        ("timeframe", "5m"),
+        ("to", "1776600000"),
+    ];
+    assert_rejected_offline(Kind::Public, "get_spot_candles", pairs(&base));
+    for (key, value) in [
+        ("from", "1776600000000"),
+        ("countback", "0"),
+        ("countback", "1501"),
+    ] {
+        let params = [pairs(&base), pairs(&[(key, value)])].concat();
+        assert_rejected_offline(Kind::Public, "get_spot_candles", params);
+    }
+}
+
 #[test]
 fn spot_router_routes_match_official_paths() {
     #[allow(clippy::type_complexity)]
     let cases: &[(&str, Vec<(String, String)>, &str)] = &[
         ("health", Vec::new(), "/health"),
         ("get_tokens", Vec::new(), "/v1/tokens"),
+        ("get_deployment", Vec::new(), "/v1/deployment"),
+        (
+            "get_options_book",
+            pairs(&[
+                ("underlying", "NVDA"),
+                ("expiry", "1797494400"),
+                ("strike", "205"),
+            ]),
+            "/v1/options/book",
+        ),
+        ("get_option_price", option_series("sellAmount"), "/v1/price"),
+        (
+            "get_option_quote",
+            [
+                option_series("buyAmount"),
+                pairs(&[("taker", ADDRESS), ("slippageBps", "50")]),
+            ]
+            .concat(),
+            "/v1/quote",
+        ),
+        (
+            "get_option_status",
+            vec![
+                ("venue".into(), "arcus".into()),
+                ("id".into(), format!("0x{}", "11".repeat(32))),
+            ],
+            "/v1/status",
+        ),
         (
             "get_price",
             pairs(&[
@@ -1117,6 +1237,12 @@ async fn every_typed_request_reaches_dispatch() {
         &mut failures,
         "get_status",
         client.get_status("1").send().await,
+    );
+    note(
+        &mut called,
+        &mut failures,
+        "get_option_status",
+        client.get_option_status("1").send().await,
     );
     crate::exchanges::wrapper_dispatch::assert_typed_requests("arcus", called, failures);
 }

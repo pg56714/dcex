@@ -55,6 +55,45 @@ def test_arcus_market_and_account_subscriptions(monkeypatch: pytest.MonkeyPatch)
     asyncio.run(check())
 
 
+def test_arcus_session_mode_is_opt_in(monkeypatch: pytest.MonkeyPatch) -> None:
+    """session=True reaches the native client; the default keeps the plain connection."""
+
+    class Native(_Native):
+        def __init__(self, *, session: bool = False, **kwargs: object) -> None:
+            super().__init__(**kwargs)  # type: ignore[arg-type]
+            self.session = session
+
+    monkeypatch.setattr(arcus, "load_native", lambda: SimpleNamespace(ArcusWebSocketClient=Native))
+    assert arcus.public()._native_client.session is False
+    assert arcus.public(session=True)._native_client.session is True
+    assert arcus.private("0x1234", session=True)._native_client.session is True
+
+
+def test_arcus_options_book_frames() -> None:
+    """The native options client sends the documented book and ping messages."""
+    from tests.unit.test_ws_signed_trading import peer
+
+    async def check() -> None:
+        async with peer() as url:
+            client = arcus.options(base_url=url)
+            await client.connect()
+            try:
+                assert client.is_connected()
+                series = {"channel": "book", "underlying": "BTC", "expiry": 1797494400}
+                await client.subscribe_book("BTC", 1797494400)
+                assert await client.recv() == {"op": "subscribe", **series}
+                await client.unsubscribe_book("BTC", 1797494400)
+                assert await client.recv() == {"op": "unsubscribe", **series}
+                await client.ping()
+                assert await client.recv() == {"op": "ping"}
+                with pytest.raises((RuntimeError, ValueError), match="Unix seconds"):
+                    await client.subscribe_book("BTC", 1797494400000)
+            finally:
+                await client.close()
+
+    asyncio.run(check())
+
+
 def test_arcus_account_websocket_uses_shared_address(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

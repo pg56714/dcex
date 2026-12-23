@@ -222,6 +222,7 @@ impl KrakenPrivateWebSocket {
     }
     /// Edit a live order by `order_id` and `symbol`: Kraken cancels it and places a new order
     /// under a new `order_id`. `amend_order` keeps the order and its queue position.
+    /// Kraken stops `edit_order` on 2027-02-01.
     pub async fn edit_order(&mut self, params: Value) -> Result<u64> {
         self.trade_request("edit_order", params).await
     }
@@ -233,6 +234,15 @@ impl KrakenPrivateWebSocket {
     }
     pub async fn batch_cancel(&mut self, params: Value) -> Result<u64> {
         self.trade_request("batch_cancel", params).await
+    }
+    /// Place an `oco`, `oto` or `bracket` group: `group_type`, `orders` and, except for
+    /// `oco`, `primary_order`. Kraken rejects the whole group if one order fails.
+    pub async fn add_group(&mut self, params: Value) -> Result<u64> {
+        self.trade_request("add_group", params).await
+    }
+    pub async fn cancel_group(&mut self, group_id: &str) -> Result<u64> {
+        self.trade_request("cancel_group", json!({"group_id": group_id}))
+            .await
     }
     pub async fn cancel_all(&mut self) -> Result<u64> {
         self.trade_request("cancel_all", json!({})).await

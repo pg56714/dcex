@@ -201,9 +201,9 @@ WRAPPER_CASES = [
     _action(
         "transfer_hip3_liquidator",
         (),
-        [("dex", "xyz"), ("ntl", "100"), ("isDeposit", "true")],
+        [("dex", "xyz"), ("ntl", "1000000000"), ("isDeposit", "true")],
         "hip3LiquidatorTransfer",
-        **{"dex": "xyz", "ntl": 100, "is_deposit": True},
+        **{"dex": "xyz", "ntl": 1000000000, "is_deposit": True},
     ),
     _action(
         "deposit_staking_signed",
@@ -365,6 +365,14 @@ WRAPPER_CASES = [
     _info("get_perp_deploy_auction_status", (), [], "perpDeployAuctionStatus"),
     _info("get_spot_pair_deploy_auction_status", (), [], "spotPairDeployAuctionStatus"),
     _action("reserve_request_weight", (100,), [("weight", "100")], "reserveRequestWeight"),
+    _action(
+        "reserve_request_weight",
+        (100,),
+        [("weight", "100"), ("destination", USER)],
+        "reserveRequestWeight",
+        destination=USER,
+    ),
+    _action("deposit_staking_agent", (100,), [("wei", "100")], "cDeposit2"),
     _action("set_agent_abstraction", ("u",), [("abstraction", "u")], "agentSetAbstraction"),
     _action(
         "set_user_abstraction",
@@ -605,6 +613,13 @@ WRAPPER_CASES = [
         vaultAddress=WALLET,
     ),
     _action("cancel_order", (ETH, 7), [("product_symbol", ETH), ("oid", "7")], "cancel"),
+    _action(
+        "cancel_order",
+        (ETH, 7),
+        [("product_symbol", ETH), ("oid", "7"), ("fast", "true")],
+        "cancel",
+        fast=True,
+    ),
     _action(
         "cancel_order_by_cloid",
         (ETH, CLOID),
@@ -934,7 +949,7 @@ def test_wrapper_params_reach_official_wire_type(case: WrapperCase) -> None:
         "hip3LiquidatorTransfer": {
             "type": "hip3LiquidatorTransfer",
             "dex": "xyz",
-            "ntl": 100,
+            "ntl": 1000000000,
             "isDeposit": True,
         },
         "cDeposit": {
@@ -969,7 +984,12 @@ def test_wrapper_params_reach_official_wire_type(case: WrapperCase) -> None:
             "enabled": True,
         },
         "agentSetAbstraction": {"type": "agentSetAbstraction", "abstraction": "u"},
-        "reserveRequestWeight": {"type": "reserveRequestWeight", "weight": 100},
+        "reserveRequestWeight": {
+            "type": "reserveRequestWeight",
+            "weight": 100,
+            **case.kwargs,
+        },
+        "cDeposit2": {"type": "cDeposit2", "wei": 100},
         "borrowLend": {"type": "borrowLend", "operation": "supply", "token": 0, "amount": "1"},
     }
     if case.wire_type in expected_actions:

@@ -1386,7 +1386,7 @@ const CASES: &[Case] = &[
         name: "get_market_data_history",
         public: true,
         params: &[
-            ("module", "1"),
+            ("module", "6"),
             ("instType", "SWAP"),
             ("dateAggrType", "daily"),
             ("begin", "1700000000000"),
@@ -1424,7 +1424,7 @@ const CASES: &[Case] = &[
     Case {
         name: "create_sub_account",
         public: false,
-        params: &[("subAcct", "subacct1"), ("type", "1")],
+        params: &[("subAcct", "subacct1"), ("type", "12")],
         method: "POST",
         path: "/api/v5/users/subaccount/create-subaccount",
         expect: &[],
@@ -2606,9 +2606,21 @@ const CASES: &[Case] = &[
     ),
     post(
         "funds_transfer",
-        &[("ccy", "USDT"), ("amt", "1"), ("from", "6"), ("to", "18")],
+        &[
+            ("ccy", "USDT"),
+            ("amt", "1"),
+            ("from", "6"),
+            ("to", "18"),
+            ("loanTrans", "true"),
+            ("omitPosRisk", "true"),
+        ],
         "/api/v5/asset/transfer",
-        &[r#""from":"6""#, r#""to":"18""#],
+        &[
+            r#""from":"6""#,
+            r#""to":"18""#,
+            r#""loanTrans":true"#,
+            r#""omitPosRisk":"true""#,
+        ],
     ),
     get(
         "get_transfer_state",
@@ -2665,7 +2677,7 @@ const CASES: &[Case] = &[
             ("depId", "1234567890"),
             (
                 "questionnaire",
-                r#"{"personType":"2","walletType":"exchange","exchId":"0","exchName":"Example Exchange","origFirstName":"Alex","origLastName":"Chen"}"#,
+                r#"{"personType":"2","walletType":"exchange","exchId":"0","exchName":"Example Exchange","origCompanyName":"Example Ltd","origCompanyType":"1"}"#,
             ),
         ],
         "/api/v5/asset/travel-rule/unlock",
@@ -2729,9 +2741,11 @@ const CASES: &[Case] = &[
             ("toSubAccount", "beta"),
             ("from", "6"),
             ("to", "18"),
+            ("omitPosRisk", "false"),
         ],
         "/api/v5/asset/subaccount/transfer",
         &[
+            r#""omitPosRisk":"false""#,
             r#""from":"6""#,
             r#""to":"18""#,
             r#""fromSubAccount":"alpha""#,
@@ -2764,9 +2778,9 @@ const CASES: &[Case] = &[
     ),
     post(
         "set_auto_earn",
-        &[("ccy", "USDT"), ("action", "turn_on")],
+        &[("ccy", "USDT"), ("action", "amend"), ("apr", "0.02")],
         "/api/v5/account/set-auto-earn",
-        &[r#""action":"turn_on""#],
+        &[r#""action":"amend""#, r#""apr":"0.02""#],
     ),
     get(
         "get_staking_offers",
@@ -2932,11 +2946,17 @@ const CASES: &[Case] = &[
     post(
         "borrow_flexible_loan",
         &[
-            ("loanData", r#"[{"ccy":"USDT","amt":"10"}]"#),
+            ("loanData", r#"{"ccy":"USDT","amt":"10"}"#),
+            ("collateralData", r#"[{"ccy":"BTC","amt":"0.02"}]"#),
+            ("eMode", "1"),
             ("clOrdId", "c1"),
         ],
         "/api/v5/finance/flexible-loan/borrow",
-        &[r#""clOrdId":"c1""#],
+        &[
+            r#""clOrdId":"c1""#,
+            r#""eMode":"1""#,
+            r#""loanData":{"ccy":"USDT","amt":"10"}"#,
+        ],
     ),
     post(
         "repay_flexible_loan",
@@ -3355,6 +3375,53 @@ async fn glp_c_and_travel_rule_inputs_fail_before_network() {
         (
             "unlock_travel_rule_deposit",
             vec![("depId", "1"), ("questionnaire", r#"["personType"]"#)],
+        ),
+        (
+            "create_sub_account",
+            vec![("subAcct", "subacct1"), ("type", "2")],
+        ),
+        ("set_auto_earn", vec![("ccy", "USDT"), ("action", "amend")]),
+        (
+            "set_auto_earn",
+            vec![
+                ("ccy", "USDG"),
+                ("action", "amend"),
+                ("apr", "0.02"),
+                ("earnType", "1"),
+            ],
+        ),
+        (
+            "borrow_flexible_loan",
+            vec![
+                ("loanData", r#"[{"ccy":"USDT","amt":"10"}]"#),
+                ("collateralData", r#"[{"ccy":"BTC","amt":"0.02"}]"#),
+                ("clOrdId", "c1"),
+            ],
+        ),
+        (
+            "borrow_flexible_loan",
+            vec![
+                ("loanData", r#"{"ccy":"USDT","amt":"10"}"#),
+                ("clOrdId", "c1"),
+            ],
+        ),
+        (
+            "borrow_flexible_loan",
+            vec![
+                ("loanData", r#"{"ccy":"USDT","amt":"10"}"#),
+                ("clOrdId", "c1"),
+                ("ordId", "1"),
+                ("eMode", "1"),
+            ],
+        ),
+        (
+            "borrow_flexible_loan",
+            vec![
+                ("loanData", r#"{"ccy":"USDT","amt":"10"}"#),
+                ("collateralData", r#"[{"ccy":"BTC","amt":"0.02"}]"#),
+                ("clOrdId", "c1"),
+                ("eMode", "true"),
+            ],
         ),
     ];
     for (name, params) in cases {

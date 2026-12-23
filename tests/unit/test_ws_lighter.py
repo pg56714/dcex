@@ -18,6 +18,7 @@ class _FakeNativeLighterPublicWebSocketClient:
         self.pings = 0
         self.subscriptions: list[str] = []
         self.unsubscriptions: list[str] = []
+        self.market_stats: list[tuple[str, str, list[str] | None, bool]] = []
 
     async def connect(self) -> None:
         self.connected = True
@@ -43,8 +44,8 @@ class _FakeNativeLighterPublicWebSocketClient:
     async def subscribe_market_stats(self, market_id: int) -> None:
         await self.subscribe(f"market_stats/{market_id}")
 
-    async def subscribe_all_market_stats(self) -> None:
-        await self.subscribe("market_stats/all")
+    async def request_market_stats(self, operation, channel, market_ids=None, partial=False):  # noqa: ANN001, ANN201
+        self.market_stats.append((operation, channel, market_ids, partial))
 
     async def subscribe_trades(self, market_id: int) -> None:
         await self.subscribe(f"trade/{market_id}")
@@ -57,9 +58,6 @@ class _FakeNativeLighterPublicWebSocketClient:
 
     async def subscribe_spot_market_stats(self, market_id: int) -> None:
         await self.subscribe(f"spot_market_stats/{market_id}")
-
-    async def subscribe_all_spot_market_stats(self) -> None:
-        await self.subscribe("spot_market_stats/all")
 
     async def subscribe_height(self) -> None:
         await self.subscribe("height")
@@ -91,6 +89,7 @@ class _FakeNativeLighterPrivateWebSocketClient:
         self.pings = 0
         self.subscriptions: list[tuple[str, str | None]] = []
         self.unsubscriptions: list[str] = []
+        self.auths: list[str | None] = []
 
     def account_index(self) -> int:
         return self._account_index
@@ -150,6 +149,15 @@ class _FakeNativeLighterPrivateWebSocketClient:
     async def subscribe_account_all_trades(self) -> None:
         await self.subscribe(f"account_all_trades/{self._account_index}")
 
+    async def subscribe_account_aggregated_trades(self) -> None:
+        await self.subscribe(f"account_aggregated_trades/{self._account_index}")
+
+    async def subscribe_live_points(self) -> None:
+        await self.subscribe_authenticated(f"live_points/{self._account_index}")
+
+    async def authenticate(self, auth: str | None = None) -> None:
+        self.auths.append(auth)
+
     async def subscribe_account_all_positions(self) -> None:
         await self.subscribe(f"account_all_positions/{self._account_index}")
 
@@ -199,6 +207,33 @@ async def test_lighter_public_ws_wrapper(monkeypatch: pytest.MonkeyPatch) -> Non
     assert native_client.subscriptions == ["trade/0", "order_book/1", "candle/2/1m"]
     assert event == {"channel": "trade:0", "type": "update/trade", "trades": []}
     assert native_client.closed is True
+
+
+@pytest.mark.asyncio
+async def test_lighter_market_stats_lists_reach_the_native_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Multi-market and partial statistics subscriptions keep their documented options."""
+    from dcex.ws import lighter
+
+    monkeypatch.setattr(lighter, "_native", _FakeNative)
+    ws = lighter.public()
+
+    await ws.subscribe_all_market_stats()
+    await ws.subscribe_all_spot_market_stats(partial=True)
+    await ws.subscribe_market_stats_list([0, "1"], partial=True)
+    await ws.unsubscribe_market_stats_list([1])
+    await ws.subscribe_spot_market_stats_list([2048])
+    await ws.unsubscribe_spot_market_stats_list()
+
+    assert ws._native_client.market_stats == [
+        ("subscribe", "market_stats", None, False),
+        ("subscribe", "spot_market_stats", None, True),
+        ("subscribe", "market_stats", ["0", "1"], True),
+        ("unsubscribe", "market_stats", ["1"], False),
+        ("subscribe", "spot_market_stats", ["2048"], False),
+        ("unsubscribe", "spot_market_stats", None, False),
+    ]
 
 
 @pytest.mark.asyncio
@@ -309,3 +344,23 @@ def test_lighter_ws_selects_networks_only_by_name() -> None:
         lighter.public(testnet=True)  # type: ignore[call-arg]
     with pytest.raises(TypeError):
         lighter.private(1, 2, "key", testnet=True)  # type: ignore[call-arg]
+
+
+@pytest.mark.asyncio
+async def test_lighter_connection_auth_and_new_account_channels(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Connection auth and the two newest account channels reach the native client."""
+    from dcex.ws import lighter
+
+    monkeypatch.setattr(lighter, "_native", _FakeNative)
+    ws = lighter.private(42, 1, "key")
+    await ws.authenticate()
+    await ws.authenticate("read-only")
+    await ws.subscribe_account_aggregated_trades()
+    await ws.subscribe_live_points()
+    assert ws._native_client.auths == [None, "read-only"]
+    assert ws._native_client.subscriptions == [
+        ("account_aggregated_trades/42", None),
+        ("live_points/42", "generated"),
+    ]

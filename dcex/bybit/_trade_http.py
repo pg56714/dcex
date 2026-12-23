@@ -46,7 +46,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, HTTPManager):
         smpType: str | None = None,
         mmp: bool | None = None,
         bboSideType: str | None = None,
-        bboLevel: int | None = None,
+        bboLevel: int | str | None = None,
     ) -> dict[str, Any]:
         """Place an order."""
         return self._native_private(

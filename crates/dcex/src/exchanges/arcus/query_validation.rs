@@ -333,6 +333,54 @@ pub(super) fn validate(name: &str, params: &BTreeMap<String, String>) -> Result<
                 csv: false,
             },
         ],
+        // Unix seconds here, unlike the microseconds of the other time filters.
+        "get_spot_candles" => &[
+            Field {
+                name: "market",
+                required: true,
+                integer: false,
+                minimum: 0,
+                maximum: 0,
+                choices: &[],
+                csv: false,
+            },
+            Field {
+                name: "timeframe",
+                required: true,
+                integer: false,
+                minimum: 0,
+                maximum: 0,
+                choices: &[],
+                csv: false,
+            },
+            Field {
+                name: "from",
+                required: false,
+                integer: true,
+                minimum: 1,
+                maximum: 99999999999,
+                choices: &[],
+                csv: false,
+            },
+            Field {
+                name: "to",
+                required: true,
+                integer: true,
+                minimum: 1,
+                maximum: 99999999999,
+                choices: &[],
+                csv: false,
+            },
+            Field {
+                name: "countback",
+                required: false,
+                integer: true,
+                minimum: 1,
+                maximum: 1500,
+                choices: &[],
+                csv: false,
+            },
+        ],
         "get_order_history" => &[
             Field {
                 name: "address",
@@ -574,6 +622,12 @@ pub(super) fn validate(name: &str, params: &BTreeMap<String, String>) -> Result<
     }
     if name == "get_candles" && params.contains_key("from") && params.contains_key("countback") {
         return Err(invalid("from and countback are mutually exclusive"));
+    }
+    if name == "get_spot_candles"
+        && !params.contains_key("from")
+        && !params.contains_key("countback")
+    {
+        return Err(invalid("from is required unless countback is given"));
     }
     if name == "get_fill"
         && params

@@ -131,6 +131,48 @@ impl PythonBitgetHttpClient {
             |method_name, params| async move { client.private_request(&method_name, params).await },
         )
     }
+
+    fn p2p_order_management_upload_chat_file(
+        &self,
+        py: Python<'_>,
+        order_id: String,
+        filename: String,
+        content: &[u8],
+    ) -> PyResult<PythonJsonResponse> {
+        let client = self.client.clone();
+        let content = content.to_vec();
+        python_validated_json_request(
+            py,
+            "p2p_order_management_upload_chat_file".to_string(),
+            None,
+            |_, _| async move {
+                client
+                    .p2p_order_management_upload_chat_file(&order_id, &filename, &content)
+                    .await
+            },
+        )
+    }
+
+    fn p2p_order_management_upload_chat_file_async<'py>(
+        &self,
+        py: Python<'py>,
+        order_id: String,
+        filename: String,
+        content: &[u8],
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.client.clone();
+        let content = content.to_vec();
+        python_validated_json_request_async(
+            py,
+            "p2p_order_management_upload_chat_file".to_string(),
+            None,
+            |_, _| async move {
+                client
+                    .p2p_order_management_upload_chat_file(&order_id, &filename, &content)
+                    .await
+            },
+        )
+    }
 }
 
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {

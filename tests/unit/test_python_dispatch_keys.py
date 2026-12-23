@@ -47,6 +47,7 @@ UNRECORDED = {
     "arcus": {"sign_websocket_request"},
     "aster": {"reserve_nonce"},
     "bingx": {"export_swap_income", "get_swap_position_share_image"},
+    "bitget": {"p2p_order_management_upload_chat_file"},
     "bybit": {"upload_p2p_chat_file"},
     "kraken": {"retrieve_spot_export"},
     "lighter": {

@@ -21,7 +21,11 @@ CONFIRMED = [
         "move_uta_positions",
         {"from_uid": "1", "to_uid": "2", "category": "USDT-FUTURES", "position_list": []},
     ),
-    ("bingx", "reverse_swap_position", {"type_": "MARKET", "product_symbol": "BTC-USDT-SWAP"}),
+    (
+        "bingx",
+        "reverse_swap_position",
+        {"type_": "MARKET", "product_symbol": "BTC-USDT-SWAP", "position_id": "123"},
+    ),
     ("bingx", "set_swap_asset_mode", {"asset_mode": "singleAsset"}),
     ("bybit", "delete_api_key", {}),
     ("bybit", "modify_api_key", {"read_only": 1}),
@@ -32,6 +36,7 @@ SCOPED = [
     ("bingx", "close_coin_swap_all_positions", {}),
     ("bingx", "cancel_coin_swap_all_orders", {}),
     ("backpack", "cancel_open_strategies", {}),
+    ("backpack", "convert_dust", {}),
 ]
 
 

@@ -176,7 +176,7 @@ pub(super) fn validate_additional(name: &str, p: &OkxParams, schema: &Value) -> 
         // Change log 2026-11-24: 0 is auto lend and staking, 1 is USDG earn.
         "get_auto_earn_info" => enumeration(p, "earnType", &["0", "1"])?,
         "get_market_data_history" => {
-            enumeration(p, "module", &["1", "2", "3", "4", "5", "11"])?;
+            enumeration(p, "module", &["1", "2", "3", "4", "5", "6", "11"])?;
             enumeration(p, "dateAggrType", &["daily", "monthly"])?;
             let key = if p.get("instType") == Some("SPOT") {
                 "instIdList"
@@ -192,6 +192,9 @@ pub(super) fn validate_additional(name: &str, p: &OkxParams, schema: &Value) -> 
                     "ANY is not supported for this module or date aggregation",
                 ));
             }
+            if p.get("module") == Some("6") && p.get("dateAggrType") == Some("monthly") {
+                return Err(invalid("module 6 does not support monthly aggregation"));
+            }
             if p.get("module") == Some("3")
                 && p.get("dateAggrType") == Some("daily")
                 && p.get("instFamilyList") != Some("ANY")
@@ -199,7 +202,7 @@ pub(super) fn validate_additional(name: &str, p: &OkxParams, schema: &Value) -> 
                 return Err(invalid("daily funding history requires instFamilyList=ANY"));
             }
         }
-        "create_sub_account" => enumeration(p, "type", &["1"])?,
+        "create_sub_account" => enumeration(p, "type", &["1", "5", "12"])?,
         "create_sub_account_api_key" | "modify_sub_account_api_key" => {
             if let Some(permissions) = p.get("perm")
                 && permissions
@@ -258,10 +261,14 @@ pub(super) fn validate(name: &str, p: &OkxParams) -> Result<()> {
         p.required("px")?;
     }
     if let Some(limit) = p.get("limit") {
-        let max = if name == "get_candles_history" {
-            300
-        } else {
-            100
+        let max = match name {
+            "get_copytrading_public_lead_traders" => 20,
+            "get_candles_history" => 300,
+            "get_copytrading_current_subpositions" => 500,
+            "get_affiliate_invitee_list" => 1000,
+            // These lists clamp limit to [1, 100] instead of rejecting it.
+            "get_affiliate_links" | "get_affiliate_co_inviters" | "get_sub_affiliates" => u64::MAX,
+            _ => 100,
         };
         if !limit.parse::<u64>().is_ok_and(|v| (1..=max).contains(&v)) {
             return Err(invalid("limit is outside the documented range"));
@@ -601,17 +608,52 @@ pub(super) fn validate_completion(name: &str, p: &OkxParams) -> Result<()> {
         _ => {}
     }
     if name.starts_with("get_affiliate_") {
-        if p.get("periodType") == Some("custom") {
-            if name == "get_affiliate_invitee_detail" {
-                return Err(invalid("custom period is unsupported for invitee detail"));
+        validate_affiliate_windows(name, p)?;
+    }
+    Ok(())
+}
+
+/// Affiliate stats windows: `periodType=custom` takes both `begin` and `end`, an explicit
+/// other period takes neither, and invitee detail has no custom window. The invitee list
+/// also caps the stats window and the `joinTime` range at 90 days each.
+fn validate_affiliate_windows(name: &str, p: &OkxParams) -> Result<()> {
+    const NINETY_DAYS_MS: u64 = 90 * 86_400_000;
+    let period = p.get("periodType");
+    if name == "get_affiliate_invitee_detail" && period == Some("custom") {
+        return Err(invalid("custom period is unsupported for invitee detail"));
+    }
+    let window = p.get("begin").is_some();
+    if window != p.get("end").is_some() {
+        return Err(invalid("begin and end must be provided together"));
+    }
+    if period == Some("custom") && !window {
+        return Err(invalid("periodType=custom requires begin and end"));
+    }
+    if window && period.is_some_and(|period| period != "custom") {
+        return Err(invalid(
+            "begin and end must not be sent with a non-custom periodType",
+        ));
+    }
+    if p.get("joinTimeBegin").is_some() != p.get("joinTimeEnd").is_some() {
+        return Err(invalid(
+            "joinTimeBegin and joinTimeEnd must be provided together",
+        ));
+    }
+    if name == "get_affiliate_invitee_list" {
+        for (begin, end) in [("begin", "end"), ("joinTimeBegin", "joinTimeEnd")] {
+            if let (Some(Ok(first)), Some(Ok(last))) = (
+                p.get(begin).map(str::parse::<u64>),
+                p.get(end).map(str::parse::<u64>),
+            ) {
+                if first > last {
+                    return Err(invalid(&format!("{begin} must not exceed {end}")));
+                }
+                if last - first > NINETY_DAYS_MS {
+                    return Err(invalid(&format!(
+                        "{begin}..{end} must not span more than 90 days"
+                    )));
+                }
             }
-            p.required("begin")?;
-            p.required("end")?;
-        }
-        if p.get("joinTimeBegin").is_some() != p.get("joinTimeEnd").is_some() {
-            return Err(invalid(
-                "joinTimeBegin and joinTimeEnd must be provided together",
-            ));
         }
     }
     Ok(())
@@ -680,5 +722,75 @@ mod tests {
             )
             .is_err()
         );
+    }
+    #[test]
+    fn page_limits_follow_each_documented_maximum() {
+        let check = |name: &str, limit: &str| validate(name, &params(&[("limit", limit)]));
+        check("get_copytrading_current_subpositions", "500").unwrap();
+        assert!(check("get_copytrading_current_subpositions", "501").is_err());
+        check("get_copytrading_public_lead_traders", "20").unwrap();
+        assert!(check("get_copytrading_public_lead_traders", "21").is_err());
+        check("get_affiliate_invitee_list", "1000").unwrap();
+        assert!(check("get_affiliate_invitee_list", "1001").is_err());
+        // Link, co-inviter and sub-affiliate lists clamp limit to [1, 100].
+        for name in [
+            "get_affiliate_links",
+            "get_affiliate_co_inviters",
+            "get_sub_affiliates",
+        ] {
+            check(name, "1000").unwrap();
+            assert!(check(name, "0").is_err(), "{name}");
+        }
+    }
+    #[test]
+    fn affiliate_windows_follow_the_period_type() {
+        let summary = "get_affiliate_performance_summary";
+        let list = "get_affiliate_invitee_list";
+        let custom = [
+            ("periodType", "custom"),
+            ("begin", "1700000000000"),
+            ("end", "1700000001000"),
+        ];
+        validate(summary, &params(&custom)).unwrap();
+        validate(list, &params(&custom)).unwrap();
+        validate(summary, &params(&custom[1..])).unwrap();
+        validate(summary, &params(&[("periodType", "last_7d")])).unwrap();
+        for bad in [
+            &custom[..2],
+            &[("periodType", "custom")][..],
+            &[("begin", "1700000000000")][..],
+            &[
+                ("periodType", "this_month"),
+                ("begin", "1700000000000"),
+                ("end", "1700000001000"),
+            ][..],
+        ] {
+            assert!(validate(summary, &params(bad)).is_err(), "{bad:?}");
+        }
+        let detail = [("uid", "1"), ("periodType", "custom")];
+        assert!(validate("get_affiliate_invitee_detail", &params(&detail)).is_err());
+        let ninety_days = [
+            ("periodType", "custom"),
+            ("begin", "1700000000000"),
+            ("end", "1707776000000"),
+        ];
+        validate(list, &params(&ninety_days)).unwrap();
+        let longer = [
+            ("periodType", "custom"),
+            ("begin", "1700000000000"),
+            ("end", "1707776000001"),
+        ];
+        assert!(validate(list, &params(&longer)).is_err());
+        let join = |end: &str| {
+            validate(
+                list,
+                &params(&[("joinTimeBegin", "1700000000000"), ("joinTimeEnd", end)]),
+            )
+        };
+        join("1700000000000").unwrap();
+        join("1707776000000").unwrap();
+        assert!(join("1707776000001").is_err());
+        assert!(join("1699999999999").is_err());
+        assert!(validate(list, &params(&[("joinTimeBegin", "1700000000000")])).is_err());
     }
 }

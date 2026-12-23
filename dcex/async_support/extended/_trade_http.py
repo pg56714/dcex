@@ -30,6 +30,7 @@ class TradeHTTP(HTTPManager):
         cursor: int | None = None,
         limit: int | None = None,
         sort: str | None = None,
+        chaseOrder: bool | None = None,  # noqa: N803
     ) -> Any:  # noqa: ANN401
         return await self._native_private(
             "get_orders_history",
@@ -39,6 +40,7 @@ class TradeHTTP(HTTPManager):
                 side=side,
                 id=id,
                 externalId=externalId,
+                chaseOrder=chaseOrder,
                 cursor=cursor,
                 limit=limit,
                 sort=sort,

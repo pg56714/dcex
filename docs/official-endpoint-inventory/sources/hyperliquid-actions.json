@@ -1056,5 +1056,127 @@
       "ip",
       "maxGas"
     ]
+  },
+  {
+    "row": 5861,
+    "name": "perp_deploy_set_funding_premium_formulas",
+    "type": "perpDeploy",
+    "variant": "setFundingPremiumFormulas",
+    "public": false,
+    "user": false,
+    "signed": false,
+    "testnet_only": false,
+    "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions",
+    "sample": {
+      "type": "perpDeploy",
+      "setFundingPremiumFormulas": [
+        [
+          "ab:TEST",
+          "s"
+        ]
+      ]
+    },
+    "required_fields": [
+      "setFundingPremiumFormulas"
+    ]
+  },
+  {
+    "row": 5862,
+    "name": "perp_deploy_set_external_perp_px_bounds",
+    "type": "perpDeploy",
+    "variant": "setExternalPerpPxBounds",
+    "public": false,
+    "user": false,
+    "signed": false,
+    "testnet_only": false,
+    "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions",
+    "sample": {
+      "type": "perpDeploy",
+      "setExternalPerpPxBounds": [
+        [
+          "ab:TEST",
+          "0.05"
+        ],
+        [
+          "ab:TEST2",
+          null
+        ]
+      ]
+    },
+    "required_fields": [
+      "setExternalPerpPxBounds"
+    ]
+  },
+  {
+    "row": 5863,
+    "name": "perp_deploy_set_fee_trials_disabled",
+    "type": "perpDeploy",
+    "variant": "setFeeTrialsDisabled",
+    "public": false,
+    "user": false,
+    "signed": false,
+    "testnet_only": false,
+    "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions",
+    "sample": {
+      "type": "perpDeploy",
+      "setFeeTrialsDisabled": {
+        "dex": "ab",
+        "disabled": true
+      }
+    },
+    "required_fields": [
+      "setFeeTrialsDisabled"
+    ]
+  },
+  {
+    "row": 5864,
+    "name": "get_user_auth_state",
+    "type": "userAuthState",
+    "variant": "",
+    "public": true,
+    "user": true,
+    "signed": false,
+    "testnet_only": false,
+    "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint#query-a-users-authentication-state",
+    "sample": {
+      "type": "userAuthState",
+      "user": "0x2222222222222222222222222222222222222222"
+    },
+    "required_fields": [
+      "user"
+    ]
+  },
+  {
+    "row": 5865,
+    "name": "get_user_star_state",
+    "type": "userStarState",
+    "variant": "",
+    "public": true,
+    "user": true,
+    "signed": false,
+    "testnet_only": false,
+    "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions#user-star-state",
+    "sample": {
+      "type": "userStarState",
+      "user": "0x2222222222222222222222222222222222222222"
+    },
+    "required_fields": [
+      "user"
+    ]
+  },
+  {
+    "row": 5866,
+    "name": "get_gossip_priority_auction_status",
+    "type": "gossipPriorityAuctionStatus",
+    "variant": "",
+    "public": true,
+    "user": false,
+    "signed": false,
+    "testnet_only": false,
+    "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/priority-fees#gossip-read-priority",
+    "sample": {
+      "type": "gossipPriorityAuctionStatus"
+    },
+    "required_fields": []
   }
 ]

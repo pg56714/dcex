@@ -259,7 +259,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                     {
                         "cancelReplaceMode": "cancel_replace_mode",
                         "cancelOrderId": "cancel_order_id",
-                        "cancelClientOrderID": "cancel_client_order_id",
+                        "cancelClientOrderId": "cancel_client_order_id",
                         "cancelRestrictions": "cancel_restrictions",
                         "quoteOrderQty": "quote_order_qty",
                         "stopPrice": "stop_price",
@@ -288,7 +288,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                     locals(),
                     {
                         "orderId": "order_id",
-                        "clientOrderID": "client_order_id",
+                        "clientOrderId": "client_order_id",
                         "cancelRestrictions": "cancel_restrictions",
                         "recvWindow": "recv_window",
                     },
@@ -337,7 +337,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                     locals(),
                     {
                         "orderId": "order_id",
-                        "clientOrderID": "client_order_id",
+                        "clientOrderId": "client_order_id",
                         "recvWindow": "recv_window",
                     },
                 )
@@ -387,7 +387,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
     async def get_spot_my_trades(
         self,
-        product_symbol: str,
+        product_symbol: str | None = None,
         order_id: int | str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
@@ -809,11 +809,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         order_id: str | None = None,
         cancel_client_order_id: str | None = None,
         cancel_order_id: str | None = None,
-        cancel_restrictions: str | None = None,
+        cancel_restriction: str | None = None,
         reduce_only: str | None = None,
         price: str | Decimal | None = None,
         quantity: str | Decimal | None = None,
-        quote_order_qty: str | Decimal | None = None,
         stop_price: str | Decimal | None = None,
         price_rate: str | Decimal | None = None,
         working_type: str | None = None,
@@ -839,9 +838,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                         "orderId": "order_id",
                         "cancelClientOrderId": "cancel_client_order_id",
                         "cancelOrderId": "cancel_order_id",
-                        "cancelRestrictions": "cancel_restrictions",
+                        "cancelRestriction": "cancel_restriction",
                         "reduceOnly": "reduce_only",
-                        "quoteOrderQty": "quote_order_qty",
                         "stopPrice": "stop_price",
                         "priceRate": "price_rate",
                         "workingType": "working_type",
@@ -910,8 +908,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         product_symbol: str | None = None,
         type_: str | None = None,
         recv_window: int | None = None,
+        *,
+        currency: str | None = None,
     ) -> dict[str, Any]:
-        """Get open orders."""
+        """Get open orders; currency is USDT, USDC or VST (demo), all when omitted."""
         return await self._native_private(
             "get_open_orders",
             self._native_call_params(wire_keywords(locals(), {"recvWindow": "recv_window"})),
@@ -1016,9 +1016,9 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     async def set_swap_cancel_all_after(
-        self, type_: str, time_out: int, *, recv_window: int | None = None
+        self, type_: str, time_out: int | None = None, *, recv_window: int | None = None
     ) -> dict[str, Any]:
-        """Call ``POST /openApi/swap/v2/trade/cancelAllAfter``."""
+        """Call ``POST /openApi/swap/v2/trade/cancelAllAfter``; ACTIVATE needs time_out."""
         return await self._native_private(
             "set_swap_cancel_all_after",
             self._native_call_params(
@@ -1187,7 +1187,11 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     async def cancel_swap_twap_order(
-        self, main_order_id: str, *, recv_window: int | None = None
+        self,
+        main_order_id: str,
+        *,
+        product_symbol: str | None = None,
+        recv_window: int | None = None,
     ) -> dict[str, Any]:
         """Call ``POST /openApi/swap/v1/twap/cancelOrder``."""
         return await self._native_private(
@@ -1236,7 +1240,11 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     async def get_swap_twap_order(
-        self, main_order_id: str, *, recv_window: int | None = None
+        self,
+        main_order_id: str,
+        *,
+        product_symbol: str | None = None,
+        recv_window: int | None = None,
     ) -> dict[str, Any]:
         """Call ``GET /openApi/swap/v1/twap/orderDetail``."""
         return await self._native_private(
@@ -1286,9 +1294,10 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
     async def get_swap_full_orders(
         self,
-        limit: int,
+        limit: int | None = None,
         *,
         product_symbol: str | None = None,
+        currency: str | None = None,
         order_id: int | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
@@ -1312,17 +1321,17 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
     async def get_swap_fill_history(
         self,
-        product_symbol: str,
         start_ts: int,
         end_ts: int,
         *,
+        product_symbol: str | None = None,
         currency: str | None = None,
         order_id: int | None = None,
         page_index: int | None = None,
         page_size: int | None = None,
         recv_window: int | None = None,
     ) -> dict[str, Any]:
-        """Call ``GET /openApi/swap/v2/trade/fillHistory``."""
+        """Call ``GET /openApi/swap/v2/trade/fillHistory``; product_symbol filters one pair."""
         return await self._native_private(
             "get_swap_fill_history",
             self._native_call_params(
@@ -1377,7 +1386,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         start_time: int,
         end_time: int,
         page_index: int,
-        page_size: int,
+        page_size: int | None = None,
         *,
         recv_window: int | None = None,
     ) -> dict[str, Any]:
@@ -1413,8 +1422,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         product_symbol: str,
         position_id: int,
         function_switch: str,
+        amount: str,
         *,
-        amount: str | None = None,
         recv_window: int | None = None,
     ) -> dict[str, Any]:
         """Call ``POST /openApi/swap/v1/trade/autoAddMargin``."""
@@ -1774,7 +1783,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         )
 
     async def get_coin_swap_commission_rate(
-        self, *, recv_window: int | None = None
+        self, *, product_symbol: str | None = None, recv_window: int | None = None
     ) -> dict[str, Any]:
         """Get coin swap commission rate.
 
@@ -1785,7 +1794,8 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
 
         """
         return await self._native_private(
-            "get_coin_swap_commission_rate", self._native_params(recvWindow=recv_window)
+            "get_coin_swap_commission_rate",
+            self._native_params(product_symbol=product_symbol, recvWindow=recv_window),
         )
 
     async def get_coin_swap_balance(
@@ -2026,7 +2036,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         self,
         *,
         coin: str | None = None,
-        display_name: str | None = None,
         recv_window: int | None = None,
     ) -> dict[str, Any]:
         """Get coin network config.
@@ -2034,7 +2043,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         GET /openApi/wallets/v1/capital/config/getall. Timestamps use milliseconds."""
         return await self._native_private(
             "get_coin_network_config",
-            self._native_params(coin=coin, displayName=display_name, recvWindow=recv_window),
+            self._native_params(coin=coin, recvWindow=recv_window),
         )
 
     async def get_deposit_addresses(
@@ -2066,6 +2075,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         *,
         type_: str,
         product_symbol: str,
+        position_id: str,
         trigger_price: str | None = None,
         working_type: str | None = None,
         recv_window: int | None = None,
@@ -2084,6 +2094,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                 confirm=confirm,
                 type_=type_,
                 product_symbol=product_symbol,
+                positionId=position_id,
                 triggerPrice=trigger_price,
                 workingType=working_type,
                 recvWindow=recv_window,
@@ -2328,6 +2339,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         self,
         *,
         product_symbol: str | None = None,
+        currency: str | None = None,
         income_type: str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
@@ -2340,6 +2352,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         return await self._native_client.export_swap_income_async(
             self._native_params(
                 product_symbol=product_symbol,
+                currency=currency,
                 incomeType=income_type,
                 startTime=start_time,
                 endTime=end_time,

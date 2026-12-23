@@ -176,6 +176,10 @@ mod business_methods {
             query_spot_strategies(strategy_ids => "strategy_ids"),
             get_spot_closed_strategies(),
             get_futures_transfer_assets(),
+            get_spot_account_transfers(),
+            /// Moves funds between accounts of one owner on submit; read `status` in the
+            /// response. Set `.param("Idempotency-Key", uuid)` to make a retry safe.
+            create_spot_account_transfer(from => "from", to => "to", amount => "amount"),
             calculate_funding_fees(method_id => "method_id", amount => "amount"),
             claim_funding_deposit_address(body => "body"),
             create_funding_address(body => "body"),
@@ -250,6 +254,7 @@ mod business_methods {
             get_custody_vault(vault_id => "vault_id"),
             get_custody_vault_balance(vault_id => "vault_id"),
             get_custody_vault_policies(vault_id => "vault_id"),
+            get_custody_vault_assets(vault_id => "vault_id"),
             get_custody_vault_asset_balances(vault_id => "vault_id"),
             get_custody_deposit_methods(vault_id => "vault_id"),
             get_custody_deposit_addresses(vault_id => "vault_id", method_id => "method_id"),

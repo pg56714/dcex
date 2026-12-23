@@ -732,16 +732,16 @@ fn portfolio_margin_cm_conditional_lookup_uses_open_order_route() {
 }
 
 #[test]
-fn portfolio_margin_cm_trailing_callback_rate_uses_official_range() {
+fn portfolio_margin_cm_trailing_callback_rate_must_be_positive() {
     let client = BinanceClient::public(Duration::from_secs(10)).expect("client");
     let error = block_on(async move {
         client
             .place_pm_cm_conditional_order("BTCUSD_PERP", "SELL", "TRAILING_STOP_MARKET")
-            .param("callbackRate", "6")
+            .param("callbackRate", "0")
             .quantity("1")
             .await
     })
-    .expect_err("callback above official maximum");
+    .expect_err("callback rate must be positive");
     assert!(error.to_string().contains("callbackRate"));
 }
 
@@ -1826,6 +1826,45 @@ async fn every_typed_request_reaches_dispatch() {
         &mut failures,
         "get_pm_um_algo_order_history",
         client.get_pm_um_algo_order_history("BTCUSDT").send().await,
+    );
+    note(
+        &mut called,
+        &mut failures,
+        "place_pm_cm_algo_order",
+        client
+            .place_pm_cm_algo_order("BTCUSDT", "BUY", "1")
+            .send()
+            .await,
+    );
+    note(
+        &mut called,
+        &mut failures,
+        "get_pm_cm_algo_order",
+        client.get_pm_cm_algo_order("1").send().await,
+    );
+    note(
+        &mut called,
+        &mut failures,
+        "cancel_pm_cm_algo_order",
+        client.cancel_pm_cm_algo_order("1").send().await,
+    );
+    note(
+        &mut called,
+        &mut failures,
+        "cancel_all_pm_cm_algo_orders",
+        client.cancel_all_pm_cm_algo_orders("BTCUSDT").send().await,
+    );
+    note(
+        &mut called,
+        &mut failures,
+        "get_pm_cm_open_algo_orders",
+        client.get_pm_cm_open_algo_orders().send().await,
+    );
+    note(
+        &mut called,
+        &mut failures,
+        "get_pm_cm_algo_order_history",
+        client.get_pm_cm_algo_order_history("BTCUSDT").send().await,
     );
     note(
         &mut called,

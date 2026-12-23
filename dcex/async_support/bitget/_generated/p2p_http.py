@@ -371,6 +371,111 @@ class GeneratedP2pHTTP(MarketHTTP):
             self._native_params(**{"orderId": order_id, "confirm": confirm}),
         )
 
+    async def p2p_order_management_get_chat_list(
+        self,
+        *,
+        start_time: str | None = None,
+        end_time: str | None = None,
+        limit: str | None = None,
+        cursor: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        Get Chat List.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/p2p/order-management#get-chat-list
+        """
+        return await self._native_private(
+            "p2p_order_management_get_chat_list",
+            self._native_params(
+                **{"startTime": start_time, "endTime": end_time, "limit": limit, "cursor": cursor}
+            ),
+        )
+
+    async def p2p_order_management_get_chat_messages(
+        self,
+        *,
+        order_id: str,
+        start_time: str | None = None,
+        end_time: str | None = None,
+        limit: str | None = None,
+        cursor: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        Get Chat Messages.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/p2p/order-management#get-chat-messages
+        """
+        return await self._native_private(
+            "p2p_order_management_get_chat_messages",
+            self._native_params(
+                **{
+                    "orderId": order_id,
+                    "startTime": start_time,
+                    "endTime": end_time,
+                    "limit": limit,
+                    "cursor": cursor,
+                }
+            ),
+        )
+
+    async def p2p_order_management_download_file(
+        self, *, order_id: str, msg_id: str | None = None, payment_url: str | None = None
+    ) -> dict[str, Any]:
+        """
+        Download File.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/p2p/order-management#download-file
+        """
+        return await self._native_private(
+            "p2p_order_management_download_file",
+            self._native_params(
+                **{"orderId": order_id, "msgId": msg_id, "paymentUrl": payment_url}
+            ),
+        )
+
+    async def p2p_order_management_send_chat_message(
+        self,
+        *,
+        order_id: str,
+        msg_type: str,
+        content: str | None = None,
+        client_request_id: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        Send Chat Message.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/p2p/order-management#send-chat-message
+        """
+        return await self._native_private(
+            "p2p_order_management_send_chat_message",
+            self._native_params(
+                **{
+                    "orderId": order_id,
+                    "msgType": msg_type,
+                    "content": content,
+                    "clientRequestId": client_request_id,
+                }
+            ),
+        )
+
+    async def p2p_order_management_mark_chat_messages_as_read(
+        self, *, order_id: str, msg_id: str | None = None
+    ) -> dict[str, Any]:
+        """
+        Mark Chat Messages as Read.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/p2p/order-management#mark-chat-messages-as-read
+        """
+        return await self._native_private(
+            "p2p_order_management_mark_chat_messages_as_read",
+            self._native_params(**{"orderId": order_id, "msgId": msg_id}),
+        )
+
     async def p2p_user_info_get_user_info(self) -> dict[str, Any]:
         """
         Get User Info.
@@ -398,4 +503,15 @@ class GeneratedP2pHTTP(MarketHTTP):
         """
         return await self._native_private(
             "p2p_user_info_get_pay_methods", self._native_params(**{})
+        )
+
+    async def p2p_user_info_get_counterparty_info(self, *, order_id: str) -> dict[str, Any]:
+        """
+        Get Counterparty Info.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/p2p/user-info#get-counterparty-info
+        """
+        return await self._native_private(
+            "p2p_user_info_get_counterparty_info", self._native_params(**{"orderId": order_id})
         )

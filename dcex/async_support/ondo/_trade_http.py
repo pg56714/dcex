@@ -122,6 +122,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, HTTPManager):
         triggerPrice: str,
         quantity: str | None = None,
         builderCode: dict[str, object] | None = None,
+        clientOrderId: str | None = None,
     ) -> Any:
         return await self._native_private(
             "set_stop_order",
@@ -131,6 +132,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, HTTPManager):
             triggerPrice=triggerPrice,
             quantity=quantity,
             builderCode=builderCode,
+            clientOrderId=clientOrderId,
         )
 
     async def remove_stop_order(self, market: str, type: str | None = None) -> Any:

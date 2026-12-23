@@ -212,6 +212,19 @@ pub(super) fn insert_optional_bool(
     Ok(())
 }
 
+/// A boolean flag the API documents as a `"true"`/`"false"` string.
+pub(super) fn insert_bool_string(
+    body: &mut Map<String, Value>,
+    key: &str,
+    value: Option<&str>,
+) -> Result<()> {
+    insert_optional_bool(body, key, value)?;
+    if let Some(value) = body.get_mut(key) {
+        *value = Value::String(value.to_string());
+    }
+    Ok(())
+}
+
 /// Official transfer account IDs: `6` (funding) or `18` (trading).
 pub(super) fn okx_account_id(params: &OkxParams, key: &str) -> Result<String> {
     match params.required(key)? {

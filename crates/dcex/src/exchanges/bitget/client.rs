@@ -139,6 +139,33 @@ impl BitgetClient {
             .await
     }
 
+    /// Sends a signed POST whose body is not JSON, such as multipart/form-data.
+    pub(super) async fn post_private_with_content_type(
+        &self,
+        path: &str,
+        content_type: &str,
+        body: Vec<u8>,
+    ) -> Result<ValidatedResponse> {
+        let mut request = self.build_request(
+            HttpMethod::Post,
+            path,
+            Vec::new(),
+            Some(body),
+            true,
+            unix_timestamp_ms()?,
+        )?;
+        request
+            .headers
+            .insert("Content-Type".to_string(), content_type.to_string());
+        let response = self.transport.execute(request).await?;
+        let data = validate_response(&response)?;
+        Ok(ValidatedResponse {
+            status: response.status,
+            headers: response.headers,
+            data,
+        })
+    }
+
     pub(super) fn build_request(
         &self,
         method: HttpMethod,

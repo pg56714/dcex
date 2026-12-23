@@ -75,6 +75,20 @@ class GeneratedTransfersHTTP(MarketHTTP):
             self._native_params(**{"coin": coin, "userId": user_id}),
         )
 
+    def copy_trading_follower_get_copy_max_transferable(
+        self, *, project_id: str, coin: str
+    ) -> dict[str, Any]:
+        """
+        Get Copy Max Transferable.
+
+        Use native exchange symbols. Optional fields retain their documented types.
+        Source: https://www.bitget.com/docs/catalog/copy-trading/follower#get-copy-max-transferable
+        """
+        return self._native_private(
+            "copy_trading_follower_get_copy_max_transferable",
+            self._native_params(**{"projectId": project_id, "coin": coin}),
+        )
+
     def copy_trading_follower_copy_transfer(
         self,
         *,
@@ -220,18 +234,4 @@ class GeneratedTransfersHTTP(MarketHTTP):
                     "cursor": cursor,
                 }
             ),
-        )
-
-    def copy_trading_follower_get_copy_max_transferable(
-        self, *, project_id: str, coin: str
-    ) -> dict[str, Any]:
-        """
-        Get Copy Max Transferable.
-
-        Use native exchange symbols. Optional fields retain their documented types.
-        Source: https://www.bitget.com/docs/catalog/copy-trading/follower#get-copy-max-transferable
-        """
-        return self._native_private(
-            "copy_trading_follower_get_copy_max_transferable",
-            self._native_params(**{"projectId": project_id, "coin": coin}),
         )

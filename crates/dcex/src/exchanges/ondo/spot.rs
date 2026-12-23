@@ -9,6 +9,7 @@ use super::client::OndoClient;
 use super::endpoints::*;
 use super::market::validate_pagination_and_time;
 use super::params::{OndoParams, amend_request, path_with_id};
+use super::trade::validate_reject_after;
 
 /// Documented Spot order fields; Spot orders take a base `size` and no `quoteSize`.
 const SPOT_ORDER_FIELDS: &[&str] = &[
@@ -20,6 +21,7 @@ const SPOT_ORDER_FIELDS: &[&str] = &[
     "type",
     "timeInForce",
     "postOnly",
+    "rejectAfter",
 ];
 const ORDER_QUERY: &[&str] = &[
     "cursor",
@@ -216,7 +218,7 @@ fn spot_order_body(params: &OndoParams) -> Result<Value> {
         SPOT_ORDER_FIELDS,
         &["market", "side", "size"],
         &["postOnly"],
-        &[],
+        &["rejectAfter"],
         &[],
     )?;
     validate_spot_order(&body)?;
@@ -267,6 +269,7 @@ fn validate_spot_order(order: &Value) -> Result<()> {
             "Ondo Spot postOnly must be boolean".to_string(),
         ));
     }
+    validate_reject_after(order)?;
     if text("timeInForce").is_some_and(|tif| !matches!(tif, "GTC" | "IOC")) {
         return Err(DcexError::InvalidInput(
             "Ondo Spot timeInForce must be GTC or IOC".to_string(),

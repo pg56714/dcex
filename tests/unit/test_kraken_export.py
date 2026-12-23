@@ -52,3 +52,26 @@ async def test_report_zip_preserves_binary_and_checks_api_errors(
             hmac.new(b"secret", request["path"].encode() + digest, hashlib.sha512).digest()
         ).decode()
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+async def test_unpackaged_report_is_returned_as_is(asynchronous: bool) -> None:
+    report = b'"txid","refid"\n"L1","T1"\n'
+    with _http_server({}, response_bytes=report, content_type="text/csv") as (base, received):
+        client = _native.KrakenHttpClient(
+            spot_api_key="key",
+            spot_api_secret=base64.b64encode(b"secret").decode(),
+            spot_base_url=base,
+        )
+        with pytest.raises(ValueError, match="packaging must be zip or none"):
+            client.retrieve_spot_export("report1", "gzip")
+        if asynchronous:
+            assert await client.retrieve_spot_export_async("report1", "none") == report
+        else:
+            assert client.retrieve_spot_export("report1", "none") == report
+        fields = dict(parse_qsl(received.get_nowait()["body"]))
+        assert fields["packaging"] == "none"
+        # Without packaging="none" the report must be an archive.
+        with pytest.raises(Exception, match="did not return a ZIP archive"):
+            client.retrieve_spot_export("report1")

@@ -127,3 +127,49 @@ class GeneratedLoanHTTP(MarketHTTP):
             "request_ins_loan_repay_loan",
             self._native_params(**{"token": token, "quantity": quantity}),
         )
+
+    def set_crypto_loan_common_loan_position(
+        self, *, position_id: str | None = None, mode: int | None = None, alias: str | None = None
+    ) -> dict[str, Any]:
+        """
+        Create or Update Normal Loan Position. POST /v5/crypto-loan-common/loan-position.
+
+        Source: https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position
+
+        Args:
+            position_id: Omit to create a position. Provide an existing normal position ID to update
+                its alias. An empty string is invalid.
+            mode: Required for creation and must be `0`. Optional for an update, but must be `0`
+                when provided.
+            alias: Optional alias. An empty string clears the alias; omitting it during an update
+                preserves the current alias.
+        """
+        return self._native_private(
+            "set_crypto_loan_common_loan_position",
+            self._native_params(**{"positionId": position_id, "mode": mode, "alias": alias}),
+        )
+
+    def get_crypto_loan_common_loan_position_list(
+        self, *, position_id: str | None = None
+    ) -> dict[str, Any]:
+        """
+        Get Normal Loan Position List. GET /v5/crypto-loan-common/loan-position-list.
+
+        Source: https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position-list
+
+        Args:
+            position_id: Optional normal position ID. Omit or pass an empty string to query all
+                active normal positions.
+        """
+        return self._native_private(
+            "get_crypto_loan_common_loan_position_list",
+            self._native_params(**{"positionId": position_id}),
+        )
+
+    def get_crypto_loan_common_supply_position(self) -> dict[str, Any]:
+        """
+        Get Supply Position. GET /v5/crypto-loan-common/supply-position.
+
+        Source: https://bybit-exchange.github.io/docs/v5/new-crypto-loan/supply-position
+        """
+        return self._native_private("get_crypto_loan_common_supply_position", [])

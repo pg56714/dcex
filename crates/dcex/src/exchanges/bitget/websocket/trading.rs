@@ -18,6 +18,22 @@ fn identifier(value: &str, max: usize) -> Result<()> {
     Ok(())
 }
 
+/// The documented WebSocket client order ID: `^[0-9A-Za-z_:#\-+\s]{1,32}$`, plus the `.` and
+/// `/` that the REST order endpoints take.
+fn client_oid(value: &str) -> Result<()> {
+    if value.is_empty()
+        || value.len() > 32
+        || !value.bytes().all(|c| {
+            c.is_ascii_alphanumeric() || c.is_ascii_whitespace() || b"._:/-#+".contains(&c)
+        })
+    {
+        return Err(invalid(
+            "clientOid must be 1 to 32 letters, digits, spaces or ._:/-#+",
+        ));
+    }
+    Ok(())
+}
+
 fn required<'a>(arg: &'a Map<String, Value>, key: &str) -> Result<&'a str> {
     arg.get(key)
         .and_then(Value::as_str)
@@ -49,7 +65,7 @@ fn fields(arg: &Map<String, Value>, allowed: &[&str]) -> Result<()> {
         }
     }
     if let Some(value) = arg.get("clientOid") {
-        identifier(value.as_str().unwrap_or_default(), 32)?;
+        client_oid(value.as_str().unwrap_or_default())?;
     }
     for key in [
         "qty",
@@ -85,9 +101,14 @@ fn fields(arg: &Map<String, Value>, allowed: &[&str]) -> Result<()> {
     for key in ["autoCancel", "autoBorrow", "pxAmendType"] {
         choice(arg, key, &["yes", "no"])?;
     }
-    for key in ["force", "timeInForce"] {
-        choice(arg, key, &["gtc", "ioc", "fok", "post_only"])?;
-    }
+    choice(arg, "force", &["gtc", "ioc", "fok", "post_only"])?;
+    choice(
+        arg,
+        "timeInForce",
+        &["gtc", "ioc", "fok", "post_only", "rpi"],
+    )?;
+    choice(arg, "venue", &["internal_market", "lit_market"])?;
+    choice(arg, "rTokenTimeInForce", &["gtd", "gtc"])?;
     for key in ["tpTriggerBy", "slTriggerBy"] {
         choice(arg, key, &["market", "mark"])?;
     }
@@ -135,6 +156,8 @@ const PLACE: &[&str] = &[
     "marginMode",
     "autoBorrow",
     "pxAmendType",
+    "venue",
+    "rTokenTimeInForce",
     "receiveWindow",
     "bboLevel",
     "slippageTolerance",
@@ -214,6 +237,8 @@ pub(super) fn uta(
                     "reduceOnly",
                     "marginMode",
                     "autoBorrow",
+                    "venue",
+                    "rTokenTimeInForce",
                     "receiveWindow",
                     "bboLevel",
                     "slippageTolerance",
@@ -222,6 +247,16 @@ pub(super) fn uta(
                 .find(|k| arg.contains_key(**k))
             {
                 return Err(invalid(&format!("unsupported batch-place field: {key}")));
+            }
+            // From 2026-12-24 Bitget rejects spot with autoBorrow=yes; auto-borrow orders use the
+            // margin category, which always borrows.
+            if let Some(borrow) = arg.get("autoBorrow")
+                && (borrow == "yes" || category != Some("spot"))
+            {
+                return Err(invalid(
+                    "autoBorrow takes only no, on spot; place auto-borrow orders with the margin \
+                     category",
+                ));
             }
             // Bitget change log 2026-11-03: WebSocket place-order takes `bboLevel` for limit
             // orders and `slippageTolerance` (0.01 to 0.05) for market orders.
@@ -248,10 +283,10 @@ pub(super) fn uta(
                 if !tolerance
                     .as_str()
                     .and_then(crate::exchanges::bitget::trade::thousandths)
-                    .is_some_and(|value| (10..=50).contains(&value))
+                    .is_some_and(|value| (10..=50).contains(&value) && value % 10 == 0)
                 {
                     return Err(invalid(
-                        "slippageTolerance must be 0.01 to 0.05 with at most 3 decimals",
+                        "slippageTolerance must be 0.01 to 0.05 with at most 2 decimals",
                     ));
                 }
             }
@@ -312,7 +347,11 @@ mod tests {
         };
         let limit_bbo = with(json!({"orderType": "limit", "price": "100", "bboLevel": "queue1"}));
         let market_slip = with(json!({"orderType": "market", "slippageTolerance": "0.02"}));
-        for arg in [&limit_bbo, &market_slip] {
+        let rtoken = with(json!({
+            "orderType": "limit", "price": "100", "timeInForce": "rpi", "venue": "lit_market",
+            "rTokenTimeInForce": "gtc", "autoBorrow": "no", "clientOid": "a b#c+d:e_f-g"
+        }));
+        for arg in [&limit_bbo, &market_slip, &rtoken] {
             uta("1", "place-order", Some("spot"), json!([arg]), None)
                 .expect("documented place-order field");
             assert!(uta("1", "batch-place", Some("spot"), json!([arg]), None).is_err());
@@ -322,6 +361,11 @@ mod tests {
             with(json!({"orderType": "limit", "price": "100", "bboLevel": "queue2"})),
             with(json!({"orderType": "limit", "price": "100", "slippageTolerance": "0.02"})),
             with(json!({"orderType": "market", "slippageTolerance": "0.005"})),
+            with(json!({"orderType": "market", "slippageTolerance": "0.025"})),
+            with(json!({"orderType": "market", "autoBorrow": "yes"})),
+            with(json!({"orderType": "market", "venue": "internalization"})),
+            with(json!({"orderType": "market", "rTokenTimeInForce": "ioc"})),
+            with(json!({"orderType": "market", "clientOid": "a*b"})),
             with(json!({"orderType": "market", "slippageTolerance": "0.06"})),
         ] {
             assert!(

@@ -148,6 +148,17 @@ const PUBLIC_CASES: &[Case] = &[
         "GET /api/v1/klines?symbol=BTC_USDC_PERP&interval=1m&startTime=1700000000",
     ),
     public(
+        "get_klines",
+        &[
+            ("product_symbol", PERP),
+            ("interval", "1m"),
+            ("startTime", "1700000000"),
+            ("source", "External"),
+            ("fill", "true"),
+        ],
+        "GET /api/v1/klines?symbol=BTC_USDC_PERP&interval=1m&startTime=1700000000&source=External&fill=true",
+    ),
+    public(
         "get_ticker",
         &[("product_symbol", PERP)],
         "GET /api/v1/ticker?symbol=BTC_USDC_PERP",
@@ -158,9 +169,9 @@ const PUBLIC_CASES: &[Case] = &[
         &[
             ("interval", "1d"),
             ("marketType", "SPOT"),
-            ("marketType", "PREDICTION"),
+            ("marketType", "OPTION"),
         ],
-        "GET /api/v1/tickers?interval=1d&marketType=SPOT&marketType=PREDICTION",
+        "GET /api/v1/tickers?interval=1d&marketType=SPOT&marketType=OPTION",
     ),
     public("get_status", &[], "GET /api/v1/status"),
     public("ping", &[], "GET /api/v1/ping"),
@@ -188,6 +199,12 @@ const PRIVATE_CASES: &[Case] = &[
             ("bidPrice", "100.000000000000000001"),
             ("askPrice", "101"),
         ],
+        "POST /api/v1/rfq/quote",
+    ),
+    private(
+        "submit_rfq_quote",
+        "quoteSubmit",
+        &[("rfqId", "rfq-1"), ("bidPrice", "100")],
         "POST /api/v1/rfq/quote",
     ),
     private(
@@ -322,8 +339,8 @@ const PRIVATE_CASES: &[Case] = &[
     private(
         "get_borrow_history",
         "borrowHistoryQueryAll",
-        &[("limit", "10")],
-        "GET /wapi/v1/history/borrowLend?limit=10",
+        &[("from", "1"), ("to", "2"), ("limit", "10")],
+        "GET /wapi/v1/history/borrowLend?from=1&to=2&limit=10",
     ),
     private(
         "get_interest_history",
@@ -378,8 +395,8 @@ const PRIVATE_CASES: &[Case] = &[
     private(
         "get_settlement_history",
         "settlementHistoryQueryAll",
-        &[("limit", "10")],
-        "GET /wapi/v1/history/settlement?limit=10",
+        &[("from", "1"), ("to", "2"), ("limit", "10")],
+        "GET /wapi/v1/history/settlement?from=1&to=2&limit=10",
     ),
     // Orders.
     private(
@@ -510,8 +527,12 @@ const PRIVATE_CASES: &[Case] = &[
     private(
         "get_rfq_fill_history",
         "rfqFillHistoryQueryAll",
-        &[("limit", "10")],
-        "GET /wapi/v1/history/rfq/fill?limit=10",
+        &[
+            ("assetClass", "STOCK"),
+            ("recurring", "false"),
+            ("limit", "10"),
+        ],
+        "GET /wapi/v1/history/rfq/fill?assetClass=STOCK&recurring=false&limit=10",
     ),
     private(
         "get_quote_fill_history",
@@ -817,9 +838,53 @@ const RFQ_DISPATCH_NAMES: &[&str] = &[
 ];
 
 #[tokio::test]
+async fn new_history_and_quote_filters_are_checked_offline() {
+    let client = client("http://127.0.0.1:9".to_string());
+    let error = client
+        .public_request(
+            "get_klines",
+            [
+                ("product_symbol", PERP),
+                ("interval", "1m"),
+                ("startTime", "1700000000"),
+                ("fill", "true"),
+            ]
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .to_vec(),
+        )
+        .await
+        .expect_err("fill needs External");
+    assert!(
+        matches!(error, crate::DcexError::InvalidInput(_)),
+        "{error}"
+    );
+    for (name, params) in [
+        ("submit_rfq_quote", &[("rfqId", "rfq-1")][..]),
+        (
+            "submit_rfq_quote",
+            &[("rfqId", "rfq-1"), ("askPrice", "0")][..],
+        ),
+        ("get_borrow_history", &[("from", "2"), ("to", "1")][..]),
+        ("get_settlement_history", &[("from", "2"), ("to", "1")][..]),
+        ("get_rfq_fill_history", &[("assetClass", "FOREX")][..]),
+        ("get_rfq_fill_history", &[("recurring", "yes")][..]),
+    ] {
+        let params = params
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect();
+        let error = client.private_request(name, params).await.expect_err(name);
+        assert!(
+            matches!(error, crate::DcexError::InvalidInput(_)),
+            "{name}: {error}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn market_type_lists_take_the_documented_values() {
     // Get markets, Get tickers and Get open interest take marketType as an array of
-    // SPOT, PERP, IPERP, DATED, PREDICTION or RFQ.
+    // SPOT, PERP, IPERP, DATED, PREDICTION, RFQ or OPTION.
     let client = client("http://127.0.0.1:9".to_string());
     for name in ["get_markets", "get_tickers", "get_open_interest"] {
         let error = client

@@ -117,6 +117,64 @@ fn documented_rules(name: &str, p: &BitgetParams) -> Result<()> {
     if name == "institutional_loan_get_max_transferable" {
         one_of("inAccountType", &["spot", "uta", "p2p"])?;
     }
+    let limited = |max: u64| match p.get("limit").and_then(|value| value.parse::<u64>().ok()) {
+        Some(limit) if limit > max => Err(invalid(format!("limit must be at most {max}"))),
+        _ => Ok(()),
+    };
+    let within_days = |days: u64| {
+        let time = |key: &str| p.get(key).and_then(|value| value.parse::<u64>().ok());
+        match (time("startTime"), time("endTime")) {
+            (Some(start), Some(end)) if end.saturating_sub(start) > days * 86_400_000 => {
+                Err(invalid(format!(
+                    "startTime and endTime may span at most {days} days"
+                )))
+            }
+            _ => Ok(()),
+        }
+    };
+    match name {
+        // Fixed-rate loans (2026-12-17).
+        "margin_borrow_fixed_loan_borrow" => one_of("autoToFloating", &["yes", "no"])?,
+        "margin_borrow_fixed_loan_get_orders" => one_of("status", &["active", "partiallyRepaid"])?,
+        "margin_borrow_fixed_loan_get_history_orders" => {
+            if p.get("status").is_some_and(|value| {
+                value
+                    .split(',')
+                    .any(|item| !["repaid", "convertedToFloating"].contains(&item.trim()))
+            }) {
+                return Err(invalid(
+                    "status must list repaid or convertedToFloating, separated by commas",
+                ));
+            }
+            limited(100)?;
+            within_days(90)?;
+        }
+        // P2P order chat (2026-12-23).
+        "p2p_order_management_get_chat_list" => {
+            limited(50)?;
+            within_days(30)?;
+        }
+        "p2p_order_management_get_chat_messages" => limited(50)?,
+        "p2p_order_management_download_file"
+            if p.get("msgId").is_none() && p.get("paymentUrl").is_none() =>
+        {
+            return Err(invalid("msgId or paymentUrl is required"));
+        }
+        "p2p_order_management_send_chat_message" => {
+            let content = p.get("content").unwrap_or_default();
+            if content.is_empty() {
+                return Err(invalid(
+                    "content is required: the text, or an uploaded filePath",
+                ));
+            }
+            if p.get("msgType") == Some("text") && content.chars().count() > 1000 {
+                return Err(invalid(
+                    "content must be 1 to 1000 characters for msgType=text",
+                ));
+            }
+        }
+        _ => {}
+    }
     if !name.starts_with("custody_") {
         return Ok(());
     }
@@ -140,12 +198,7 @@ fn documented_rules(name: &str, p: &BitgetParams) -> Result<()> {
     } else {
         100
     };
-    if p.get("limit")
-        .and_then(|value| value.parse::<u64>().ok())
-        .is_some_and(|limit| limit > max)
-    {
-        return Err(invalid(format!("limit must be at most {max}")));
-    }
+    limited(max)?;
     if p.get("startTime").is_some() != p.get("endTime").is_some() {
         return Err(invalid("startTime and endTime go together"));
     }

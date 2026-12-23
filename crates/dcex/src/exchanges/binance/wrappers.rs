@@ -11,6 +11,8 @@ get_options_block_orders(),
 withdraw_managed_sub_account(from_email => "fromEmail",asset => "asset",amount => "amount"),
 disable_fast_withdraw_switch(),
 enable_fast_withdraw_switch(),
+/// Cancels a withdrawal in status 7 (Pending Top-Up); any other status answers -4107.
+cancel_withdrawal(id => "id"),
 /// API withdrawals and external transfers have no second confirmation; they execute on submit.
 create_withdrawal(coin => "coin",address => "address",amount => "amount"),
 /// API withdrawals and external transfers have no second confirmation; they execute on submit.
@@ -113,6 +115,11 @@ mod schema_methods {
     coin_futures_old_trades_lookup(symbol => "symbol"),
     query_coin_futures_index_price_constituents(symbol => "symbol"),
     coin_futures_taker_buy_sell_volume(pair => "pair",contract_type => "contractType",period => "period"),
+    get_coin_futures_basis(pair => "pair",contract_type => "contractType",period => "period"),
+    get_coin_futures_open_interest_history(pair => "pair",period => "period"),
+    get_coin_futures_global_long_short_account_ratio(pair => "pair",period => "period"),
+    get_coin_futures_top_long_short_account_ratio(pair => "pair",period => "period"),
+    get_coin_futures_top_long_short_position_ratio(pair => "pair",period => "period"),
     coin_futures_test_connectivity(),
     pm_test_connectivity(),
     futures_list_all_convert_pairs(),

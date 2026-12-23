@@ -22,6 +22,7 @@ const ORDER_FIELDS: &[&str] = &[
     "takeProfit",
     "stopLoss",
     "builderCode",
+    "rejectAfter",
 ];
 
 impl OndoClient {
@@ -179,6 +180,7 @@ impl OndoClient {
                         "type",
                         "triggerPrice",
                         "quantity",
+                        "clientOrderId",
                         "builderCode",
                     ],
                     &["market", "positionDirection", "type", "triggerPrice"],
@@ -186,6 +188,19 @@ impl OndoClient {
                     &[],
                     &["builderCode"],
                 )?;
+                if body.get("clientOrderId").is_some_and(|id| {
+                    !id.as_str().is_some_and(|id| {
+                        (1..=64).contains(&id.len())
+                            && id
+                                .bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+                    })
+                }) {
+                    return Err(DcexError::InvalidInput(
+                        "Ondo stop order clientOrderId must be 1 to 64 characters of [A-Za-z0-9_-]"
+                            .to_string(),
+                    ));
+                }
                 self.private_post(STOP_ORDER, body).await
             }
             "remove_stop_order" => {
@@ -259,7 +274,7 @@ impl OndoClient {
             ORDER_FIELDS,
             &["market", "side"],
             &["postOnly", "reduceOnly"],
-            &[],
+            &["rejectAfter"],
             &["takeProfit", "stopLoss", "builderCode"],
         )
     }
@@ -323,6 +338,7 @@ fn validate_order_value(order: &Value) -> Result<()> {
             )));
         }
     }
+    validate_reject_after(order)?;
     if kind == "limit" {
         if price.is_none() || size.is_none() || quote_size.is_some() {
             return Err(DcexError::InvalidInput(
@@ -337,6 +353,19 @@ fn validate_order_value(order: &Value) -> Result<()> {
     {
         return Err(DcexError::InvalidInput(
             "invalid Ondo market order fields".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+/// `rejectAfter` is a Unix time in milliseconds after which Ondo rejects the order; 0 means none.
+pub(super) fn validate_reject_after(order: &Value) -> Result<()> {
+    if order
+        .get("rejectAfter")
+        .is_some_and(|value| !value.is_u64())
+    {
+        return Err(DcexError::InvalidInput(
+            "Ondo rejectAfter must be an integer of Unix milliseconds".to_string(),
         ));
     }
     Ok(())

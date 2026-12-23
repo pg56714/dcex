@@ -3711,7 +3711,7 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
     def get_mmp_config(
         self,
         *,
-        inst_family: str,
+        inst_family: str | None = None,
     ) -> Any:  # noqa: ANN401
         """
         GET /api/v5/account/mmp-config.
@@ -4147,7 +4147,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
         period_type: str | None = None,
         begin: str | None = None,
         end: str | None = None,
-        keyword: str | None = None,
         commission_category: str | None = None,
         order_by: str | None = None,
         order_dir: str | None = None,
@@ -4171,7 +4170,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                     "periodType": period_type,
                     "begin": begin,
                     "end": end,
-                    "keyword": keyword,
                     "commissionCategory": commission_category,
                     "orderBy": order_by,
                     "orderDir": order_dir,
@@ -4182,6 +4180,16 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
                     "joinTimeEnd": join_time_end,
                 }
             ),
+        )
+
+    def get_affiliate_invitee_relation(self, *, uid: str) -> Any:  # noqa: ANN401
+        """
+        GET /api/v5/affiliate/invitee/relation.
+
+        Source: https://www.okx.com/docs-v5/en/#affiliate-rest-api-get-invitee-relation
+        """
+        return self._native_private(
+            "get_affiliate_invitee_relation", self._native_params(**{"uid": uid})
         )
 
     def get_affiliate_links(

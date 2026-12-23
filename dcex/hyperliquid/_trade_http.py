@@ -31,8 +31,16 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         fee_ten_bp: int | None = None,
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        sub_builders: list[dict[str, Any]] | None = None,
+        priority_rate: int | None = None,
     ) -> dict[str, Any]:
-        """Place an order on the exchange."""
+        """
+        Place an order on the exchange.
+
+        ``sub_builders`` splits the builder fee between up to five ``{"b": address, "s": share}``
+        entries (share in units of 0.001%). ``priority_rate`` pays an order priority fee as a
+        fraction of 1e8 and cannot be combined with TP/SL ``grouping``.
+        """
         if (builder_address is None) != (fee_ten_bp is None):
             raise ValueError("builder_address and fee_ten_bp must be provided together")
         return self._native_private("place_order", self._native_params(**locals()))
@@ -52,6 +60,8 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         grouping: str = "na",
         builder_address: str | None = None,
         fee_ten_bp: int | None = None,
+        sub_builders: list[dict[str, Any]] | None = None,
+        priority_rate: int | None = None,
     ) -> dict[str, Any]:
         """Place a future market order."""
         if (builder_address is None) != (fee_ten_bp is None):
@@ -75,6 +85,8 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         grouping: str = "na",
         builder_address: str | None = None,
         fee_ten_bp: int | None = None,
+        sub_builders: list[dict[str, Any]] | None = None,
+        priority_rate: int | None = None,
     ) -> dict[str, Any]:
         """Place a future market buy order."""
         if (builder_address is None) != (fee_ten_bp is None):
@@ -98,6 +110,8 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         grouping: str = "na",
         builder_address: str | None = None,
         fee_ten_bp: int | None = None,
+        sub_builders: list[dict[str, Any]] | None = None,
+        priority_rate: int | None = None,
     ) -> dict[str, Any]:
         """Place a future market sell order."""
         if (builder_address is None) != (fee_ten_bp is None):
@@ -120,6 +134,8 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         fee_ten_bp: int | None = None,
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        sub_builders: list[dict[str, Any]] | None = None,
+        priority_rate: int | None = None,
     ) -> dict[str, Any]:
         """Place a future limit order."""
         if (builder_address is None) != (fee_ten_bp is None):
@@ -141,6 +157,8 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         fee_ten_bp: int | None = None,
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        sub_builders: list[dict[str, Any]] | None = None,
+        priority_rate: int | None = None,
     ) -> dict[str, Any]:
         """Place a future limit buy order."""
         if (builder_address is None) != (fee_ten_bp is None):
@@ -162,6 +180,8 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         fee_ten_bp: int | None = None,
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        sub_builders: list[dict[str, Any]] | None = None,
+        priority_rate: int | None = None,
     ) -> dict[str, Any]:
         """Place a future limit sell order."""
         if (builder_address is None) != (fee_ten_bp is None):
@@ -177,8 +197,9 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         oid: int,
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        fast: bool | None = None,
     ) -> dict[str, Any]:
-        """Cancel an order by order ID."""
+        """Cancel an order by order ID; ``fast`` prioritizes the cancel of a non-trigger order."""
         return self._native_private("cancel_order", self._native_params(**locals()))
 
     def cancel_order_by_cloid(
@@ -187,8 +208,9 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         cloid: str,
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        fast: bool | None = None,
     ) -> dict[str, Any]:
-        """Cancel an order by client order ID."""
+        """Cancel by client order ID; ``fast`` prioritizes the cancel of a non-trigger order."""
         return self._native_private(
             "cancel_order_by_cloid",
             self._native_params(**locals()),
@@ -218,8 +240,9 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
         cloid: str | None = None,
         vaultAddress: str | None = None,
         expiresAfter: int | None = None,
+        always_place: bool | None = None,
     ) -> dict[str, Any]:
-        """Modify an existing order."""
+        """Modify an order; ``always_place`` places the new one even if the cancel fails."""
         return self._native_private("modify_order", self._native_params(**locals()))
 
     def update_leverage(
@@ -304,10 +327,17 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
             ),
         )
 
-    def reserve_request_weight(self, weight: int, *, expires_after: int | None = None) -> Any:  # noqa: ANN401
-        """Reserve actions for this account at 0.0005 USDC each, paid from its perps balance."""
+    def reserve_request_weight(
+        self, weight: int, *, destination: str | None = None, expires_after: int | None = None
+    ) -> Any:  # noqa: ANN401
+        """
+        Reserve actions at 0.0005 USDC each, paid from this account's perps balance.
+
+        ``destination`` pays for another existing user.
+        """
         return self._native_private(
-            "reserve_request_weight", self._native_params(weight=weight, expiresAfter=expires_after)
+            "reserve_request_weight",
+            self._native_params(weight=weight, destination=destination, expiresAfter=expires_after),
         )
 
     def set_agent_abstraction(
@@ -378,6 +408,15 @@ class TradeHTTP(TradeHTTPTransfersHTTP, TradeHTTPBatchHTTP, TradeHTTPWithdrawals
                 signature=json.dumps(signature, separators=(",", ":"), allow_nan=False),
                 signatureChainId=signature_chain_id,
             ),
+        )
+
+    def deposit_staking_agent(
+        self, wei: int, *, nonce: int | None = None, expires_after: int | None = None
+    ) -> Any:  # noqa: ANN401
+        """Deposit HYPE wei into staking with cDeposit2, signed by the configured agent key."""
+        return self._native_private(
+            "deposit_staking_agent",
+            self._native_params(wei=wei, nonce=nonce, expiresAfter=expires_after),
         )
 
     def delegate_tokens_signed(

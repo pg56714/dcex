@@ -244,6 +244,18 @@
     {
       "spec": "/openapi/spot-rest.yaml",
       "method": "POST",
+      "path": "/0/private/AddGroup",
+      "official_source": "https://docs.kraken.com/api-reference/trading/add-group"
+    },
+    {
+      "spec": "/openapi/spot-rest.yaml",
+      "method": "POST",
+      "path": "/0/private/CancelGroup",
+      "official_source": "https://docs.kraken.com/api-reference/trading/cancel-group"
+    },
+    {
+      "spec": "/openapi/spot-rest.yaml",
+      "method": "POST",
       "path": "/0/private/CancelOrderBatch",
       "official_source": "https://docs.kraken.com/api-reference/trading/cancel-order-batch"
     },
@@ -414,6 +426,18 @@
       "method": "POST",
       "path": "/0/private/AccountTransfer",
       "official_source": "https://docs.kraken.com/api-reference/subaccounts/account-transfer"
+    },
+    {
+      "spec": "/openapi/spot-rest.yaml",
+      "method": "POST",
+      "path": "/0/private/ListAccountTransfers",
+      "official_source": "https://docs.kraken.com/api-reference/subaccounts/mastersubaccount-transfer-history"
+    },
+    {
+      "spec": "/openapi/spot-rest.yaml",
+      "method": "POST",
+      "path": "/transfer/v1/account-transfers",
+      "official_source": "https://docs.kraken.com/api-reference/transfers/create-account-transfer"
     },
     {
       "spec": "/openapi/spot-rest.yaml",
@@ -1142,6 +1166,20 @@
       "method": "WS",
       "path": "/v2",
       "host": "spot-websocket-v2",
+      "channel": "add_group",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/add_group"
+    },
+    {
+      "method": "WS",
+      "path": "/v2",
+      "host": "spot-websocket-v2",
+      "channel": "cancel_group",
+      "official_source": "https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/cancel_group"
+    },
+    {
+      "method": "WS",
+      "path": "/v2",
+      "host": "spot-websocket-v2",
       "channel": "batch_cancel",
       "official_source": "https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/batch_cancel"
     },
@@ -1747,6 +1785,13 @@
       "path": "/v0/insto/custody/vaults/{vault_id}/assets/balances",
       "title": "List vault asset balances",
       "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-asset-balances",
+      "spec": "/openapi/insto-custody-rest.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/v0/insto/custody/vaults/{vault_id}/assets",
+      "title": "List vault assets",
+      "official_source": "https://docs.kraken.com/api-reference/custody-external-api/list-vault-assets",
       "spec": "/openapi/insto-custody-rest.yaml"
     },
     {

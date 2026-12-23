@@ -180,9 +180,11 @@ impl BinanceClient {
                 self.get_futures_account_info().await
             }
             "get_wallet_balance" => {
-                params.ensure_allowed(&["quoteAsset"])?;
+                params.ensure_allowed(&["quoteAsset", "needBalanceDetail"])?;
+                params.optional_bool("needBalanceDetail")?;
                 self.send_get_wallet_balance(BinanceWalletBalanceParams {
                     quote_asset: params.get("quoteAsset"),
+                    need_balance_detail: params.get("needBalanceDetail"),
                 })
                 .await
             }

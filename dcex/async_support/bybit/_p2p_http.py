@@ -5,9 +5,9 @@ import os
 from typing import Any
 
 from ..._native_http import native_json_response
-from ...bybit._p2p_http import _chat_file
 from ...utils.errors import FailedRequestError
 from ...utils.helpers import generate_timestamp
+from ...utils.uploads import read_upload
 from ._http_manager import HTTPManager
 
 
@@ -32,7 +32,9 @@ class P2PHTTP(HTTPManager):
             upload_file: Path of the file, or its content
             filename: File name sent with the content; a path's own name by default
         """
-        content, name = await asyncio.to_thread(_chat_file, upload_file, filename)
+        content, name = await asyncio.to_thread(
+            read_upload, upload_file, filename, field="upload_file"
+        )
         if self._native_client is None:
             raise RuntimeError("Bybit native client is required for private methods.")
         try:

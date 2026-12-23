@@ -9,17 +9,22 @@ from ._transfers_http import AccountHTTPTransfersHTTP
 class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
     """HTTP client for BingX account-related API endpoints backed by Rust."""
 
-    def get_swap_account_balance(self, recv_window: int | None = None) -> dict[str, Any]:
-        """Get swap account balance."""
+    def get_swap_account_balance(
+        self, recv_window: int | None = None, *, currency: str | None = None
+    ) -> dict[str, Any]:
+        """Get swap account balance; currency is USDT, USDC or VST (demo), all when omitted."""
         return self._native_private(
             "get_swap_account_balance",
-            self._native_params(recvWindow=recv_window),
+            self._native_params(currency=currency, recvWindow=recv_window),
         )
 
-    def get_swap_commission_rate(self, recv_window: int | None = None) -> dict[str, Any]:
+    def get_swap_commission_rate(
+        self, recv_window: int | None = None, *, product_symbol: str | None = None
+    ) -> dict[str, Any]:
         """Get current maker/taker fee rates for perpetuals."""
         return self._native_private(
-            "get_swap_commission_rate", self._native_params(recvWindow=recv_window)
+            "get_swap_commission_rate",
+            self._native_params(product_symbol=product_symbol, recvWindow=recv_window),
         )
 
     def get_spot_account_balance(

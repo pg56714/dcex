@@ -4,9 +4,7 @@
     "path": "/api/v1/rfq/quote",
     "instruction": "quoteSubmit",
     "required": [
-      "rfqId",
-      "bidPrice",
-      "askPrice"
+      "rfqId"
     ],
     "strings": [
       "rfqId"

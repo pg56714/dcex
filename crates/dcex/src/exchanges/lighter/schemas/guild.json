@@ -1,0 +1,478 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/v1/guild/list",
+    "official_source": "https://docs.lighter.xyz/api/guilds/guild-discovery/guildlist",
+    "name": "get_guilds",
+    "fields": [
+      {
+        "name": "limit",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 100
+      },
+      {
+        "name": "offset",
+        "required": false,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0,
+        "maximum": 100000
+      },
+      {
+        "name": "search",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "public": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "skips an integer number of guild records before returning the next page."
+        }
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/guild/leaderboard",
+    "official_source": "https://docs.lighter.xyz/api/guilds/guild-discovery/guildleaderboard",
+    "name": "get_guild_leaderboard",
+    "fields": [
+      {
+        "name": "time_window",
+        "required": false,
+        "type": "string",
+        "enum": [
+          "24h",
+          "7d",
+          "30d",
+          "all"
+        ]
+      },
+      {
+        "name": "guild_id",
+        "required": false,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      {
+        "name": "search",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 100
+      },
+      {
+        "name": "offset",
+        "required": false,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0,
+        "maximum": 100000
+      }
+    ],
+    "public": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "description": "skips an integer number of guild leaderboard records before returning the next page."
+        }
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/guild",
+    "official_source": "https://docs.lighter.xyz/api/guilds/guild-discovery/guild",
+    "name": "get_guild",
+    "fields": [
+      {
+        "name": "guild_id",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      },
+      {
+        "name": "include_positions",
+        "required": false,
+        "type": "boolean"
+      }
+    ],
+    "public": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/guild/byReferralCode",
+    "official_source": "https://docs.lighter.xyz/api/guilds/guild-discovery/guildbyreferralcode",
+    "name": "get_guild_by_referral_code",
+    "fields": [
+      {
+        "name": "code",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "public": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/guild/membership",
+    "official_source": "https://docs.lighter.xyz/api/guilds/membership/guildmembership",
+    "name": "get_guild_membership",
+    "fields": [
+      {
+        "name": "account_index",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/guild/join/request",
+    "official_source": "https://docs.lighter.xyz/api/guilds/membership/guildjoinrequest",
+    "name": "request_guild_join",
+    "fields": [
+      {
+        "name": "account_index",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      },
+      {
+        "name": "guild_id",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      },
+      {
+        "name": "source",
+        "required": false,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/guild/leave",
+    "official_source": "https://docs.lighter.xyz/api/guilds/membership/guildleave",
+    "name": "leave_guild",
+    "fields": [
+      {
+        "name": "account_index",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/guild/duel/metrics",
+    "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildduelmetrics",
+    "name": "get_guild_duel_metrics",
+    "fields": [],
+    "public": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/guild/duel",
+    "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildduel",
+    "name": "get_guild_duel",
+    "fields": [
+      {
+        "name": "duel_id",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1
+      }
+    ],
+    "public": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/guild/duel/list",
+    "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildduellist",
+    "name": "get_guild_duels",
+    "fields": [
+      {
+        "name": "guild_id",
+        "required": false,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      {
+        "name": "status",
+        "required": false,
+        "type": "string",
+        "enum": [
+          "open",
+          "upcoming",
+          "live",
+          "finished",
+          "all"
+        ]
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 100
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "public": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/guild/myDuels",
+    "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildmyduels",
+    "name": "get_my_guild_duels",
+    "fields": [
+      {
+        "name": "account_index",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      },
+      {
+        "name": "status",
+        "required": false,
+        "type": "string",
+        "enum": [
+          "active",
+          "live",
+          "finished",
+          "all"
+        ]
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 100
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/guild/myDuel",
+    "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildmyduel",
+    "name": "get_my_guild_duel",
+    "fields": [
+      {
+        "name": "account_index",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      },
+      {
+        "name": "duel_id",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/guild/duel/challenge",
+    "official_source": "https://docs.lighter.xyz/api/guilds/duel-actions/guildduelchallenge",
+    "name": "create_guild_duel_challenge",
+    "fields": [
+      {
+        "name": "account_index",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      },
+      {
+        "name": "target_guild_id",
+        "required": false,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      {
+        "name": "metric",
+        "required": true,
+        "type": "string",
+        "enum": [
+          "pnl_sqrt_capital"
+        ]
+      },
+      {
+        "name": "stake_amount",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1000000000,
+        "maximum": 100000000000
+      },
+      {
+        "name": "start_time",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1
+      },
+      {
+        "name": "duration_secs",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 172800,
+        "maximum": 604800
+      },
+      {
+        "name": "min_members",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1
+      },
+      {
+        "name": "message",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "l1_addresses",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "stake_amount": {
+          "type": "string",
+          "format": "decimal"
+        },
+        "duration_secs": {
+          "type": "integer",
+          "description": "For create guild duel challenge, the length of the duel in seconds; a time span, never an amount."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/guild/duel/accept",
+    "official_source": "https://docs.lighter.xyz/api/guilds/duel-actions/guildduelaccept",
+    "name": "accept_guild_duel",
+    "fields": [
+      {
+        "name": "account_index",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      },
+      {
+        "name": "duel_id",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1
+      },
+      {
+        "name": "offer_id",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1
+      },
+      {
+        "name": "l1_addresses",
+        "required": false,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/guild/duel/decline",
+    "official_source": "https://docs.lighter.xyz/api/guilds/duel-actions/guilddueldecline",
+    "name": "decline_guild_duel",
+    "fields": [
+      {
+        "name": "account_index",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      },
+      {
+        "name": "duel_id",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1
+      },
+      {
+        "name": "offer_id",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/guild/duel/stake",
+    "official_source": "https://docs.lighter.xyz/api/guilds/duel-actions/guildduelstake",
+    "name": "submit_guild_duel_stake",
+    "fields": [
+      {
+        "name": "account_index",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      },
+      {
+        "name": "duel_id",
+        "required": true,
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1
+      },
+      {
+        "name": "tx_hash",
+        "required": true,
+        "type": "string"
+      }
+    ]
+  }
+]

@@ -1172,6 +1172,10 @@
         "workingQuoteNotionalLimit": {
           "type": "string",
           "format": "decimal"
+        },
+        "working_quote_notional_limit": {
+          "type": "string",
+          "format": "decimal"
         }
       }
     }

@@ -18,6 +18,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         stock_plus_orders_get_today_orders(),
         stock_plus_orders_get_history_orders(),
         stock_plus_orders_get_order_detail(order_id => "orderId"),
+        stock_plus_orders_estimate_max_purchase(symbol => "symbol", order_type => "orderType", side => "side"),
         stock_plus_orders_get_today_executions(),
         stock_plus_orders_get_history_executions(),
         stock_plus_stock_quotes_get_static_info(symbol => "symbol"),
@@ -27,6 +28,5 @@ crate::exchanges::impl_exchange_method_wrappers! {
         stock_plus_stock_quotes_get_intraday(symbol => "symbol"),
         stock_plus_stock_quotes_get_quote(symbol => "symbol"),
         stock_plus_stock_quotes_get_trade_detail(symbol => "symbol", count => "count"),
-        stock_plus_orders_estimate_max_purchase(symbol => "symbol", order_type => "orderType", side => "side"),
     ];
 }

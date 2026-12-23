@@ -1439,11 +1439,16 @@ class TradeHTTP(
         """
         return await self._native_private("get_futures_subaccounts", self._native_params())
 
-    async def retrieve_spot_export(self, id: str) -> bytes:
-        """Download a completed Spot export as ZIP bytes, preserving binary content."""
+    async def retrieve_spot_export(self, id: str, packaging: str | None = None) -> bytes:
+        """
+        Download a completed Spot export as raw bytes.
+
+        ``packaging="none"`` returns the CSV, TSV or PDF file itself; ``zip``, the default,
+        returns an archive holding it. An export with no file inside is always a ZIP.
+        """
         if self._native_client is None:
             raise RuntimeError("Kraken native client is required.")
-        return await self._native_client.retrieve_spot_export_async(id)
+        return await self._native_client.retrieve_spot_export_async(id, packaging)
 
     async def edit_spot_order(
         self,
@@ -1464,7 +1469,9 @@ class TradeHTTP(
         """
         Legacy EditOrder cancels and replaces an order with a new txid and loses queue priority.
 
-        Use amend_spot_order for in-place AmendOrder updates."""
+        Use amend_spot_order for in-place AmendOrder updates. Kraken stops EditOrder on
+        2027-02-01.
+        """
         return await self._native_private(
             "edit_spot_order",
             self._native_params(

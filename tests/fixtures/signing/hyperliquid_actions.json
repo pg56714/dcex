@@ -1913,6 +1913,148 @@
       "mainnet": true,
       "caller_signed": false,
       "msgpack_hex": "84a474797065b1676f737369705072696f72697479426964a6736c6f74496401a26970a93132372e302e302e31a66d617847617364"
+    },
+    {
+      "name": "perp_deploy_set_funding_premium_formulas",
+      "action": {
+        "type": "perpDeploy",
+        "setFundingPremiumFormulas": [
+          [
+            "ab:TEST",
+            "s"
+          ]
+        ]
+      },
+      "nonce": 1700000000123,
+      "signature": {
+        "r": "0x73231f9026793aa2e1bc2f92ea358ae1580acb8535a4d91d8e9d36b4c45c8bae",
+        "s": "0x56312e75115927db2e0c10360f900ac02e1b57abbf714c62fc6a9aa7c34817ae",
+        "v": 27
+      },
+      "vault_address": "0x2222222222222222222222222222222222222222",
+      "expires_after": 1900000000000,
+      "mainnet": false,
+      "caller_signed": false,
+      "msgpack_hex": "82a474797065aa706572704465706c6f79b973657446756e64696e675072656d69756d466f726d756c61739192a761623a54455354a173"
+    },
+    {
+      "name": "perp_deploy_set_funding_premium_formulas",
+      "action": {
+        "type": "perpDeploy",
+        "setFundingPremiumFormulas": [
+          [
+            "ab:TEST",
+            "s"
+          ]
+        ]
+      },
+      "nonce": 1700000000123,
+      "signature": {
+        "r": "0x8a880131de0608dc86af61687b7ff678c37194a92d7dd923000091e5b74a3e35",
+        "s": "0x1ac94567b0aa365034e2a09667bc8386ea0eda11fdc887a4bd9deac893604268",
+        "v": 27
+      },
+      "vault_address": "0x2222222222222222222222222222222222222222",
+      "expires_after": 1900000000000,
+      "mainnet": true,
+      "caller_signed": false,
+      "msgpack_hex": "82a474797065aa706572704465706c6f79b973657446756e64696e675072656d69756d466f726d756c61739192a761623a54455354a173"
+    },
+    {
+      "name": "perp_deploy_set_external_perp_px_bounds",
+      "action": {
+        "type": "perpDeploy",
+        "setExternalPerpPxBounds": [
+          [
+            "ab:TEST",
+            "0.05"
+          ],
+          [
+            "ab:TEST2",
+            null
+          ]
+        ]
+      },
+      "nonce": 1700000000123,
+      "signature": {
+        "r": "0xf529545f8c5957f92a2acae9c1a7ca60181377328cf14bf905f0111e88fa2067",
+        "s": "0x5857115295e6a69fc4a0ed0a74af2b3fab3c6a452f71b0ac9594e9a3b2a94544",
+        "v": 27
+      },
+      "vault_address": "0x2222222222222222222222222222222222222222",
+      "expires_after": 1900000000000,
+      "mainnet": false,
+      "caller_signed": false,
+      "msgpack_hex": "82a474797065aa706572704465706c6f79b773657445787465726e616c506572705078426f756e64739292a761623a54455354a4302e303592a861623a5445535432c0"
+    },
+    {
+      "name": "perp_deploy_set_external_perp_px_bounds",
+      "action": {
+        "type": "perpDeploy",
+        "setExternalPerpPxBounds": [
+          [
+            "ab:TEST",
+            "0.05"
+          ],
+          [
+            "ab:TEST2",
+            null
+          ]
+        ]
+      },
+      "nonce": 1700000000123,
+      "signature": {
+        "r": "0x680dafc6207186b2890548d6a679d6ec03ca138fc0b611133f5b7438bf4d1521",
+        "s": "0x564789ba877fc5b16641ef4426422f6eabb55d1c40fdafbbd07ed4f70a6d22f4",
+        "v": 27
+      },
+      "vault_address": "0x2222222222222222222222222222222222222222",
+      "expires_after": 1900000000000,
+      "mainnet": true,
+      "caller_signed": false,
+      "msgpack_hex": "82a474797065aa706572704465706c6f79b773657445787465726e616c506572705078426f756e64739292a761623a54455354a4302e303592a861623a5445535432c0"
+    },
+    {
+      "name": "perp_deploy_set_fee_trials_disabled",
+      "action": {
+        "type": "perpDeploy",
+        "setFeeTrialsDisabled": {
+          "dex": "ab",
+          "disabled": true
+        }
+      },
+      "nonce": 1700000000123,
+      "signature": {
+        "r": "0x28dde07c89bc909f278b06b9cc0b13a2b1bb4877e506c17c498d8c16a3cb6868",
+        "s": "0x58f1c5cd9632812bb450fda63449bac9e76a42f9e0f4287dca55503ba625f602",
+        "v": 28
+      },
+      "vault_address": "0x2222222222222222222222222222222222222222",
+      "expires_after": 1900000000000,
+      "mainnet": false,
+      "caller_signed": false,
+      "msgpack_hex": "82a474797065aa706572704465706c6f79b4736574466565547269616c7344697361626c656482a3646578a26162a864697361626c6564c3"
+    },
+    {
+      "name": "perp_deploy_set_fee_trials_disabled",
+      "action": {
+        "type": "perpDeploy",
+        "setFeeTrialsDisabled": {
+          "dex": "ab",
+          "disabled": true
+        }
+      },
+      "nonce": 1700000000123,
+      "signature": {
+        "r": "0x388361c12adaeb398e1705f685673d4a5d42464b0f288d4d9d9490816e4c9cbf",
+        "s": "0x0db0337f5341fbe5eb9ee4cb05f645cfc33ea67ea5ead7124d6d78839a42d5bb",
+        "v": 27
+      },
+      "vault_address": "0x2222222222222222222222222222222222222222",
+      "expires_after": 1900000000000,
+      "mainnet": true,
+      "caller_signed": false,
+      "msgpack_hex": "82a474797065aa706572704465706c6f79b4736574466565547269616c7344697361626c656482a3646578a26162a864697361626c6564c3"
     }
   ]
 }

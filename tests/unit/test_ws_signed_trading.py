@@ -141,6 +141,65 @@ async def test_lighter_single_and_batch_use_distinct_json_encoding() -> None:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("mode", ["sync", "async"])
+async def test_arcus_session_signature_binds_the_connection(
+    mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Typed payloads gain a sid key and legacy messages a sid prefix; neither is sent."""
+    for name in ["ARCUS_API_KEY", "ARCUS_API_SIGNING_KEY", "ARCUS_ADDRESS"]:
+        monkeypatch.delenv(name, raising=False)
+    module = importlib.import_module(
+        "dcex.arcus.client" if mode == "sync" else "dcex.async_support.arcus.client"
+    )
+    session_id = "0123456789abcdef0123456789abcdef"
+    with _http_server(MARKETS) as (http_url, _):
+        rest = module.Client(api_secret="05" * 32, address=ADDRESS, base_url=http_url)
+        if mode == "async":
+            await rest.async_init()
+        for method, params in [
+            ("cancel_order", {"product_symbol": "BTC-USD", "order_id": "ord-1"}),
+            (
+                "batch_cancel_orders",
+                {"cancels": [{"product_symbol": "BTC-USD", "order_id": "ord-1"}]},
+            ),
+            ("disarm_scheduled_cancel", {}),
+        ]:
+            frame = rest.sign_websocket_request(1, method, session_id=session_id, **params)
+            if mode == "async":
+                frame = await frame
+            assert session_id not in json.dumps(frame)
+            request = frame["request"]
+            timestamp = int(request["timestamp"])
+            public_key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(request["apiKey"]))
+            if method == "disarm_scheduled_cancel":
+                compact = json.dumps(request["payload"], sort_keys=True, separators=(",", ":"))
+                message = f"{session_id}:{timestamp}scheduleCancel{compact}"
+                signature = request["signature"]
+            else:
+                entry = request["payload"].get("cancels", [request["payload"]])[0]
+                canonical = {
+                    "ad": ADDRESS,
+                    "ai": 0,
+                    "ct": timestamp,
+                    "id": "ord-1",
+                    "m": 7,
+                    "op": 2,
+                    "sid": session_id,
+                    "v": 1,
+                }
+                message = json.dumps(canonical, sort_keys=True, separators=(",", ":"))
+                signature = entry.get("signature", request["signature"])
+            public_key.verify(bytes.fromhex(signature), message.encode())
+        with pytest.raises(ValueError, match="session_id"):
+            bad = rest.sign_websocket_request(1, "disarm_scheduled_cancel", session_id="0" * 32)
+            if mode == "async":
+                await bad
+        closing = rest.close()
+        if mode == "async":
+            await closing
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["sync", "async"])
 async def test_arcus_native_signing_to_websocket_preserves_typed_signature(
     mode: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:

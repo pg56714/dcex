@@ -16,6 +16,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_live_prices(),
         get_funding_rates(market => "market"),
         get_candles(market => "market", timeframe => "timeframe", end_time => "to"),
+        get_spot_candles(market => "market", timeframe => "timeframe", end_time => "to"),
         get_order_history(),
         get_portfolio_history(),
         get_trades(market => "market"),
@@ -49,7 +50,10 @@ crate::exchanges::impl_exchange_method_wrappers! {
 crate::exchanges::impl_exchange_method_wrappers! {
     ArcusSpotClient;
     public [
-        health(), get_tokens(),
+        health(), get_tokens(), get_deployment(),
+        get_options_book(underlying => "underlying"),
+        get_option_price(sell_token => "sellToken", buy_token => "buyToken", underlying => "optionUnderlying", oracle => "optionOracle", kind => "optionKind", strike => "optionStrike", option_start_time => "optionStartTime", expiry => "optionExpiry"),
+        get_option_quote(sell_token => "sellToken", buy_token => "buyToken", taker => "taker", underlying => "optionUnderlying", oracle => "optionOracle", kind => "optionKind", strike => "optionStrike", option_start_time => "optionStartTime", expiry => "optionExpiry"),
         get_price(sell_token => "sellToken", buy_token => "buyToken", sell_amount => "sellAmount"),
         get_quote(sell_token => "sellToken", buy_token => "buyToken", sell_amount => "sellAmount", taker => "taker"),
         get_native_balance(), get_balances(), get_block_number(),
@@ -61,7 +65,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
 }
 
 impl ArcusSpotClient {
-    /// Query a submitted quote by its transaction/quote ID on the Arcus venue.
+    /// Query a swap by its transaction hash. The venue defaults to arcus; override it with
+    /// `.param("venue", "zerox")` (or bebop, rialto, lifi) for a swap sent through another.
     pub fn get_status(
         &self,
         id: impl ToString,
@@ -69,6 +74,23 @@ impl ArcusSpotClient {
         crate::exchanges::ExchangeMethodRequest::public(
             self,
             "get_status",
+            vec![
+                ("venue".into(), "arcus".into()),
+                ("id".into(), id.to_string()),
+            ],
+        )
+    }
+}
+
+impl ArcusSpotClient {
+    /// Query an option trade by its transaction hash; the venue defaults to arcus.
+    pub fn get_option_status(
+        &self,
+        id: impl ToString,
+    ) -> crate::exchanges::ExchangeMethodRequest<'_, Self> {
+        crate::exchanges::ExchangeMethodRequest::public(
+            self,
+            "get_option_status",
             vec![
                 ("venue".into(), "arcus".into()),
                 ("id".into(), id.to_string()),

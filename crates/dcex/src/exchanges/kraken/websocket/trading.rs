@@ -1,4 +1,5 @@
 //! Current Spot WebSocket v2 trading parameters; deprecated aliases are excluded.
+use crate::exchanges::kraken::groups::{Leg, validate_group};
 use crate::{DcexError, Result};
 use serde_json::{Map, Value};
 
@@ -67,6 +68,8 @@ pub(super) fn validate(method: &str, params: &Value) -> Result<()> {
         "cancel_all_orders_after" => &["timeout"],
         "batch_add" => &["symbol", "orders", "deadline", "validate"],
         "batch_cancel" => &["orders", "cl_ord_id"],
+        "add_group" => &["group_type", "primary_order", "orders"],
+        "cancel_group" => &["group_id"],
         "cancel_after" => {
             return Err(invalid(
                 "the dead man's switch method is cancel_all_orders_after",
@@ -163,9 +166,86 @@ pub(super) fn validate(method: &str, params: &Value) -> Result<()> {
                 validate_order(order, false)?;
             }
         }
+        "add_group" => {
+            let orders = params["orders"]
+                .as_array()
+                .ok_or_else(|| invalid("orders must be an array"))?;
+            let primary = object.get("primary_order").map(group_leg).transpose()?;
+            let legs = orders.iter().map(group_leg).collect::<Result<Vec<_>>>()?;
+            validate_group(text(params, "group_type")?, primary.as_ref(), &legs)
+                .map_err(|message| invalid(&message))?;
+        }
+        "cancel_group" => {
+            text(params, "group_id")?;
+        }
         _ => {}
     }
     Ok(())
+}
+
+/// An order inside `add_group`: the `add_order` fields that a group accepts.
+fn group_leg(order: &Value) -> Result<Leg<'_>> {
+    let object = order
+        .as_object()
+        .ok_or_else(|| invalid("group order must be an object"))?;
+    allowed(object, ORDER_FIELDS)?;
+    if let Some(key) = [
+        "conditional",
+        "order_userref",
+        "effective_time",
+        "cash_order_qty",
+        "validate",
+    ]
+    .iter()
+    .find(|key| object.contains_key(**key))
+    {
+        return Err(invalid(&format!("{key} is not supported in a group")));
+    }
+    validate_order(order, true)?;
+    let kind = text(order, "order_type")?;
+    let time_in_force = order["time_in_force"].as_str().unwrap_or("gtc");
+    if time_in_force == "ioc" {
+        return Err(invalid("ioc is not supported in a group"));
+    }
+    if time_in_force == "fok" && kind != "limit" {
+        return Err(invalid("fok requires a limit order"));
+    }
+    if order["stp_type"]
+        .as_str()
+        .is_some_and(|v| v != "cancel_newest")
+    {
+        return Err(invalid("a group only supports stp_type cancel_newest"));
+    }
+    if object.contains_key("limit_price_type") && kind != "trailing-stop-limit" {
+        return Err(invalid(
+            "limit_price_type requires a trailing-stop-limit order",
+        ));
+    }
+    if !kind.starts_with("trailing-stop")
+        && order["triggers"]["price_type"]
+            .as_str()
+            .is_some_and(|v| v != "static")
+    {
+        return Err(invalid(
+            "relative prices in a group are only accepted on trailing stops",
+        ));
+    }
+    let post_only = order["post_only"] == true;
+    if post_only && !object.contains_key("limit_price") {
+        return Err(invalid("post_only requires a limit price"));
+    }
+    Ok(Leg {
+        kind,
+        side: text(order, "side")?,
+        symbol: order["symbol"].as_str(),
+        quantity: order["order_qty"].as_f64(),
+        margin: order["margin"] == true,
+        post_only,
+        expiry: (time_in_force == "gtd")
+            .then(|| order["expire_time"].as_str())
+            .flatten(),
+        client_id: order["cl_ord_id"].as_str(),
+    })
 }
 
 fn validate_order(params: &Value, has_symbol: bool) -> Result<()> {

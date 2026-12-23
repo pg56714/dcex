@@ -47,7 +47,7 @@ CURRENT_FIELDS = {
         "cancel_client_order_id",
         "cancel_order_id",
         "cancel_replace_mode",
-        "quote_order_qty",
+        "cancel_restriction",
         "recv_window",
     },
     "cancel_swap_all_orders": {"recv_window", "product_symbol", "type_"},
@@ -104,13 +104,15 @@ async def test_async_bingx_forwards_current_swap_fields() -> None:
         side="BUY",
         position_side="BOTH",
         cancel_client_order_id="old-order",
-        quote_order_qty=25,
+        cancel_restriction="ONLY_NEW",
+        quantity=25,
         recv_window=5_000,
     )
 
     query = dict(calls[0]["query"])
     assert query["cancelClientOrderId"] == "old-order"
-    assert query["quoteOrderQty"] == "25"
+    assert query["quantity"] == "25"
+    assert query["cancelRestriction"] == "ONLY_NEW"
     assert query["recvWindow"] == "5000"
 
 
@@ -206,7 +208,7 @@ def test_native_bingx_accepts_current_swap_trigger_order_type() -> None:
         (
             "cancel_spot_order",
             [("product_symbol", "BTC-USDT-SPOT")],
-            "one of orderId, clientOrderID is required",
+            "one of orderId, clientOrderId is required",
         ),
         (
             "cancel_swap_order",

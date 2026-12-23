@@ -60,10 +60,7 @@ mod trade_operations {
                     ]))
                 })
                 .collect::<Result<Vec<_>>>()?;
-            let action = object(vec![
-                ("type", string("cancel")),
-                ("cancels", array(cancels)),
-            ]);
+            let action = cancel_action("cancel", array(cancels), params)?;
             self.submit_action(action, params).await
         }
 
@@ -85,10 +82,7 @@ mod trade_operations {
                     ]))
                 })
                 .collect::<Result<Vec<_>>>()?;
-            let action = object(vec![
-                ("type", string("cancelByCloid")),
-                ("cancels", array(cancels)),
-            ]);
+            let action = cancel_action("cancelByCloid", array(cancels), params)?;
             self.submit_action(action, params).await
         }
 
@@ -97,11 +91,9 @@ mod trade_operations {
             params: &HyperliquidParams,
         ) -> Result<ValidatedResponse> {
             let modifies = normalize_batch_modifies(params.ordered_json_required("modifies")?)?;
-            let action = object(vec![
-                ("type", string("batchModify")),
-                ("modifies", modifies),
-            ]);
-            self.submit_action(action, params).await
+            let mut fields = vec![("type", string("batchModify")), ("modifies", modifies)];
+            push_flag(&mut fields, "a", params, "always_place")?;
+            self.submit_action(object(fields), params).await
         }
     }
 }

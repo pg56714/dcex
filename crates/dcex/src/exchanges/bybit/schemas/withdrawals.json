@@ -105,25 +105,11 @@
         "description": "Customised ID, globally unique, it is used for idempotent verification A combination of letters (case sensitive) and numbers, which can be pure letters or pure numbers and the length must be between 1 and 32 digits"
       },
       {
-        "name": "transactionPurpose",
-        "python_name": "transaction_purpose",
-        "type": "string",
-        "required": false,
-        "description": "Purpose of the withdrawal transaction, need at least 20 characters, Required for Bybit Turkey site users"
-      },
-      {
         "name": "questionnaire",
         "python_name": "questionnaire",
         "type": "string",
         "required": false,
-        "description": "Travel Rule questionnaire info, JSON string, ≤16384 bytes. Supersedes `beneficiary` and `transactionPurpose` when both are present. **New integrations are always recommended to use this field to submit travel rule**. See Questionnaire for field structure by compliance zone"
-      },
-      {
-        "name": "beneficiary",
-        "python_name": "beneficiary",
-        "type": "object",
-        "required": false,
-        "description": "Travel rule info. It is required for kyc/kyb=KOR (Korean), kyc=IND (India) users, and users who registered in Bybit Turkey(TR), Bybit Kazakhstan(KZ), Bybit Indonesia (ID)"
+        "description": "Travel Rule questionnaire info, JSON string, ≤16384 bytes. See Questionnaire for field structure by compliance zone"
       }
     ],
     "example": {
@@ -137,7 +123,7 @@
     },
     "has_example": true,
     "source_file": "v5/asset/withdraw/withdraw.mdx",
-    "spec_commit": "d193e92e52bc48a60512ca95a79ab79f4bb16f75",
+    "spec_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -148,10 +134,6 @@
         "fee_type": {
           "type": "integer",
           "description": "For create withdrawal, selects the withdrawal fee treatment using the documented integer enumeration."
-        },
-        "beneficiary": {
-          "type": "object",
-          "description": "For create withdrawal, carries identity, signing, permission, or travel-rule metadata for this operation."
         }
       }
     }

@@ -72,6 +72,16 @@ impl HyperliquidClient {
             }
             "transfer_hip3_liquidator" => self.dispatch_transfer_hip3_liquidator(&params).await,
             "deposit_staking_signed" => self.additional_user_action("cDeposit", &params).await,
+            "deposit_staking_agent" => {
+                self.submit_action(
+                    object(vec![
+                        ("type", string("cDeposit2")),
+                        ("wei", uint(positive_u64(&params, "wei")?)),
+                    ]),
+                    &params,
+                )
+                .await
+            }
             "withdraw_staking_signed" => self.dispatch_withdraw_staking_signed(&params).await,
             "delegate_tokens_signed" => self.additional_user_action("tokenDelegate", &params).await,
             "set_user_dex_abstraction_signed" => {
@@ -83,14 +93,14 @@ impl HyperliquidClient {
                 if weight == 0 {
                     return Err(DcexError::InvalidInput("weight must be positive".into()));
                 }
-                self.submit_action(
-                    object(vec![
-                        ("type", string("reserveRequestWeight")),
-                        ("weight", uint(weight)),
-                    ]),
-                    &params,
-                )
-                .await
+                let mut fields = vec![
+                    ("type", string("reserveRequestWeight")),
+                    ("weight", uint(weight)),
+                ];
+                if let Some(destination) = params.optional_address("destination")? {
+                    fields.push(("destination", string(&destination)));
+                }
+                self.submit_action(object(fields), &params).await
             }
             "set_agent_abstraction" => {
                 let mode = params.required_one_of("abstraction", &["i", "u", "p"])?;

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::Result;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
@@ -8,7 +8,7 @@ use crate::ws::{WebSocketConfig, WebSocketConnection};
 use super::super::chains::LighterNetwork;
 use super::super::client::LighterClient;
 use super::super::credentials::LighterCredentials;
-use super::{account_channel, subscription_payload};
+use super::{account_channel, normalize_auth, subscription_payload};
 
 pub struct LighterPrivateWebSocket {
     connection: WebSocketConnection,
@@ -142,6 +142,21 @@ impl LighterPrivateWebSocket {
             .create_auth_token_with_deadline_and_api_key_index(deadline, api_key_index)
     }
 
+    /// Authenticate the open connection, so it counts against the account's WebSocket limits
+    /// instead of the public ones (Lighter mainnet only). Lighter replies `authenticated`.
+    ///
+    /// Private channels still carry their own token. Uses a generated token when `auth` is
+    /// `None`; a read-only token works too.
+    pub async fn authenticate(&mut self, auth: Option<String>) -> Result<()> {
+        let auth = match auth {
+            Some(auth) => normalize_auth(&auth)?,
+            None => self.create_auth_token()?,
+        };
+        self.connection
+            .send_json(&json!({"type": "auth", "auth": auth}))
+            .await
+    }
+
     pub async fn subscribe(&mut self, channel: &str) -> Result<()> {
         let payload = subscription_payload("subscribe", channel, None)?;
         self.connection.send_json(&payload).await
@@ -215,6 +230,21 @@ impl LighterPrivateWebSocket {
 
     pub async fn subscribe_account_all_trades(&mut self) -> Result<()> {
         self.subscribe_authenticated(&account_channel("account_all_trades", self.account_index)?)
+            .await
+    }
+
+    /// Fills grouped by order, trade type and role; entries are cumulative, not deltas.
+    pub async fn subscribe_account_aggregated_trades(&mut self) -> Result<()> {
+        self.subscribe(&account_channel(
+            "account_aggregated_trades",
+            self.account_index,
+        )?)
+        .await
+    }
+
+    /// Total live points of the account (Lighter on Robinhood Chain only).
+    pub async fn subscribe_live_points(&mut self) -> Result<()> {
+        self.subscribe_authenticated(&account_channel("live_points", self.account_index)?)
             .await
     }
 

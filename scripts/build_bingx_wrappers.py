@@ -34,9 +34,14 @@ def field_kind(field: dict[str, Any]) -> str:
 
 # Absent live: BingX answers 100400 "this api is not exist" (currentTrack since 2026-10-05).
 # The change log of 2026-05-28 lists closeTrackOrder as offline (route checked 2026-12-06).
+# querySubAddress answers the same way since 2026-12-23; the docs replaced it with
+# capital/subAccount/deposit/address. BingX removed the Lindorm data API from its docs on
+# 2026-12-16 and its host no longer answers.
 UNAVAILABLE_PATHS = {
     "/openApi/copyTrading/v1/swap/trace/currentTrack",
     "/openApi/copyTrading/v1/swap/trace/closeTrackOrder",
+    "/openApi/wallets/v1/capital/deposit/querySubAddress",
+    "/api/lindorm/v1/ai/kline/query",
 }
 # Routes the hand-written methods already send (with product_symbol mapping).
 HAND_WRITTEN_PATHS = {
@@ -57,10 +62,6 @@ HAND_WRITTEN_PATHS = {
     # Answers with PNG bytes rather than JSON.
     "/openApi/swap/v1/user/positionShareImage",
 }
-# Documented as optional but required live (100400 "Missing required parameter", 2026-10-05).
-REQUIRED_LIVE = {
-    "/openApi/agent/v1/asset/partnerData": {"startTime", "endTime", "pageIndex", "pageSize"}
-}
 
 
 def main() -> None:
@@ -77,14 +78,6 @@ def main() -> None:
         fields = [
             {**f, "kind": field_kind(f)} for f in op["parameters"] if f["name"] != "timestamp"
         ]
-        for field in fields:
-            if field["name"] in REQUIRED_LIVE.get(op["path"], ()):
-                field["required"] = True
-        if op["path"].startswith("/api/lindorm/"):
-            fields += [
-                {"name": name, "kind": "str", "required": True}
-                for name in ("access_token", "proxy_user")
-            ]
         specs.append(
             {
                 "name": operation_name(op),

@@ -40,7 +40,12 @@ async fn public_account_channels_have_no_auth() {
     assert_eq!(client.account_index(), ACCOUNT);
     client.subscribe_account_all().await.unwrap();
     client.subscribe_user_stats().await.unwrap();
-    for channel in ["account_all/12", "user_stats/12"] {
+    client.subscribe_account_aggregated_trades().await.unwrap();
+    for channel in [
+        "account_all/12",
+        "user_stats/12",
+        "account_aggregated_trades/12",
+    ] {
         assert_eq!(
             peer.next_json().await,
             json!({"type": "subscribe", "channel": channel})
@@ -51,6 +56,21 @@ async fn public_account_channels_have_no_auth() {
         peer.next_json().await,
         json!({"type": "unsubscribe", "channel": "account_all/12"})
     );
+}
+
+#[tokio::test]
+async fn an_open_connection_can_be_authenticated() {
+    let (mut client, mut peer) = connected().await;
+    client.authenticate(Some("token".into())).await.unwrap();
+    assert_eq!(
+        peer.next_json().await,
+        json!({"type": "auth", "auth": "token"})
+    );
+    client.authenticate(None).await.unwrap();
+    let frame = peer.next_json().await;
+    assert_eq!(frame["type"], "auth");
+    assert!(frame["auth"].as_str().unwrap().contains(":12:3:"));
+    assert!(client.authenticate(Some(" ".into())).await.is_err());
 }
 
 #[tokio::test]
@@ -71,6 +91,7 @@ async fn authenticated_channels_carry_a_fresh_auth_token() {
         .await
         .unwrap();
     client.subscribe_rfq().await.unwrap();
+    client.subscribe_live_points().await.unwrap();
     for channel in [
         "account_market/3/12",
         "account_tx/12",
@@ -84,6 +105,7 @@ async fn authenticated_channels_carry_a_fresh_auth_token() {
         "account_all_assets/12",
         "account_spot_avg_entry_prices/12",
         "rfq",
+        "live_points/12",
     ] {
         let frame = peer.next_json().await;
         assert_eq!(frame["type"], "subscribe", "{channel}");

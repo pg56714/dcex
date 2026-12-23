@@ -48,6 +48,48 @@ class TradeHTTPBatchHTTP(HTTPManager):
             ),
         )
 
+    def place_spot_group_order(
+        self,
+        product_symbol: str,
+        group_type: str,
+        orders: list[dict[str, Any]],
+        *,
+        primary_order: dict[str, Any] | None = None,
+        deadline: str | None = None,
+        asset_class: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        POST /0/private/AddGroup: place an ``oco``, ``oto`` or ``bracket`` order group.
+
+        Orders use AddOrder field names with string prices and volumes; the pair comes from
+        ``product_symbol``. ``oco`` takes two orders on one side. ``oto`` takes a
+        ``primary_order`` and one opposite order, ``bracket`` a ``primary_order`` with one
+        profit-taking and one loss-limiting order. All orders share one volume.
+
+        Source: https://docs.kraken.com/api-reference/trading/add-group
+        """
+        return self._native_private(
+            "place_spot_group_order",
+            self._native_params(
+                product_symbol=product_symbol,
+                group_type=group_type,
+                orders=dumps(orders),
+                primary_order=dumps(primary_order) if primary_order is not None else None,
+                deadline=deadline,
+                asset_class=asset_class,
+            ),
+        )
+
+    def cancel_spot_group_order(self, group_id: str) -> dict[str, Any]:
+        """
+        POST /0/private/CancelGroup: cancel every order of a group and close it.
+
+        Source: https://docs.kraken.com/api-reference/trading/cancel-group
+        """
+        return self._native_private(
+            "cancel_spot_group_order", self._native_params(group_id=group_id)
+        )
+
     def manage_futures_batch_orders(
         self,
         orders: list[dict[str, Any]],

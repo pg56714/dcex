@@ -1,5 +1,6 @@
 """Fund movement and batch endpoint mixins."""
 
+from json import dumps
 from typing import Any
 
 from ._http_manager import HTTPManager
@@ -84,6 +85,64 @@ class TradeHTTPTransfersHTTP(HTTPManager):
                 to=to_account,
                 asset_class=asset_class,
                 **{"from": from_account},
+            ),
+        )
+
+    def get_spot_account_transfers(
+        self,
+        *,
+        account_id: str | None = None,
+        x_account_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+    ) -> dict[str, Any]:
+        """
+        POST /0/private/ListAccountTransfers: master/subaccount transfers, newest first.
+
+        Select one account with account_id (a wallet account) or x_account_id (its public
+        IIBAN, sent as the x-account-id header), or neither for the key's own account. Pass
+        next_cursor back as cursor with the same selection. limit is 1 to 50.
+
+        Source: https://docs.kraken.com/api-reference/subaccounts/mastersubaccount-transfer-history
+        """
+        return self._native_private(
+            "get_spot_account_transfers",
+            self._native_params(
+                account_id=account_id,
+                cursor=cursor,
+                limit=limit,
+                **{"x-account-id": x_account_id},
+            ),
+        )
+
+    def create_spot_account_transfer(
+        self,
+        *,
+        from_: dict[str, Any],
+        to: dict[str, Any],
+        amount: dict[str, Any],
+        note: str | None = None,
+        idempotency_key: str | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        POST /transfer/v1/account-transfers: move funds between accounts of one owner.
+
+        ``from_`` and ``to`` are ``{"account_id": ..., "wallet": {"type": ...}}`` with an
+        optional wallet; ``amount`` is ``{"asset_amount": {"asset": {"name": "USDC"}, "amount":
+        "0.01"}}``. The transfer executes on submit: read ``status`` in the response, which is
+        ``pending`` while it runs or waits for approval. Pass a UUID as ``idempotency_key`` and
+        reuse it with the same body to retry safely.
+
+        Source: https://docs.kraken.com/api-reference/transfers/create-account-transfer
+        """
+        return self._native_private(
+            "create_spot_account_transfer",
+            self._native_params(
+                from_=dumps(from_),
+                to=dumps(to),
+                amount=dumps(amount),
+                note=note,
+                **{"Idempotency-Key": idempotency_key},
             ),
         )
 

@@ -67,7 +67,7 @@
         "required": true,
         "schema": {
           "type": "array",
-          "description": "IP whitelist\n\nUp to 30 entries can be provided",
+          "description": "IP whitelist\n\nYou can bind up to 60 IP addresses to each API Key.",
           "items": {
             "type": "string"
           }
@@ -353,7 +353,7 @@
         "required": false,
         "schema": {
           "type": "array",
-          "description": "IP whitelist\n\nUp to 30 entries",
+          "description": "IP whitelist\n\nYou can bind up to 60 IP addresses to each API Key.",
           "items": {
             "type": "string"
           }
@@ -552,6 +552,215 @@
         }
       }
     }
+  },
+  {
+    "name": "broker_modify_subaccount_email",
+    "method": "POST",
+    "path": "/api/v3/broker/modify-subaccount-email",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "subUid",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Subaccount user id"
+        },
+        "location": "body"
+      },
+      {
+        "wire": "subaccountEmail",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Subaccount email"
+        },
+        "location": "body"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/broker/broker#modify-subaccount-email",
+    "summary": "Modify Subaccount Email"
+  },
+  {
+    "name": "broker_get_subaccount_email",
+    "method": "GET",
+    "path": "/api/v3/broker/subaccount-email",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "subUid",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/broker/broker#get-subaccount-email",
+    "summary": "Get Subaccount Email"
+  },
+  {
+    "name": "broker_get_trade_volume",
+    "method": "GET",
+    "path": "/api/v3/broker/trade-volume",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "startTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "endTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "pageSize",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "pageNo",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/broker/broker#get-broker-trade-volume",
+    "summary": "Get Broker Trade Volume",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "string",
+          "description": "broker_get_trade_volume/page_size: caps how many broker sub-account trading-volume rows one page returns."
+        }
+      }
+    }
+  },
+  {
+    "name": "broker_get_total_commission",
+    "method": "GET",
+    "path": "/api/v3/broker/total-commission",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "startTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "endTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/classic-broker-commission/classic-broker-commission#get-total-commission-v3",
+    "summary": "Get Total Commission"
+  },
+  {
+    "name": "broker_get_order_commission",
+    "method": "GET",
+    "path": "/api/v3/broker/order-commission",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "startTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "endTime",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "limit",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "uid",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "orderid",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      },
+      {
+        "wire": "idLessThan",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/classic-broker-commission/classic-broker-commission#get-order-commission-v3",
+    "summary": "Get Order Commission",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "broker_get_rebate_info",
+    "method": "GET",
+    "path": "/api/v3/broker/rebate-info",
+    "public": false,
+    "confirm": false,
+    "fields": [
+      {
+        "wire": "uid",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "location": "query"
+      }
+    ],
+    "source": "https://www.bitget.com/docs/catalog/classic-broker-commission/classic-broker-commission#get-rebate-info-v3",
+    "summary": "Get Rebate Info"
   },
   {
     "name": "classic_affiliate_customer_info_get_commission_detail",
@@ -1066,214 +1275,5 @@
     ],
     "source": "https://www.bitget.com/docs/catalog/classic-affiliate-customer-info/classic-affiliate-customerinfo#get-agent-subcustomer-list",
     "summary": "Get Agent SubCustomer List"
-  },
-  {
-    "name": "broker_get_trade_volume",
-    "method": "GET",
-    "path": "/api/v3/broker/trade-volume",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "startTime",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "endTime",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "pageSize",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "pageNo",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/broker/broker#get-broker-trade-volume",
-    "summary": "Get Broker Trade Volume",
-    "input_schema": {
-      "type": "object",
-      "properties": {
-        "page_size": {
-          "type": "string",
-          "description": "broker_get_trade_volume/page_size: caps how many broker sub-account trading-volume rows one page returns."
-        }
-      }
-    }
-  },
-  {
-    "name": "broker_get_order_commission",
-    "method": "GET",
-    "path": "/api/v3/broker/order-commission",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "startTime",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "endTime",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "limit",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "uid",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "orderid",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "idLessThan",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/broker/broker#get-order-commission",
-    "summary": "Get Order Commission",
-    "input_schema": {
-      "type": "object",
-      "properties": {}
-    }
-  },
-  {
-    "name": "broker_get_rebate_info",
-    "method": "GET",
-    "path": "/api/v3/broker/rebate-info",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "uid",
-        "required": true,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/broker/broker#get-rebate-info",
-    "summary": "Get Rebate Info"
-  },
-  {
-    "name": "broker_get_subaccount_email",
-    "method": "GET",
-    "path": "/api/v3/broker/subaccount-email",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "subUid",
-        "required": true,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/broker/broker#get-subaccount-email",
-    "summary": "Get Subaccount Email"
-  },
-  {
-    "name": "broker_get_total_commission",
-    "method": "GET",
-    "path": "/api/v3/broker/total-commission",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "startTime",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      },
-      {
-        "wire": "endTime",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "location": "query"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/broker/broker#get-total-commission",
-    "summary": "Get Total Commission"
-  },
-  {
-    "name": "broker_modify_subaccount_email",
-    "method": "POST",
-    "path": "/api/v3/broker/modify-subaccount-email",
-    "public": false,
-    "confirm": false,
-    "fields": [
-      {
-        "wire": "subUid",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "description": "Subaccount user id"
-        },
-        "location": "body"
-      },
-      {
-        "wire": "subaccountEmail",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "description": "Subaccount email"
-        },
-        "location": "body"
-      }
-    ],
-    "source": "https://www.bitget.com/docs/catalog/broker/broker#modify-subaccount-email",
-    "summary": "Modify Subaccount Email"
   }
 ]

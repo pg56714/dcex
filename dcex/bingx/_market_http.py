@@ -224,7 +224,7 @@ class MarketHTTP(HTTPManager):
 
     def get_swap_funding_rate(
         self,
-        product_symbol: str | None = None,
+        product_symbol: str,
         start_time: int | None = None,
         end_time: int | None = None,
         limit: int | None = None,
@@ -342,7 +342,7 @@ class MarketHTTP(HTTPManager):
                 endTime=end_time,
                 limit=limit,
                 recvWindow=recv_window,
-                timeZone=time_zone,
+                timezone=time_zone,
             ),
         )
 

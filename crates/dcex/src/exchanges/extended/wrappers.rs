@@ -24,9 +24,7 @@ get_latest_interest_rate_curve(),
         ),
         get_open_interest(
             market => "market",
-            interval => "interval",
-            start_time => "startTime",
-            end_time => "endTime"
+            interval => "interval"
         )
     ];
     private [
@@ -71,7 +69,7 @@ get_interest_payments_history(account_id => "accountId",interval => "interval"),
         get_order(id => "id"),
         get_order_by_external_id(external_id => "externalId"),
         get_trades_history(),
-        get_funding_payments(start_time => "startTime"),
+        get_funding_payments(),
         get_leverage(),
         update_leverage(market => "market", leverage => "leverage"),
         get_fees(),

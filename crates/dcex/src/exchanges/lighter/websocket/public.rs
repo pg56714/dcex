@@ -1,12 +1,12 @@
 use std::time::Duration;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::Result;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 
 use super::super::chains::LighterNetwork;
-use super::{market_channel, normalize_resolution, subscription_payload};
+use super::{market_channel, normalize_resolution, subscription_payload, validate_ws_market};
 
 pub struct LighterPublicWebSocket {
     network: Option<LighterNetwork>,
@@ -131,6 +131,57 @@ impl LighterPublicWebSocket {
 
     pub async fn subscribe_all_market_stats(&mut self) -> Result<()> {
         self.subscribe("market_stats/all").await
+    }
+
+    /// Multi-market statistics on `market_stats` or `spot_market_stats`.
+    ///
+    /// With `market_ids` (at most 500 per subscription) markets are added to or removed from the
+    /// list subscription, whose messages are keyed by market ID. Without them, subscribing covers
+    /// every market and unsubscribing ends the list subscription. `partial` sends only the fields
+    /// that changed after the snapshot.
+    /// <https://apidocs.lighter.xyz/docs/websocket-reference#market-stats>
+    pub async fn request_market_stats(
+        &mut self,
+        operation: &str,
+        channel: &str,
+        market_ids: Option<&[String]>,
+        partial: bool,
+    ) -> Result<()> {
+        let invalid = |message: &str| crate::DcexError::InvalidInput(message.to_string());
+        if !matches!(operation, "subscribe" | "unsubscribe") {
+            return Err(invalid(
+                "Lighter operation must be subscribe or unsubscribe",
+            ));
+        }
+        if !matches!(channel, "market_stats" | "spot_market_stats") {
+            return Err(invalid(
+                "Lighter market lists require market_stats or spot_market_stats",
+            ));
+        }
+        if partial && operation == "unsubscribe" {
+            return Err(invalid("Lighter partial only applies to subscribe"));
+        }
+        let mut payload = json!({"type": operation, "channel": channel});
+        if let Some(market_ids) = market_ids {
+            let mut ids = Vec::new();
+            for market_id in market_ids {
+                let id = self.resolve_market_symbol(market_id)?;
+                validate_ws_market(&id.to_string())?;
+                if !ids.contains(&id) {
+                    ids.push(id);
+                }
+            }
+            if ids.is_empty() || ids.len() > 500 {
+                return Err(invalid("Lighter market_ids requires 1..=500 markets"));
+            }
+            payload["market_ids"] = json!(ids);
+        } else if operation == "subscribe" {
+            payload["channel"] = json!(format!("{channel}/all"));
+        }
+        if partial {
+            payload["partial"] = json!(true);
+        }
+        self.connection.send_json(&payload).await
     }
 
     pub async fn subscribe_trades(&mut self, market_id: impl ToString) -> Result<()> {

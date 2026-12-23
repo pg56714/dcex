@@ -156,6 +156,8 @@ pub struct BinanceUniversalTransferParams<'a> {
 #[derive(Clone, Debug, Default)]
 pub struct BinanceWalletBalanceParams<'a> {
     pub quote_asset: Option<&'a str>,
+    /// Return the per-asset detail of each wallet.
+    pub need_balance_detail: Option<&'a str>,
 }
 
 pub(super) struct PublicParams(pub(super) Vec<(String, String)>);

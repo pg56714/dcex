@@ -14,11 +14,12 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_symbol_info(),
         get_price_history(symbol => "symbol", resolution => "resolution", from_time => "from", to_time => "to"),
         get_funding_rates(market => "market"), get_funding_rate_history(market => "market"),
-        get_mark_prices(), get_open_interest(), get_volume(), get_contracts()
+        get_mark_prices(), get_open_interest(), get_volume(), get_contracts(),
+        get_fee_tiers()
     ];
     private [
 
-        get_account(), get_open_order_counts(), get_deposits(),
+        get_account(), get_account_fee_tier(), get_open_order_counts(), get_deposits(),
         get_deposit(deposit_id => "depositID"), get_withdrawals(),
 get_withdrawal(withdrawal_id => "withdrawalID"),
         get_deposit_addresses(coins => "coins"),

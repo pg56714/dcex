@@ -263,7 +263,8 @@
     "keys": [
       "currency",
       "amount",
-      "direction"
+      "direction",
+      "positionId"
     ],
     "required": [
       "currency",
@@ -297,7 +298,9 @@
     "path": "/v5/crypto-loan-common/position",
     "post": false,
     "public": false,
-    "keys": [],
+    "keys": [
+      "positionId"
+    ],
     "required": [],
     "integers": []
   },
@@ -342,7 +345,8 @@
       "orderCurrency",
       "term",
       "limit",
-      "cursor"
+      "cursor",
+      "positionId"
     ],
     "required": [],
     "integers": []
@@ -383,7 +387,8 @@
       "state",
       "term",
       "limit",
-      "cursor"
+      "cursor",
+      "positionId"
     ],
     "required": [],
     "integers": [],
@@ -404,7 +409,8 @@
       "term",
       "repayType",
       "strategyType",
-      "collateralList"
+      "collateralList",
+      "positionId"
     ],
     "required": [
       "orderCurrency",
@@ -584,7 +590,8 @@
       "loanId",
       "loanCurrency",
       "collateralCoin",
-      "amount"
+      "amount",
+      "positionId"
     ],
     "required": [
       "loanCurrency",
@@ -619,7 +626,8 @@
       "repayId",
       "loanCurrency",
       "limit",
-      "cursor"
+      "cursor",
+      "positionId"
     ],
     "required": [],
     "integers": []
@@ -631,7 +639,8 @@
     "public": false,
     "keys": [
       "loanId",
-      "loanCurrency"
+      "loanCurrency",
+      "positionId"
     ],
     "required": [],
     "integers": []
@@ -743,7 +752,8 @@
     "keys": [
       "loanCurrency",
       "loanAmount",
-      "collateralList"
+      "collateralList",
+      "positionId"
     ],
     "required": [
       "loanCurrency",
@@ -805,7 +815,8 @@
       "orderId",
       "loanCurrency",
       "limit",
-      "cursor"
+      "cursor",
+      "positionId"
     ],
     "required": [],
     "integers": []
@@ -818,7 +829,8 @@
     "keys": [
       "loanCurrency",
       "collateralCoin",
-      "amount"
+      "amount",
+      "positionId"
     ],
     "required": [
       "loanCurrency",
@@ -853,7 +865,8 @@
       "repayId",
       "loanCurrency",
       "limit",
-      "cursor"
+      "cursor",
+      "positionId"
     ],
     "required": [],
     "integers": []
@@ -865,7 +878,8 @@
     "public": false,
     "keys": [
       "loanCurrency",
-      "amount"
+      "amount",
+      "positionId"
     ],
     "required": [
       "loanCurrency",
@@ -888,7 +902,8 @@
     "post": false,
     "public": false,
     "keys": [
-      "loanCurrency"
+      "loanCurrency",
+      "positionId"
     ],
     "required": [],
     "integers": []
@@ -914,7 +929,8 @@
       "adjustId",
       "collateralCurrency",
       "limit",
-      "cursor"
+      "cursor",
+      "positionId"
     ],
     "required": [],
     "integers": [],
@@ -939,7 +955,8 @@
     "public": false,
     "keys": [
       "currency",
-      "collateralList"
+      "collateralList",
+      "positionId"
     ],
     "required": [
       "currency"
@@ -989,7 +1006,8 @@
     "post": false,
     "public": false,
     "keys": [
-      "currency"
+      "currency",
+      "positionId"
     ],
     "required": [
       "currency"

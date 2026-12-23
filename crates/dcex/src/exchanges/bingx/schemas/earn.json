@@ -25,6 +25,13 @@
         "required": true,
         "description": "Page size",
         "kind": "int"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
+        "kind": "int"
       }
     ],
     "source": "https://bingx-api.github.io/docs-v3/#/en/Wealth/Dual-Currency/Dual-Currency%20Order%20Records",
@@ -52,6 +59,13 @@
         "required": false,
         "description": "Order number, returns all positions if empty",
         "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
+        "kind": "int"
       }
     ],
     "source": "https://bingx-api.github.io/docs-v3/#/en/Wealth/Dual-Currency/Dual-Currency%20Position%20Query",
@@ -218,6 +232,13 @@
         "required": false,
         "description": "Settlement target account, default FUND: FUND-Fund account, SPOT-Spot account",
         "kind": "str"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
+        "kind": "int"
       }
     ],
     "source": "https://bingx-api.github.io/docs-v3/#/en/Wealth/Dual-Currency/Dual-Currency%20Place%20Order",
@@ -277,6 +298,13 @@
         "type": "integer",
         "required": true,
         "description": "Product ID",
+        "kind": "int"
+      },
+      {
+        "name": "recvWindow",
+        "type": "int64",
+        "required": false,
+        "description": "Request validity window (ms)",
         "kind": "int"
       }
     ],

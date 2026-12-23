@@ -262,3 +262,160 @@ class AccountHTTP(AccountHTTPWithdrawalsHTTP, AccountHTTPTransfersHTTP, HTTPMana
     ) -> dict[str, Any] | list[Any]:
         """Retrieve the next nonce for a Lighter API key."""
         return await self._native_private("get_next_nonce", self._native_params(**locals()))
+
+    async def get_guild_membership(
+        self,
+        *,
+        account_index: int,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Get your guild, role, membership status and pending requests or invites.
+
+        GET /api/v1/guild/membership; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/membership/guildmembership
+        """
+        return await self._native_private("get_guild_membership", self._native_params(**locals()))
+
+    async def request_guild_join(
+        self,
+        *,
+        account_index: int,
+        guild_id: int,
+        source: str | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Ask to join a guild that accepts applications.
+
+        POST /api/v1/guild/join/request; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/membership/guildjoinrequest
+        """
+        return await self._native_private("request_guild_join", self._native_params(**locals()))
+
+    async def leave_guild(
+        self,
+        *,
+        account_index: int,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Leave your guild. A leader must first transfer leadership in the app.
+
+        POST /api/v1/guild/leave; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/membership/guildleave
+        """
+        return await self._native_private("leave_guild", self._native_params(**locals()))
+
+    async def get_my_guild_duels(
+        self,
+        *,
+        account_index: int,
+        status: str | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        List your guild's duels, proposals included, by status: active, live, finished or all.
+
+        GET /api/v1/guild/myDuels; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/duels/guildmyduels
+        """
+        return await self._native_private("get_my_guild_duels", self._native_params(**locals()))
+
+    async def get_my_guild_duel(
+        self,
+        *,
+        account_index: int,
+        duel_id: int,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Get one of your guild's duels, with your side's draft roster.
+
+        GET /api/v1/guild/myDuel; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/duels/guildmyduel
+        """
+        return await self._native_private("get_my_guild_duel", self._native_params(**locals()))
+
+    async def create_guild_duel_challenge(
+        self,
+        *,
+        account_index: int,
+        metric: str,
+        stake_amount: int,
+        start_time: int,
+        duration_secs: int,
+        min_members: int,
+        target_guild_id: int | None = None,
+        message: str | None = None,
+        l1_addresses: str | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Challenge a guild to a duel (guild leaders only); no target_guild_id makes it open to all.
+
+        stake_amount is in USDC base units (1,000 to 100,000 USDC at 1e6 per USDC), start_time in
+        Unix milliseconds and duration_secs a whole number of hours from 48 hours to 7 days.
+        metric currently accepts pnl_sqrt_capital only.
+
+        POST /api/v1/guild/duel/challenge; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/duel-actions/guildduelchallenge
+        """
+        return await self._native_private(
+            "create_guild_duel_challenge", self._native_params(**locals())
+        )
+
+    async def accept_guild_duel(
+        self,
+        *,
+        account_index: int,
+        duel_id: int,
+        offer_id: int,
+        l1_addresses: str | None = None,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Accept a duel's pending offer and lock both rosters; offer_id is `pending_offer.offer_id`.
+
+        POST /api/v1/guild/duel/accept; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/duel-actions/guildduelaccept
+        """
+        return await self._native_private("accept_guild_duel", self._native_params(**locals()))
+
+    async def decline_guild_duel(
+        self,
+        *,
+        account_index: int,
+        duel_id: int,
+        offer_id: int,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Decline a duel offer that targets your guild (guild leaders only).
+
+        POST /api/v1/guild/duel/decline; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/duel-actions/guilddueldecline
+        """
+        return await self._native_private("decline_guild_duel", self._native_params(**locals()))
+
+    async def submit_guild_duel_stake(
+        self,
+        *,
+        account_index: int,
+        duel_id: int,
+        tx_hash: str,
+        authorization: str | None = None,
+    ) -> dict[str, Any] | list[Any]:
+        """
+        Report an executed USDC stake transfer to the duel escrow by its transaction hash.
+
+        This call reports a transfer; it does not send one.
+
+        POST /api/v1/guild/duel/stake; not available on Robinhood Chain.
+        https://docs.lighter.xyz/api/guilds/duel-actions/guildduelstake
+        """
+        return await self._native_private(
+            "submit_guild_duel_stake", self._native_params(**locals())
+        )

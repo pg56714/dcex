@@ -384,11 +384,7 @@
         "wire": "clientType",
         "required": false,
         "schema": {
-          "type": "string",
-          "enum": [
-            "Hedge",
-            "HFT"
-          ]
+          "type": "string"
         },
         "location": "query"
       }

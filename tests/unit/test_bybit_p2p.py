@@ -3,19 +3,13 @@
 import hashlib
 import hmac
 import inspect
-import json
-import queue
-import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from dcex.utils.errors import FailedRequestError
-from tests.unit.native_http_helpers import _http_server
+from tests.unit.native_http_helpers import _http_server, _raw_server
 from tests.unit.test_bybit_endpoint_coverage import _native_client
 
 # The Upload Chat File response example.
@@ -26,45 +20,6 @@ UPLOADED = {
     "ret_msg": "成功",
 }
 REJECTED = {"ret_code": 10001, "ret_msg": "params error", "result": None}
-
-
-@contextmanager
-def _raw_server(payload: dict[str, Any]) -> Iterator[tuple[str, "queue.Queue[dict[str, Any]]"]]:
-    """Record each request's headers and raw body bytes."""
-    received: queue.Queue[dict[str, Any]] = queue.Queue()
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_POST(self) -> None:  # noqa: N802
-            length = int(self.headers.get("Content-Length", "0"))
-            received.put(
-                {
-                    "path": self.path,
-                    "headers": {key.lower(): value for key, value in self.headers.items()},
-                    "body": self.rfile.read(length),
-                }
-            )
-            body = json.dumps(payload).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def log_message(self, _format: str, *_args: object) -> None:
-            return
-
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    thread = threading.Thread(
-        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
-    )
-    thread.start()
-    try:
-        host, port = server.server_address
-        yield f"http://{host}:{port}", received
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=5)
 
 
 async def _client(base: str, asynchronous: bool) -> Any:  # noqa: ANN401

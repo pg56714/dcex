@@ -23,9 +23,19 @@ def snake(value: str) -> str:
     return value + "_" if keyword.iskeyword(value) or value in {"self", "type"} else value
 
 
+# Public names that must not follow the operation ID: Bitget moved the first three pages to its
+# classic broker section, and runs two words together in the last ID.
+STABLE_NAMES = {
+    "classicBrokerCommissionGetTotalCommissionV3": "broker_get_total_commission",
+    "classicBrokerCommissionGetOrderCommissionV3": "broker_get_order_commission",
+    "classicBrokerCommissionGetRebateInfoV3": "broker_get_rebate_info",
+    "p2pOrderManagementMarkChatMessagesasRead": "p2p_order_management_mark_chat_messages_as_read",
+}
+
+
 def operation_name(op: dict[str, str]) -> str:
     """Choose the canonical public name for a documented operation."""
-    return snake(op["operationId"])
+    return STABLE_NAMES.get(op["operationId"]) or snake(op["operationId"])
 
 
 def main() -> None:
@@ -99,6 +109,8 @@ def main() -> None:
                 "summary": op["summary"],
             }
         )
+    if missing := selected - {spec["name"] for spec in specs}:
+        raise ValueError(f"Generated methods without a documented operation: {sorted(missing)}")
     write_schemas("bitget", specs)
     groups = {True: [], False: []}
     for spec in specs:

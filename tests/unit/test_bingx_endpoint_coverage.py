@@ -419,7 +419,12 @@ CONTROL_CASES = [
     ),
     (
         "set_swap_auto_add_margin",
-        {"product_symbol": "BTC-USDT", "positionId": "123", "functionSwitch": "true"},
+        {
+            "product_symbol": "BTC-USDT",
+            "positionId": "123",
+            "functionSwitch": "true",
+            "amount": "5",
+        },
         "POST",
         "/openApi/swap/v1/trade/autoAddMargin",
     ),
@@ -827,7 +832,12 @@ ADDITIONAL_CASES.extend(
         ),
         (
             "reverse_swap_position",
-            {"type_": "Reverse", "product_symbol": "BTC-USDT", "confirm": True},
+            {
+                "type_": "Reverse",
+                "product_symbol": "BTC-USDT",
+                "position_id": "123",
+                "confirm": True,
+            },
             "POST",
             "/openApi/swap/v1/trade/reverse",
         ),
@@ -905,7 +915,11 @@ ADDITIONAL_FIELDS.update(
         "get_deposit_addresses": {"coin": "USDT"},
         "get_deposit_risk_records": {},
         "get_swap_historical_trades": {"symbol": "BTC-USDT"},
-        "reverse_swap_position": {"type": "Reverse", "symbol": "BTC-USDT"},
+        "reverse_swap_position": {
+            "type": "Reverse",
+            "symbol": "BTC-USDT",
+            "positionId": "123",
+        },
         "adjust_simulated_trading_balance": {},
         "get_standard_futures_positions": {},
         "get_standard_futures_orders": {"symbol": "BTC-USDT"},

@@ -665,7 +665,32 @@
       "path": "/v1/lendingAttributes",
       "official_source": "https://docs.arcus.xyz/api-reference/public/get-global-lending-attributes",
       "title": "Get global lending attributes"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/deployment",
+      "official_source": "https://docs.arcus.xyz/api-reference/spot/introduction",
+      "title": "Get contract addresses"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/deposit",
+      "official_source": "https://docs.arcus.xyz/api-reference/spot/introduction",
+      "title": "Relay a gasless deposit"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/options/book",
+      "official_source": "https://docs.arcus.xyz/api-reference/options/introduction",
+      "title": "Get the indicative options book"
+    },
+    {
+      "method": "WS",
+      "path": "/v1/options/ws",
+      "channel": "book",
+      "official_source": "https://docs.arcus.xyz/api-reference/options/websocket",
+      "title": "Options book"
     }
   ],
-  "reviewed": "2026-11-28"
+  "reviewed": "2026-12-23"
 }

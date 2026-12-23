@@ -757,6 +757,7 @@ def _route_server() -> Iterator[tuple[str, queue.Queue[dict[str, Any]]]]:
                     "nonce": self.headers.get("Nonce"),
                     "api_nonce": self.headers.get("API-Nonce"),
                     "api_otp": self.headers.get("API-OTP"),
+                    "headers": dict(self.headers),
                 }
             )
             if self.path.startswith("/0/"):
@@ -824,7 +825,10 @@ def _assert_route(request: dict[str, Any], method_name: str) -> None:
                 hmac.new(b"secret", request["path"].encode() + digest, hashlib.sha512).digest()
             ).decode()
             assert request["api_sign"] == expected
-            assert request["api_otp"] == "123456"
+            assert request["api_otp"] == completion["kwargs"].get("otp")
+            for key, value in completion.get("headers", {}).items():
+                sent = {name.lower(): text for name, text in request["headers"].items()}
+                assert sent[key.lower()] == value
             assert not request["authent"]
         elif completion["auth"] == "custody":
             # Custody v0 signs the exact path and query and the exact body; list filters
@@ -854,10 +858,10 @@ def _assert_route(request: dict[str, Any], method_name: str) -> None:
             # Pay documents its JSON nonce as a string; the other JSON routes use an integer.
             assert isinstance(nonce, str if path.startswith("/0/private/Pay/") else int)
             assert sent == completion["body"]
-            assert not urlsplit(request["path"]).query
+            assert dict(parse_qsl(urlsplit(request["path"]).query)) == completion["query"]
             digest = hashlib.sha256((str(nonce) + request["body"]).encode()).digest()
             expected = base64.b64encode(
-                hmac.new(b"secret", path.encode() + digest, hashlib.sha512).digest()
+                hmac.new(b"secret", request["path"].encode() + digest, hashlib.sha512).digest()
             ).decode()
             assert request["api_sign"] == expected
         else:

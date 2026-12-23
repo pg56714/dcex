@@ -32,9 +32,7 @@ class GeneratedWithdrawalsHTTP(MarketHTTP):
         account_type: str,
         fee_type: int | None = None,
         request_id: str | None = None,
-        transaction_purpose: str | None = None,
         questionnaire: str | None = None,
-        beneficiary: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """
         Withdraw. POST /v5/asset/withdraw/create.
@@ -70,15 +68,8 @@ class GeneratedWithdrawalsHTTP(MarketHTTP):
             request_id: Customised ID, globally unique, it is used for idempotent verification A
                 combination of letters (case sensitive) and numbers, which can be pure letters or
                 pure numbers and the length must be between 1 and 32 digits
-            transaction_purpose: Purpose of the withdrawal transaction, need at least 20 characters,
-                Required for Bybit Turkey site users
-            questionnaire: Travel Rule questionnaire info, JSON string, ≤16384 bytes. Supersedes
-                `beneficiary` and `transactionPurpose` when both are present. **New integrations are
-                always recommended to use this field to submit travel rule**. See Questionnaire for
-                field structure by compliance zone
-            beneficiary: Travel rule info. It is required for kyc/kyb=KOR (Korean), kyc=IND (India)
-                users, and users who registered in Bybit Turkey(TR), Bybit Kazakhstan(KZ), Bybit
-                Indonesia (ID)
+            questionnaire: Travel Rule questionnaire info, JSON string, ≤16384 bytes. See
+                Questionnaire for field structure by compliance zone
         """
         return self._native_private(
             "create_withdrawal",
@@ -94,9 +85,7 @@ class GeneratedWithdrawalsHTTP(MarketHTTP):
                     "accountType": account_type,
                     "feeType": fee_type,
                     "requestId": request_id,
-                    "transactionPurpose": transaction_purpose,
                     "questionnaire": questionnaire,
-                    "beneficiary": beneficiary,
                 }
             ),
         )

@@ -38,7 +38,10 @@ impl ArcusClient {
             }
         }
         let mut params = collected;
-        if let Some(market) = params.get_mut("market") {
+        // Spot candles take the underlying's ticker (AAPL), not a perpetual market.
+        if method_name != "get_spot_candles"
+            && let Some(market) = params.get_mut("market")
+        {
             *market = self.exchange_symbol(market)?;
         }
         super::query_validation::validate(method_name, &params)?;

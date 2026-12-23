@@ -25106,6 +25106,116 @@
       "path": "/api/v1/operatorMarkets",
       "title": "operatorMarkets",
       "official_source": "https://docs.lighter.xyz/api/binary-options/operatormarkets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild/list",
+      "official_source": "https://docs.lighter.xyz/api/guilds/guild-discovery/guildlist",
+      "title": "get_guilds"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild/leaderboard",
+      "official_source": "https://docs.lighter.xyz/api/guilds/guild-discovery/guildleaderboard",
+      "title": "get_guild_leaderboard"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild",
+      "official_source": "https://docs.lighter.xyz/api/guilds/guild-discovery/guild",
+      "title": "get_guild"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild/byReferralCode",
+      "official_source": "https://docs.lighter.xyz/api/guilds/guild-discovery/guildbyreferralcode",
+      "title": "get_guild_by_referral_code"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild/membership",
+      "official_source": "https://docs.lighter.xyz/api/guilds/membership/guildmembership",
+      "title": "get_guild_membership"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/guild/join/request",
+      "official_source": "https://docs.lighter.xyz/api/guilds/membership/guildjoinrequest",
+      "title": "request_guild_join"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/guild/leave",
+      "official_source": "https://docs.lighter.xyz/api/guilds/membership/guildleave",
+      "title": "leave_guild"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild/duel/metrics",
+      "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildduelmetrics",
+      "title": "get_guild_duel_metrics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild/duel",
+      "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildduel",
+      "title": "get_guild_duel"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild/duel/list",
+      "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildduellist",
+      "title": "get_guild_duels"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild/myDuels",
+      "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildmyduels",
+      "title": "get_my_guild_duels"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guild/myDuel",
+      "official_source": "https://docs.lighter.xyz/api/guilds/duels/guildmyduel",
+      "title": "get_my_guild_duel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/guild/duel/challenge",
+      "official_source": "https://docs.lighter.xyz/api/guilds/duel-actions/guildduelchallenge",
+      "title": "create_guild_duel_challenge"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/guild/duel/accept",
+      "official_source": "https://docs.lighter.xyz/api/guilds/duel-actions/guildduelaccept",
+      "title": "accept_guild_duel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/guild/duel/decline",
+      "official_source": "https://docs.lighter.xyz/api/guilds/duel-actions/guilddueldecline",
+      "title": "decline_guild_duel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/guild/duel/stake",
+      "official_source": "https://docs.lighter.xyz/api/guilds/duel-actions/guildduelstake",
+      "title": "submit_guild_duel_stake"
+    },
+    {
+      "method": "WS",
+      "path": "/stream",
+      "channel": "account_aggregated_trades/{account_id}",
+      "title": "Account Aggregated Trades",
+      "official_source": "https://docs.lighter.xyz/api/websocket#account-aggregated-trades"
+    },
+    {
+      "method": "WS",
+      "path": "/stream",
+      "channel": "live_points/{account_id}",
+      "title": "Live points",
+      "official_source": "https://docs.lighter.xyz/api/websocket#live-points-lighter-on-robinhood-chain-only"
     }
   ],
   "reviewed": "2026-12-03"

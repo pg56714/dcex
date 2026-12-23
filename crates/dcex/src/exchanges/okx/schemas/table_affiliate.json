@@ -39,7 +39,6 @@
       "periodType",
       "begin",
       "end",
-      "keyword",
       "commissionCategory",
       "orderBy",
       "orderDir",
@@ -51,7 +50,21 @@
     ],
     "required": [],
     "bools": [],
-    "schema": "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\"},\"limit\":{\"type\":\"string\"},\"periodType\":{\"type\":\"string\"},\"begin\":{\"type\":\"string\"},\"end\":{\"type\":\"string\"},\"keyword\":{\"type\":\"string\"},\"commissionCategory\":{\"type\":\"string\"},\"orderBy\":{\"type\":\"string\"},\"orderDir\":{\"type\":\"string\"},\"kycStatus\":{\"type\":\"string\"},\"subAffiliateUid\":{\"type\":\"string\"},\"uid\":{\"type\":\"string\"},\"joinTimeBegin\":{\"type\":\"string\"},\"joinTimeEnd\":{\"type\":\"string\"}},\"required\":[]}"
+    "schema": "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\"},\"limit\":{\"type\":\"string\"},\"periodType\":{\"type\":\"string\"},\"begin\":{\"type\":\"string\"},\"end\":{\"type\":\"string\"},\"commissionCategory\":{\"type\":\"string\"},\"orderBy\":{\"type\":\"string\"},\"orderDir\":{\"type\":\"string\"},\"kycStatus\":{\"type\":\"string\"},\"subAffiliateUid\":{\"type\":\"string\"},\"uid\":{\"type\":\"string\"},\"joinTimeBegin\":{\"type\":\"string\"},\"joinTimeEnd\":{\"type\":\"string\"}},\"required\":[]}"
+  },
+  {
+    "name": "get_affiliate_invitee_relation",
+    "path": "/api/v5/affiliate/invitee/relation",
+    "post": false,
+    "public": false,
+    "keys": [
+      "uid"
+    ],
+    "required": [
+      "uid"
+    ],
+    "bools": [],
+    "schema": "{\"type\":\"object\",\"properties\":{\"uid\":{\"type\":\"string\"}},\"required\":[\"uid\"]}"
   },
   {
     "name": "get_affiliate_links",

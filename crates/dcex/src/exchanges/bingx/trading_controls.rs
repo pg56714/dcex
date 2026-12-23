@@ -18,7 +18,7 @@ impl BingxClient {
                 "/openApi/swap/v2/trade/cancelAllAfter",
                 true,
                 &["type", "timeOut", "recvWindow"],
-                &["type", "timeOut"],
+                &["type"],
             ),
             "get_swap_open_order" => (
                 "/openApi/swap/v2/trade/openOrder",
@@ -109,7 +109,7 @@ impl BingxClient {
             "cancel_swap_twap_order" => (
                 "/openApi/swap/v1/twap/cancelOrder",
                 true,
-                &["mainOrderId", "recvWindow"],
+                &["product_symbol", "mainOrderId", "recvWindow"],
                 &["mainOrderId"],
             ),
             "get_swap_open_twap_orders" => (
@@ -134,7 +134,7 @@ impl BingxClient {
             "get_swap_twap_order" => (
                 "/openApi/swap/v1/twap/orderDetail",
                 false,
-                &["mainOrderId", "recvWindow"],
+                &["product_symbol", "mainOrderId", "recvWindow"],
                 &["mainOrderId"],
             ),
             "get_swap_asset_mode" => (
@@ -166,13 +166,14 @@ impl BingxClient {
                 false,
                 &[
                     "product_symbol",
+                    "currency",
                     "orderId",
                     "startTime",
                     "endTime",
                     "limit",
                     "recvWindow",
                 ],
-                &["limit"],
+                &[],
             ),
             "get_swap_fill_history" => (
                 "/openApi/swap/v2/trade/fillHistory",
@@ -187,7 +188,7 @@ impl BingxClient {
                     "pageSize",
                     "recvWindow",
                 ],
-                &["product_symbol", "startTs", "endTs"],
+                &["startTs", "endTs"],
             ),
             "get_swap_position_history" => (
                 "/openApi/swap/v2/trade/positionHistory",
@@ -222,7 +223,6 @@ impl BingxClient {
                     "startTime",
                     "endTime",
                     "pageIndex",
-                    "pageSize",
                 ],
             ),
             "get_swap_maintenance_margin_ratios" => (
@@ -241,7 +241,7 @@ impl BingxClient {
                     "amount",
                     "recvWindow",
                 ],
-                &["product_symbol", "positionId", "functionSwitch"],
+                &["product_symbol", "positionId", "functionSwitch", "amount"],
             ),
             _ => return Ok(None),
         };
@@ -270,7 +270,11 @@ impl BingxClient {
             params,
             "pageSize",
             1,
-            if name == "get_swap_margin_history" {
+            // The change log of 2026-12-16 lists 100 for both histories.
+            if matches!(
+                name,
+                "get_swap_margin_history" | "get_swap_position_history"
+            ) {
                 100
             } else {
                 1000
@@ -311,6 +315,9 @@ impl BingxClient {
         if name == "set_swap_cancel_all_after" {
             validate_enum(params, "type", &["ACTIVATE", "CLOSE"])?;
             validate_u64_range(params, "timeOut", 10, 120)?;
+            if params.get("type") == Some("ACTIVATE") {
+                params.required("timeOut")?;
+            }
         }
         if name == "place_swap_twap_order" {
             validate_u64_range(params, "interval", 5, 120)?;

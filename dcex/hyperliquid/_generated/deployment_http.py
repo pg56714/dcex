@@ -732,3 +732,72 @@ class GeneratedDeploymentHTTP(TradeHTTP):
                 action=action, nonce=nonce, vaultAddress=vault_address, expiresAfter=expires_after
             ),
         )
+
+    def perp_deploy_set_funding_premium_formulas(
+        self,
+        *,
+        action: dict[str, Any],
+        nonce: int | None = None,
+        vault_address: str | None = None,
+        expires_after: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Submit perpDeploy/setFundingPremiumFormulas.
+
+        Source: https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions
+        Supply the complete documented action; field order is preserved.
+        The native client signs the action with its configured private key.
+        Tuple lists must be sorted before submission, as required by the API.
+        """
+        return self._native_private(
+            "perp_deploy_set_funding_premium_formulas",
+            self._native_params(
+                action=action, nonce=nonce, vaultAddress=vault_address, expiresAfter=expires_after
+            ),
+        )
+
+    def perp_deploy_set_external_perp_px_bounds(
+        self,
+        *,
+        action: dict[str, Any],
+        nonce: int | None = None,
+        vault_address: str | None = None,
+        expires_after: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Submit perpDeploy/setExternalPerpPxBounds.
+
+        Source: https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions
+        Supply the complete documented action; field order is preserved.
+        The native client signs the action with its configured private key.
+        Tuple lists must be sorted before submission, as required by the API.
+        """
+        return self._native_private(
+            "perp_deploy_set_external_perp_px_bounds",
+            self._native_params(
+                action=action, nonce=nonce, vaultAddress=vault_address, expiresAfter=expires_after
+            ),
+        )
+
+    def perp_deploy_set_fee_trials_disabled(
+        self,
+        *,
+        action: dict[str, Any],
+        nonce: int | None = None,
+        vault_address: str | None = None,
+        expires_after: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        Submit perpDeploy/setFeeTrialsDisabled.
+
+        Source: https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions
+        Supply the complete documented action; field order is preserved.
+        The native client signs the action with its configured private key.
+        Tuple lists must be sorted before submission, as required by the API.
+        """
+        return self._native_private(
+            "perp_deploy_set_fee_trials_disabled",
+            self._native_params(
+                action=action, nonce=nonce, vaultAddress=vault_address, expiresAfter=expires_after
+            ),
+        )
