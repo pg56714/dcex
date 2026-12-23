@@ -10,8 +10,8 @@ use std::time::Duration;
 use crate::exchanges::{
     arcus::ArcusClient, aster::AsterClient, backpack::BackpackClient, binance::BinanceClient,
     bingx::BingxClient, bitget::BitgetClient, bybit::BybitClient, extended::ExtendedClient,
-    hyperliquid::HyperliquidClient, kraken::KrakenClient, lighter::LighterClient, mexc::MexcClient,
-    okx::OkxClient, ondo::OndoClient,
+    hyperliquid::HyperliquidClient, kraken::KrakenClient, lighter::LighterClient, okx::OkxClient,
+    ondo::OndoClient,
 };
 
 const TIMEOUT: Duration = Duration::from_secs(10);
@@ -182,9 +182,6 @@ pub(super) fn kraken(url: &str) -> KrakenClient {
 pub(super) fn lighter(url: &str) -> LighterClient {
     LighterClient::with_base_url(TIMEOUT, url.into()).unwrap()
 }
-pub(super) fn mexc(url: &str) -> MexcClient {
-    MexcClient::with_base_urls(None, None, TIMEOUT, url.into(), url.into()).unwrap()
-}
 pub(super) fn okx(url: &str) -> OkxClient {
     OkxClient::with_base_url(None, None, None, "0".into(), TIMEOUT, url.into()).unwrap()
 }
@@ -282,7 +279,6 @@ fetch_case!(kraken_rows, "kraken", kraken, |c| fetch::fetch_kraken(&c));
 fetch_case!(lighter_rows, "lighter", lighter, |c| {
     fetch::fetch_lighter_network(&c, LighterNetwork::Mainnet)
 });
-fetch_case!(mexc_rows, "mexc", mexc, |c| fetch::fetch_mexc(&c));
 fetch_case!(okx_rows, "okx", okx, |c| fetch::fetch_okx(&c));
 fetch_case!(ondo_rows, "ondo", ondo, |c| fetch::fetch_ondo(&c));
 
@@ -336,9 +332,6 @@ together_case!(
 );
 together_case!(kraken_requests_together, "kraken", kraken, 3, |c| {
     fetch::fetch_kraken(&c)
-});
-together_case!(mexc_requests_together, "mexc", mexc, 2, |c| {
-    fetch::fetch_mexc(&c)
 });
 together_case!(okx_requests_together, "okx", okx, 4, |c| fetch::fetch_okx(
     &c

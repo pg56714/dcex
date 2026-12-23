@@ -19,7 +19,6 @@ from .extended.client import Client as ExtendedClient
 from .hyperliquid.client import Client as HyperliquidClient
 from .kraken.client import Client as KrakenClient
 from .lighter.client import Client as LighterClient
-from .mexc.client import Client as MEXCClient
 from .okx.client import Client as OKXClient
 from .ondo.client import Client as OndoClient
 from .utils.jupyter_helper import auto_apply_nest_asyncio
@@ -90,11 +89,6 @@ def lighter(**kwargs: Any) -> LighterClient:  # noqa: ANN401
     return LighterClient(**kwargs)
 
 
-def mexc(**kwargs: Any) -> MEXCClient:  # noqa: ANN401
-    """Create a MEXC client instance."""
-    return MEXCClient(**kwargs)
-
-
 def okx(**kwargs: Any) -> OKXClient:  # noqa: ANN401
     """Create an OKX client instance."""
     return OKXClient(**kwargs)
@@ -117,7 +111,6 @@ __all__ = [
     "hyperliquid",
     "kraken",
     "lighter",
-    "mexc",
     "okx",
     "ondo",
 ]

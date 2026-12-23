@@ -2,7 +2,7 @@
 
 [English](README.md) | **繁體中文**
 
-dcex 是以 Rust 為核心的加密貨幣交易所 API 函式庫，提供 Python 同步／非同步介面及可直接使用的 Rust crate。它涵蓋市場資料、帳戶查詢、訂單 API 與公開／私人 WebSocket 資料流，支援中心化交易所（Binance、Bybit、OKX、Bitget、Kraken、MEXC、BingX）與去中心化永續合約交易所（Hyperliquid、Lighter、Backpack、Aster、Extended、Ondo、Arcus）。
+dcex 是以 Rust 為核心的加密貨幣交易所 API 函式庫，提供 Python 同步／非同步介面及可直接使用的 Rust crate。它涵蓋市場資料、帳戶查詢、訂單 API 與公開／私人 WebSocket 資料流，支援中心化交易所（Binance、Bybit、OKX、Bitget、Kraken、BingX）與去中心化永續合約交易所（Hyperliquid、Lighter、Backpack、Aster、Extended、Ondo、Arcus）。
 
 **Broker code：**dcex 不預設或自動附加 broker code、broker tag。若交易所 API 支援相關欄位，可由呼叫端明確指定。
 
@@ -58,7 +58,6 @@ cargo add dcex
 | OKX | 支援 | 支援 | 支援 | 支援 |
 | Bitget | 支援 | 支援 | 支援 | 支援 |
 | Kraken | 支援 | 支援 | 支援 | 支援 |
-| MEXC | 支援 | 支援 | 支援 | 支援 |
 | BingX | 支援 | 支援 | 支援 | 支援 |
 | Hyperliquid | 支援 | 支援 | 支援 | 支援 |
 | Lighter (Mainnet + Robinhood) | 支援 | 支援 | 支援 | 支援 |
@@ -156,7 +155,7 @@ table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 
 ## 批次結果
 
-交易所的回應表示請求失敗時，dcex 會拋出 `FailedRequestError`：包括頂層錯誤碼或狀態、OKX 批次代碼 `1`（全部失敗）與 `2`（部分失敗），以及 statuses 含 `error` 的 Hyperliquid 下單、撤單或改單操作。OKX 或 Hyperliquid 批次部分失敗時，`response_data` 保留每一筆的結果，可據此確認哪些項目已成功。交易所接受整個批次並逐筆回報結果時（Bybit `retExtInfo`、Bitget、BingX、MEXC、Kraken、Aster、Backpack、Lighter、Ondo、Arcus），回應會原樣傳回，需逐筆檢查。Binance 期貨與期權批次回傳 `{"ok": [...], "errors": [...]}`，每一筆含該項目的 `index` 與 `response`。
+交易所的回應表示請求失敗時，dcex 會拋出 `FailedRequestError`：包括頂層錯誤碼或狀態、OKX 批次代碼 `1`（全部失敗）與 `2`（部分失敗），以及 statuses 含 `error` 的 Hyperliquid 下單、撤單或改單操作。OKX 或 Hyperliquid 批次部分失敗時，`response_data` 保留每一筆的結果，可據此確認哪些項目已成功。交易所接受整個批次並逐筆回報結果時（Bybit `retExtInfo`、Bitget、BingX、Kraken、Aster、Backpack、Lighter、Ondo、Arcus），回應會原樣傳回，需逐筆檢查。Binance 期貨與期權批次回傳 `{"ok": [...], "errors": [...]}`，每一筆含該項目的 `index` 與 `response`。
 
 ## Lighter nonce
 
@@ -184,10 +183,10 @@ Kraken Custody 方法（`get_custody_*`、`create_custody_*` 與 `review_custody
 WebSocket 客戶端不會自動重新連線，也不會定時送出心跳；這兩件事由呼叫端負責。
 
 - 持續呼叫 `recv()`：交易所送來的 ping 封包，以及 BingX 的心跳（文字 `Ping`，現貨則是 `{"ping": ..., "time": ...}`），都在 `recv()` 讀取時回應。
-- 交易所要求客戶端送心跳時，以計時器呼叫 `ping()`，例如：OKX 在連線滿 30 秒沒有訊息之前、Bitget 每 30 秒、Bybit 每 20 秒、MEXC 期貨每 10 到 20 秒、MEXC 現貨在已訂閱的連線滿一分鐘沒有資料之前；Hyperliquid 的訂閱可能 60 秒沒有訊息時也要送。其他交易所的規定請見各自的文件。在 Python 中，`recv()` 等待時可以從另一個 task 呼叫 `ping()`。OKX 與 Bitget 回覆的文字 `pong` 會被 `recv()` 略過，其他回覆則以事件形式收到。
+- 交易所要求客戶端送心跳時，以計時器呼叫 `ping()`，例如：OKX 在連線滿 30 秒沒有訊息之前、Bitget 每 30 秒、Bybit 每 20 秒；Hyperliquid 的訂閱可能 60 秒沒有訊息時也要送。其他交易所的規定請見各自的文件。在 Python 中，`recv()` 等待時可以從另一個 task 呼叫 `ping()`。OKX 與 Bitget 回覆的文字 `pong` 會被 `recv()` 略過，其他回覆則以事件形式收到。
 - 在客戶端的 `timeout`（預設 10 秒）內沒有收到任何訊息時，`recv()` 會拋出 `RuntimeError`；連線仍然開著，再呼叫一次 `recv()` 即可。
-- 連線中斷時 `recv()` 會拋出例外；交易所關閉連線時，對客戶端的 `async for` 迴圈會結束。呼叫 `connect()` 開啟新連線：它會重新登入，或建立新的 listen key 或 token，但新連線沒有任何訂閱，需要重新訂閱。交易所也會主動關閉長時間的連線，例如 Binance 與 MEXC 現貨在 24 小時後。
-- listen key（Binance、Aster、MEXC 與 BingX 的私人資料流）在最後一次延長後 60 分鐘失效；約每 30 分鐘呼叫一次 `keep_alive()`。
+- 連線中斷時 `recv()` 會拋出例外；交易所關閉連線時，對客戶端的 `async for` 迴圈會結束。呼叫 `connect()` 開啟新連線：它會重新登入，或建立新的 listen key 或 token，但新連線沒有任何訂閱，需要重新訂閱。交易所也會主動關閉長時間的連線，例如 Binance 在 24 小時後。
+- listen key（Binance、Aster 與 BingX 的私人資料流）在最後一次延長後 60 分鐘失效；約每 30 分鐘呼叫一次 `keep_alive()`。
 
 ## 更多範例與開發
 

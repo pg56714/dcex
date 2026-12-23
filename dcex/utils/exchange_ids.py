@@ -18,7 +18,6 @@ class Common(str, Enum):
     BITGET = "bitget"
     KRAKEN = "kraken"
     LIGHTER = "lighter"
-    MEXC = "mexc"
     ONDO = "ondo"
 
     def __str__(self) -> str:

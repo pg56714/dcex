@@ -25,7 +25,6 @@ EXCHANGE_ORDER = [
     "bitget",
     "bingx",
     "kraken",
-    "mexc",
     "hyperliquid",
     "lighter",
     "backpack",

@@ -97,52 +97,6 @@
       "requires_table": false
     },
     {
-      "exchange": "mexc",
-      "source": "https://api.mexc.com/api/v3/exchangeInfo",
-      "sample": {
-        "symbol": "BTCUSDT",
-        "status": "1",
-        "baseAsset": "BTC",
-        "quoteAsset": "USDT"
-      },
-      "input": "BTC-USDT-SPOT",
-      "native": "BTCUSDT",
-      "mode": "spot",
-      "requires_table": false
-    },
-    {
-      "exchange": "mexc",
-      "source": "https://contract.mexc.com/api/v1/contract/detail",
-      "sample": {
-        "symbol": "BTC_USDT",
-        "baseCoin": "BTC",
-        "quoteCoin": "USDT",
-        "baseCoinName": "BTC",
-        "quoteCoinName": "USDT",
-        "contractSize": 0.0001
-      },
-      "input": "BTC-USDT-SWAP",
-      "native": "BTC_USDT",
-      "mode": "swap",
-      "requires_table": true
-    },
-    {
-      "exchange": "mexc",
-      "source": "https://contract.mexc.com/api/v1/contract/detail",
-      "sample": {
-        "symbol": "NVIDIA_USDT",
-        "baseCoin": "NVIDIA",
-        "quoteCoin": "USDT",
-        "baseCoinName": "NVDA",
-        "quoteCoinName": "USDT",
-        "contractSize": 0.01
-      },
-      "input": "NVDA-USDT-SWAP",
-      "native": "NVIDIA_USDT",
-      "mode": "swap",
-      "requires_table": true
-    },
-    {
       "exchange": "binance",
       "source": "https://dapi.binance.com/dapi/v1/exchangeInfo",
       "sample": {

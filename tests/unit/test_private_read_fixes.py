@@ -10,7 +10,7 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 
 from tests.unit.native_http_helpers import _http_server
-from tests.unit.test_order_flag_validation_wire import _binance, _bingx, _kraken, _mexc, _okx
+from tests.unit.test_order_flag_validation_wire import _binance, _bingx, _kraken, _okx
 
 pytest.importorskip("dcex._native")
 
@@ -122,16 +122,6 @@ def test_complete_reads_reach_the_wire(
     fields = _fields(requests[0])
     for key, value in expected.items():
         assert str(fields.get(key)) == value, (key, fields)
-
-
-def test_mexc_open_order_count_uses_get() -> None:
-    # The docs say POST, but the live route answers only GET (POST is 404).
-    with _http_server({"success": True, "code": 0, "data": {"sumCount": 0}}) as (base, received):
-        _mexc(base).private_request_json("get_contract_open_order_count", [])
-        requests = _sent(received)
-    assert [(r["method"], urlsplit(r["path"]).path) for r in requests] == [
-        ("GET", "/api/v1/private/order/open_order_total_count")
-    ]
 
 
 @pytest.mark.parametrize("mode", ["dcex", "dcex.async_support"])

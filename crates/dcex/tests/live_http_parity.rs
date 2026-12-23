@@ -35,6 +35,5 @@ mod live_http_parity {
     mod hyperliquid;
     mod kraken;
     mod lighter;
-    mod mexc;
     mod okx;
 }

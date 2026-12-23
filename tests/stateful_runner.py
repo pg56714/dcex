@@ -27,7 +27,6 @@ MARKETS = {
     "okx": [("spot", "DOGE-USDT-SPOT"), ("swap", "DOGE-USDT-SWAP")],
     "bitget": [("spot", "DOGE-USDT-SPOT"), ("swap", "DOGE-USDT-SWAP")],
     "bingx": [("spot", "DOGE-USDT-SPOT"), ("swap", "DOGE-USDT-SWAP")],
-    "mexc": [("spot", "DOGE-USDT-SPOT"), ("swap", "DOGE-USDT-SWAP")],
     "kraken": [("spot", "DOGE-USDT-SPOT"), ("swap", "DOGE-USD-SWAP")],
     "backpack": [("spot", "SOL-USDC-SPOT"), ("swap", "SOL-USDC-SWAP")],
     "aster": [("spot", "USDC-USDT-SPOT"), ("swap", "ASTER-USDT-SWAP")],

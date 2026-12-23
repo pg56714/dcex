@@ -143,14 +143,6 @@ async fn subscribe(case: &Case, url: String, symbol: &str, connect: bool) -> cra
             crate::ws::lighter::LighterPublicWebSocket::with_url(url, timeout),
             subscribe_orderbook(symbol)
         ),
-        "mexc" if spot => send!(
-            crate::ws::mexc::MexcPublicWebSocket::with_url(url, timeout),
-            subscribe_orderbook(symbol, "100ms")
-        ),
-        "mexc" => send!(
-            crate::ws::mexc::MexcFuturesWebSocket::with_url(url, timeout),
-            subscribe("depth", Some(symbol), None, None)
-        ),
         "okx" => send!(
             crate::ws::okx::OkxPublicWebSocket::with_url(url, timeout),
             subscribe_orderbook(symbol)

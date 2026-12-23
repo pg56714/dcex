@@ -14,7 +14,6 @@ pub mod extended;
 pub mod hyperliquid;
 pub mod kraken;
 pub mod lighter;
-pub mod mexc;
 pub mod okx;
 pub mod ondo;
 #[cfg(test)]

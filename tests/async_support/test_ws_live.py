@@ -24,7 +24,6 @@ from dcex.ws import (
     hyperliquid,
     kraken,
     lighter,
-    mexc,
     okx,
 )
 
@@ -212,11 +211,6 @@ PUBLIC_WS_SPECS = (
         subscribe=lambda ws: ws.subscribe_trades(0),
     ),
     WebSocketSpec(
-        name="mexc",
-        factory=lambda: mexc.public(timeout=LIVE_WS_TIMEOUT),
-        subscribe=lambda ws: ws.subscribe_trades("BTC-USDT-SPOT"),
-    ),
-    WebSocketSpec(
         name="okx",
         factory=lambda: okx.public(timeout=LIVE_WS_TIMEOUT),
         subscribe=lambda ws: ws.subscribe_trades("BTC-USDT-SPOT"),
@@ -360,16 +354,6 @@ PRIVATE_WS_SPECS = (
             timeout=LIVE_WS_TIMEOUT,
         ),
         subscribe=lambda ws: ws.subscribe_account_all_orders(),
-    ),
-    WebSocketSpec(
-        name="mexc",
-        env=("MEXC_API_KEY", "MEXC_API_SECRET"),
-        factory=lambda: mexc.private(
-            api_key=os.environ["MEXC_API_KEY"],
-            api_secret=os.environ["MEXC_API_SECRET"],
-            timeout=LIVE_WS_TIMEOUT,
-        ),
-        subscribe=lambda ws: ws.subscribe_account(),
     ),
     WebSocketSpec(
         name="okx",

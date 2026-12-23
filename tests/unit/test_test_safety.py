@@ -129,10 +129,7 @@ def test_account_mutation_calls_cannot_select_stateful_tests(tmp_path: Path) -> 
 def test_old_live_account_settings_have_no_mutating_calls() -> None:
     root = Path(__file__).resolve().parents[1]
     for mode in ("sync_support", "async_support"):
-        for exchange in ("okx", "mexc"):
-            tree = ast.parse(
-                (root / mode / exchange / "test_account.py").read_text(encoding="utf-8")
-            )
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                    assert not node.func.attr.startswith(("set_", "change_")), node.func.attr
+        tree = ast.parse((root / mode / "okx" / "test_account.py").read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                assert not node.func.attr.startswith(("set_", "change_")), node.func.attr

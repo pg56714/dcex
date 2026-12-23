@@ -36,14 +36,6 @@ def _http_server(
             for header in ("access_token", "proxy_user"):
                 if value := self.headers.get(header):
                     request[header] = value
-            for header in (
-                "X-MEXC-APIKEY",
-                "ApiKey",
-                "Request-Time",
-                "Signature",
-            ):
-                if value := self.headers.get(header):
-                    request[header] = value
             for header in ("X-BM-KEY", "X-BM-SIGN", "X-BM-TIMESTAMP", "X-BM-MEMO"):
                 if value := self.headers.get(header):
                     request[header] = value

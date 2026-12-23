@@ -25,8 +25,6 @@ from tests.unit.test_stateful_dex import DexMock
         ("bitget", False, {"time_in_force": "post_only"}),
         ("bingx", True, {"time_in_force": "PostOnly"}),
         ("bingx", False, {"time_in_force": "PostOnly"}),
-        ("mexc", True, {"type_": "LIMIT_MAKER"}),
-        ("mexc", False, {"type_": 2}),
     ],
 )
 async def test_cex_uses_documented_maker_only_parameters(exchange, spot, expected):
@@ -65,18 +63,8 @@ async def test_dex_maker_only_and_lighter_expiry_milliseconds(monkeypatch):
             assert params["order_expiry"] == 1_800_000_000_000 + 28 * 24 * 60 * 60 * 1000
 
 
-def test_mexc_contract_reads_documented_order_type_and_rejects_missing_field():
-    row = order_record("mexc", False)
-    row["orderType"] = 2
-    row["type"] = 5  # unrelated field must not override the documented one
-    assert normalize_order("mexc", False, row, "123").kind == "limit"
-    del row["orderType"]
-    with pytest.raises(KeyError):
-        normalize_order("mexc", False, row, "123")
-
-
 @pytest.mark.parametrize(
-    "exchange,kind", [("binance", "LIMIT_MAKER"), ("mexc", "LIMIT_MAKER"), ("okx", "post_only")]
+    "exchange,kind", [("binance", "LIMIT_MAKER"), ("okx", "post_only")]
 )
 def test_maker_only_order_query_types_are_limits(exchange, kind):
     row = order_record(exchange, True)

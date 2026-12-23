@@ -22,7 +22,6 @@ EXCHANGES = [
     "hyperliquid",
     "kraken",
     "lighter",
-    "mexc",
     "okx",
     "ondo",
 ]

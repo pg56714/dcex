@@ -43,7 +43,6 @@ Available endpoints differ by exchange. Documented withdrawal, market-maker and 
 | OKX | Yes | Yes | Yes |
 | Bitget | Yes | Yes | Yes |
 | Kraken | Yes | Yes | Yes |
-| MEXC | Yes | Yes | Yes |
 | BingX | Yes | Yes | Yes |
 | Hyperliquid | Yes | Yes | Yes |
 | Lighter (Mainnet + Robinhood) | Yes | Yes | Yes |

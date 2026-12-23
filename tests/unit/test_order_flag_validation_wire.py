@@ -70,12 +70,6 @@ def _kraken(base: str) -> Any:
     )
 
 
-def _mexc(base: str) -> Any:
-    return native.MexcHttpClient(
-        api_key="api-key", api_secret="secret", timeout=10, base_url=base, contract_base_url=base
-    )
-
-
 def _backpack(base: str) -> Any:
     return native.BackpackHttpClient(
         api_key=base64.b64encode(b"2" * 32).decode(),
@@ -148,14 +142,6 @@ KRAKEN_FUTURES = [
     ("orderType", "lmt"),
     ("size", "1"),
     ("limitPrice", "100"),
-]
-MEXC = [
-    ("product_symbol", "BTC_USDT"),
-    ("side", "4"),
-    ("type", "1"),
-    ("openType", "1"),
-    ("vol", "1"),
-    ("price", "100"),
 ]
 BACKPACK_SPOT = [("product_symbol", "BTC-USDC-SPOT"), ("side", "Ask"), ("quantity", "1")]
 BINGX_REPLACE = [
@@ -275,13 +261,6 @@ VALID = [
         "place_futures_order",
         [*KRAKEN_FUTURES[:2], ("orderType", "fok"), *KRAKEN_FUTURES[3:], ("reduceOnly", "true")],
         {"orderType": "fok", "reduceOnly": "true"},
-    ),
-    (
-        "mexc-contract",
-        _mexc,
-        "place_contract_order",
-        [*MEXC, ("reduceOnly", "true")],
-        {"reduceOnly": True},
     ),
 ]
 
@@ -423,7 +402,6 @@ INVALID = [
     ("okx-ordtype", _okx, "place_order", [*OKX[:3], ("ordType", "gtc"), *OKX[4:]]),
     ("kraken-unknown", _kraken, "place_futures_order", [*KRAKEN_FUTURES, ("postOnly", "true")]),
     ("kraken-reduce", _kraken, "place_futures_order", [*KRAKEN_FUTURES, ("reduceOnly", "yes")]),
-    ("mexc-reduce", _mexc, "place_contract_order", [*MEXC, ("reduceOnly", "yes")]),
     (
         "backpack-spot-reduce",
         _backpack,

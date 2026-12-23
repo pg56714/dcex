@@ -20,8 +20,6 @@ def _client_options(exchange: str, base_url: str) -> dict[str, object]:
             options["sync_server_time"] = False
     if exchange == "kraken":
         options["futures_base_url"] = base_url
-    if exchange == "mexc":
-        options["contract_base_url"] = base_url
     if exchange == "aster":
         options.pop("base_url")
         options.update(
@@ -49,7 +47,6 @@ def _remove_real_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
                 "OKX_",
                 "KRAKEN_",
                 "BINGX_",
-                "MEXC_",
                 "ASTER_",
                 "BACKPACK_",
             )
@@ -153,7 +150,6 @@ async def test_public_symbol_wire(
             {"category": "linear", "product_symbol": "BTC-USDT-261009-FUTURES"},
         ),
         ("bingx", "get_orderbook", {"product_symbol": "NEIRO-USDT-SWAP"}),
-        ("mexc", "get_contract_depth", {"product_symbol": "NVDA-USDT-SWAP"}),
         ("extended", "get_order_book", {"market": "AAPL-USD-SWAP"}),
         ("backpack", "get_order_book_depth", {"product_symbol": "FOMC0126H0-USDC-PREDICTION"}),
     ],

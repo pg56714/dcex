@@ -15,7 +15,6 @@ use crate::exchanges::extended::ExtendedClient;
 use crate::exchanges::hyperliquid::HyperliquidClient;
 use crate::exchanges::kraken::KrakenClient;
 use crate::exchanges::lighter::{LighterClient, LighterNetwork};
-use crate::exchanges::mexc::MexcClient;
 use crate::exchanges::okx::OkxClient;
 use crate::exchanges::ondo::OndoClient;
 use crate::product_table::MarketInfo;
@@ -1244,111 +1243,6 @@ fn lighter_market_info(market: &Value, product_type: &str) -> Result<MarketInfo>
         size_per_contract: "1".to_string(),
         ..MarketInfo::default()
     })
-}
-
-pub(super) async fn fetch_mexc(client: &MexcClient) -> Result<Vec<MarketInfo>> {
-    let (spot, contracts) = tokio::try_join!(
-        client.public_request("get_spot_exchange_info", vec![]),
-        client.public_request("get_contract_details", vec![]),
-    )?;
-    let mut rows = Vec::new();
-    for market in response_array(&spot, &["symbols"]) {
-        let status = value_string(market, "status", "");
-        if (!status.is_empty() && !matches!(status.as_str(), "1" | "TRADING"))
-            || market.get("isSpotTradingAllowed").and_then(Value::as_bool) == Some(false)
-        {
-            continue;
-        }
-        rows.push(mexc_spot_market_info(market)?);
-    }
-    let contract_data = contracts.data.get("data").unwrap_or(&Value::Null);
-    let contract_rows = if contract_data.is_object() {
-        vec![contract_data]
-    } else {
-        value_array(Some(contract_data)).iter().collect()
-    };
-    for market in contract_rows {
-        let state = market.get("state");
-        if state.is_some_and(|value| {
-            !value.is_null() && value.as_i64() != Some(0) && value.as_str() != Some("0")
-        }) || market.get("apiAllowed").and_then(Value::as_bool) == Some(false)
-        {
-            continue;
-        }
-        rows.push(mexc_contract_market_info(market)?);
-    }
-    Ok(rows)
-}
-
-pub(super) fn mexc_spot_market_info(market: &Value) -> Result<MarketInfo> {
-    let base = required_string(market, "baseAsset")?;
-    let quote = required_string(market, "quoteAsset")?;
-    Ok(MarketInfo {
-        exchange: "mexc".to_string(),
-        exchange_symbol: required_string(market, "symbol")?,
-        product_symbol: format!("{base}-{quote}-SPOT"),
-        product_type: "spot".to_string(),
-        exchange_type: if mexc_market_has_category(market, "conceptPlates", "Tokenized Stocks") {
-            "tokenized_stock"
-        } else {
-            "spot"
-        }
-        .to_string(),
-        price_precision: decimal_precision(value_i32(market, "quotePrecision", 0)),
-        size_precision: market.get("baseAssetPrecision").map_or_else(
-            || value_string(market, "baseSizePrecision", "0"),
-            |_| decimal_precision(value_i32(market, "baseAssetPrecision", 0)),
-        ),
-        min_size: value_string(market, "baseSizePrecision", "0"),
-        base_currency: base,
-        quote_currency: quote,
-        min_notional: value_string(market, "quoteAmountPrecision", "0"),
-        size_per_contract: "1".to_string(),
-        ..MarketInfo::default()
-    })
-}
-
-pub(super) fn mexc_contract_market_info(market: &Value) -> Result<MarketInfo> {
-    let (base, quote) = mexc_contract_pair(market)?;
-    Ok(MarketInfo {
-        exchange: "mexc".to_string(),
-        exchange_symbol: required_string(market, "symbol")?,
-        product_symbol: format!("{base}-{quote}-SWAP"),
-        product_type: "swap".to_string(),
-        exchange_type: if mexc_market_has_category(market, "conceptPlate", "mc-trade-zone-Stock") {
-            "stock_perpetual"
-        } else {
-            "perpetual"
-        }
-        .to_string(),
-        price_precision: value_string(market, "priceUnit", "0"),
-        size_precision: value_string(market, "volUnit", "0"),
-        min_size: value_string(market, "minVol", "0"),
-        base_currency: base,
-        quote_currency: quote,
-        min_notional: "0".to_string(),
-        size_per_contract: value_string(market, "contractSize", "1"),
-        ..MarketInfo::default()
-    })
-}
-
-fn mexc_market_has_category(market: &Value, key: &str, category: &str) -> bool {
-    market
-        .get(key)
-        .and_then(Value::as_array)
-        .is_some_and(|categories| {
-            categories
-                .iter()
-                .any(|value| value.as_str() == Some(category))
-        })
-}
-
-pub(super) fn mexc_contract_pair(market: &Value) -> Result<(String, String)> {
-    let base = non_empty_string(market, "baseCoinName")
-        .map_or_else(|| required_string(market, "baseCoin"), Ok)?;
-    let quote = non_empty_string(market, "quoteCoinName")
-        .map_or_else(|| required_string(market, "quoteCoin"), Ok)?;
-    Ok((base, quote))
 }
 
 pub(super) async fn fetch_okx(client: &OkxClient) -> Result<Vec<MarketInfo>> {

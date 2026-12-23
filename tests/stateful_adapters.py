@@ -27,7 +27,6 @@ DISPLAY_NAMES = {
     "okx": "OKX",
     "bitget": "Bitget",
     "bingx": "BingX",
-    "mexc": "MEXC",
     "lighter": "Lighter",
     "extended": "Extended",
     "ondo": "Ondo",
@@ -104,7 +103,7 @@ def response_data(exchange, value):
                 "rejected",
             )
             raise body_error(exchange, code, message)
-    if isinstance(value, dict) and exchange in {"binance", "aster", "mexc"}:
+    if isinstance(value, dict) and exchange in {"binance", "aster"}:
         if ("code" in value and str(value["code"]) != "0") or value.get("success") is False:
             message = value.get("msg", value.get("message", "rejected"))
             raise body_error(exchange, value.get("code", "missing"), message)
@@ -124,10 +123,6 @@ def response_data(exchange, value):
         for row in rows(value["data"]):
             if "sCode" in row and str(row["sCode"]) != "0":
                 raise body_error(exchange, row["sCode"], row.get("sMsg", "rejected"))
-        return value["data"]
-    if exchange == "mexc" and isinstance(value, dict) and "success" in value:
-        if value["success"] is not True or str(value.get("code")) != "0":
-            raise LifecycleError("mexc: contract response did not confirm success")
         return value["data"]
     return value
 
@@ -210,7 +205,6 @@ class CexAdapter:
             "okx": ("clOrdId", "ordId"),
             "bitget": ("clientOid", "orderId"),
             "bingx": ("clientOrderID" if self.spot else "clientOrderId", "orderId"),
-            "mexc": ("clientOrderId" if self.spot else "externalOid", "orderId"),
             "backpack": ("clientId", "id"),
             "kraken": ("cl_ord_id" if self.spot else "cliOrdId", "id" if self.spot else "order_id"),
             "extended": ("externalId", "id"),
@@ -237,15 +231,6 @@ class CexAdapter:
             shared = re.search(r"API Error: \[([^\]]+)\]", message)
             code = shared.group(1) if shared else redact(getattr(error, "code", ""))
             label = ""
-            if (
-                self.exchange == "mexc"
-                and not self.spot
-                and any(
-                    word in message.lower()
-                    for word in ("permission", "not support api", "not authorized")
-                )
-            ):
-                label = "exchange permission issue: "
             if (
                 self.exchange == "extended"
                 and self.spot
@@ -284,11 +269,6 @@ class CexAdapter:
                 data = rows(data)[0]
         elif ex == "bingx":
             data = await self.call("get_spot_orderbook" if self.spot else "get_orderbook", **kw)
-        elif ex == "mexc":
-            if not self.spot:
-                data = await self.call("get_contract_ticker", **kw)
-                return decimal(data["bid1"]), decimal(data["ask1"])
-            data = await self.call("get_spot_orderbook", **kw)
         elif ex == "backpack":
             data = await self.call("get_order_book_depth", **kw)
         elif ex == "kraken":
@@ -351,13 +331,6 @@ class CexAdapter:
             if isinstance(data, list):
                 return balance(data, coin, "asset", "availableMargin")
             return decimal(data["balance"]["availableMargin"])
-        if ex == "mexc":
-            if self.spot:
-                data = await self.call("get_spot_account")
-                return balance(data["balances"], coin, "asset", "free")
-            return decimal(
-                (await self.call("get_contract_asset", currency=coin))["availableBalance"]
-            )
         if ex == "backpack":
             # Orders use autoLendRedeem, so lent USDC counts; any existing debt stops the test.
             data = await self.call("get_private_collateral")
@@ -517,8 +490,6 @@ class CexAdapter:
                 raise LifecycleError("unrecognized BingX position mode")
             self.position_side = "LONG" if mode == "true" else "BOTH"
             data, key = await self.call("get_open_positions"), "positionAmt"
-        elif ex == "mexc":
-            data, key = await self.call("get_contract_open_positions"), "holdVol"
         elif ex == "backpack":
             data, key = await self.call("get_open_positions"), "netQuantity"
         elif ex == "kraken":
@@ -548,11 +519,6 @@ class CexAdapter:
         if ex == "bingx":
             data = await self.call("get_spot_open_orders" if self.spot else "get_open_orders", **kw)
             return rows(data["orders"])
-        if ex == "mexc":
-            data = await self.call(
-                "get_spot_open_orders" if self.spot else "get_contract_open_orders", **kw
-            )
-            return rows(data)
         if ex == "aster":
             return rows(
                 await self.call(
@@ -690,59 +656,6 @@ class CexAdapter:
             record = data if self.spot else data["order"]
             self.record_fill(record)
             return checked_id(record["orderId"])
-        if ex == "mexc":
-            if self.spot:
-                data = await self.call(
-                    "place_spot_order",
-                    **kw,
-                    side="BUY",
-                    type_={"IOC": "IMMEDIATE_OR_CANCEL", "FOK": "FILL_OR_KILL"}.get(
-                        tif or "", "LIMIT_MAKER"
-                    ),
-                    quantity=size,
-                    price=price,
-                    newClientOrderId=self.client_order_id,
-                )
-                return checked_id(data["orderId"])
-            # Opening orders must carry the account's current long-side margin type and
-            # leverage (read-only GET /api/v1/private/position/leverage); never change them.
-            # A reduce-only test closes the (absent) short: side 2 with the short row.
-            longs = [
-                row
-                for row in rows(await self.call("get_contract_leverage", **kw))
-                if str(row.get("positionType")) == ("2" if reduce else "1")
-            ]
-            if len(longs) != 1 or str(longs[0].get("openType")) not in {"1", "2"}:
-                raise LifecycleError(
-                    "mexc: current long openType/leverage unavailable; no order was submitted"
-                )
-            closing = {}
-            if reduce:
-                # Official GET /api/v1/private/position/position_mode: 1 hedge, 2 one-way.
-                # Hedge: side 2 closes the short. One-way: reduceOnly applies (one-way only).
-                mode = str(await self.call("get_contract_position_mode"))
-                if mode not in {"1", "2"}:
-                    raise LifecycleError(
-                        "mexc: unknown contract position mode; no order was submitted"
-                    )
-                if mode == "2":
-                    closing = {"reduceOnly": True, "positionMode": 2}
-            data = await self.call(
-                "place_contract_order",
-                **kw,
-                # Official sides: 1 open long, 2 close short (a reduce-only buy).
-                side=2 if reduce else 1,
-                **closing,
-                # Official order types: 2 post-only maker, 3 IOC, 4 FOK.
-                type_={"IOC": 3, "FOK": 4}.get(tif or "", 2),
-                openType=int(longs[0]["openType"]),
-                leverage=int(decimal(longs[0]["leverage"])),
-                vol=size,
-                price=price,
-                externalOid=self.client_order_id,
-            )
-            # MEXC returns either the order ID or {"orderId": ..., "ts": ...}.
-            return checked_id(data["orderId"] if isinstance(data, dict) else data)
         if ex == "backpack":
             data = await self.call(
                 "place_limit_order",
@@ -895,13 +808,6 @@ class CexAdapter:
                 client_order_id=self.client_order_id,
             )
             return await self.amended_id(data, ("newOrderResponse", "orderId"))
-        if ex == "mexc" and not self.spot:
-            data = await self.call(
-                "amend_contract_limit_order", orderId=identifier, price=price, vol=size
-            )
-            if isinstance(data, dict):
-                data = data.get("orderId")
-            return checked_id(data if data not in (None, "", True) else identifier)
         if ex == "kraken" and self.spot:
             data = await self.call(
                 "amend_spot_order", txid=identifier, limit_price=price, post_only=True
@@ -940,13 +846,6 @@ class CexAdapter:
                 **kw,
                 order_id=int(identifier),
             )
-        elif ex == "mexc":
-            if self.spot:
-                await self.call("cancel_spot_order", **kw, orderId=identifier)
-            else:
-                data = await self.call("cancel_contract_order", order_id=identifier)
-                if not data or any(str(row["errorCode"]) != "0" for row in rows(data)):
-                    raise LifecycleError("mexc: contract cancellation rejected")
         elif ex == "kraken":
             data = await self.call(
                 "cancel_spot_order" if self.spot else "cancel_futures_order",
@@ -1001,11 +900,6 @@ class CexAdapter:
             )
             if not self.spot:
                 data = data["order"]
-        elif ex == "mexc":
-            data = await self.call(
-                "get_spot_order" if self.spot else "get_contract_order",
-                **({**kw, "orderId": identifier} if self.spot else {"order_id": identifier}),
-            )
         elif ex == "backpack":
             data = rows(await self.call("get_open_orders", **kw))
             data = [row for row in data if str(row["id"]) == identifier]
@@ -1030,14 +924,12 @@ class CexAdapter:
 
 
 # Limit orders whose venue type name carries their time-in-force.
-LIMIT_KINDS = frozenset(
-    {"limit_maker", "post_only", "ioc", "fok", "immediate_or_cancel", "fill_or_kill"}
-)
+LIMIT_KINDS = frozenset({"limit_maker", "post_only", "ioc", "fok"})
 
 
 def normalize_order(exchange, spot, data, identifier):
     """Read documented fields explicitly; absent fill/identity fields fail closed."""
-    if exchange in {"binance", "aster", "bingx"} or (exchange == "mexc" and spot):
+    if exchange in {"binance", "aster", "bingx"}:
         fields = ("orderId", "symbol", "side", "type", "price", "origQty", "executedQty", "status")
     elif exchange == "bybit":
         fields = (
@@ -1063,8 +955,6 @@ def normalize_order(exchange, spot, data, identifier):
             "cumExecQty",
             "orderStatus",
         )
-    elif exchange == "mexc":
-        fields = ("orderId", "symbol", "side", "orderType", "price", "vol", "dealVol", "state")
     elif exchange == "backpack":
         fields = (
             "id",
@@ -1109,11 +999,6 @@ def normalize_order(exchange, spot, data, identifier):
         kind = "limit"
     if exchange == "backpack":
         side = "buy" if side == "bid" else "sell" if side == "ask" else side
-    if exchange == "mexc" and not spot:
-        side = "buy" if side in {"1", "2"} else side  # open long or close short
-        # Order types 1 limit, 2 post-only, 3 IOC, 4 FOK; states 2 open, 4 cancelled, 5 invalid.
-        kind = "limit" if kind in {"1", "2", "3", "4"} else kind
-        state = {"2": "open", "4": "cancelled", "5": "rejected"}.get(state, state)
     return Order(
         str(oid), symbol, side, kind, decimal(price), decimal(size), decimal(filled), state
     )

@@ -39,8 +39,6 @@ def account_name(exchange: str, market: str, symbol: str) -> str:
             "backpack": "trading",
             "extended": "trading",
         }[exchange]
-    if exchange == "mexc":
-        return "spot" if market == "spot" else "contract"
     if exchange == "aster":
         return "spot" if market == "spot" else "futures"
     if exchange in {"hyperliquid", "ondo", "arcus"}:

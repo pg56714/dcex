@@ -75,8 +75,6 @@ class FakePTM:
             return "XBTUSDT" if product_symbol and "SPOT" in product_symbol else "PF_XBTUSD"
         if exchange == Common.LIGHTER or str(exchange) == Common.LIGHTER.value:
             return "0"
-        if exchange == Common.MEXC or str(exchange) == Common.MEXC.value:
-            return "BTCUSDT" if product_symbol and "SPOT" in product_symbol else "BTC_USDT"
         return "BTCUSDT"
 
     def get_product_type(self, exchange: Common | str, product_symbol: str | None = None) -> str:
@@ -459,7 +457,7 @@ def _client_kwargs(exchange: str, client_kind: str = "client") -> dict[str, Any]
             api_key=base64.b64encode(b"2" * 32).decode(),
             api_secret=base64.b64encode(b"1" * 32).decode(),
         )
-    elif exchange in {"binance", "bingx", "bybit", "mexc"}:
+    elif exchange in {"binance", "bingx", "bybit"}:
         kwargs.update(api_key="api-key", api_secret="api-secret")
     elif exchange in {"bitget", "okx"}:
         kwargs.update(api_key="api-key", api_secret="api-secret", passphrase="passphrase")
@@ -575,14 +573,6 @@ def _sample_order(exchange: str) -> dict[str, Any]:
             "size": "1",
             "price": "1",
         }
-    if exchange == "mexc":
-        return {
-            "product_symbol": "BTC-USDT-SPOT",
-            "side": "BUY",
-            "type": "LIMIT",
-            "quantity": "1",
-            "price": "1",
-        }
     if exchange == "backpack":
         return {
             "product_symbol": "BTC-USDC-SPOT",
@@ -616,8 +606,6 @@ def _sample_value(case: EndpointCase, parameter: inspect.Parameter) -> Any:
             return "BUY"
         if case.exchange == "backpack":
             return "Bid"
-        if case.exchange == "mexc" and "contract" in method_name:
-            return 1
         if case.exchange == "bybit":
             return "Buy"
         return "buy"
@@ -625,11 +613,7 @@ def _sample_value(case: EndpointCase, parameter: inspect.Parameter) -> Any:
         return True
     if name in {"is_ask", "reduce_only"}:
         return False
-    if name in {"mxDeductEnable"}:
-        return True
     if name in {"type", "type_"}:
-        if case.exchange == "mexc" and "contract" in method_name:
-            return 1
         return "limit"
     if name in {"orderType"}:
         if case.exchange == "bitget":

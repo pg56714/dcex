@@ -48,7 +48,6 @@ AMEND_METHODS = {
     "modify_uta_order",
     "replace_spot_order",
     "replace_swap_order",
-    "amend_contract_limit_order",
     "alter_spot_order",
     "amend_spot_order",
     "edit_futures_order",
@@ -126,7 +125,6 @@ class CaseMock(ExchangeMock):
                 "amend_order": [{"ordId": new, "sCode": "0"}] if ex == "okx" else {"orderId": new},
                 "amend_spot_order": {"amend_id": "fixture-amend"},
                 "edit_futures_order": {"editStatus": {"status": "edited"}},
-                "amend_contract_limit_order": new,
             }.get(method, {"orderId": new})
         requested = self.requested(kw)
         if self.replaced and requested == "123" and not method.startswith("cancel_"):
@@ -172,10 +170,6 @@ def tif_params(exchange, spot, tif):
         return {"time_in_force": tif.lower()}
     if exchange == "bingx":
         return {"type_": "LIMIT", "time_in_force": tif}
-    if exchange == "mexc":
-        if spot:
-            return {"type_": {"IOC": "IMMEDIATE_OR_CANCEL", "FOK": "FILL_OR_KILL"}[tif]}
-        return {"type_": {"IOC": 3, "FOK": 4}[tif]}
     if exchange == "backpack":
         return {"timeInForce": tif}
     if spot:
@@ -190,7 +184,6 @@ REDUCE_PARAMS = {
     "okx": {"reduceOnly": True, "ordType": "post_only"},
     "bitget": {"reduce_only": "yes", "time_in_force": "post_only"},
     "bingx": {"reduce_only": "true", "time_in_force": "PostOnly"},
-    "mexc": {"side": 2, "type_": 2, "openType": 1},
     "backpack": {"reduceOnly": True, "postOnly": True},
     "kraken": {"reduceOnly": True, "orderType": "post"},
 }
@@ -212,7 +205,6 @@ AMEND_CALLS = {
         "replace_swap_order",
         {"cancel_order_id": "123", "time_in_force": "PostOnly", "position_side": "BOTH"},
     ),
-    ("mexc", False): ("amend_contract_limit_order", {"orderId": "123"}),
     ("kraken", True): ("amend_spot_order", {"txid": "123", "post_only": True}),
     ("kraken", False): ("edit_futures_order", {"orderId": "123"}),
 }
@@ -776,7 +768,6 @@ def test_support_matrix_marks_documented_gaps_na():
     }
     assert ("hyperliquid", "swap", "fok") in na and ("aster", "spot", "fok") in na
     assert ("aster", "swap", "fok") not in na and ("kraken", "swap", "fok") not in na
-    assert ("mexc", "spot", "amend") in na and ("mexc", "swap", "amend") not in na
     assert all(case != "lifecycle" and case != "ioc" for _, _, case in na)
     assert not_applicable("binance", "spot", "reduce_only") == (
         "N/A: binance spot has no reduce-only orders"
@@ -930,11 +921,6 @@ def coded(message, code):
         ),
         ("bybit", coded("bybit place_order: code=110017 position is zero", "110017"), True),
         ("okx", coded("okx: code=51169 no position", "51169"), True),
-        ("mexc", coded("mexc: code=2009 Position is nonexistent or closed", "2009"), True),
-        ("mexc", coded('HTTP 200: {"success":false,"code":2009}', ""), True),
-        ("mexc", coded('HTTP 200: {"success":false,"code":2008}', ""), False),
-        ("mexc", coded("mexc: code=8917 reduce-only insufficient margin", "8917"), False),
-        ("mexc", coded("mexc: code=2005 Insufficient balance", "2005"), False),
         (
             "extended",
             coded(
@@ -1116,33 +1102,6 @@ async def test_hedge_mode_reduce_only_buy_targets_the_short_side(exchange):
     assert {key: kw.get(key) for key in expected} == expected
     assert flag is None or flag not in kw
     assert "accepted resting" in result["cleanup"]
-
-
-@pytest.mark.parametrize(
-    ("mode", "extra"),
-    [(1, {}), (2, {"reduceOnly": True, "positionMode": 2})],
-    ids=["hedge", "one-way"],
-)
-@pytest.mark.asyncio
-async def test_mexc_reduce_only_follows_position_mode(mode, extra):
-    client = CaseMock("mexc", False, "sync", "reduce_only")
-    client.position_mode = mode
-    await run_lifecycle(cex_adapter(client, "mexc", False), {}, poll_delay=0, case="reduce_only")
-    kw = place_kwargs(client)
-    assert (kw["side"], kw["openType"], kw["leverage"]) == (2, 1, 15)  # positionType 2 row
-    assert {key: kw[key] for key in ("reduceOnly", "positionMode") if key in kw} == extra
-
-
-@pytest.mark.parametrize("mode", [None, 3, "hedge"])
-@pytest.mark.asyncio
-async def test_mexc_unknown_position_mode_fails_before_sending(mode):
-    client = CaseMock("mexc", False, "sync", "reduce_only")
-    client.position_mode = mode
-    with pytest.raises(LifecycleError, match="unknown contract position mode"):
-        await run_lifecycle(
-            cex_adapter(client, "mexc", False), {}, poll_delay=0, case="reduce_only"
-        )
-    assert not any(name.startswith("place_") for name, _ in client.calls)
 
 
 @pytest.mark.asyncio

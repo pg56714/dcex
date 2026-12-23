@@ -31,7 +31,6 @@ SCOPED = [
     ("bitget", "close_uta_positions", {"category": "USDT-FUTURES"}),
     ("bingx", "close_coin_swap_all_positions", {}),
     ("bingx", "cancel_coin_swap_all_orders", {}),
-    ("mexc", "cancel_spot_all_orders", {}),
     ("backpack", "cancel_open_strategies", {}),
 ]
 

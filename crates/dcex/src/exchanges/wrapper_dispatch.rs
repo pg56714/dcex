@@ -504,7 +504,6 @@ mod tests {
             "hyperliquid",
             "kraken",
             "lighter",
-            "mexc",
             "okx",
             "ondo",
         ] {

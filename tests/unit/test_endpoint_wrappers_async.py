@@ -137,26 +137,6 @@ async def test_async_extended_place_limit_order_uses_native_signing_params() -> 
                 "type_": "LIMIT",
             },
         ),
-        (
-            "mexc",
-            "place_contract_order",
-            {
-                "product_symbol": "BTC-USDT-SWAP",
-                "side": 1,
-                "type_": 1,
-                "openType": 1,
-                "vol": "1",
-            },
-        ),
-        (
-            "mexc",
-            "change_contract_margin",
-            {
-                "positionId": 1,
-                "amount": "1",
-                "type_": "ADD",
-            },
-        ),
     ],
 )
 @pytest.mark.asyncio

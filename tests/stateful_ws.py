@@ -93,8 +93,6 @@ _COMMON_STATES = {
     "match": FILLED,
 }
 _BINANCE = Fields(("i",), ("c", "C"), ("X",))
-_MEXC_SPOT_STATES = {"1": OPEN, "2": FILLED, "3": FILLED, "4": CANCELLED, "5": FILLED}
-_MEXC_FUTURES_STATES = {"2": OPEN, "3": FILLED, "4": CANCELLED}
 
 FIELDS: dict[str, Fields] = {
     "binance": _BINANCE,
@@ -105,7 +103,6 @@ FIELDS: dict[str, Fields] = {
     "bybit": Fields(("orderId",), ("orderLinkId",), ("orderStatus",)),
     "okx": Fields(("ordId",), ("clOrdId",), ("state",)),
     "bitget": Fields(("orderId",), ("clientOid",), ("orderStatus", "status")),
-    "mexc": Fields(("orderId",), ("externalOid",), ("state",), _MEXC_FUTURES_STATES),
     "kraken": Fields(("order_id",), ("cl_ord_id",), ("order_status",)),
     "extended": Fields(("id",), ("externalId",), ("status",)),
     "ondo": Fields(("orderId", "id"), ("clientOrderId", "clientId"), ("status", "state")),
@@ -171,8 +168,6 @@ def frame_kind(payload: object) -> str:
 
 def extract_events(exchange: str, payload: object, received_at: float = 0.0) -> list[OrderEvent]:
     """Extract order rows from one decoded payload using the exchange's field names."""
-    if isinstance(payload, bytes | bytearray | memoryview):
-        return mexc_protobuf_events(bytes(payload), received_at)
     if exchange == "kraken" and isinstance(payload, dict) and payload.get("feed") == "open_orders":
         return _kraken_futures_events(payload, received_at)
     spec = FIELDS[exchange]
@@ -206,80 +201,6 @@ def _kraken_futures_events(payload: dict[str, Any], received_at: float) -> list[
     else:
         state = FILLED if "fill" in reason else OPEN
     return [OrderEvent(order_id, (client,) if client else (), state, received_at)]
-
-
-# MEXC spot private streams are protobuf. Rather than depend on generated classes,
-# walk the wire format: PrivateOrdersV3Api has id=1, clientId=2 (strings), status=15.
-
-
-def _varint(data: bytes, index: int) -> tuple[int, int]:
-    shift = result = 0
-    while True:
-        if index >= len(data) or shift > 63:
-            raise ValueError("truncated varint")
-        byte = data[index]
-        index += 1
-        result |= (byte & 0x7F) << shift
-        if not byte & 0x80:
-            return result, index
-        shift += 7
-
-
-def _protobuf_fields(data: bytes) -> list[tuple[int, int, object]] | None:
-    fields: list[tuple[int, int, object]] = []
-    index = 0
-    try:
-        while index < len(data):
-            key, index = _varint(data, index)
-            number, wire = key >> 3, key & 7
-            if number == 0:
-                return None
-            if wire == 0:
-                value, index = _varint(data, index)
-                fields.append((number, wire, value))
-            elif wire == 1:
-                index += 8
-            elif wire == 5:
-                index += 4
-            elif wire == 2:
-                length, index = _varint(data, index)
-                if index + length > len(data):
-                    return None
-                fields.append((number, wire, data[index : index + length]))
-                index += length
-            else:
-                return None
-        if index != len(data):
-            return None
-    except ValueError:
-        return None
-    return fields
-
-
-def mexc_protobuf_events(data: bytes, received_at: float, depth: int = 0) -> list[OrderEvent]:
-    """Find PrivateOrdersV3Api-shaped messages (string 1, string 2, varint 15)."""
-    fields = _protobuf_fields(data)
-    if fields is None or depth > 4:
-        return []
-    by_number: dict[int, object] = {}
-    for number, _wire, value in fields:
-        by_number.setdefault(number, value)
-    events = []
-    order_id, client, status = by_number.get(1), by_number.get(2), by_number.get(15)
-    if isinstance(order_id, bytes) and isinstance(status, int):
-        try:
-            identifier = order_id.decode()
-            client_text = client.decode() if isinstance(client, bytes) else ""
-        except UnicodeDecodeError:
-            identifier = client_text = ""
-        if identifier:
-            state = normalize_state(status, _MEXC_SPOT_STATES)
-            clients = (client_text,) if client_text else ()
-            events.append(OrderEvent(identifier, clients, state, received_at))
-    for _number, wire, value in fields:
-        if wire == 2 and isinstance(value, bytes) and len(value) > 2:
-            events.extend(mexc_protobuf_events(value, received_at, depth + 1))
-    return events
 
 
 # ------------------------------------------------------------------------- collector
@@ -610,13 +531,6 @@ def _ack(exchange: str, market: str) -> Callable[[object], str | None] | None:
             if "code" in p and "id" in p:
                 return _ok_if(str(p.get("code")) == "0", str(p.get("code")) != "0")
             return None
-        if exchange == "mexc" and market == "spot":
-            if "code" in p and "id" in p:
-                return _ok_if(str(p.get("code")) == "0", str(p.get("code")) != "0")
-            return None
-        if exchange == "mexc":
-            channel = str(p.get("channel", ""))
-            return _ok_if(channel == "rs.personal.filter", channel == "rs.error")
         if exchange == "kraken" and market == "spot":
             if p.get("method") == "subscribe":
                 return _ok_if(p.get("success") is True, p.get("success") is False)
@@ -714,18 +628,6 @@ def stream_spec(exchange: str, market: str, options: dict[str, Any]) -> StreamSp
         return spec(
             "private(market='swap') listenKey push (ORDER_TRADE_UPDATE)",
             lambda: ws.private(key, secret, timeout=t, market="swap"),
-        )
-    if exchange == "mexc":
-        if spot:
-            return spec(
-                "private.subscribe_orders (spot@private.orders.v3.api.pb)",
-                lambda: ws.private(key, secret, timeout=t),
-                lambda c: c.subscribe_orders(),
-            )
-        return spec(
-            "FuturesPrivateClient login + set_private_filters([order])",
-            lambda: ws.FuturesPrivateClient(key, secret, timeout=t),
-            lambda c: c.set_private_filters([{"filter": "order"}]),
         )
     if exchange == "kraken":
         if spot:

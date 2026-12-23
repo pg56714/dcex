@@ -17,7 +17,6 @@ EXCHANGES = (
     "okx",
     "bitget",
     "bingx",
-    "mexc",
     "kraken",
     "aster",
     "arcus",
@@ -100,7 +99,7 @@ def route_evidence() -> tuple[RouteEvidence, ...]:
                     continue
                 add(exchange, match[1], match[3], match[4], file.relative_to(ROOT).as_posix())
 
-    for exchange in ("bybit", "okx", "bitget", "bingx", "mexc", "kraken", "backpack"):
+    for exchange in ("bybit", "okx", "bitget", "bingx", "kraken", "backpack"):
         source = f"tests/unit/test_{exchange}_endpoint_coverage.py"
         module = importlib.import_module(source.removesuffix(".py").replace("/", "."))
         if hasattr(module, "ROUTES"):

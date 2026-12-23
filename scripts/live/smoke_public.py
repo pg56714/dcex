@@ -40,7 +40,6 @@ EXCHANGES = (
     "hyperliquid",
     "kraken",
     "lighter",
-    "mexc",
     "okx",
     "ondo",
 )
@@ -66,7 +65,6 @@ SYMBOLS = {
     "hyperliquid": ["BTC-USD-SWAP", "PURR-USDC-SPOT"],
     "kraken": ["BTC-USD-SWAP", "BTC-USD-SPOT"],
     "lighter": ["ETH"],
-    "mexc": ["BTC-USDT-SWAP", "BTC-USDT-SPOT"],
     "okx": ["BTC-USDT-SWAP", "BTC-USDT-SPOT"],
     "ondo": ["BTC-USD-SWAP"],
 }
@@ -139,7 +137,6 @@ FIXTURES: dict[str, dict[str, Any]] = {
         "value": "1",
         "account_index": 1,
     },
-    "mexc": {"symbol": "BTCUSDT", "interval": "60m"},
     "okx": {
         "inst_id": "BTC-USDT-SWAP",
         "inst_type": "SWAP",

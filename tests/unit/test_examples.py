@@ -18,7 +18,6 @@ MIGRATED_EXCHANGES = (
     "hyperliquid",
     "kraken",
     "lighter",
-    "mexc",
     "okx",
 )
 MUTATING_EXAMPLE_PREFIXES = (

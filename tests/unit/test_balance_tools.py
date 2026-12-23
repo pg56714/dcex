@@ -27,7 +27,6 @@ def snapshot(exchange):
             {"spot_USDC": D(5), "swap_USDT": D(5)},
         ),
         "bybit": ({"FUND": D(15), "UNIFIED": D(0)}, {"UNIFIED": D(10)}),
-        "mexc": ({"spot": D(12), "contract": D(0)}, {"spot": D(3), "contract": D(5)}),
         "hyperliquid": (
             {"spot": D("11.8"), "perp": D("9")},
             {"spot": D("10.5"), "perp": D("10.3")},
@@ -104,13 +103,6 @@ class TransferMock:
                     and r.stage
                     == ("spot" if method == "withdraw_futures_to_spot_wallet" else "perp")
                 )
-            elif self.exchange == "mexc":
-                route = next(
-                    r
-                    for r in funding.ROUTES
-                    if r.exchange == "mexc"
-                    and r.stage == ("spot" if kw["toAccountType"] == "SPOT" else "perp")
-                )
             else:
                 route = next(r for r in funding.ROUTES if r.exchange == self.exchange)
             amount = D(kw.get("amount", kw.get("quantity")))
@@ -122,7 +114,6 @@ class TransferMock:
                 else {"error": [], "result": {"refid": "transfer-fixture"}},
                 "binance": {"tranId": "transfer-fixture"},
                 "bybit": {"retCode": 0, "result": {"status": "SUCCESS"}},
-                "mexc": {"tranId": "transfer-fixture"},
                 "aster": {"tranId": "transfer-fixture"},
                 "hyperliquid": {"status": "ok"},
                 "backpack": None,
@@ -137,9 +128,9 @@ class TransferMock:
     [("27", "20"), ("19.12345678", "19.123456"), ("20.0000009", "20"), ("0", "0")],
 )
 def test_stage_cap_and_entire_small_source(available, expected):
-    state = snapshot("mexc")
+    state = snapshot("bingx")
     state.balances["spot"] = D(available)
-    transfers, after = funding.plan_transfers("mexc", state, "perp")
+    transfers, after = funding.plan_transfers("bingx", state, "perp")
     assert sum((amount for _, amount in transfers), D(0)) == D(expected)
     assert after["spot"] == D(available) - D(expected)
 
@@ -211,8 +202,6 @@ def test_invalid_stages_are_rejected(stage):
         ("kraken", "perp"),
         ("bybit", "spot"),
         ("bybit", "perp"),
-        ("mexc", "perp"),
-        ("mexc", "contract->spot"),
         ("hyperliquid", "perp"),
         ("aster", "spot"),
         ("aster", "perp"),
@@ -265,7 +254,6 @@ async def test_preview_is_read_only_and_execute_only_uses_owned_routes(
         else "wallet_transfer_to_futures",
         "binance": "create_universal_transfer",
         "bybit": "create_internal_transfer",
-        "mexc": "user_universal_transfer",
         "hyperliquid": "transfer_between_dexes",
         "aster": "transfer_spot_futures",
         "bingx": "asset_transfer",
@@ -280,10 +268,6 @@ async def test_preview_is_read_only_and_execute_only_uses_owned_routes(
             "subAccount",
             "destination",
         }
-        if exchange == "mexc":
-            assert (params["fromAccountType"], params["toAccountType"]) == (
-                ("FUTURES", "SPOT") if reverse else ("SPOT", "FUTURES")
-            )
         if exchange == "hyperliquid":
             assert params["token"] == "USDC:0x" + "1" * 32
         if exchange == "bingx":
@@ -329,8 +313,9 @@ def test_hyperliquid_perp_stage_moves_all_spot_collateral():
 
 @pytest.mark.asyncio
 async def test_changed_balance_blocks_before_mutation(monkeypatch):
-    state = snapshot("mexc")
-    client = TransferMock("mexc", state)
+    state = snapshot("bingx")
+    state.balances["spot"] = D(12)
+    client = TransferMock("bingx", state)
     count = 0
 
     async def read(*_):
@@ -343,7 +328,7 @@ async def test_changed_balance_blocks_before_mutation(monkeypatch):
 
     monkeypatch.setattr(funding, "collect", read)
     with pytest.raises(ValueError):
-        await funding.prepare("mexc", [(client, "", "")], stage="perp", execute=True)
+        await funding.prepare("bingx", [(client, "", "")], stage="perp", execute=True)
     assert not client.calls
 
 
@@ -544,8 +529,8 @@ def test_rounding_is_down_to_exchange_step_and_never_exceeds_cap():
     assert transfers[0][1] == 20
     state.balances.update(flex_USDT=D("19.999999999"))
     assert funding.plan_transfers("kraken", state, "spot")[0][0][1] == D("19.99999999")
-    client = TransferMock("mexc", snapshot("mexc"))
-    route = next(r for r in funding.ROUTES if r.exchange == "mexc")
+    client = TransferMock("bingx", snapshot("bingx"))
+    route = next(r for r in funding.ROUTES if r.exchange == "bingx")
     funding.submit_transfer(client, route, D("5.1234569"))
     assert client.calls[0][1]["amount"] == "5.123456"
     with pytest.raises(ValueError, match="rounds to zero"):

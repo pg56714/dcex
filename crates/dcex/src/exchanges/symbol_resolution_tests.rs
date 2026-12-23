@@ -98,13 +98,6 @@ async fn request(
             url
         )),
         "lighter" => call!(lighter::LighterClient::with_base_url(timeout, url)),
-        "mexc" => call!(mexc::MexcClient::with_base_urls(
-            None,
-            None,
-            timeout,
-            url.clone(),
-            url
-        )),
         "okx" => call!(okx::OkxClient::with_base_url(
             None,
             None,
@@ -354,24 +347,6 @@ fn cases() -> Vec<Case> {
             "2048",
             "spot",
             "spot",
-        ),
-        (
-            "mexc",
-            "get_spot_orderbook",
-            "product_symbol",
-            None,
-            "BTCUSDT",
-            "spot",
-            "spot",
-        ),
-        (
-            "mexc",
-            "get_contract_depth",
-            "product_symbol",
-            None,
-            "BTC_USDT",
-            "swap",
-            "perpetual",
         ),
         (
             "okx",

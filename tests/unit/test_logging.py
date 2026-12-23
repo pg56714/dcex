@@ -44,7 +44,7 @@ def test_request_logs_redact_query_parameters_and_credentials(
     """Request and failure logs must not expose signed query values."""
 
     class Dummy(BaseHTTPManager):
-        EXCHANGE = Common.MEXC
+        EXCHANGE = Common.OKX
 
         def __init__(self) -> None:
             self._logger = logging.getLogger("dcex.test.redaction")

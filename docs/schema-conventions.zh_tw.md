@@ -121,7 +121,7 @@ Bybit 下單數量要求正值，只有 `reduceOnly` 與 `closeOnTrigger` 同時
 才由 `x-zero-when` 同層條件允許零，保留
 [官方記載的永續／期貨零數量平倉](https://bybit-exchange.github.io/docs/v5/order/create-order)。
 Kraken 現貨 volume 保留零值保證金平倉用途。正值規則亦涵蓋已稽核的
-Bitget／MEXC／Kraken 訂單數量、轉帳金額及 OKX／Bybit 槓桿。
+Bitget／Kraken 訂單數量、轉帳金額及 OKX／Bybit 槓桿。
 
 [BingX 公開請求指引](https://github.com/BingX-API/api-ai-skills/blob/main/skills/swap-trade/SKILL.md)
 要求附帶 TP/SL 使用 JSON 字串，內部價格為 JSON 數字。批次的 dict 及 JSON 字串

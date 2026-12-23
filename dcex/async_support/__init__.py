@@ -20,7 +20,6 @@ from .extended.client import Client as ExtendedClient
 from .hyperliquid.client import Client as HyperliquidClient
 from .kraken.client import Client as KrakenClient
 from .lighter.client import Client as LighterClient
-from .mexc.client import Client as MEXCClient
 from .okx.client import Client as OKXClient
 from .ondo.client import Client as OndoClient
 
@@ -107,13 +106,6 @@ async def lighter(
     return cast(LighterClient, await LighterClient(**kwargs).async_init())
 
 
-async def mexc(
-    **kwargs: Any,  # noqa: ANN401
-) -> MEXCClient:
-    """Create and initialize a MEXC client instance."""
-    return cast(MEXCClient, await MEXCClient(**kwargs).async_init())
-
-
 async def okx(
     **kwargs: Any,  # noqa: ANN401
 ) -> OKXClient:
@@ -140,7 +132,6 @@ __all__ = [
     "hyperliquid",
     "kraken",
     "lighter",
-    "mexc",
     "okx",
     "ondo",
 ]

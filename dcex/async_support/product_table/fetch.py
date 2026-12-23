@@ -69,11 +69,6 @@ async def lighter() -> ProductTable:
     return await _fetch("lighter")
 
 
-async def mexc() -> ProductTable:
-    """Fetch MEXC product metadata."""
-    return await _fetch("mexc")
-
-
 async def okx() -> ProductTable:
     """Fetch OKX product metadata."""
     return await _fetch("okx")

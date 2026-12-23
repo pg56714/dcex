@@ -12,7 +12,6 @@ from . import (
     hyperliquid,
     kraken,
     lighter,
-    mexc,
     okx,
     ondo,
 )
@@ -29,7 +28,6 @@ __all__ = [
     "hyperliquid",
     "kraken",
     "lighter",
-    "mexc",
     "okx",
     "ondo",
 ]

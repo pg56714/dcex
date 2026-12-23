@@ -94,11 +94,6 @@ def lighter() -> ProductTable:
     return _fetch("lighter")
 
 
-def mexc() -> ProductTable:
-    """Fetch MEXC product metadata."""
-    return _fetch("mexc")
-
-
 def okx() -> ProductTable:
     """Fetch OKX product metadata."""
     return _fetch("okx")

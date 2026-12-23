@@ -17,7 +17,6 @@ EXCHANGES = (
     "okx",
     "bitget",
     "bingx",
-    "mexc",
     "backpack",
     "kraken",
 )
@@ -35,7 +34,7 @@ def order_record(exchange, spot, cancelled=False, price="90", size=".12"):
         executedQty="0",
         status=state,
     )
-    if exchange in {"binance", "aster", "bingx"} or (exchange == "mexc" and spot):
+    if exchange in {"binance", "aster", "bingx"}:
         return common
     if exchange in {"bybit", "bitget"}:
         return dict(
@@ -60,17 +59,6 @@ def order_record(exchange, spot, cancelled=False, price="90", size=".12"):
             sz=size,
             accFillSz="0",
             state="canceled" if cancelled else "live",
-        )
-    if exchange == "mexc":
-        return dict(
-            orderId="123",
-            symbol="BTCUSDT",
-            side=1,
-            orderType=2,
-            price=price,
-            vol=size,
-            dealVol="0",
-            state=4 if cancelled else 2,
         )
     if exchange == "backpack":
         return dict(
@@ -139,8 +127,6 @@ class ExchangeMock:
                 return dict(code="0", data=payload)
             if ex in {"bitget", "bingx"}:
                 return dict(code={"bitget": "00000", "bingx": 0}[ex], data=payload)
-            if ex == "mexc" and not self.spot:
-                return dict(success=True, code=0, data=payload)
             if ex == "kraken":
                 return (
                     dict(error=[], result=payload)
@@ -164,7 +150,7 @@ class ExchangeMock:
             self.price = kw.get("price", kw.get("px", kw.get("limitPrice")))
             self.size = kw.get(
                 "quantity",
-                kw.get("qty", kw.get("sz", kw.get("vol", kw.get("volume", kw.get("size"))))),
+                kw.get("qty", kw.get("sz", kw.get("volume", kw.get("size")))),
             )
             return {
                 "binance": {"orderId": "123"},
@@ -173,7 +159,6 @@ class ExchangeMock:
                 "okx": [{"ordId": "123", "sCode": "0"}],
                 "bitget": {"orderId": "123"},
                 "bingx": {"orderId": "123"} if spot else {"order": {"orderId": "123"}},
-                "mexc": {"orderId": "123"} if spot else "123",
                 "backpack": {"id": "123"},
                 "kraken": {"txid": ["123"]}
                 if spot
@@ -185,8 +170,6 @@ class ExchangeMock:
                 return {"count": 1} if spot else {"cancelStatus": {"status": "cancelled"}}
             if ex == "okx":
                 return [{"ordId": "123", "sCode": "0"}]
-            if ex == "mexc" and not spot:
-                return [{"orderId": "123", "errorCode": 0}]
             return {}
         record = order_record(ex, spot, self.cancelled, self.price, self.size)
         if method in {
@@ -194,7 +177,6 @@ class ExchangeMock:
             "get_spot_order",
             "get_futures_order",
             "get_order_detail",
-            "get_contract_order",
             "get_uta_order",
             "get_futures_order_status",
             "get_spot_orders",
@@ -216,7 +198,6 @@ class ExchangeMock:
             "get_spot_open_orders",
             "get_futures_open_orders",
             "get_uta_open_orders",
-            "get_contract_open_orders",
             "get_futures_order_list",
             "get_order_list",
         }:
@@ -241,8 +222,6 @@ class ExchangeMock:
             if ex == "kraken":
                 return {"BTCUSDT": book} if spot else {"orderBook": book}
             return book
-        if method == "get_contract_ticker":
-            return dict(bid1="100", ask1="101")
         if method == "get_uta_instruments":
             return [{"symbol": "BTCUSDT", "buyLimitPriceRatio": "0.2"}]
         if method == "get_uta_tickers":
@@ -266,13 +245,6 @@ class ExchangeMock:
             return {"symbol": "BTCUSDTM", "marginMode": "CROSS"}
         if method == "get_futures_cross_margin_leverage":
             return {"symbol": "BTCUSDTM", "leverage": "3"}
-        if method == "get_contract_leverage":
-            return [
-                {"positionType": 1, "openType": 1, "leverage": 20},
-                {"positionType": 2, "openType": 1, "leverage": 15},
-            ]
-        if method == "get_contract_position_mode":
-            return getattr(self, "position_mode", 1)
         if method == "get_account_config":
             return [{"posMode": "net_mode"}]
         if method == "get_uta_settings":
@@ -291,10 +263,8 @@ class ExchangeMock:
                 return {"balances": [*wallet, {"asset": "USDC", "free": "20"}]}
             usdc = {"asset": "USDC", "walletBalance": "0", "availableBalance": "0"}
             return {"availableBalance": "20", "assets": [*wallet, usdc]}
-        if ex in {"binance", "mexc"}:
-            if spot:
-                return {"balances": wallet}
-            return wallet if ex == "binance" else {"availableBalance": "20"}
+        if ex == "binance":
+            return {"balances": wallet} if spot else wallet
         if ex == "bybit":
             return {
                 "list": [
@@ -376,7 +346,6 @@ def test_queried_order_fields_are_not_defaulted(exchange, spot):
         ("bingx", {"code": 100001}),
         ("binance", {"code": -1013}),
         ("aster", {"code": -1013}),
-        ("mexc", {"success": False, "code": 1002}),
         ("kraken", {"error": ["EOrder:Invalid order"]}),
     ],
 )
@@ -388,7 +357,6 @@ def test_http_success_with_exchange_rejection_fails(exchange, payload):
 @pytest.mark.parametrize(
     "exchange,spot,label",
     [
-        ("mexc", False, "exchange permission issue"),
         ("extended", True, "account eligibility issue"),
     ],
 )
@@ -397,13 +365,11 @@ def test_http_success_with_exchange_rejection_fails(exchange, payload):
 async def test_rejections_are_classified_for_exceptions_and_response_codes(
     exchange, spot, label, transport_error
 ):
-    client = ExchangeMock("mexc", spot, "sync")
+    client = ExchangeMock("binance", spot, "sync")
 
     def reject():
         if transport_error:
             raise RuntimeError("Permission denied")
-        if exchange == "mexc":
-            return {"success": False, "code": 1002, "message": "Permission denied"}
         return {"status": "ERROR", "message": "Spot not enabled"}
 
     client.reject = reject
@@ -506,48 +472,3 @@ async def test_backpack_existing_debt_stops_before_any_order():
     with pytest.raises(LifecycleError, match="borrow liability"):
         await adapter.available()
     assert not any(name.startswith("place_") for name, _ in client.calls)
-
-
-@pytest.mark.asyncio
-async def test_mexc_contract_order_uses_current_long_open_type_and_leverage():
-    client = ExchangeMock("mexc", False, "async")
-    adapter = CexAdapter(client, "mexc", "swap", "BTC-USDT-SWAP")
-    plan, _ = await adapter.prepare()
-    await adapter.place(plan)
-    params = next(kw for name, kw in client.calls if name == "place_contract_order")
-    assert (params["openType"], params["leverage"]) == (1, 20)  # the positionType 1 row
-    assert not any(name.startswith(("set_", "change_")) for name, _ in client.calls)
-
-
-@pytest.mark.parametrize(
-    "rows_", [[], [{"positionType": 1, "leverage": 20}]], ids=["no-long-row", "no-open-type"]
-)
-@pytest.mark.asyncio
-async def test_mexc_missing_leverage_setting_fails_before_any_order(rows_):
-    client = ExchangeMock("mexc", False, "async")
-    original = client.payload
-    client.payload = lambda method, kw: (
-        rows_ if method == "get_contract_leverage" else original(method, kw)
-    )
-    adapter = CexAdapter(client, "mexc", "swap", "BTC-USDT-SWAP")
-    plan, _ = await adapter.prepare()
-    with pytest.raises(LifecycleError, match="openType/leverage unavailable"):
-        await adapter.place(plan)
-    assert not any(name.startswith("place_") for name, _ in client.calls)
-
-
-@pytest.mark.asyncio
-async def test_mexc_contract_order_id_may_be_wrapped_in_an_object():
-    client = ExchangeMock("mexc", False, "async")
-    original = client.payload
-
-    def payload(method, kw):
-        if method == "place_contract_order":
-            client.placed = True
-            return {"orderId": "861578920561512960", "ts": 1}
-        return original(method, kw)
-
-    client.payload = payload
-    adapter = CexAdapter(client, "mexc", "swap", "BTC-USDT-SWAP")
-    plan, _ = await adapter.prepare()
-    assert await adapter.place(plan) == "861578920561512960"

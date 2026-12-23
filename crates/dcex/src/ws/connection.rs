@@ -228,7 +228,7 @@ impl WebSocketConnection {
 }
 
 /// The scheme, host and port of a stream URL, for error messages: private stream URLs carry
-/// listen keys in the path (Binance, Aster) or the query (MEXC, BingX).
+/// listen keys in the path (Binance, Aster) or the query (BingX).
 fn endpoint(url: &str) -> String {
     match url::Url::parse(url) {
         Ok(parsed) => {
@@ -296,8 +296,8 @@ mod tests {
             "wss://fstream.asterdex.com"
         );
         assert_eq!(
-            endpoint("wss://wbs-api.mexc.com:443/ws?listenKey=listen-key-secret"),
-            "wss://wbs-api.mexc.com"
+            endpoint("wss://open-api-swap.bingx.com:443/swap-market?listenKey=listen-key-secret"),
+            "wss://open-api-swap.bingx.com"
         );
         assert_eq!(
             endpoint("ws://127.0.0.1:9001/private?listenKey=x"),

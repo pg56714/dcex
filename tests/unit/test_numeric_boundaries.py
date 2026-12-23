@@ -15,7 +15,6 @@ CASES = [
     ("bybit", "place_order", "tpLimitPrice"),
     ("bybit", "set_trading_stop", "tpLimitPrice"),
     ("bitget", "place_uta_order", "stopLoss"),
-    ("mexc", "place_contract_trailing_order", "activePrice"),
     ("bingx", "transfer_subaccount_assets", "transferAmount"),
     ("backpack", "place_order", "takeProfitTriggerPrice"),
     ("binance", "create_universal_transfer", "amount"),

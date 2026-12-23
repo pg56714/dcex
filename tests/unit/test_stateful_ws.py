@@ -17,7 +17,6 @@ from tests.stateful_ws import (
     _ack,
     extract_events,
     matches,
-    mexc_protobuf_events,
     verify_order_stream,
     write_ws_record,
     ws_record,
@@ -260,14 +259,6 @@ async def test_stream_closed_fails_clearly():
             OPEN,
         ),
         (
-            "mexc",
-            {
-                "channel": "push.personal.order",
-                "data": {"orderId": "1", "externalOid": "c", "state": 4},
-            },
-            CANCELLED,
-        ),
-        (
             "kraken",
             {
                 "channel": "executions",
@@ -355,31 +346,6 @@ def test_hyperliquid_cloid_matches_case_insensitively():
     (event,) = extract_events("hyperliquid", payload)
     assert matches(event, "", "0xabcdef")
     assert not matches(event, "8", "0xabc")
-
-
-def _field(number, value):
-    def varint(n):
-        out = bytearray()
-        while True:
-            byte = n & 0x7F
-            n >>= 7
-            out.append(byte | (0x80 if n else 0))
-            if not n:
-                return bytes(out)
-
-    if isinstance(value, int):
-        return varint(number << 3) + varint(value)
-    return varint(number << 3 | 2) + varint(len(value)) + value
-
-
-def test_mexc_spot_protobuf_order_is_decoded_from_the_wrapper():
-    order = _field(1, b"C02__1") + _field(2, CLIENT_ID.encode()) + _field(3, b"0.1") + _field(15, 4)
-    wrapper = _field(1, b"spot@private.orders.v3.api.pb") + _field(304, order) + _field(6, 17)
-    events = mexc_protobuf_events(wrapper, 1.0)
-    assert [(e.order_id, e.client_ids, e.state) for e in events] == [
-        ("C02__1", (CLIENT_ID,), CANCELLED)
-    ]
-    assert extract_events("mexc", b"\xff\xff garbage") == []
 
 
 def _verdict(exchange, market, payload):

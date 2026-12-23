@@ -2,7 +2,7 @@
 
 **English** | [繁體中文](README.zh_tw.md)
 
-dcex is a Rust-backed crypto exchange API library with synchronous and asynchronous Python clients and a standalone Rust crate. It covers market data, account queries, order APIs, and public and private WebSocket streams for centralized exchanges (Binance, Bybit, OKX, Bitget, Kraken, MEXC, BingX) and decentralized perpetual exchanges (Hyperliquid, Lighter, Backpack, Aster, Extended, Ondo, Arcus).
+dcex is a Rust-backed crypto exchange API library with synchronous and asynchronous Python clients and a standalone Rust crate. It covers market data, account queries, order APIs, and public and private WebSocket streams for centralized exchanges (Binance, Bybit, OKX, Bitget, Kraken, BingX) and decentralized perpetual exchanges (Hyperliquid, Lighter, Backpack, Aster, Extended, Ondo, Arcus).
 
 **Broker codes:** dcex does not set or attach a broker code or broker tag by default. You can specify one explicitly when the exchange API supports it.
 
@@ -58,7 +58,6 @@ Documented withdrawal, market-maker and partner endpoints are in scope; current 
 | OKX | Yes | Yes | Yes | Yes |
 | Bitget | Yes | Yes | Yes | Yes |
 | Kraken | Yes | Yes | Yes | Yes |
-| MEXC | Yes | Yes | Yes | Yes |
 | BingX | Yes | Yes | Yes | Yes |
 | Hyperliquid | Yes | Yes | Yes | Yes |
 | Lighter (Mainnet + Robinhood) | Yes | Yes | Yes | Yes |
@@ -158,7 +157,7 @@ table = ProductTableManager.get_instance("hyperliquid", perp_dexs=["xyz"])
 
 ## Batch results
 
-dcex raises `FailedRequestError` when the exchange's response says the request failed: a top-level error code or status, OKX's batch codes `1` (every item failed) and `2` (some items failed), or a Hyperliquid order, cancel or modify action whose statuses contain an `error`. For a partly failed OKX or Hyperliquid batch, `response_data` keeps every item's result, so you can see which items went through. When the exchange accepts a batch and reports each item separately (Bybit `retExtInfo`, Bitget, BingX, MEXC, Kraken, Aster, Backpack, Lighter, Ondo, Arcus), the response comes back unchanged and each item has to be checked. Binance futures and options batches return `{"ok": [...], "errors": [...]}`, each entry holding the item's `index` and `response`.
+dcex raises `FailedRequestError` when the exchange's response says the request failed: a top-level error code or status, OKX's batch codes `1` (every item failed) and `2` (some items failed), or a Hyperliquid order, cancel or modify action whose statuses contain an `error`. For a partly failed OKX or Hyperliquid batch, `response_data` keeps every item's result, so you can see which items went through. When the exchange accepts a batch and reports each item separately (Bybit `retExtInfo`, Bitget, BingX, Kraken, Aster, Backpack, Lighter, Ondo, Arcus), the response comes back unchanged and each item has to be checked. Binance futures and options batches return `{"ok": [...], "errors": [...]}`, each entry holding the item's `index` and `response`.
 
 ## Lighter nonces
 
@@ -186,10 +185,10 @@ Kraken Custody methods (`get_custody_*`, `create_custody_*` and `review_custody_
 WebSocket clients do not reconnect on their own or send heartbeats on a timer; the caller runs both.
 
 - Keep `recv()` running: ping frames from the exchange, and BingX's heartbeats (the text `Ping`, and `{"ping": ..., "time": ...}` on Spot), are answered while `recv()` reads.
-- Where the exchange expects the client to send heartbeats, call `ping()` on a timer, for example: OKX before 30 seconds pass without a message, Bitget every 30 seconds, Bybit every 20 seconds, MEXC Futures every 10 to 20 seconds, MEXC Spot before a subscribed connection goes a minute without data, and Hyperliquid when a subscription can stay quiet for 60 seconds. The exchange's documentation gives the rule for the others. In Python, `ping()` can run in another task while `recv()` waits. `recv()` skips the text `pong` that OKX and Bitget send back; other replies arrive as events.
+- Where the exchange expects the client to send heartbeats, call `ping()` on a timer, for example: OKX before 30 seconds pass without a message, Bitget every 30 seconds, Bybit every 20 seconds, and Hyperliquid when a subscription can stay quiet for 60 seconds. The exchange's documentation gives the rule for the others. In Python, `ping()` can run in another task while `recv()` waits. `recv()` skips the text `pong` that OKX and Bitget send back; other replies arrive as events.
 - `recv()` raises `RuntimeError` when nothing arrives within the client's `timeout` (10 seconds by default). The connection stays open, so call `recv()` again.
-- A dropped connection makes `recv()` raise; an `async for` loop over the client ends when the exchange closes it. Call `connect()` to open a new connection: it logs in again, or creates a new listen key or token, but starts without subscriptions, so subscribe again. Exchanges also close long-lived connections on purpose; Binance and MEXC Spot do after 24 hours.
-- Listen keys (Binance, Aster, MEXC and BingX private streams) expire 60 minutes after the last renewal; call `keep_alive()` about every 30 minutes.
+- A dropped connection makes `recv()` raise; an `async for` loop over the client ends when the exchange closes it. Call `connect()` to open a new connection: it logs in again, or creates a new listen key or token, but starts without subscriptions, so subscribe again. Exchanges also close long-lived connections on purpose; Binance does after 24 hours.
+- Listen keys (Binance, Aster and BingX private streams) expire 60 minutes after the last renewal; call `keep_alive()` about every 30 minutes.
 
 ## More examples and development
 

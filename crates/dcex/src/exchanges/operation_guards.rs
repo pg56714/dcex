@@ -31,7 +31,6 @@ pub(super) fn validate(
             method,
             "close_coin_swap_all_positions" | "cancel_coin_swap_all_orders"
         ),
-        "mexc" => method == "cancel_spot_all_orders",
         "backpack" => method == "cancel_open_strategies",
         "ondo" => method == "cancel_spot_orders",
         _ => false,

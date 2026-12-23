@@ -1,6 +1,6 @@
 # dcex
 
-> dcex is a Rust-backed crypto exchange API library for Python (sync and async) and Rust. It provides market data, account queries, order APIs, and public and private WebSocket streams for CEXs (Binance, Bybit, OKX, Bitget, Kraken, MEXC, BingX) and DEXs (Hyperliquid, Lighter, Backpack, Aster, Extended, Ondo, Arcus).
+> dcex is a Rust-backed crypto exchange API library for Python (sync and async) and Rust. It provides market data, account queries, order APIs, and public and private WebSocket streams for CEXs (Binance, Bybit, OKX, Bitget, Kraken, BingX) and DEXs (Hyperliquid, Lighter, Backpack, Aster, Extended, Ondo, Arcus).
 
 - Install: `pip install dcex` (Python 3.12+) or `cargo add dcex`.
 - Methods and parameters follow each exchange's own API; available endpoints vary by exchange.

@@ -161,14 +161,6 @@
       "trade_private_request"
     ]
   },
-  "mexc": {
-    "account.rs": [
-      "account_private_request"
-    ],
-    "trade.rs": [
-      "trade_private_request"
-    ]
-  },
   "okx": {
     "account.rs": [
       "account_private_request"

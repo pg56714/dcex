@@ -32,7 +32,6 @@ CLIENTS = {
     "hyperliquid": "HyperliquidClient",
     "kraken": "KrakenClient",
     "lighter": "LighterClient",
-    "mexc": "MexcClient",
     "okx": "OkxClient",
     "ondo": "OndoClient",
 }

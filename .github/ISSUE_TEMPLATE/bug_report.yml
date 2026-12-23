@@ -71,7 +71,6 @@ body:
         - "OKX"
         - "Kraken"
         - "Lighter"
-        - "MEXC"
         - "Ondo Perps"
         - "Other (please specify in description)"
     validations:

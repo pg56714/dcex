@@ -127,21 +127,6 @@ ORDER_FIELD_CASES: tuple[tuple[str, str, dict[str, Any], set[str]], ...] = (
         {"trailingStopMaxDeviation", "trailingStopDeviationUnit"},
     ),
     (
-        "mexc",
-        "place_contract_order",
-        {
-            "product_symbol": "BTC-USDT-SWAP",
-            "side": 1,
-            "type_": 1,
-            "openType": 2,
-            "vol": "1",
-            "bboTypeNum": 1,
-            "stpMode": 3,
-            "marketCeiling": True,
-        },
-        {"bboTypeNum", "stpMode", "marketCeiling"},
-    ),
-    (
         "bingx",
         "place_spot_order",
         {

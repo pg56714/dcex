@@ -19,13 +19,12 @@ pub enum Exchange {
     Hyperliquid,
     Kraken,
     Lighter,
-    Mexc,
     Okx,
     Ondo,
 }
 
 impl Exchange {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 13] = [
         Self::Arcus,
         Self::Aster,
         Self::Backpack,
@@ -37,7 +36,6 @@ impl Exchange {
         Self::Hyperliquid,
         Self::Kraken,
         Self::Lighter,
-        Self::Mexc,
         Self::Okx,
         Self::Ondo,
     ];
@@ -55,7 +53,6 @@ impl Exchange {
             Self::Hyperliquid => "hyperliquid",
             Self::Kraken => "kraken",
             Self::Lighter => "lighter",
-            Self::Mexc => "mexc",
             Self::Okx => "okx",
             Self::Ondo => "ondo",
         }
@@ -209,7 +206,7 @@ mod tests {
 
     #[test]
     fn exchange_registry_matches_python_registry() {
-        assert_eq!(Exchange::ALL.len(), 14);
+        assert_eq!(Exchange::ALL.len(), 13);
         assert_eq!(Exchange::Binance.as_str(), "binance");
         assert_eq!(Exchange::Lighter.as_str(), "lighter");
     }

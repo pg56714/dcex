@@ -36,7 +36,7 @@ def _native_uses() -> list[tuple[str, str, set[str], set[str]]]:
 def test_python_clients_only_call_existing_native_methods() -> None:
     """A method missing from the native class would only fail when a user calls it."""
     uses = _native_uses()
-    assert len(uses) > 50
+    assert len(uses) > 45
     missing = []
     for path, class_name, classes, methods in uses:
         available: set[str] = set()

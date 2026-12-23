@@ -40,7 +40,6 @@ cargo add tokio --features macros,rt-multi-thread
 | OKX | 支援 | 支援 | 支援 |
 | Bitget | 支援 | 支援 | 支援 |
 | Kraken | 支援 | 支援 | 支援 |
-| MEXC | 支援 | 支援 | 支援 |
 | BingX | 支援 | 支援 | 支援 |
 | Hyperliquid | 支援 | 支援 | 支援 |
 | Lighter (Mainnet + Robinhood) | 支援 | 支援 | 支援 |

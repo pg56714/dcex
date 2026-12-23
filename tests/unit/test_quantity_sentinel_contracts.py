@@ -14,8 +14,6 @@ from dcex._input_codec import CATALOG, normalize
         ("okx", "set_leverage", "lever"),
         ("bybit", "set_leverage", "leverage"),
         ("kraken", "place_futures_order", "size"),
-        ("mexc", "place_contract_order", "vol"),
-        ("mexc", "place_spot_order", "quoteOrderQty"),
     ],
 )
 def test_audited_positive_fields_reject_zero(exchange, method, field):

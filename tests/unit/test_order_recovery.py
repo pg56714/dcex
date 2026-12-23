@@ -17,7 +17,6 @@ CASES = [
     ("okx", "clOrdId", "clOrdId", "ordId"),
     ("bitget", "client_oid", "clientOid", "orderId"),
     ("bingx", "new_client_order_id", "clientOrderID", "orderId"),
-    ("mexc", "newClientOrderId", "clientOrderId", "orderId"),
     ("backpack", "clientId", "clientId", "id"),
     ("kraken", "cl_ord_id", "cl_ord_id", "id"),
 ]
@@ -33,7 +32,6 @@ async def test_cex_lost_response_only_cancels_its_client_id(
     if not spot:
         parameter, field, identifier = {
             "bingx": ("client_order_id", "clientOrderId", "orderId"),
-            "mexc": ("externalOid", "externalOid", "orderId"),
             "kraken": ("cliOrdId", "cliOrdId", "order_id"),
         }.get(exchange, (parameter, field, identifier))
     client = ExchangeMock(exchange, spot, mode)

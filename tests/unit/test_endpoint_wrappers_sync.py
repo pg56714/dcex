@@ -131,26 +131,6 @@ def test_sync_extended_place_limit_order_uses_native_signing_params() -> None:
                 "type_": "LIMIT",
             },
         ),
-        (
-            "mexc",
-            "place_contract_order",
-            {
-                "product_symbol": "BTC-USDT-SWAP",
-                "side": 1,
-                "type_": 1,
-                "openType": 1,
-                "vol": "1",
-            },
-        ),
-        (
-            "mexc",
-            "change_contract_margin",
-            {
-                "positionId": 1,
-                "amount": "1",
-                "type_": "ADD",
-            },
-        ),
     ],
 )
 def test_sync_type_keyword_wrappers_send_native_type_key(

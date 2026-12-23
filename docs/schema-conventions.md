@@ -133,7 +133,7 @@ serializes `TriggerQuantity::Percent` with a percent suffix. The `triggerQuantit
 declaration permits exact values such as `50%` through `x-percent`; `x-percent-range`
 requires percentages greater than 0 and at most 100, compared without binary floats.
 
-The completeness guard compares captured payload names from all 14 exchange
+The completeness guard compares captured payload names from all 13 exchange
 endpoint-coverage suites with nested declarations; renaming a declaration while leaving the actual wire field unchanged
 fails the test. Numeric-name exemptions require a bool/int annotation and a
 field-qualified explanation. Currency and mode selectors have explicit nondecimal
@@ -144,7 +144,7 @@ are true, using the declared `x-zero-when` sibling conditions. This preserves th
 [documented perpetual/futures zero-quantity close](https://bybit-exchange.github.io/docs/v5/order/create-order).
 Kraken spot volume permits zero only with `reduce_only` or `ordertype=settle-position`;
 a list of `x-zero-when` condition groups expresses OR, while each group uses AND. Positive rules also
-cover the audited Bitget/MEXC/Kraken order sizes, transfer amounts and OKX/Bybit leverage.
+cover the audited Bitget/Kraken order sizes, transfer amounts and OKX/Bybit leverage.
 
 [BingX's published request guidance](https://github.com/BingX-API/api-ai-skills/blob/main/skills/swap-trade/SKILL.md)
 requires attached TP/SL to be JSON strings with numeric prices. Batch dictionaries

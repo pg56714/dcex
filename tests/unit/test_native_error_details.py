@@ -65,8 +65,6 @@ CASES = [
     ("kraken._http_manager", "HTTPManager", "_native_private", ARGS, {}),
     ("kraken._market_http", "MarketHTTP", "_native_public", ARGS, {}),
     ("lighter._http_manager", "HTTPManager", "_native_call", ("method", [], True), {}),
-    ("mexc._http_manager", "HTTPManager", "_native_private", ARGS, {}),
-    ("mexc._market_http", "MarketHTTP", "_native_public", ARGS, {}),
     ("okx._finance_http", "FinanceHTTP", "_native_finance_public", ARGS, {}),
     ("okx._http_manager", "HTTPManager", "_native_private", ARGS, {}),
     ("okx._market_http", "MarketHTTP", "_native_public", ARGS, {}),

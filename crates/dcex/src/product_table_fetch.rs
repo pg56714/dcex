@@ -49,7 +49,7 @@ async fn fetch_exchange_rows(exchange: Exchange, timeout: Duration) -> Result<Ve
     use crate::exchanges::{
         arcus::ArcusClient, aster::AsterClient, backpack::BackpackClient, binance::BinanceClient,
         bingx::BingxClient, bitget::BitgetClient, bybit::BybitClient, extended::ExtendedClient,
-        kraken::KrakenClient, mexc::MexcClient, okx::OkxClient, ondo::OndoClient,
+        kraken::KrakenClient, okx::OkxClient, ondo::OndoClient,
     };
     match exchange {
         Exchange::Arcus => fetch::fetch_arcus(&ArcusClient::public(timeout)?).await,
@@ -72,7 +72,6 @@ async fn fetch_exchange_rows(exchange: Exchange, timeout: Duration) -> Result<Ve
         Exchange::Hyperliquid => fetch_hyperliquid_rows(None, timeout).await,
         Exchange::Kraken => fetch::fetch_kraken(&KrakenClient::public(timeout)?).await,
         Exchange::Lighter => fetch::fetch_lighter(timeout).await,
-        Exchange::Mexc => fetch::fetch_mexc(&MexcClient::public(timeout)?).await,
         Exchange::Okx => fetch::fetch_okx(&OkxClient::public(timeout)?).await,
         Exchange::Ondo => fetch::fetch_ondo(&OndoClient::public(timeout)?).await,
     }

@@ -1606,40 +1606,6 @@ mod tests {
                 ("type".to_string(), "ADD".to_string())
             ]
         );
-
-        let client = crate::exchanges::mexc::MexcClient::public(std::time::Duration::from_secs(1))
-            .expect("client");
-        let spot = client.place_spot_order("MX-USDT-SPOT", "BUY", "MARKET");
-        assert_eq!(
-            spot.params,
-            vec![
-                ("product_symbol".to_string(), "MX-USDT-SPOT".to_string()),
-                ("side".to_string(), "BUY".to_string()),
-                ("type".to_string(), "MARKET".to_string())
-            ]
-        );
-
-        let contract = client.place_contract_order("BTC-USDT-SWAP", "1", "5", "1", "10");
-        assert_eq!(
-            contract.params,
-            vec![
-                ("product_symbol".to_string(), "BTC-USDT-SWAP".to_string()),
-                ("side".to_string(), "1".to_string()),
-                ("type".to_string(), "5".to_string()),
-                ("openType".to_string(), "1".to_string()),
-                ("vol".to_string(), "10".to_string())
-            ]
-        );
-
-        let margin = client.change_contract_margin("123", "10", "ADD");
-        assert_eq!(
-            margin.params,
-            vec![
-                ("positionId".to_string(), "123".to_string()),
-                ("amount".to_string(), "10".to_string()),
-                ("type".to_string(), "ADD".to_string())
-            ]
-        );
     }
 }
 
@@ -1654,7 +1620,6 @@ pub mod extended;
 pub mod hyperliquid;
 pub mod kraken;
 pub mod lighter;
-pub mod mexc;
 pub mod okx;
 pub mod ondo;
 
@@ -1680,11 +1645,10 @@ fn every_client_has_a_catalog_identity() {
         hyperliquid::HyperliquidClient::INPUT_EXCHANGE,
         kraken::KrakenClient::INPUT_EXCHANGE,
         lighter::LighterClient::INPUT_EXCHANGE,
-        mexc::MexcClient::INPUT_EXCHANGE,
         okx::OkxClient::INPUT_EXCHANGE,
         ondo::OndoClient::INPUT_EXCHANGE,
     ];
-    assert_eq!(identities.len(), 15);
+    assert_eq!(identities.len(), 14);
     for identity in identities {
         assert!(catalog["exchanges"][identity].is_object(), "{identity}");
     }

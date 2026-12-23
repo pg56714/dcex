@@ -254,7 +254,6 @@ def test_all_product_fetches_match_the_registry() -> None:
         "hyperliquid",
         "kraken",
         "lighter",
-        "mexc",
         "okx",
         "ondo",
     }

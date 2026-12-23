@@ -17,7 +17,6 @@ use dcex::exchanges::kraken::{KrakenAuth, KrakenClient};
 use dcex::exchanges::lighter::{
     LighterClient, LighterContentType, LighterCredentials, LighterNetwork,
 };
-use dcex::exchanges::mexc::{MexcApi, MexcClient};
 use dcex::exchanges::okx::OkxClient;
 use dcex::exchanges::ondo::OndoClient;
 use dcex::http::{HttpMethod, HttpResponse, block_on};
@@ -377,16 +376,6 @@ fn parse_json_body(body: Option<Vec<u8>>) -> PyResult<Option<serde_json::Value>>
     .transpose()
 }
 
-fn mexc_api(api: &str) -> PyResult<MexcApi> {
-    match api.to_ascii_lowercase().as_str() {
-        "contract" | "futures" | "swap" => Ok(MexcApi::Contract),
-        "spot" => Ok(MexcApi::Spot),
-        _ => Err(PyValueError::new_err(format!(
-            "unsupported MEXC API: {api}"
-        ))),
-    }
-}
-
 fn kraken_auth(auth: &str) -> PyResult<KrakenAuth> {
     match auth.to_ascii_lowercase().as_str() {
         "contract" | "futures" | "swap" => Ok(KrakenAuth::Futures),
@@ -468,10 +457,6 @@ mod kraken_ws;
 mod lighter_client;
 #[path = "ws/lighter.rs"]
 mod lighter_ws;
-#[path = "clients/mexc.rs"]
-mod mexc_client;
-#[path = "ws/mexc.rs"]
-mod mexc_ws;
 #[path = "clients/okx.rs"]
 mod okx_client;
 #[path = "ws/okx.rs"]
@@ -504,8 +489,6 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     kraken_ws::register(m)?;
     lighter_client::register(m)?;
     lighter_ws::register(m)?;
-    mexc_client::register(m)?;
-    mexc_ws::register(m)?;
     okx_client::register(m)?;
     ondo_client::register(m)?;
     ondo_ws::register(m)?;

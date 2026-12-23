@@ -56,7 +56,7 @@ def not_applicable(exchange: str, market: str, case: str) -> str | None:
             exchange == "aster" and spot
         )
     elif case == "amend":
-        unsupported = exchange in {"backpack", "ondo"} or (exchange in {"mexc", "aster"} and spot)
+        unsupported = exchange in {"backpack", "ondo"} or (exchange == "aster" and spot)
     elif case not in CASES:
         raise ValueError("unknown order-test case: " + case)
     return f"N/A: {label} has no {FEATURES[case]}" if unsupported else None
@@ -89,7 +89,6 @@ REDUCE_ONLY_CODES = {
     "bybit": {"110017"},  # Reduce-only rule not satisfied / position is zero.
     "okx": {"51169", "51170"},  # No position in this direction to reduce / same direction.
     "bitget": {"22002", "25227"},  # No position to close / no position available to close.
-    "mexc": {"2009"},  # Position nonexistent or closed.
     "extended": {"1137"},  # Position is missing for reduce-only order.
 }
 REDUCE_ONLY_MESSAGE = re.compile(

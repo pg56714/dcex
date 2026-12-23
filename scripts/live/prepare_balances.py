@@ -47,8 +47,6 @@ ROUTES = tuple(
         ("binance", "funding_USDT", "swap_USDT", "USDT", "perp"),
         ("bybit", "FUND", "UNIFIED", "USDT", "spot"),
         ("bybit", "FUND", "UNIFIED", "USDT", "perp"),
-        ("mexc", "contract", "spot", "USDT", "spot"),
-        ("mexc", "spot", "contract", "USDT", "perp"),
         ("bingx", "fund", "spot", "USDT", "spot"),
         ("bingx", "swap", "spot", "USDT", "spot"),
         ("bingx", "spot", "swap", "USDT", "perp"),
@@ -166,18 +164,6 @@ def submit_transfer(client: Any, route: Route, amount: Decimal) -> None:  # noqa
             )
             if not data["refid"]:
                 raise ValueError("Kraken wallet transfer not acknowledged; do not retry")
-    elif route.exchange == "mexc":
-        data = response_data(
-            "mexc",
-            client.user_universal_transfer(
-                fromAccountType="FUTURES" if route.source == "contract" else "SPOT",
-                toAccountType="SPOT" if route.destination == "spot" else "FUTURES",
-                asset="USDT",
-                amount=quantity,
-            ),
-        )
-        if not data["tranId"]:
-            raise ValueError("MEXC transfer has no acknowledgement ID")
     elif route.exchange == "bingx":
         data = response_data(
             "bingx",
