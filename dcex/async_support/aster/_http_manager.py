@@ -35,7 +35,7 @@ class HTTPManager(BaseHTTPManager):
     futures_base_url: str = field(default="https://fapi.asterdex.com")
     timeout: int = field(default=10)
     logger: logging.Logger | None = field(default=None)
-    ptm: ProductTableManager = field(init=False)
+    ptm: ProductTableManager = field(init=False, repr=False, compare=False)
     preload_product_table: bool = field(default=True)
     # Aster nonceWindow in milliseconds (1-60000): signed writes not processed within this
     # deadline are rejected (-4227) instead of executing late. None leaves requests unchanged.

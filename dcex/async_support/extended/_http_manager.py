@@ -50,7 +50,7 @@ class HTTPManager(BaseHTTPManager):
     timeout: int = field(default=10)
     user_agent: str = field(default="dcex-python/0.1")
     logger: logging.Logger | None = field(default=None)
-    ptm: ProductTableManager = field(init=False)
+    ptm: ProductTableManager = field(init=False, repr=False, compare=False)
     preload_product_table: bool = field(default=True)
     _native_client: Any | None = field(default=None, init=False, repr=False)
 
