@@ -2057,6 +2057,11 @@ fn malformed_mid_price_metadata_is_reported_without_ordering() {
             "[{\"universe\":[{\"name\":\"@107\",\"tokens\":[150,0]}],\"tokens\":[{\"index\":150,\"szDecimals\":2}]},[]]",
             "spot asset context not found for @107",
         ),
+        (
+            spot,
+            "[{\"universe\":[{\"name\":\"@107\",\"tokens\":[150,0]}],\"tokens\":[{\"index\":150,\"szDecimals\":2}]},[{\"coin\":\"@108\",\"midPx\":\"9\"}]]",
+            "spot asset context not found for @107",
+        ),
     ] {
         let (base_url, server) = serve_sequence(vec![response]);
         let client = signing_client(base_url);

@@ -947,7 +947,7 @@ pub(super) fn append_hyperliquid_spot_rows(
             tokens.insert(index, token);
         }
     }
-    for (index, market) in response_array(spot, &["universe"]).iter().enumerate() {
+    for market in response_array(spot, &["universe"]) {
         let token_indexes = value_array(market.get("tokens"));
         if token_indexes.len() < 2 {
             continue;
@@ -971,7 +971,8 @@ pub(super) fn append_hyperliquid_spot_rows(
         let asset_index = market
             .get("index")
             .and_then(Value::as_u64)
-            .unwrap_or(index as u64);
+            // Orders name the market by this number, and it is not the list position.
+            .ok_or_else(|| DcexError::Decode("Hyperliquid spot pair has no index".into()))?;
         rows.push(MarketInfo {
             exchange: "hyperliquid".to_string(),
             exchange_symbol: format!(

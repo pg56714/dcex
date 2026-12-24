@@ -464,6 +464,35 @@ fn hyperliquid_price_precision_uses_max_decimals_minus_size_decimals() {
 }
 
 #[test]
+fn a_hyperliquid_spot_asset_id_comes_from_the_pair_index_only() {
+    let rows = |pair: serde_json::Value| {
+        let spot = crate::exchange::ValidatedResponse {
+            status: 200,
+            headers: Default::default(),
+            data: serde_json::json!({
+                "tokens": [
+                    {"name": "HYPE", "index": 150, "szDecimals": 2},
+                    {"name": "USDC", "index": 0, "szDecimals": 8}
+                ],
+                "universe": [pair]
+            }),
+        };
+        let mut rows = Vec::new();
+        append_hyperliquid_spot_rows(&mut rows, &spot).map(|()| rows)
+    };
+    let listed = rows(serde_json::json!({"name": "@107", "tokens": [150, 0], "index": 107}));
+    assert_eq!(
+        listed.expect("rows")[0].exchange_symbol,
+        "[\"@107\", 10107]"
+    );
+    // Its position, 0, would name another market.
+    let error = rows(serde_json::json!({"name": "@107", "tokens": [150, 0]}))
+        .expect_err("no index")
+        .to_string();
+    assert!(error.contains("spot pair has no index"), "{error}");
+}
+
+#[test]
 fn builds_hyperliquid_builder_perpetual_asset_mapping() {
     let market = serde_json::json!({"name": "xyz:AAPL", "szDecimals": 3});
     let row =

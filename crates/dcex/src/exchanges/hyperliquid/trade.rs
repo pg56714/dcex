@@ -562,7 +562,6 @@ impl HyperliquidClient {
         let context = contexts
             .iter()
             .find(|context| context.get("coin").and_then(Value::as_str) == Some(name))
-            .or_else(|| contexts.get(position))
             .ok_or_else(|| {
                 DcexError::InvalidInput(format!(
                     "Hyperliquid spot asset context not found for {name}"
