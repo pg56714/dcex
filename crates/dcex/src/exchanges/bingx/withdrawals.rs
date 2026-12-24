@@ -2,7 +2,8 @@
 
 mod wallet_requests {
     // Wallet writes from the official BingX documentation request tables.
-    use crate::exchanges::bingx::{client::BingxClient, params::BingxParams};
+    use crate::exchanges::bingx::client::BingxClient;
+    use crate::exchanges::bingx::params::{BingxParams, validate_u64_range};
     use crate::{Result, exchange::ValidatedResponse, http::HttpMethod};
     use serde_json::{Map, Value};
 
@@ -60,6 +61,7 @@ mod wallet_requests {
             if !crate::common::is_positive_plain_decimal(p.required("amount")?) {
                 return Err(invalid("amount requires a positive plain decimal string"));
             }
+            validate_u64_range(p, "recvWindow", 1, u64::MAX)?;
             if transfer {
                 p.required("userAccount")?;
                 if !matches!(p.required("userAccountType")?, "1" | "2" | "3") {

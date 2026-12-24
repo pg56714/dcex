@@ -1656,6 +1656,8 @@ fn every_client_has_a_catalog_identity() {
 }
 
 #[cfg(test)]
+mod paging_tests;
+#[cfg(test)]
 mod param_setter_tests;
 #[cfg(test)]
 mod symbol_tests;

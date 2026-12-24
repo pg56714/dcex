@@ -44,7 +44,8 @@
       "properties": {
         "sz": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         }
       }
     }
@@ -193,7 +194,8 @@
       "properties": {
         "sz": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         }
       }
     }

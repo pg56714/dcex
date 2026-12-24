@@ -65,6 +65,7 @@ impl BybitClient {
         crate::exchanges::bybit::params::validate_common(&pairs)?;
         let body = schema::request(&endpoint.fields, &pairs)?;
         validate_conditions(&endpoint.path, &body)?;
+        validate_paging(&endpoint.path, &body)?;
         let result = if endpoint.method == "GET" {
             let query = repeated_query(&endpoint.fields, pairs)?;
             self.request(HttpMethod::Get, &endpoint.path, query, None, !public)
@@ -100,6 +101,35 @@ fn repeated_query(fields: &[Field], pairs: Vec<(String, String)>) -> Result<Vec<
         query.extend(items.into_iter().map(|item| (key.clone(), item)));
     }
     Ok(query)
+}
+
+/// Page numbers start at 1 and page sizes are positive, whether the docs type them as strings
+/// or integers. The referral lists document 0 as "use the default", so 0 stays valid there.
+fn validate_paging(path: &str, body: &Map<String, Value>) -> Result<()> {
+    let range = |key: &str, minimum: i64, maximum: i64| {
+        let value = match body.get(key) {
+            None => return Ok(()),
+            Some(Value::String(value)) => value.parse::<i64>().ok(),
+            Some(value) => value.as_i64(),
+        };
+        if value.is_some_and(|value| (minimum..=maximum).contains(&value)) {
+            Ok(())
+        } else if maximum == i64::MAX {
+            Err(invalid(format!("{key} must be an integer from {minimum}")))
+        } else {
+            Err(invalid(format!("{key} must be {minimum} to {maximum}")))
+        }
+    };
+    let first = i64::from(!path.starts_with("/v5/referral/"));
+    for key in ["page", "pageIndex", "pageNo", "pageSize"] {
+        range(key, first, i64::MAX)?;
+    }
+    match path {
+        "/v5/compliance/appeal/list" => range("pageSize", 1, 100),
+        "/v5/user/invitation/referrals" => range("size", 1, 100),
+        "/v5/p2p/chat/session/list_v1" => range("size", 1, i64::MAX),
+        _ => Ok(()),
+    }
 }
 
 fn validate_conditions(path: &str, body: &Map<String, Value>) -> Result<()> {

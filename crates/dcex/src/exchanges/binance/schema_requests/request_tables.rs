@@ -53,6 +53,8 @@ impl BinanceClient {
         let allowed: Vec<&str> = e.fields.iter().map(|f| f.name.as_str()).collect();
         p.ensure_allowed(&allowed)?;
         crate::exchanges::binance::params::validate_common(p)?;
+        // Prediction market search returns 1 to 50 results.
+        p.optional_u64_range("topK", 1, 50)?;
         let mut fields = schema::request_in_schema_order(&e.fields, &p.0)?;
         if name == "prediction_batch_cancel_orders"
             && fields

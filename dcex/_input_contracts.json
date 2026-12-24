@@ -552,7 +552,8 @@
                 },
                 "quantity": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "stopPrice": {
                   "type": "string",
@@ -871,7 +872,8 @@
                 },
                 "quantity": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "stopPrice": {
                   "type": "string",
@@ -1409,7 +1411,8 @@
           },
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "stopLossLimitPrice": {
             "type": "string",
@@ -1497,15 +1500,18 @@
         "properties": {
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "quoteQuantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "quote_quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "stopLossLimitPrice": {
             "type": "string",
@@ -1597,15 +1603,18 @@
           },
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "quoteQuantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "quote_quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "stopLossLimitPrice": {
             "type": "string",
@@ -1697,15 +1706,18 @@
           },
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "quoteQuantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "quote_quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -1766,15 +1778,18 @@
                 },
                 "quantity": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "quoteQuantity": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "quote_quantity": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "stopLossLimitPrice": {
                   "type": "string",
@@ -5907,7 +5922,8 @@
               },
               "quantity": {
                 "type": "string",
-                "format": "decimal"
+                "format": "decimal",
+                "x-positive": true
               },
               "triggerPrice": {
                 "type": "string",
@@ -6250,7 +6266,8 @@
           },
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -6263,7 +6280,8 @@
           },
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -6276,7 +6294,8 @@
           },
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -6554,7 +6573,8 @@
         "properties": {
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -9354,7 +9374,8 @@
         "properties": {
           "amount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "strikePrice": {
             "type": "string",
@@ -9940,15 +9961,18 @@
                 },
                 "quantity": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "quoteOrderQty": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "quote_order_qty": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "stopPrice": {
                   "type": "string",
@@ -10894,7 +10918,8 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -10932,7 +10957,8 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "stopLoss": {
             "type": "string",
@@ -10957,7 +10983,8 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -11204,7 +11231,8 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "slLimitPrice": {
             "type": "string",
@@ -11277,7 +11305,8 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "slLimitPrice": {
             "type": "string",
@@ -11424,7 +11453,8 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -11437,7 +11467,8 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "slLimitPrice": {
             "type": "string",
@@ -11526,7 +11557,8 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "slLimitPrice": {
             "type": "string",
@@ -11633,7 +11665,8 @@
           },
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "trailingAmount": {
             "type": "string",
@@ -11682,7 +11715,8 @@
           },
           "submittedQuantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "submitted_price": {
             "type": "string",
@@ -11690,7 +11724,8 @@
           },
           "submitted_quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "trailingAmount": {
             "type": "string",
@@ -12366,7 +12401,8 @@
                 },
                 "qty": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "slLimitPrice": {
                   "type": "string",
@@ -12431,7 +12467,8 @@
                 },
                 "qty": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "slLimitPrice": {
                   "type": "string",
@@ -12491,7 +12528,8 @@
                 },
                 "qty": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "slLimitPrice": {
                   "type": "string",
@@ -13201,7 +13239,8 @@
         "properties": {
           "amount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -13210,7 +13249,8 @@
         "properties": {
           "amount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -13300,7 +13340,8 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "slLimitPrice": {
             "type": "string",
@@ -13399,7 +13440,8 @@
         "properties": {
           "amount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "slippage": {
             "type": "string",
@@ -14222,7 +14264,20 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "isLeverage": {
             "type": "integer",
@@ -14239,7 +14294,20 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "isLeverage": {
             "type": "integer",
@@ -14256,7 +14324,20 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "isLeverage": {
             "type": "integer",
@@ -14269,7 +14350,20 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "isLeverage": {
             "type": "integer",
@@ -14282,7 +14376,20 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "isLeverage": {
             "type": "integer",
@@ -14295,7 +14402,20 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "isLeverage": {
             "type": "integer",
@@ -14410,7 +14530,20 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "isLeverage": {
             "type": "integer",
@@ -14427,7 +14560,20 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "isLeverage": {
             "type": "integer",
@@ -14444,7 +14590,20 @@
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "isLeverage": {
             "type": "integer",
@@ -14491,11 +14650,13 @@
           },
           "notional": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "stopPrice": {
             "type": "string",
@@ -14512,7 +14673,20 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "price": {
             "format": "decimal"
@@ -14524,11 +14698,13 @@
         "properties": {
           "fromTokenAmount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "from_token_amount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "slippage": {
             "type": "string",
@@ -14541,11 +14717,13 @@
         "properties": {
           "fromTokenAmount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "from_token_amount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "slippage": {
             "type": "string",
@@ -14576,7 +14754,8 @@
         "properties": {
           "amount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -14585,11 +14764,13 @@
         "properties": {
           "fromTokenAmount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "from_token_amount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -14882,7 +15063,8 @@
         "properties": {
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "slippage": {
             "type": "string",
@@ -15005,11 +15187,13 @@
         "properties": {
           "payTokenAmount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "pay_token_amount": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "priceLower": {
             "type": "string",
@@ -15242,7 +15426,8 @@
                 },
                 "qty": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "slLimitPrice": {
                   "type": "string",
@@ -15381,7 +15566,8 @@
                 },
                 "qty": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "slLimitPrice": {
                   "type": "string",
@@ -17428,7 +17614,8 @@
           },
           "order_qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "trigger_price": {
             "type": "string",
@@ -17695,7 +17882,8 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "limitPrice": {
             "format": "decimal"
@@ -17711,7 +17899,8 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "limitPrice": {
             "format": "decimal"
@@ -17727,7 +17916,8 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "limitPrice": {
             "format": "decimal"
@@ -17739,7 +17929,8 @@
         "properties": {
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -17748,7 +17939,8 @@
         "properties": {
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -17757,7 +17949,8 @@
         "properties": {
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -17822,7 +18015,8 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "limitPrice": {
             "format": "decimal"
@@ -17838,7 +18032,8 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "limitPrice": {
             "format": "decimal"
@@ -17854,7 +18049,8 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "limitPrice": {
             "format": "decimal"
@@ -20650,7 +20846,8 @@
           },
           "newSz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "new_px": {
             "type": "string",
@@ -20659,7 +20856,8 @@
           },
           "new_sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -20856,7 +21054,8 @@
         "properties": {
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -20894,7 +21093,8 @@
         "properties": {
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -20925,7 +21125,8 @@
         "properties": {
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -20934,7 +21135,8 @@
         "properties": {
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21333,7 +21535,8 @@
           },
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21346,7 +21549,8 @@
           },
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21359,7 +21563,8 @@
           },
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21368,7 +21573,8 @@
         "properties": {
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21377,7 +21583,8 @@
         "properties": {
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21386,7 +21593,8 @@
         "properties": {
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21570,7 +21778,8 @@
           },
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21583,7 +21792,8 @@
           },
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21596,7 +21806,8 @@
           },
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21614,11 +21825,13 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -21627,7 +21840,8 @@
         "properties": {
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -22515,7 +22729,8 @@
           },
           "sz": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -23766,7 +23981,8 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "body": {
             "type": "object",
@@ -23789,7 +24005,8 @@
               },
               "size": {
                 "type": "string",
-                "format": "decimal"
+                "format": "decimal",
+                "x-positive": true
               }
             }
           }
@@ -23840,7 +24057,8 @@
         "properties": {
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "triggerPrice": {
             "type": "string",
@@ -23855,7 +24073,8 @@
             "properties": {
               "quantity": {
                 "type": "string",
-                "format": "decimal"
+                "format": "decimal",
+                "x-positive": true
               },
               "triggerPrice": {
                 "type": "string",
@@ -23882,11 +24101,13 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "quoteSize": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "takeProfit": {
             "type": "object",
@@ -23931,11 +24152,13 @@
               },
               "size": {
                 "type": "string",
-                "format": "decimal"
+                "format": "decimal",
+                "x-positive": true
               },
               "quoteSize": {
                 "type": "string",
-                "format": "decimal"
+                "format": "decimal",
+                "x-positive": true
               },
               "takeProfit": {
                 "type": "object",
@@ -23975,7 +24198,8 @@
           },
           "quote_size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -23993,11 +24217,13 @@
                 },
                 "size": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "quoteSize": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "takeProfit": {
                   "type": "object",
@@ -24050,11 +24276,13 @@
                     },
                     "size": {
                       "type": "string",
-                      "format": "decimal"
+                      "format": "decimal",
+                      "x-positive": true
                     },
                     "quoteSize": {
                       "type": "string",
-                      "format": "decimal"
+                      "format": "decimal",
+                      "x-positive": true
                     },
                     "takeProfit": {
                       "type": "object",
@@ -24261,7 +24489,8 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -24274,7 +24503,8 @@
           },
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -24292,7 +24522,8 @@
                 },
                 "size": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 }
               }
             }
@@ -24313,7 +24544,8 @@
                 },
                 "size": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 }
               }
             }
@@ -24402,7 +24634,8 @@
         "properties": {
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "price": {
             "type": "string",
@@ -24419,7 +24652,8 @@
           },
           "quantity": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           }
         }
       },
@@ -24428,7 +24662,8 @@
         "properties": {
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "price": {
             "type": "string",
@@ -24441,7 +24676,8 @@
         "properties": {
           "size": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "price": {
             "type": "string",
@@ -24463,7 +24699,20 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": {
+              "reduceOnly": [
+                true,
+                "true",
+                "True"
+              ],
+              "closeOnTrigger": [
+                true,
+                "true",
+                "True"
+              ]
+            }
           },
           "price": {
             "type": "string",
@@ -24496,7 +24745,8 @@
         "properties": {
           "qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "price": {
             "type": "string",
@@ -24534,7 +24784,20 @@
               "properties": {
                 "qty": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true,
+                  "x-zero-when": {
+                    "reduceOnly": [
+                      true,
+                      "true",
+                      "True"
+                    ],
+                    "closeOnTrigger": [
+                      true,
+                      "true",
+                      "True"
+                    ]
+                  }
                 },
                 "price": {
                   "type": "string",
@@ -24575,7 +24838,8 @@
               "properties": {
                 "qty": {
                   "type": "string",
-                  "format": "decimal"
+                  "format": "decimal",
+                  "x-positive": true
                 },
                 "price": {
                   "type": "string",
@@ -24623,7 +24887,22 @@
           },
           "volume": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true,
+            "x-zero-when": [
+              {
+                "reduce_only": [
+                  true,
+                  "true",
+                  "True"
+                ]
+              },
+              {
+                "ordertype": [
+                  "settle-position"
+                ]
+              }
+            ]
           },
           "displayvol": {
             "type": "string",
@@ -24660,7 +24939,8 @@
           },
           "volume": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "displayvol": {
             "type": "string",
@@ -24683,7 +24963,8 @@
           },
           "order_qty": {
             "type": "string",
-            "format": "decimal"
+            "format": "decimal",
+            "x-positive": true
           },
           "display_qty": {
             "type": "string",

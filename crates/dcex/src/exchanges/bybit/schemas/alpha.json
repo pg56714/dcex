@@ -335,11 +335,13 @@
       "properties": {
         "payTokenAmount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "pay_token_amount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "priceLower": {
           "type": "string",
@@ -427,7 +429,8 @@
       "properties": {
         "amount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "slippage": {
           "type": "string",
@@ -590,7 +593,8 @@
       "properties": {
         "amount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         }
       }
     }
@@ -903,7 +907,8 @@
       "properties": {
         "size": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "slippage": {
           "type": "string",
@@ -1445,11 +1450,13 @@
       "properties": {
         "fromTokenAmount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "from_token_amount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "slippage": {
           "type": "string",
@@ -1517,11 +1524,13 @@
       "properties": {
         "fromTokenAmount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "from_token_amount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         }
       }
     }
@@ -1616,11 +1625,13 @@
       "properties": {
         "fromTokenAmount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "from_token_amount": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "slippage": {
           "type": "string",

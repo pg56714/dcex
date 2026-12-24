@@ -92,7 +92,7 @@ impl BingxClient {
 
 /// Paging and time rules each catalog route's own docs state. The schema routes' shared limits
 /// do not apply here: Wealth's dual-currency asset list pages from 0, and the copy trading and
-/// market data routes give recvWindow no range.
+/// market data routes give recvWindow no maximum.
 fn documented_ranges(name: &str, p: &BingxParams) -> Result<()> {
     // (lowest pageIndex where documented, largest pageSize)
     let paging = match name {
@@ -105,12 +105,12 @@ fn documented_ranges(name: &str, p: &BingxParams) -> Result<()> {
         | "get_copy_trading_v1_p_futures_profit_detail"
         | "get_copy_trading_v1_spot_profit_detail"
         | "get_copy_trading_v1_spot_history_order" => Some((Some(1), 100)),
-        "get_agent_v1_account_invite_account_list" => Some((Some(1), 200)),
-        "get_agent_v1_asset_partner_data" | "get_agent_v1_commission_data_list_referral_code" => {
-            Some((None, 200))
-        }
+        "get_agent_v1_account_invite_account_list"
+        | "get_agent_v1_asset_partner_data"
+        | "get_agent_v1_commission_data_list_referral_code" => Some((Some(1), 200)),
         "post_wealth_v1_product_dual_currency_invest_asset_list" => Some((Some(0), 20)),
         "get_content_v1_announcement" => Some((None, 10)),
+        "get_wealth_v1_product_dual_currency_order_records" => Some((None, 100)),
         _ => None,
     };
     let number = |key: &str| {
@@ -133,6 +133,8 @@ fn documented_ranges(name: &str, p: &BingxParams) -> Result<()> {
             return Err(invalid(format!("pageSize must be 1..{max_size}")));
         }
     }
+    // Docs: the server refuses requests older than recvWindow, so 0 accepts none.
+    params::validate_u64_range(p, "recvWindow", 1, u64::MAX)?;
     let (start, end) = (number("startTime")?, number("endTime")?);
     match name {
         // Millisecond window of at most 30 days.
@@ -151,6 +153,12 @@ fn documented_ranges(name: &str, p: &BingxParams) -> Result<()> {
             {
                 return Err(invalid("endTime must not be before startTime"));
             }
+        }
+        "get_content_v1_announcement" => {
+            params::validate_u64_range(p, "page", 1, u64::MAX)?;
+        }
+        "get_copy_trading_v1_p_futures_trader_detail" => {
+            params::validate_enum(p, "daySize", &["7", "30", "90", "180"])?;
         }
         // Swap account docs: profitStatus PROFIT or LOSS, recvWindow at most 60000 ms.
         "get_swap_v1_user_position_share_templates" => {

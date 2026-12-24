@@ -37,7 +37,8 @@ def fields(op):
         if key == "timestamp":
             continue
         value = op["example"].get(key)
-        if value == "":
+        # Some samples send recvWindow 0, although the docs give its range as 1 to 5000.
+        if value == "" or key == "recvWindow" and str(value) == "0":
             value = None
         kind = field_kind(f)
         if kind == "int":

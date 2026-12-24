@@ -180,7 +180,7 @@ impl LighterClient {
                     "authorization",
                 ])?;
                 params.optional_u64("account_index")?;
-                params.optional_u64("limit")?;
+                params.optional_u64_range("limit", 1, u64::MAX)?;
                 Ok(Some(
                     self.get_path(
                         RFQ_LIST,

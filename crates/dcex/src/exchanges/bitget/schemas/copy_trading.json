@@ -545,7 +545,8 @@
       "properties": {
         "qty": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         }
       }
     }

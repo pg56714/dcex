@@ -126,11 +126,9 @@ impl LighterClient {
                     }
                 }
                 // limit and offset are optional; the explorer defaults them to 100 and 0.
-                p.optional_u64_range("limit", 0, 100)?;
+                p.optional_u64_range("limit", 1, 100)?;
                 query.extend(p.query(&["limit"]));
-                if p.get("offset").is_some() {
-                    p.required("offset")?;
-                }
+                p.optional_u64("offset")?;
                 query.extend(p.query(&["offset"]));
                 (path, true, false)
             }
@@ -200,7 +198,8 @@ impl LighterClient {
                     url::form_urlencoded::byte_serialize(p.required("symbol")?.as_bytes())
                         .collect::<String>();
                 let path = "/markets/{symbol}/logs".replace("{symbol}", &segment);
-                p.optional_u64_range("limit", 0, 100)?;
+                p.optional_u64_range("limit", 1, 100)?;
+                p.optional_u64("offset")?;
                 query.extend(p.query(&["limit"]));
                 query.extend(p.query(&["offset"]));
                 (path, true, false)

@@ -28,7 +28,8 @@
         "location": "query",
         "required": false,
         "schema": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1
         }
       },
       {
@@ -36,7 +37,8 @@
         "location": "query",
         "required": false,
         "schema": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0
         }
       },
       {
@@ -253,7 +255,8 @@
         "location": "query",
         "required": false,
         "schema": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1
         }
       },
       {
@@ -261,7 +264,8 @@
         "location": "query",
         "required": false,
         "schema": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0
         }
       },
       {
@@ -912,7 +916,8 @@
         "location": "query",
         "required": false,
         "schema": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1
         }
       },
       {
@@ -920,7 +925,8 @@
         "location": "query",
         "required": false,
         "schema": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0
         }
       },
       {
@@ -1350,7 +1356,8 @@
         "location": "query",
         "required": false,
         "schema": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0
         }
       },
       {

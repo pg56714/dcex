@@ -231,7 +231,79 @@ pub(crate) fn decimal_order(left: &str, right: &str) -> std::cmp::Ordering {
     }
 }
 
+/// Start and end names of the time filters. Cursors (`after`/`before`) and ID ranges are left
+/// out: their order means something else.
+const TIME_RANGES: &[(&str, &str)] = &[
+    ("startTime", "endTime"),
+    ("start_time", "end_time"),
+    ("start", "end"),
+    ("startAt", "endAt"),
+    ("startTs", "endTs"),
+    ("startDate", "endDate"),
+    ("startTimestamp", "endTimestamp"),
+    ("begin", "end"),
+    ("beginTime", "endTime"),
+    ("beginDay", "endDay"),
+    ("beginNavDay", "endNavDay"),
+    ("createBeginTime", "createEndTime"),
+    ("createTimeFrom", "createTimeTo"),
+    ("created_at_from", "created_at_to"),
+    ("updated_at_from", "updated_at_to"),
+    ("expires_at_from", "expires_at_to"),
+    ("from", "to"),
+    ("from", "until"),
+];
+
+/// Whether two values are times in one format with the first one later. Anything else, such as
+/// the account codes of a transfer's `from` and `to`, is not comparable and returns false.
+fn is_later(start: &str, end: &str) -> bool {
+    let digits = |value: &str| value.len() >= 8 && value.bytes().all(|b| b.is_ascii_digit());
+    if digits(start) && digits(end) {
+        return decimal_order(start, end).is_gt();
+    }
+    // YYYY-MM-DD, optionally with a time: the same layout sorts as text. A UTC offset does not.
+    let dated = |value: &str| {
+        value.is_ascii()
+            && value.len() >= 10
+            && value.bytes().take(10).enumerate().all(|(index, b)| {
+                if matches!(index, 4 | 7) {
+                    b == b'-'
+                } else {
+                    b.is_ascii_digit()
+                }
+            })
+            && !value[10..].contains(['+', '-'])
+    };
+    let layout = |value: &str| -> Vec<u8> {
+        value
+            .bytes()
+            .map(|b| if b.is_ascii_digit() { b'0' } else { b })
+            .collect()
+    };
+    dated(start) && dated(end) && layout(start) == layout(end) && start > end
+}
+
+fn time_order(pairs: &[(String, String)]) -> Result<()> {
+    let get = |name: &str| {
+        pairs
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.trim())
+    };
+    for (start, end) in TIME_RANGES {
+        if let (Some(from), Some(to)) = (get(start), get(end))
+            && is_later(from, to)
+        {
+            return Err(DcexError::InvalidInput(format!(
+                "{start} must not be after {end}"
+            )));
+        }
+    }
+    Ok(())
+}
+
 pub(crate) fn pairs(exchange: &str, method: &str, pairs: &[(String, String)]) -> Result<()> {
+    time_order(pairs)?;
     let schema = endpoint(exchange, method, false);
     let object: serde_json::Map<String, Value> = pairs
         .iter()
@@ -439,6 +511,101 @@ mod tests {
             "batch",
         )
         .unwrap();
+    }
+
+    #[test]
+    fn time_ranges_run_forwards_and_other_ranges_are_left_alone() {
+        let check = |start: &str, end: &str, from: &str, to: &str| {
+            time_order(&[(start.into(), from.into()), (end.into(), to.into())])
+        };
+        for (start, end) in TIME_RANGES {
+            for (early, late) in [
+                ("1700000000", "1700000001"),
+                ("1700000000000", "1700000000001"),
+                ("20240131", "20240201"),
+                ("2024-01-31", "2024-02-01"),
+                ("2024-01-31 09:00:00", "2024-01-31 10:00:00"),
+                ("2024-01-31T09:00:00Z", "2024-01-31T10:00:00Z"),
+            ] {
+                check(start, end, early, late).unwrap();
+                check(start, end, early, early).unwrap();
+                let error = check(start, end, late, early).unwrap_err().to_string();
+                assert!(error.contains(start) && error.contains(end), "{error}");
+            }
+        }
+        // OKX account codes, wallet names, mixed layouts and UTC offsets are not compared.
+        for (from, to) in [
+            ("18", "6"),
+            ("Spot Wallet", "Futures Wallet"),
+            ("2024-02-01", "2024-01-31T00:00:00Z"),
+            ("2024-01-01T09:00:00+08:00", "2024-01-01T02:00:00+00:00"),
+        ] {
+            check("from", "to", from, to).unwrap();
+        }
+        // OKX pages back in time with after and forward with before.
+        check("after", "before", "1700000000001", "1700000000000").unwrap();
+        check("fromId", "toId", "1700000000001", "1700000000000").unwrap();
+    }
+
+    #[test]
+    fn order_sizes_must_be_positive_in_every_declared_route() {
+        for (exchange, method, field) in [
+            (
+                "aster",
+                "place_futures_strategy_order",
+                "subOrderList.quantity",
+            ),
+            ("backpack", "place_limit_order", "quantity"),
+            ("backpack", "place_batch_orders", "orders.quantity"),
+            ("binance", "place_limit_buy_order", "quantity"),
+            (
+                "binance",
+                "place_coin_futures_algo_order",
+                "fields.quantity",
+            ),
+            ("bingx", "place_spot_batch_order", "data.quantity"),
+            ("bitget", "place_uta_order", "qty"),
+            ("bitget", "place_uta_batch_orders", "orderList.qty"),
+            ("bybit", "sell_alpha_prediction", "size"),
+            ("bybit", "place_limit_order", "qty"),
+            ("bybit", "amend_batch_order", "request.qty"),
+            ("kraken", "place_futures_limit_order", "size"),
+            ("kraken", "amend_spot_order", "order_qty"),
+            ("okx", "place_limit_order", "sz"),
+            ("okx", "get_orderbook", "sz"),
+            ("ondo", "place_order", "size"),
+            ("ondo", "place_batch_orders", "orders.size"),
+            ("ondo", "amend_spot_order", "size"),
+        ] {
+            let schema = endpoint(exchange, method, false);
+            let build = |raw: &str| {
+                let (outer, inner) = field.split_once('.').unwrap_or((field, ""));
+                if inner.is_empty() {
+                    json!({outer: raw})
+                } else if resolve(&schema["properties"][outer])["type"] == "array" {
+                    json!({outer: [{inner: raw}]})
+                } else {
+                    json!({outer: {inner: raw}})
+                }
+            };
+            for zero in ["0", "0.0"] {
+                assert!(
+                    validate(&build(zero), schema, method).is_err(),
+                    "{exchange} {method} {field}"
+                );
+            }
+            validate(&build("0.5"), schema, method).unwrap();
+        }
+        let closing = [
+            ("qty", "0"),
+            ("reduceOnly", "true"),
+            ("closeOnTrigger", "true"),
+        ]
+        .map(|(key, value)| (key.to_string(), value.to_string()));
+        for method in ["place_market_sell_order", "pre_check_order"] {
+            pairs("bybit", method, &closing).unwrap();
+            assert!(pairs("bybit", method, &closing[..2]).is_err());
+        }
     }
 
     #[test]

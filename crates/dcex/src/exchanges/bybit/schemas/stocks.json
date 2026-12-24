@@ -405,11 +405,13 @@
         },
         "notional": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "qty": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "stopPrice": {
           "type": "string",

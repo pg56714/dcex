@@ -121,6 +121,16 @@ fn documented_rules(name: &str, p: &BitgetParams) -> Result<()> {
         Some(limit) if limit > max => Err(invalid(format!("limit must be at most {max}"))),
         _ => Ok(()),
     };
+    let range = |key: &str, max: u64| match p.get(key) {
+        Some(value)
+            if !value
+                .parse::<u64>()
+                .is_ok_and(|number| (1..=max).contains(&number)) =>
+        {
+            Err(invalid(format!("{key} must be an integer from 1 to {max}")))
+        }
+        _ => Ok(()),
+    };
     let within_days = |days: u64| {
         let time = |key: &str| p.get(key).and_then(|value| value.parse::<u64>().ok());
         match (time("startTime"), time("endTime")) {
@@ -148,6 +158,13 @@ fn documented_rules(name: &str, p: &BitgetParams) -> Result<()> {
             }
             limited(100)?;
             within_days(90)?;
+        }
+        "stock_plus_stock_quotes_get_candlestick"
+        | "stock_plus_stock_quotes_get_history_candlestick"
+        | "stock_plus_stock_quotes_get_trade_detail" => range("count", 1000)?,
+        "stock_plus_assets_get_cash_flow" => {
+            range("page", u64::MAX)?;
+            range("size", 10_000)?;
         }
         // P2P order chat (2026-12-23).
         "p2p_order_management_get_chat_list" => {

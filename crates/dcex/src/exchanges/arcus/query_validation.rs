@@ -50,6 +50,13 @@ pub(super) fn validate(name: &str, params: &BTreeMap<String, String>) -> Result<
         if let Some(key) = params.keys().find(|key| !allowed.contains(&key.as_str())) {
             return Err(invalid(format!("unsupported {name} field: {key}")));
         }
+        if params.get("limit").is_some_and(|limit| {
+            !limit
+                .parse::<u64>()
+                .is_ok_and(|limit| (1..=1000).contains(&limit))
+        }) {
+            return Err(invalid("limit must be an integer from 1 to 1000"));
+        }
         return Ok(());
     }
     let fields: &[Field] = match name {

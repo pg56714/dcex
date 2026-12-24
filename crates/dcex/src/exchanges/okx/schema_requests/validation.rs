@@ -274,6 +274,21 @@ pub(super) fn validate(name: &str, p: &OkxParams) -> Result<()> {
             return Err(invalid("limit is outside the documented range"));
         }
     }
+    if let Some(page) = p.get("page") {
+        let number = page.parse::<i64>();
+        let valid = match name {
+            // OKX documents that this list reads any other value as page 1.
+            "get_affiliate_invitee_list" => true,
+            // These lists read only non-numeric values as page 1.
+            "get_affiliate_links" | "get_affiliate_co_inviters" | "get_sub_affiliates" => {
+                number.is_err() || number.is_ok_and(|page| page > 0)
+            }
+            _ => number.is_ok_and(|page| page > 0),
+        };
+        if !valid {
+            return Err(invalid("page must be a positive integer"));
+        }
+    }
     match name {
         "get_corporate_actions" if p.get("ticker").is_some() && p.get("instId").is_some() => {
             return Err(invalid("ticker and instId are mutually exclusive"));
@@ -741,6 +756,25 @@ mod tests {
             check(name, "1000").unwrap();
             assert!(check(name, "0").is_err(), "{name}");
         }
+    }
+    #[test]
+    fn pages_start_at_one_unless_okx_documents_a_fallback() {
+        let check = |name: &str, page: &str| validate(name, &params(&[("page", page)]));
+        for name in ["get_announcements", "get_copytrading_public_lead_traders"] {
+            check(name, "1").unwrap();
+            for page in ["0", "-1", "abc"] {
+                assert!(check(name, page).is_err(), "{name} {page}");
+            }
+        }
+        for name in [
+            "get_affiliate_links",
+            "get_affiliate_co_inviters",
+            "get_sub_affiliates",
+        ] {
+            check(name, "abc").unwrap();
+            assert!(check(name, "0").is_err(), "{name}");
+        }
+        check("get_affiliate_invitee_list", "0").unwrap();
     }
     #[test]
     fn affiliate_windows_follow_the_period_type() {

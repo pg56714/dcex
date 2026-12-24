@@ -40,7 +40,8 @@
         },
         "newSz": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "new_px": {
           "type": "string",
@@ -49,7 +50,8 @@
         },
         "new_sz": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         }
       }
     }

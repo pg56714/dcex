@@ -104,10 +104,10 @@ fn validate_optional_bool(params: &KrakenParams, key: &str) -> Result<()> {
 
 fn validate_optional_limit(params: &KrakenParams) -> Result<()> {
     if let Some(value) = params.get("limit")
-        && value.parse::<u16>().is_err()
+        && !value.parse::<u16>().is_ok_and(|limit| limit > 0)
     {
         return Err(DcexError::InvalidInput(
-            "limit must be an unsigned 16-bit integer".to_string(),
+            "limit must be a positive 16-bit integer".to_string(),
         ));
     }
     Ok(())

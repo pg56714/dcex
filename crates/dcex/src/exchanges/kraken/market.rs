@@ -307,6 +307,8 @@ fn validate_public_params(method_name: &str, params: &[(String, String)]) -> Res
             // Futures OpenAPI: a boolean query field, default true.
             validate_optional_values(params, "includeMTFData", &["true", "false"])?;
         }
+        // Charts answer count=0 with an empty list.
+        "get_futures_kline" => validate_optional_range(params, "count", 0, u32::MAX)?,
         "get_spot_orderbook" => {
             validate_optional_values(params, "asset_class", &["tokenized_asset"])?;
             validate_optional_range(params, "count", 1, 500)?;

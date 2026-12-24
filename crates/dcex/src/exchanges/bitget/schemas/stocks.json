@@ -444,7 +444,8 @@
         },
         "submittedQuantity": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "submitted_price": {
           "type": "string",
@@ -452,7 +453,8 @@
         },
         "submitted_quantity": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "trailingAmount": {
           "type": "string",
@@ -600,7 +602,8 @@
         },
         "quantity": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "trailingAmount": {
           "type": "string",

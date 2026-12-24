@@ -433,7 +433,8 @@
         },
         "qty": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         },
         "stopLoss": {
           "type": "string",
@@ -619,7 +620,8 @@
       "properties": {
         "qty": {
           "type": "string",
-          "format": "decimal"
+          "format": "decimal",
+          "x-positive": true
         }
       }
     }

@@ -276,11 +276,21 @@ impl PublicParams {
 /// at most 60000 ms with up to three decimals.
 pub(in crate::exchanges::binance) fn validate_common(p: &PublicParams) -> Result<()> {
     p.ensure_time_order("startTime", "endTime")?;
-    for key in ["limit", "size", "current", "page"] {
+    for key in [
+        "limit",
+        "size",
+        "current",
+        "page",
+        "pageIndex",
+        "pageSize",
+        "rows",
+    ] {
         if p.u64(key)? == Some(0) {
             return Err(invalid(format!("{key} must be positive")));
         }
     }
+    // Offsets start at 0.
+    p.u64("offset")?;
     if let Some(value) = p.get("recvWindow")
         && (!value
             .parse::<f64>()

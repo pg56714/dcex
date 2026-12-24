@@ -85,6 +85,9 @@ pub(super) fn validate(
     {
         return Err(invalid("recvWindow must be 1..=60000"));
     }
+    if params.get("limit").and_then(Value::as_u64) == Some(0) {
+        return Err(invalid("limit must be positive"));
+    }
     exclusive(params, &["symbol", "symbols"])?;
     exclusive(params, &["price", "priceMatch"])?;
     exclusive(params, &["quantity", "quoteOrderQty"])?;

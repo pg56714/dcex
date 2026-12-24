@@ -523,3 +523,19 @@ fn quote_notional_limits_cap_spot_buy_orders() {
         "quoteNotionalLimit",
     );
 }
+
+#[test]
+fn list_limits_are_positive() {
+    check(
+        Spot,
+        "trades.recent",
+        json!({"symbol": "BTCUSDT", "limit": 1}),
+    )
+    .unwrap();
+    rejects(
+        Spot,
+        "trades.recent",
+        json!({"symbol": "BTCUSDT", "limit": 0}),
+        "limit must be positive",
+    );
+}

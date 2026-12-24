@@ -151,7 +151,7 @@ impl OndoClient {
             }
             "get_trades" => {
                 let query = self.market_query(&params, &["limit", "cursor"])?;
-                params.optional_u64("limit")?;
+                params.optional_u64_range("limit", 1, 1000)?;
                 self.public_get(TRADES, query).await
             }
             "get_depth" => {
@@ -249,8 +249,9 @@ impl OndoClient {
     }
 }
 
+/// Ondo answers any other `limit` with "limit must be a number between 1 - 1000".
 pub(super) fn validate_pagination_and_time(params: &OndoParams) -> Result<()> {
-    params.optional_u64("limit")?;
+    params.optional_u64_range("limit", 1, 1000)?;
     params.optional_u64("startTime")?;
     params.optional_u64("endTime")?;
     params.ensure_time_order("startTime", "endTime")

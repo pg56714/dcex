@@ -131,7 +131,7 @@ pub(super) fn validate_common(params: &[(String, String)]) -> Result<()> {
             .find(|(candidate, _)| candidate == key)
             .map(|(_, value)| value.as_str())
     };
-    for key in ["limit", "pageSize", "pageNum"] {
+    for key in ["limit", "pageSize", "pageNum", "pageNo"] {
         if let Some(value) = get(key)
             && !value.parse::<u64>().is_ok_and(|n| n > 0)
         {
