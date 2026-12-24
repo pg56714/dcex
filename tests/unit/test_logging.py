@@ -6,11 +6,14 @@ error record is emitted just before a failed request is raised.
 """
 
 import logging
+import time
+from pathlib import Path
 
 import pytest
 
 from dcex.base.http_manager import BaseHTTPManager
 from dcex.utils.common import Common
+from dcex.utils.helpers import config_logging
 
 
 def test_default_logger_has_null_handler() -> None:
@@ -73,3 +76,25 @@ def test_request_logs_redact_query_parameters_and_credentials(
         "bearer-token",
     ):
         assert sensitive_value not in rendered
+
+
+def test_config_logging_writes_utc_and_leaves_other_formatters_alone(tmp_path: Path) -> None:
+    root = logging.getLogger()
+    handlers, level = root.handlers[:], root.level
+    root.handlers.clear()
+    path = tmp_path / "logs" / "dcex.log"
+    try:
+        config_logging(logging, "INFO", str(path))
+        added = root.handlers[:]
+        assert len(added) == 2
+        root.info("hello")
+        record = logging.LogRecord("n", logging.INFO, "f", 1, "m", None, None)
+        record.created = 0.0
+        for handler in added:
+            assert handler.format(record).startswith("1970-01-01 00:00:00")
+            handler.close()
+        assert path.read_text(encoding="utf-8").endswith("UTC INFO root: hello\n")
+        assert logging.Formatter.converter is time.localtime
+    finally:
+        root.handlers[:] = handlers
+        root.setLevel(level)

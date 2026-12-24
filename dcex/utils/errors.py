@@ -68,6 +68,17 @@ class APIRequestError(Exception):
         when = f" (ErrTime: {time})" if time is not None else ""
         super().__init__(f"{self.message}{when}.\nRequest: {self.request}.")
 
+    def __reduce__(self) -> tuple[type, tuple[object, ...]]:
+        """Pickle by the constructor's arguments, so errors cross process boundaries."""
+        return type(self), (
+            self.request,
+            self.message,
+            self.status_code,
+            self.time,
+            self.resp_headers,
+            self.response_data,
+        )
+
 
 class FailedRequestError(APIRequestError):
     """Exception raised when a request fails."""

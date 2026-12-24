@@ -1,6 +1,8 @@
 """Tests for request error sanitization."""
 # ruff: noqa: D103
 
+import pickle
+
 import pytest
 
 from dcex.utils.errors import FailedRequestError, InvalidRequestError
@@ -144,3 +146,17 @@ def test_api_request_error_handles_malformed_url_without_raising() -> None:
     assert "<redacted-url>" in rendered
     assert "request-secret" not in rendered
     assert "message-secret" not in rendered
+
+
+def test_request_errors_survive_pickling() -> None:
+    error = FailedRequestError(
+        request="GET /v5/order",
+        message="Bybit API Error: [10001] bad (HTTP 200)",
+        status_code=200,
+        time="2026-01-01T00:00:00Z",
+        resp_headers={"x": "1"},
+        response_data={"retCode": 10001},
+    )
+    copy = pickle.loads(pickle.dumps(error))
+    assert type(copy) is FailedRequestError
+    assert str(copy) == str(error) and vars(copy) == vars(error)

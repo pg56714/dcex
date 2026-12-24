@@ -1,6 +1,7 @@
 """Logging configuration with UTC timestamps."""
 
 import os
+import time
 from collections.abc import Callable
 from logging.handlers import TimedRotatingFileHandler
 from typing import Any, Protocol
@@ -10,6 +11,7 @@ class LoggingModuleProtocol(Protocol):
     """Protocol for logging module with required attributes and methods."""
 
     Formatter: type
+    StreamHandler: Callable[..., Any]
     basicConfig: Callable[..., Any]
     getLogger: Callable[..., Any]
 
@@ -30,20 +32,19 @@ def config_logging(
                  If provided, logs will rotate daily.
     """
 
-    # Set UTC time format
-    import time
-
-    logging_module.Formatter.converter = time.gmtime
-
     # Define log format
     log_format = "%(asctime)s.%(msecs)03d UTC %(levelname)s %(name)s: %(message)s"
     date_format = "%Y-%m-%d %H:%M:%S"
 
     # Create log formatter
     formatter = logging_module.Formatter(fmt=log_format, datefmt=date_format)
+    # UTC for these handlers only; other formatters in the program keep their own time.
+    formatter.converter = time.gmtime
 
     # Configure logging to console
-    logging_module.basicConfig(level=logging_level, format=log_format, datefmt=date_format)
+    console_handler = logging_module.StreamHandler()
+    console_handler.setFormatter(formatter)
+    logging_module.basicConfig(level=logging_level, handlers=[console_handler])
 
     # If a log file is provided, enable daily log rotation
     if log_file:
@@ -55,7 +56,7 @@ def config_logging(
             filename=log_file,  # This will be the base filename
             when="midnight",  # Rotate at midnight
             interval=1,  # Rotate every 1 day
-            backupCount=30,  # Keep the last 7 days of logs
+            backupCount=30,  # Keep the last 30 days of logs
             encoding="utf-8",  # Support Unicode logs
             utc=True,  # Use UTC for time-based rotation
         )
