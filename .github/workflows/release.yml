@@ -132,7 +132,8 @@ jobs:
     needs: apply
     if: ${{ success() && needs.apply.outputs.python_release == 'true' }}
     runs-on: ${{ matrix.os }}
-    # A platform added on trial must not hold back the wheels that already ship.
+    # A platform added on trial must not hold back the wheels that already ship; see
+    # "Check the required artifacts" below.
     continue-on-error: ${{ matrix.trial }}
     permissions:
       contents: read
@@ -186,7 +187,9 @@ jobs:
 
   publish_python:
     needs: [apply, build_python_artifacts]
-    if: ${{ success() && needs.apply.outputs.python_release == 'true' }}
+    # A trial build that GitHub cancels for want of a runner marks the whole matrix as
+    # cancelled, so what decides is whether the required artifacts are there.
+    if: ${{ !cancelled() && needs.apply.outputs.python_release == 'true' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -206,6 +209,12 @@ jobs:
           pattern: python-dist-*
           path: dist
           merge-multiple: true
+
+      - name: Check the required artifacts
+        run: |
+          for pattern in '*manylinux*_x86_64.whl' '*win_amd64.whl' '*macosx*_arm64.whl' '*.tar.gz'; do
+            compgen -G "dist/${pattern}" || { echo "::error::no ${pattern}"; exit 1; }
+          done
 
       - name: Download release metadata
         uses: actions/download-artifact@v8.0.1
