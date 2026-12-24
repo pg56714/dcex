@@ -60,19 +60,6 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
     ),
     (
         false,
-        "edit_spot_order",
-        &[
-            ("pair", "XBTUSD"),
-            ("txid", "OID"),
-            ("price", "+5%"),
-            ("userref", "-1"),
-            ("validate", "true"),
-        ],
-        "POST",
-        "/0/private/EditOrder",
-    ),
-    (
-        false,
         "get_withdrawal_addresses",
         &[],
         "POST",
@@ -213,13 +200,6 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
         &[("currency", "BTC")],
         "DELETE",
         "/derivatives/api/v3/options-mm-greek-limits",
-    ),
-    (
-        false,
-        "get_futures_transfers",
-        &[("lastTransferTime", "2026-01-01T00:00:00.000Z")],
-        "GET",
-        "/derivatives/api/v3/transfers",
     ),
     (
         false,
@@ -943,13 +923,6 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
         ],
         "POST",
         "/derivatives/api/v3/transfer",
-    ),
-    (
-        false,
-        "withdraw_futures_to_spot_wallet",
-        &[("amount", "1"), ("currency", "USD")],
-        "POST",
-        "/derivatives/api/v3/withdrawal",
     ),
     (
         false,

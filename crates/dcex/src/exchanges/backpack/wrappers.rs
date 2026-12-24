@@ -32,12 +32,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
         get_historical_trades(product_symbol => "product_symbol")
     ];
     private [
-        create_strategy(product_symbol => "product_symbol", side => "side", strategy_type => "strategyType"),
-        get_open_strategy(product_symbol => "product_symbol"),
-        cancel_strategy(product_symbol => "product_symbol"),
-        get_open_strategies(),
-        cancel_open_strategies(),
-        get_strategy_history(),
         get_account(),
         update_account(),
         get_max_borrow_quantity(symbol => "symbol"),
@@ -72,14 +66,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
 }
 
 crate::exchanges::impl_exchange_method_wrappers! { @extend; BackpackClient; public [
-get_vaults(),
-get_vault_history(interval => "interval"),
 ]; private [
-vault_mint(vault_id => "vaultId",symbol => "symbol",quantity => "quantity"),
-vault_redeem(vault_id => "vaultId"),
-vault_redeem_cancel(vault_id => "vaultId"),
-get_vault_pending_redeems(vault_id => "vaultId"),
-get_vault_nav(),
 ]; }
 
 crate::exchanges::impl_exchange_method_wrappers! {@extend;BackpackClient;public [];private [execute_borrow_lend(quantity => "quantity",side => "side",symbol => "symbol")];}

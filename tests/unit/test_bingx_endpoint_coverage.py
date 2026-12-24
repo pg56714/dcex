@@ -45,7 +45,6 @@ LISTEN_KEY = "/openApi/user/auth/userDataStream"
 
 # Python wrapper name -> (HTTP method, documented path).
 ROUTES: dict[str, tuple[str, str]] = {
-    "get_spot_server_time": ("GET", "/openApi/spot/v1/server/time"),
     "replace_swap_batch_orders": ("POST", "/openApi/swap/v1/trade/batchCancelReplace"),
     "get_coin_swap_contracts": ("GET", "/openApi/cswap/v1/market/contracts"),
     "get_coin_swap_orderbook": ("GET", "/openApi/cswap/v1/market/depth"),
@@ -1313,7 +1312,6 @@ def test_sync_helpers_pin_side_type_and_time_in_force(
 
 # Official request tables list no timestamp only for these public spot routes.
 PUBLIC_WITHOUT_TIMESTAMP = {
-    "get_spot_server_time",
     "get_swap_server_time",
     "get_spot_orderbook_v2",
     "get_spot_price_ticker",

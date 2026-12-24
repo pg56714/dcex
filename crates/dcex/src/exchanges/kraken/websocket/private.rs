@@ -220,12 +220,6 @@ impl KrakenPrivateWebSocket {
     pub async fn amend_order(&mut self, params: Value) -> Result<u64> {
         self.trade_request("amend_order", params).await
     }
-    /// Edit a live order by `order_id` and `symbol`: Kraken cancels it and places a new order
-    /// under a new `order_id`. `amend_order` keeps the order and its queue position.
-    /// Kraken stops `edit_order` on 2027-02-01.
-    pub async fn edit_order(&mut self, params: Value) -> Result<u64> {
-        self.trade_request("edit_order", params).await
-    }
     pub async fn cancel_order(&mut self, params: Value) -> Result<u64> {
         self.trade_request("cancel_order", params).await
     }

@@ -616,9 +616,6 @@ pub(super) fn validate_completion(name: &str, p: &OkxParams) -> Result<()> {
                 }
             }
         }
-        "get_glp_historical_performance" => {
-            enumeration(p, "program", &["SPOT", "PERP", "FUT_NTO"])?
-        }
         "get_mm_instrument_types" => enumeration(p, "instType", &["SPOT", "SWAP"])?,
         _ => {}
     }

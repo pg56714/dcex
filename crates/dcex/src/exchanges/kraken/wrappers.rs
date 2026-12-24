@@ -46,8 +46,6 @@ delete_futures_pnl_preference(),
 get_futures_options_mm_greek_limits(),
 set_futures_options_mm_greek_limits(currency => "currency"),
 delete_futures_options_mm_greek_limits(),
-/// Kraken deprecated GET /derivatives/api/v3/transfers and removes it on 2026-11-30.
-get_futures_transfers(),
 create_spot_subaccount(username => "username",email => "email"),
 get_futures_subaccounts(),
 get_spot_api_key_info(),
@@ -78,8 +76,6 @@ transfer_spot_sub_account(asset => "asset",amount => "amount",from_account => "f
 transfer_futures_sub_account(from_user => "fromUser",to_user => "toUser",from_account => "fromAccount",to_account => "toAccount",unit => "unit",amount => "amount"),
 get_spot_deposit_status(),
 get_spot_level3_orderbook(product_symbol => "product_symbol"),
-
-
 
         get_spot_extended_balance(),
         get_futures_leverage_preferences(),
@@ -142,8 +138,6 @@ crate::exchanges::impl_exchange_method_wrappers! {@extend;KrakenClient;public []
 get_withdrawal_information(asset => "asset",key => "key",amount => "amount"),
 get_withdrawal_methods(),
 get_withdrawal_status(),];}
-
-crate::exchanges::impl_exchange_method_wrappers! {@extend;KrakenClient;public [];private [edit_spot_order(pair => "pair",txid => "txid")];}
 
 crate::exchanges::impl_exchange_method_wrappers! {@extend;KrakenClient;public [get_futures_chart_types()];private [];}
 

@@ -64,7 +64,7 @@ async def test_okx_signed_and_deleted_attached_ratios_reach_wire(asynchronous, n
 KRAKEN_METHODS = [
     "place_spot_market_order", "place_spot_market_buy_order", "place_spot_market_sell_order",
     "place_spot_limit_order", "place_spot_limit_buy_order", "place_spot_limit_sell_order",
-    "place_spot_post_only_limit_order", "place_spot_post_only_limit_buy_order", "place_spot_post_only_limit_sell_order", "edit_spot_order",
+    "place_spot_post_only_limit_order", "place_spot_post_only_limit_buy_order", "place_spot_post_only_limit_sell_order",
 ]
 
 
@@ -87,14 +87,11 @@ async def test_kraken_convenience_zero_volume_never_reaches_wire(asynchronous, n
                 args["type" if native else "side"] = "buy"
             if "limit" in method:
                 args["price"] = "60000"
-            if method == "edit_spot_order":
-                args["txid"] = "order-1"
-                args["pair"] = args.pop("product_symbol")
             with pytest.raises(ValueError, match="positive plain decimal"):
                 await invoke(client, method, args, native)
             assert received.empty()
             args["volume"] = "0.125"
-            if "limit" in method or method == "edit_spot_order":
+            if "limit" in method:
                 for price in ["0", "0.000"]:
                     args["price"] = price
                     with pytest.raises(ValueError, match="decimal"):

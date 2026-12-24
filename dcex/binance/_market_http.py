@@ -816,20 +816,6 @@ class MarketHTTP(HTTPManager):
             "get_futures_recent_trades", self._params(product_symbol=product_symbol, limit=limit)
         )
 
-    def get_futures_price_ticker_v1(self, *, product_symbol: str | None = None) -> Any:  # noqa: ANN401
-        """
-
-        GET /fapi/v1/ticker/price.
-
-        Decimal amounts are strings; timestamps are milliseconds.
-        Source:
-        https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data#symbol-price-ticker
-
-        """
-        return self._native_public(
-            "get_futures_price_ticker_v1", self._params(product_symbol=product_symbol)
-        )
-
     def get_futures_price_ticker(self, *, product_symbol: str | None = None) -> Any:  # noqa: ANN401
         """
 

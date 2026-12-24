@@ -60,19 +60,6 @@ fn valid_requests_pass() {
         json!({"cl_ord_id": "c1", "limit_price": 101, "post_only": true}),
     );
     ok("cancel_order", json!({"order_userref": [7]}));
-    // The official edit_order request.
-    ok(
-        "edit_order",
-        json!({"order_id": "ORDERX-IDXXX-XXXXX1", "order_qty": 0.2123456789, "symbol": "BTC/USD"}),
-    );
-    ok(
-        "edit_order",
-        json!({
-            "order_id": "O1", "symbol": "BTC/USD", "limit_price": 99.5, "post_only": true,
-            "order_userref": 7, "fee_preference": "quote", "deadline": "2022-12-25T09:30:59.123Z",
-            "triggers": {"reference": "index", "price": -5, "price_type": "pct"}, "validate": true,
-        }),
-    );
     ok("cancel_all", json!({}));
     ok("cancel_all_orders_after", json!({"timeout": 0}));
     ok("cancel_all_orders_after", json!({"timeout": 86399}));
@@ -407,40 +394,6 @@ fn amend_cancel_and_batch_rules() {
         "cancel_all_orders_after",
         json!({"timeout": -1}),
         "timeout must be an integer from 0 to 86399",
-    );
-    rejects(
-        "edit_order",
-        json!({"symbol": "BTC/USD", "order_qty": 1}),
-        "order_id is required",
-    );
-    rejects(
-        "edit_order",
-        json!({"order_id": "O1", "order_qty": 1}),
-        "symbol is required",
-    );
-    for field in ["cl_ord_id", "price", "trigger", "stop_price", "no_mpp"] {
-        let mut params = json!({"order_id": "O1", "symbol": "BTC/USD"});
-        params[field] = json!("x");
-        rejects(
-            "edit_order",
-            params,
-            "unsupported or deprecated trading parameter",
-        );
-    }
-    rejects(
-        "edit_order",
-        json!({"order_id": "O1", "symbol": "BTC/USD", "triggers": {"price": 1, "price_type": "bps"}}),
-        "unsupported price_type",
-    );
-    rejects(
-        "edit_order",
-        json!({"order_id": "O1", "symbol": "BTC/USD", "triggers": 1}),
-        "triggers must be a JSON object",
-    );
-    rejects(
-        "edit_order",
-        json!({"order_id": "O1", "symbol": "BTC/USD", "order_qty": "1"}),
-        "quantity must be a positive JSON number",
     );
     rejects(
         "cancel_after",

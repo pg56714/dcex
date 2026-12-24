@@ -664,12 +664,6 @@
     },
     {
       "method": "GET",
-      "path": "/openApi/wallets/v1/capital/deposit/querySubAddress",
-      "title": "Query Sub-account Deposit Address",
-      "official_source": "https://bingx-api.github.io/docs-v3/#/en/Account%20and%20Wallet/Sub-account%20Management/Query%20Sub-account%20Deposit%20Address"
-    },
-    {
-      "method": "GET",
       "path": "/openApi/cswap/v1/market/contracts",
       "title": "Contract Information",
       "official_source": "https://bingx-api.github.io/docs-v3/#/en/Coin-M%20Futures/Market%20Data/Contract%20Information"
@@ -954,21 +948,6 @@
       "method": "GET",
       "path": "/openApi/swap/v2/trade/allOrders",
       "official_source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/bingx-trade-review/api-reference.md#L7"
-    },
-    {
-      "method": "POST",
-      "path": "/api/lindorm/v1/ai/kline/query",
-      "official_source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/bingx-trading-plan/api-reference.md#L3"
-    },
-    {
-      "method": "GET",
-      "path": "/openApi/copyTrading/v1/swap/trace/currentTrack",
-      "official_source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/copytrade-swap/api-reference.md#L16"
-    },
-    {
-      "method": "POST",
-      "path": "/openApi/copyTrading/v1/swap/trace/closeTrackOrder",
-      "official_source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/copytrade-swap/api-reference.md#L91"
     },
     {
       "method": "POST",

@@ -39,14 +39,13 @@ async def test_reported_invalid_values_stop_before_adapter(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("event", ["addOrder", "editOrder"])
 @pytest.mark.parametrize("price", ["+5", "-5", "#5", "-5%", "+5.25%", "#5.5%"])
-async def test_kraken_relative_price_reaches_native_unchanged(event, price):
+async def test_kraken_relative_price_reaches_native_unchanged(price):
     import json
 
     from dcex.ws.kraken import V1Client
 
     client = object.__new__(V1Client)
     client._native_client = AsyncMock()
-    await client.send_message({"event": event, "price": price, "volume": "1"})
+    await client.send_message({"event": "addOrder", "price": price, "volume": "1"})
     assert json.loads(client._native_client.send_message.call_args.args[0])["price"] == price

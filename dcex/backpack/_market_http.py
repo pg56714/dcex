@@ -256,15 +256,3 @@ class MarketHTTP(HTTPManager):
             "get_historical_trades",
             self._native_params(product_symbol=product_symbol, limit=limit, offset=offset),
         )
-
-    def get_vaults(self) -> Any:  # noqa: ANN401
-        """GET /api/v1/vaults. Native asset symbols; vault operator permissions may apply."""
-        return self._native_public("get_vaults", self._native_params())
-
-    def get_vault_history(self, *, interval: str, vault_id: int | None = None) -> Any:  # noqa: ANN401
-        """
-        GET /api/v1/vaults/history. Native asset symbols; vault operator permissions may apply.
-        """
-        return self._native_public(
-            "get_vault_history", self._native_params(interval=interval, vaultId=vault_id)
-        )

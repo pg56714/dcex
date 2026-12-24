@@ -48,21 +48,6 @@ pub(super) fn validate(method: &str, params: &Value) -> Result<()> {
             "deadline",
             "symbol",
         ],
-        // edit_order replaces the order under a new order_id and takes no cl_ord_id.
-        "edit_order" => &[
-            "order_id",
-            "symbol",
-            "order_qty",
-            "display_qty",
-            "limit_price",
-            "triggers",
-            "post_only",
-            "reduce_only",
-            "fee_preference",
-            "order_userref",
-            "deadline",
-            "validate",
-        ],
         "cancel_order" => &["order_id", "cl_ord_id", "order_userref"],
         "cancel_all" => &[],
         "cancel_all_orders_after" => &["timeout"],
@@ -93,17 +78,6 @@ pub(super) fn validate(method: &str, params: &Value) -> Result<()> {
                 .any(|k| object.contains_key(*k))
             {
                 return Err(invalid("amend requires a quantity or price change"));
-            }
-        }
-        "edit_order" => {
-            text(params, "order_id")?;
-            text(params, "symbol")?;
-            if let Some(triggers) = object.get("triggers") {
-                validate_triggers(
-                    triggers
-                        .as_object()
-                        .ok_or_else(|| invalid("triggers must be a JSON object"))?,
-                )?;
             }
         }
         "cancel_all_orders_after" => {

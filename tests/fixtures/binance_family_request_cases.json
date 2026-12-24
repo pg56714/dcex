@@ -1863,44 +1863,6 @@
       "api_key": false
     },
     {
-      "name": "set_broker_coin_futures_commission_adjustment",
-      "kwargs": {
-        "sub_account_id": "1",
-        "pair": "BTCUSD",
-        "maker_adjustment": 100,
-        "taker_adjustment": 100,
-        "recv_window": 5000
-      },
-      "method": "POST",
-      "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
-      "expected": {
-        "subAccountId": "1",
-        "pair": "BTCUSD",
-        "makerAdjustment": "100",
-        "takerAdjustment": "100",
-        "recvWindow": "5000"
-      },
-      "signed": true,
-      "api_key": false
-    },
-    {
-      "name": "get_broker_coin_futures_commission_adjustment",
-      "kwargs": {
-        "sub_account_id": "1",
-        "pair": "BTCUSD",
-        "recv_window": 5000
-      },
-      "method": "GET",
-      "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
-      "expected": {
-        "subAccountId": "1",
-        "pair": "BTCUSD",
-        "recvWindow": "5000"
-      },
-      "signed": true,
-      "api_key": false
-    },
-    {
       "name": "set_broker_sub_account_commission",
       "kwargs": {
         "sub_account_id": "1",
@@ -1918,44 +1880,6 @@
         "takerCommission": "0.002",
         "marginMakerCommission": "0.001",
         "marginTakerCommission": "0.002",
-        "recvWindow": "5000"
-      },
-      "signed": true,
-      "api_key": false
-    },
-    {
-      "name": "set_broker_futures_commission_adjustment",
-      "kwargs": {
-        "sub_account_id": "1",
-        "product_symbol": "BTC-USDT-SWAP",
-        "maker_adjustment": 100,
-        "taker_adjustment": 100,
-        "recv_window": 5000
-      },
-      "method": "POST",
-      "path": "/sapi/v1/broker/subAccountApi/commission/futures",
-      "expected": {
-        "subAccountId": "1",
-        "symbol": "BTCUSDT",
-        "makerAdjustment": "100",
-        "takerAdjustment": "100",
-        "recvWindow": "5000"
-      },
-      "signed": true,
-      "api_key": false
-    },
-    {
-      "name": "get_broker_futures_commission_adjustment",
-      "kwargs": {
-        "sub_account_id": "1",
-        "product_symbol": "BTC-USDT-SWAP",
-        "recv_window": 5000
-      },
-      "method": "GET",
-      "path": "/sapi/v1/broker/subAccountApi/commission/futures",
-      "expected": {
-        "subAccountId": "1",
-        "symbol": "BTCUSDT",
         "recvWindow": "5000"
       },
       "signed": true,
@@ -3200,29 +3124,11 @@
       "kwargs": {}
     },
     {
-      "name": "set_broker_coin_futures_commission_adjustment",
-      "kwargs": {
-        "sub_account_id": "1",
-        "pair": "BTCUSD",
-        "maker_adjustment": 101,
-        "taker_adjustment": 100
-      }
-    },
-    {
       "name": "set_broker_sub_account_commission",
       "kwargs": {
         "sub_account_id": "1",
         "maker_commission": "0.0009",
         "taker_commission": "0.002"
-      }
-    },
-    {
-      "name": "set_broker_futures_commission_adjustment",
-      "kwargs": {
-        "sub_account_id": "1",
-        "product_symbol": "BTC-USDT-SWAP",
-        "maker_adjustment": 100,
-        "taker_adjustment": 401
       }
     },
     {

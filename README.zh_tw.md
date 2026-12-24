@@ -67,9 +67,9 @@ cargo add dcex
 | Ondo | 支援 | 支援 | 支援 | 支援 |
 | Arcus | 支援 | 支援 | 支援 | 支援 |
 
-Bitget 自 2026-09-15 起遷移至 UTA；本函式庫已移除 Bitget 對 UTA 帳戶回傳錯誤 40085 的 classic 帳戶私有端點，仍可使用的公開行情、稅務與機構借貸端點則保留。交易請使用 UTA 帳戶。參閱 [官方 UTA 升級指南](https://www.bitget.com/docs/classic/uta-api-upgrade-guide) 與 [帳戶設定](https://www.bitget.com/docs/catalog/account/account-settings)。
+Bitget 自 2026-09-15 起遷移至 UTA；本函式庫支援 UTA 帳戶與交易端點，以及仍可使用的 classic 公開行情、稅務與機構借貸端點。交易請使用 UTA 帳戶。參閱 [官方 UTA 升級指南](https://www.bitget.com/docs/classic/uta-api-upgrade-guide) 與 [帳戶設定](https://www.bitget.com/docs/catalog/account/account-settings)。
 
-私人 WebSocket 包含需驗證身分或指定地址的使用者資料流；Binance、Bybit、Bitget、OKX、Kraken 現貨與 Kraken 衍生品提供交易 WebSocket；Hyperliquid 與 Lighter 可提交已簽名操作，Arcus 提供簽名請求建立介面。Kraken 衍生品透過 Unified WebSocket（`dcex.ws.kraken.UnifiedPublicClient`、`UnifiedPrivateClient` 與 `UnifiedLevel3Client`）訂閱與交易，使用 Kraken API 金鑰與 `GetWebSocketsToken` token，而非衍生品 API 金鑰。`FuturesPublicClient` 與 `FuturesPrivateClient` 使用的 Derivatives WebSocket v1 將於 2027-03-01 停用。Lighter Mainnet 與 Robinhood 使用不同憑證；可逐一為客戶端選擇網路，預設為 Mainnet；參閱 [.env.example](.env.example) 與 [Lighter 範例](examples/async/lighter_private_readonly.py)。Ondo 現貨交易、轉帳與餘額使用 `*_spot_*` 方法（例如 `place_spot_order`、`amend_spot_order`、`cancel_spot_order` 與 `get_spot_balances`）及現貨 WebSocket 頻道；永續合約下單方法傳入 `-SPOT` symbol 會在本地報錯，不會送出請求。Binance 公告與預測交易主題使用需簽名的 `dcex.ws.binance.TopicClient`。
+私人 WebSocket 包含需驗證身分或指定地址的使用者資料流；Binance、Bybit、Bitget、OKX、Kraken 現貨與 Kraken 衍生品提供交易 WebSocket；Hyperliquid 與 Lighter 可提交已簽名操作，Arcus 提供簽名請求建立介面。Kraken 衍生品透過 Unified WebSocket（`dcex.ws.kraken.UnifiedPublicClient`、`UnifiedPrivateClient` 與 `UnifiedLevel3Client`）訂閱與交易，使用 Kraken API 金鑰與 `GetWebSocketsToken` token，而非衍生品 API 金鑰。Lighter Mainnet 與 Robinhood 使用不同憑證；可逐一為客戶端選擇網路，預設為 Mainnet；參閱 [.env.example](.env.example) 與 [Lighter 範例](examples/async/lighter_private_readonly.py)。Ondo 現貨交易、轉帳與餘額使用 `*_spot_*` 方法（例如 `place_spot_order`、`amend_spot_order`、`cancel_spot_order` 與 `get_spot_balances`）及現貨 WebSocket 頻道；永續合約下單方法傳入 `-SPOT` symbol 會在本地報錯，不會送出請求。Binance 公告與預測交易主題使用需簽名的 `dcex.ws.binance.TopicClient`。
 
 ## Python 快速開始
 
@@ -98,7 +98,7 @@ async def main():
 asyncio.run(main())
 ```
 
-另提供 Binance Alpha、Aster Prediction 與 Kraken 現貨 V1 介面。Bitget SBE 回傳原始二進位封包，由呼叫端解碼。
+另提供 Binance Alpha 與 Kraken 現貨 V1 介面。Bitget SBE 回傳原始二進位封包，由呼叫端解碼。
 
 公開 WebSocket：
 

@@ -47,7 +47,6 @@ class HTTPManager(BaseHTTPManager):
     private_key: str | None = field(default=None, repr=False)
     spot_base_url: str = field(default="https://sapi.asterdex.com")
     futures_base_url: str = field(default="https://fapi.asterdex.com")
-    prediction_base_url: str | None = field(default=None)
     timeout: int = field(default=10)
     logger: logging.Logger | None = field(default=None)
     ptm: ProductTableManager = field(init=False)
@@ -70,10 +69,6 @@ class HTTPManager(BaseHTTPManager):
             raise ValueError(
                 "Aster network mismatch: configure both spot and futures URLs for testnet"
             )
-        if self.prediction_base_url is None:
-            self.prediction_base_url = (
-                "https://papi.asterdex-testnet.com" if spot_testnet else "https://papi.asterdex.com"
-            )
         native_client_type = _native.AsterHttpClient
         self._native_client = native_client_type(
             user_address=self.user_address,
@@ -82,7 +77,6 @@ class HTTPManager(BaseHTTPManager):
             timeout=self.timeout,
             spot_base_url=self.spot_base_url,
             futures_base_url=self.futures_base_url,
-            prediction_base_url=self.prediction_base_url,
             nonce_window=self.nonce_window,
         )
         if self.preload_product_table:

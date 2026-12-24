@@ -66,12 +66,6 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
     ),
     "get_futures_chart_markets": ({"tick_type": "trade"}, "GET", "/api/charts/v1/trade", FUTURES),
     "get_futures_chart_types": ({}, "GET", "/api/charts/v1/", FUTURES),
-    "edit_spot_order": (
-        {"pair": "XBTUSD", "txid": "OID", "price": "+5%", "userref": -1, "validate": True},
-        "POST",
-        "/0/private/EditOrder",
-        SPOT,
-    ),
     "get_withdrawal_addresses": ({}, "POST", "/0/private/WithdrawAddresses", SPOT),
     "get_withdrawal_information": (
         {"asset": "XBT", "key": "destination", "amount": "1"},
@@ -177,7 +171,6 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
         "/derivatives/api/v3/options-mm-greek-limits",
         FUTURES,
     ),
-    "get_futures_transfers": ({}, "GET", "/derivatives/api/v3/transfers", FUTURES),
     "create_spot_subaccount": (
         {"username": "trader1", "email": "trader@example.com"},
         "POST",
@@ -601,12 +594,6 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
         {"amount": "1", "fromAccount": "cash", "toAccount": "flex", "unit": "USD"},
         "POST",
         "/derivatives/api/v3/transfer",
-        FUTURES,
-    ),
-    "withdraw_futures_to_spot_wallet": (
-        {"amount": "1", "currency": "USD"},
-        "POST",
-        "/derivatives/api/v3/withdrawal",
         FUTURES,
     ),
     # Futures trading
@@ -1439,7 +1426,6 @@ RISK_FIELDS.update(
         "get_futures_options_mm_greek_limits": [],
         "set_futures_options_mm_greek_limits": [("currency", "BTC"), ("deltaLimit", "10")],
         "delete_futures_options_mm_greek_limits": [("currency", "BTC")],
-        "get_futures_transfers": [],
         "create_spot_subaccount": [("username", "trader1"), ("email", "trader@example.com")],
         "get_futures_subaccounts": [],
         "get_spot_post_trade_data": [("symbol", "BTC/USD")],

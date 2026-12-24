@@ -214,12 +214,6 @@
     {
       "spec": "/openapi/spot-rest.yaml",
       "method": "POST",
-      "path": "/0/private/EditOrder",
-      "official_source": "https://docs.kraken.com/api-reference/trading/edit-order"
-    },
-    {
-      "spec": "/openapi/spot-rest.yaml",
-      "method": "POST",
       "path": "/0/private/CancelOrder",
       "official_source": "https://docs.kraken.com/api-reference/trading/cancel-order"
     },
@@ -653,18 +647,6 @@
     {
       "spec": "/openapi/futures-rest.yaml",
       "method": "GET",
-      "path": "/derivatives/api/v3/feeschedules",
-      "official_source": "https://docs.kraken.com/api-reference/fee-schedules/get-fee-schedules"
-    },
-    {
-      "spec": "/openapi/futures-rest.yaml",
-      "method": "GET",
-      "path": "/derivatives/api/v3/feeschedules/volumes",
-      "official_source": "https://docs.kraken.com/api-reference/fee-schedules/get-fee-schedule-volumes"
-    },
-    {
-      "spec": "/openapi/futures-rest.yaml",
-      "method": "GET",
       "path": "/derivatives/api/v3/fills",
       "official_source": "https://docs.kraken.com/api-reference/historical-data/get-your-fills"
     },
@@ -733,12 +715,6 @@
       "method": "POST",
       "path": "/derivatives/api/v3/transfer/subaccount",
       "official_source": "https://docs.kraken.com/api-reference/transfers/initiate-sub-account-transfer"
-    },
-    {
-      "method": "POST",
-      "path": "/derivatives/api/v3/withdrawal",
-      "official_source": "https://docs.kraken.com/api-reference/transfers/initiate-withdrawal-to-spot-wallet",
-      "title": "Initiate withdrawal to Spot wallet"
     },
     {
       "method": "GET",
@@ -919,97 +895,6 @@
     },
     {
       "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "account_log",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/account_log"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "balances",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/balances"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "book",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/book"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "challenge",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/challenge"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "fills",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/fills"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "heartbeat",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/heartbeat"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "notifications",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/notifications"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "open_orders",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/open_orders"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "open_orders_verbose",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/open_orders_verbose"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "open_position",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/open_position"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "ticker",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/ticker"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "ticker_lite",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/ticker_lite"
-    },
-    {
-      "method": "WS",
-      "path": "/ws/v1",
-      "host": "futures-websocket",
-      "channel": "trade",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/futures-websocket/trade"
-    },
-    {
-      "method": "WS",
       "path": "/",
       "host": "spot-websocket-v1",
       "channel": "addorder",
@@ -1049,13 +934,6 @@
       "host": "spot-websocket-v1",
       "channel": "cancelorder",
       "official_source": "https://docs.kraken.com/exchange/api-reference/spot-websocket-v1/cancelorder"
-    },
-    {
-      "method": "WS",
-      "path": "/",
-      "host": "spot-websocket-v1",
-      "channel": "editorder",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/spot-websocket-v1/editorder"
     },
     {
       "method": "WS",
@@ -1210,13 +1088,6 @@
       "host": "spot-websocket-v2",
       "channel": "cancel_order",
       "official_source": "https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/cancel_order"
-    },
-    {
-      "method": "WS",
-      "path": "/v2",
-      "host": "spot-websocket-v2",
-      "channel": "edit_order",
-      "official_source": "https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/edit_order"
     },
     {
       "method": "WS",
@@ -1475,13 +1346,6 @@
       "path": "/derivatives/api/v3/options-mm-greek-limits",
       "title": "Delete options MM greek limits",
       "official_source": "https://docs.kraken.com/api-reference/account-information/delete-options-mm-greek-limits",
-      "spec": "/openapi/futures-rest.yaml"
-    },
-    {
-      "method": "GET",
-      "path": "/derivatives/api/v3/transfers",
-      "title": "List deposits and withdrawals (transfers)",
-      "official_source": "https://docs.kraken.com/api-reference/transfers/get-transfers",
       "spec": "/openapi/futures-rest.yaml"
     },
     {

@@ -119,15 +119,6 @@ pub(crate) fn user_subscription(
     Ok(Value::Object(subscription))
 }
 
-pub(crate) fn all_mids_subscription(dex: Option<&str>) -> Result<Value> {
-    let mut subscription = Map::new();
-    subscription.insert("type".to_string(), Value::String("allMids".to_string()));
-    if let Some(dex) = dex {
-        subscription.insert("dex".to_string(), Value::String(normalize_dex(dex)?));
-    }
-    Ok(Value::Object(subscription))
-}
-
 pub(crate) fn candle_subscription(coin: String, interval: &str) -> Result<Value> {
     let interval = normalize_interval(interval)?;
     let mut subscription = coin_subscription("candle", coin)?

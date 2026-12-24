@@ -81,27 +81,9 @@
     },
     {
       "method": "GET",
-      "path": "/v1/api-meta/markets",
-      "official_source": "https://docs.arcus.xyz/api-reference/marketmetadata/get-market-metadata",
-      "title": "Get market metadata"
-    },
-    {
-      "method": "GET",
-      "path": "/v1/api-meta/overview",
-      "official_source": "https://docs.arcus.xyz/api-reference/marketmetadata/get-market-overview",
-      "title": "Get market overview"
-    },
-    {
-      "method": "GET",
       "path": "/v1/api-meta/candles",
       "official_source": "https://docs.arcus.xyz/api-reference/marketmetadata/get-spot-candles",
       "title": "Get spot candles"
-    },
-    {
-      "method": "GET",
-      "path": "/v1/api-meta/spot/overview",
-      "official_source": "https://docs.arcus.xyz/api-reference/marketmetadata/get-spot-market-overview",
-      "title": "Get spot market overview"
     },
     {
       "method": "POST",
@@ -159,12 +141,6 @@
     },
     {
       "method": "GET",
-      "path": "/v1/compliance",
-      "official_source": "https://docs.arcus.xyz/api-reference/public/get-compliance-status",
-      "title": "Get compliance status"
-    },
-    {
-      "method": "GET",
       "path": "/v1/rateLimit",
       "official_source": "https://docs.arcus.xyz/api-reference/public/get-current-rate-limit-usage",
       "title": "Get current rate-limit usage"
@@ -198,12 +174,6 @@
       "path": "/v1/funding",
       "official_source": "https://docs.arcus.xyz/api-reference/public/get-funding-payments",
       "title": "Get funding payments"
-    },
-    {
-      "method": "GET",
-      "path": "/v1/interest",
-      "official_source": "https://docs.arcus.xyz/api-reference/public/get-interest-payments",
-      "title": "Get interest payments"
     },
     {
       "method": "GET",
@@ -282,24 +252,6 @@
       "path": "/v1/commissionrates",
       "official_source": "https://docs.arcus.xyz/api-reference/public/get-referral-commission-rate-schedule",
       "title": "Get referral commission rate schedule"
-    },
-    {
-      "method": "GET",
-      "path": "/v1/spotAssets",
-      "official_source": "https://docs.arcus.xyz/api-reference/public/get-spot-collateral-assets",
-      "title": "Get spot collateral assets"
-    },
-    {
-      "method": "GET",
-      "path": "/v1/spotFills",
-      "official_source": "https://docs.arcus.xyz/api-reference/public/get-spot-fills",
-      "title": "Get spot fills"
-    },
-    {
-      "method": "GET",
-      "path": "/v1/spotPositions",
-      "official_source": "https://docs.arcus.xyz/api-reference/public/get-spot-positions",
-      "title": "Get spot positions"
     },
     {
       "method": "GET",
@@ -420,24 +372,6 @@
       "path": "/v1/affiliate/kickback",
       "official_source": "https://docs.arcus.xyz/api-reference/referral/update-kickback-rate",
       "title": "Update kickback rate"
-    },
-    {
-      "method": "DELETE",
-      "path": "/v1/api-meta/userPreferences",
-      "official_source": "https://docs.arcus.xyz/api-reference/userpreferences/delete-a-user-preference",
-      "title": "Delete a user preference"
-    },
-    {
-      "method": "GET",
-      "path": "/v1/api-meta/userPreferences",
-      "official_source": "https://docs.arcus.xyz/api-reference/userpreferences/get-user-preferences",
-      "title": "Get user preferences"
-    },
-    {
-      "method": "PATCH",
-      "path": "/v1/api-meta/userPreferences",
-      "official_source": "https://docs.arcus.xyz/api-reference/userpreferences/upsert-user-preferences",
-      "title": "Upsert user preferences"
     },
     {
       "method": "GET",

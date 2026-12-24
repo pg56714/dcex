@@ -8,8 +8,8 @@ use crate::product_table::ProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 
 use super::{
-    all_mids_subscription, candle_subscription, coin_subscription, l2_book_subscription,
-    subscription_payload, websocket_url,
+    candle_subscription, coin_subscription, l2_book_subscription, subscription_payload,
+    websocket_url,
 };
 
 pub struct HyperliquidPublicWebSocket {
@@ -60,14 +60,6 @@ impl HyperliquidPublicWebSocket {
     pub async fn unsubscribe(&mut self, subscription: Value) -> Result<()> {
         let payload = subscription_payload("unsubscribe", subscription)?;
         self.connection.send_json(&payload).await
-    }
-
-    pub async fn subscribe_all_mids(&mut self) -> Result<()> {
-        self.subscribe(all_mids_subscription(None)?).await
-    }
-
-    pub async fn subscribe_all_mids_for_dex(&mut self, dex: &str) -> Result<()> {
-        self.subscribe(all_mids_subscription(Some(dex))?).await
     }
 
     pub async fn subscribe_trades(&mut self, product_symbol: &str) -> Result<()> {

@@ -411,16 +411,6 @@ def test_sync_bybit_universal_transfer_fields_are_forwarded() -> None:
     assert dict(captured["params"])["toMemberId"] == "222"
 
 
-def test_bybit_spot_asset_info_is_documented_as_deprecated() -> None:
-    from dcex.async_support.bybit._asset_http import AssetHTTP as AsyncAssetHTTP
-    from dcex.bybit._asset_http import AssetHTTP
-
-    for cls in (AssetHTTP, AsyncAssetHTTP):
-        doc = inspect.getdoc(cls.get_spot_asset_info) or ""
-        assert "deprecated" in doc
-        assert "classic accounts only" in doc
-
-
 @pytest.mark.parametrize(
     ("kwargs", "expected"),
     [

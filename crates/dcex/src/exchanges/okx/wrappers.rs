@@ -407,8 +407,6 @@ mod business_methods {
             reset_mmp(inst_family => "instFamily"),
             set_mmp_config(inst_family => "instFamily", time_interval => "timeInterval", frozen_interval => "frozenInterval", qty_limit => "qtyLimit"),
             get_mmp_config(),
-            get_glp_today_performance(),
-            get_glp_historical_performance(program => "program"),
             get_glp_v2_overview(),
             get_glp_v2_assessment_details(biz_id => "bizId"),
             get_glp_v2_performance_history(biz_id => "bizId"),

@@ -70,10 +70,6 @@ async def test_trading_token_and_raw_outcomes() -> None:
                 },
             ),
             ("amend_order", {"order_id": "ORDERX-IDXXX-XXXXX3", "order_qty": 0.25}),
-            (
-                "edit_order",
-                {"order_id": "ORDERX-IDXXX-XXXXX1", "order_qty": 0.2123456789, "symbol": "BTC/USD"},
-            ),
             ("cancel_order", {"order_userref": [123, 456]}),
             (
                 "batch_add",
@@ -142,15 +138,6 @@ async def test_trading_token_and_raw_outcomes() -> None:
             "params": {"timeout": 30, "token": "ws-token"},
             "req_id": request_id,
         }
-        edit = {"order_id": "ORDERX-IDXXX-XXXXX1", "symbol": "BTC/USD", "limit_price": 99.5}
-        request_id = await client.edit_order(edit)
-        assert (await client.recv())["channel"] == "executions"
-        assert (await client.recv())["method"] == "edit_order"
-        assert received[-1] == {
-            "method": "edit_order",
-            "params": {**edit, "token": "ws-token"},
-            "req_id": request_id,
-        }
         request_id = await client.cancel_group("GA5JGQ-SBMRC-SCJ7J7")
         assert (await client.recv())["channel"] == "executions"
         assert (await client.recv())["method"] == "cancel_group"
@@ -161,8 +148,6 @@ async def test_trading_token_and_raw_outcomes() -> None:
         }
         with pytest.raises(ValueError, match="exactly 2 for oco"):
             await client.add_group({"group_type": "oco", "orders": []})
-        with pytest.raises(ValueError, match="cl_ord_id"):
-            await client.edit_order({**edit, "cl_ord_id": "mine"})
         with pytest.raises(ValueError, match="cancel_all_orders_after"):
             await client.trade_request("cancel_after", {"timeout": 60})
     finally:

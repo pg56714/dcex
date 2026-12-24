@@ -4,29 +4,6 @@
 import pytest
 
 
-@pytest.mark.parametrize(
-    "base_urls,expected",
-    [
-        ({}, "https://papi.asterdex.com"),
-        (
-            {
-                "spot_base_url": "https://sapi.asterdex-testnet.com",
-                "futures_base_url": "https://fapi.asterdex-testnet.com",
-            },
-            "https://papi.asterdex-testnet.com",
-        ),
-    ],
-)
-def test_aster_prediction_follows_network(base_urls, expected):
-    from dcex.aster.client import Client
-
-    client = Client(preload_product_table=False, **base_urls)
-    try:
-        assert client.prediction_base_url == expected
-    finally:
-        client.close()
-
-
 @pytest.mark.parametrize("key", ["spot_base_url", "futures_base_url"])
 def test_aster_rejects_mixed_network_defaults(key):
     from dcex.aster.client import Client

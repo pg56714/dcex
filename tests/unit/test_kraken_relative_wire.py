@@ -17,7 +17,6 @@ from tests.unit.ws_test_peer import echo_peer
 @pytest.mark.parametrize("method,path,kwargs,fields", [
     ("place_spot_order", "/0/private/AddOrder", {"product_symbol":"BTC-USD-SPOT", "side":"buy", "ordertype":"limit", "volume":"1"}, {"price":"price", "price2":"price2", "close_price":"close[price]"}),
     ("amend_spot_order", "/0/private/AmendOrder", {"txid":"order-id"}, {"limit_price":"limit_price", "trigger_price":"trigger_price"}),
-    ("edit_spot_order", "/0/private/EditOrder", {"pair":"XBTUSD", "txid":"order-id"}, {"price":"price", "price2":"price2"}),
 ])
 async def test_relative_rest_wire(asynchronous, value, method, path, kwargs, fields):
     prefix = "dcex.async_support" if asynchronous else "dcex"
@@ -43,13 +42,11 @@ async def test_relative_rest_wire(asynchronous, value, method, path, kwargs, fie
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("event", ["addOrder", "editOrder", "amendOrder"])
+@pytest.mark.parametrize("event", ["addOrder", "amendOrder"])
 @pytest.mark.parametrize("value", ["+5", "-5", "#5", "+5.25%", "-5%", "#5.5%"])
 async def test_relative_ws_wire(event, value):
     from dcex.ws.kraken import V1Client
     payload = {"event":event, "pair":"XBT/USD", "type":"buy", "ordertype":"limit", "volume":"1", "price":value, "price2":value}
-    if event == "editOrder":
-        payload["orderid"] = "order-id"
     if event == "addOrder":
         payload.update({"close[price]": value, "close[price2]": value})
     if event == "amendOrder":

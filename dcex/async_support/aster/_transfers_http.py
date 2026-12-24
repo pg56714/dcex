@@ -205,20 +205,6 @@ class TradeHTTPTransfersHTTP(HTTPManager):
             ),
         )
 
-    async def create_prediction_asset_wallet_transfer(
-        self, *, amount: str, asset: str, client_tran_id: str, kind_type: str
-    ) -> dict[str, Any] | list[Any]:
-        """
-        POST /api/v3/asset/wallet/transfer on the prediction host. Use native prediction
-        symbols.
-        """
-        return await self._native_private(
-            "create_prediction_asset_wallet_transfer",
-            self._native_params(
-                amount=amount, asset=asset, clientTranId=client_tran_id, kindType=kind_type
-            ),
-        )
-
     async def create_chain_batch_transfer_signed(
         self,
         *,

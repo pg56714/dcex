@@ -322,18 +322,6 @@
       "path": "/api/v5/account/demo-adjust-balance"
     },
     {
-      "method": "GET",
-      "title": "GET / Get GLP today performance",
-      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-today-performance",
-      "path": "/api/v5/users/glp/todayperformance"
-    },
-    {
-      "method": "GET",
-      "title": "GET / Get GLP historical performance",
-      "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-historical-performance",
-      "path": "/api/v5/users/glp/historicalperformance"
-    },
-    {
       "method": "POST",
       "title": "POST / Place order",
       "official_source": "https://www.okx.com/docs-v5/en/#order-book-trading-trade-post-place-order",
@@ -2090,24 +2078,6 @@
       "title": "GET / APY history (Public)",
       "official_source": "https://www.okx.com/docs-v5/en/#financial-product-sol-staking-get-apy-history-public",
       "path": "/api/v5/finance/staking-defi/sol/apy-history"
-    },
-    {
-      "method": "POST",
-      "title": "GET / APY history (Public)",
-      "official_source": "https://www.okx.com/docs-v5/en/#financial-product-stable-rewards",
-      "path": "/api/v5/finance/stable-rewards/quote"
-    },
-    {
-      "method": "POST",
-      "title": "GET / APY history (Public)",
-      "official_source": "https://www.okx.com/docs-v5/en/#financial-product-stable-rewards",
-      "path": "/api/v5/finance/stable-rewards/trade"
-    },
-    {
-      "method": "GET",
-      "title": "GET / APY history (Public)",
-      "official_source": "https://www.okx.com/docs-v5/en/#financial-product-stable-rewards",
-      "path": "/api/v5/finance/stable-rewards/subscribe-redeem-history"
     },
     {
       "method": "GET",

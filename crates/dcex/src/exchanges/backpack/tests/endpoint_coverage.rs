@@ -62,12 +62,6 @@ const SPOT: &str = "BTC-USDC-SPOT";
 const RFQ: &str = "AAPL.US-USDC-RFQ";
 
 const PUBLIC_CASES: &[Case] = &[
-    public("get_vaults", &[], "GET /api/v1/vaults"),
-    public(
-        "get_vault_history",
-        &[("interval", "1d")],
-        "GET /api/v1/vaults/history?interval=1d",
-    ),
     public("get_assets", &[], "GET /api/v1/assets"),
     public("get_collateral", &[], "GET /api/v1/collateral"),
     public(
@@ -223,85 +217,6 @@ const PRIVATE_CASES: &[Case] = &[
         "borrowLendExecute",
         &[("quantity", "1"), ("side", "Borrow"), ("symbol", "BTC")],
         "POST /api/v1/borrowLend",
-    ),
-    private(
-        "vault_mint",
-        "vaultMint",
-        &[("vaultId", "1"), ("symbol", "USDC"), ("quantity", "1")],
-        "POST /api/v1/vault/mint",
-    ),
-    private(
-        "vault_redeem",
-        "vaultRedeemRequest",
-        &[("all", "true"), ("vaultId", "1")],
-        "POST /api/v1/vault/redeem",
-    ),
-    private(
-        "vault_redeem_cancel",
-        "vaultRedeemCancel",
-        &[("vaultId", "1")],
-        "DELETE /api/v1/vault/redeem",
-    ),
-    private(
-        "get_vault_pending_redeems",
-        "vaultPendingRedeemsQuery",
-        &[("vaultId", "1")],
-        "GET /api/v1/vault/redeems/pending?vaultId=1",
-    ),
-    private(
-        "get_vault_nav",
-        "vaultNavQuery",
-        &[],
-        "GET /api/v1/vault/nav",
-    ),
-    private(
-        "create_strategy",
-        "strategyCreate",
-        &[
-            ("product_symbol", "BTC-USDC-SWAP"),
-            ("side", "Bid"),
-            ("strategyType", "Scheduled"),
-            ("quantity", "1"),
-            ("duration", "60000"),
-            ("interval", "10000"),
-        ],
-        "POST /api/v1/strategy",
-    ),
-    private(
-        "get_open_strategy",
-        "strategyQuery",
-        &[("product_symbol", "BTC-USDC-SWAP"), ("strategyId", "100")],
-        "GET /api/v1/strategy",
-    ),
-    private(
-        "cancel_strategy",
-        "strategyCancel",
-        &[
-            ("product_symbol", "BTC-USDC-SWAP"),
-            ("clientStrategyId", "7"),
-        ],
-        "DELETE /api/v1/strategy",
-    ),
-    private(
-        "get_open_strategies",
-        "strategyQueryAll",
-        &[
-            ("product_symbol", "BTC-USDC-SWAP"),
-            ("strategyType", "Scheduled"),
-        ],
-        "GET /api/v1/strategies",
-    ),
-    private(
-        "cancel_open_strategies",
-        "strategyCancelAll",
-        &[("product_symbol", "BTC-USDC-SWAP")],
-        "DELETE /api/v1/strategies",
-    ),
-    private(
-        "get_strategy_history",
-        "strategyHistoryQueryAll",
-        &[("limit", "10"), ("marketType", "PERP")],
-        "GET /wapi/v1/history/strategies",
     ),
     // Account.
     private("get_account", "accountQuery", &[], "GET /api/v1/account"),

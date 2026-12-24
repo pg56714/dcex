@@ -47,12 +47,6 @@ impl AsterClient {
         let params = super::super::operation_guards::validate("aster", method_name, params)?;
         let params = AsterParams::from_pairs(normalize_order_side(method_name, params));
         if let Some(response) = self
-            .prediction_dispatch(method_name, &params, false)
-            .await?
-        {
-            return Ok(response);
-        }
-        if let Some(response) = self
             .market_schema_request(method_name, &params, false)
             .await?
         {

@@ -10,12 +10,6 @@
       "official_source": "https://bybit-exchange.github.io/docs/v5/abandon/account-info"
     },
     {
-      "method": "GET",
-      "path": "/v5/asset/transfer/query-asset-info",
-      "title": "Get Asset Info",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/abandon/asset-info"
-    },
-    {
       "method": "POST",
       "path": "/v5/crypto-loan/borrow",
       "title": "Borrow",
@@ -1618,36 +1612,6 @@
     },
     {
       "method": "GET",
-      "path": "/v5/spot-lever-token/info",
-      "title": "Get Leverage Token Info",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/lt/leverage-token-info"
-    },
-    {
-      "method": "GET",
-      "path": "/v5/spot-lever-token/reference",
-      "title": "Get Leveraged Token Market",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/lt/leverage-token-reference"
-    },
-    {
-      "method": "GET",
-      "path": "/v5/spot-lever-token/order-record",
-      "title": "Get Purchase/Redemption Records",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/lt/order-record"
-    },
-    {
-      "method": "POST",
-      "path": "/v5/spot-lever-token/purchase",
-      "title": "Purchase",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/lt/purchase"
-    },
-    {
-      "method": "POST",
-      "path": "/v5/spot-lever-token/redeem",
-      "title": "Redeem",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/lt/redeem"
-    },
-    {
-      "method": "GET",
       "path": "/v5/market/adlAlert",
       "title": "Get ADL Alert",
       "official_source": "https://bybit-exchange.github.io/docs/v5/market/adl-alert"
@@ -2466,78 +2430,6 @@
       "official_source": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/vip-margin"
     },
     {
-      "method": "GET",
-      "path": "/v5/spread/instrument",
-      "title": "Get Instruments Info",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/market/instrument"
-    },
-    {
-      "method": "GET",
-      "path": "/v5/spread/orderbook",
-      "title": "Get Orderbook",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/market/orderbook"
-    },
-    {
-      "method": "GET",
-      "path": "/v5/spread/recent-trade",
-      "title": "Get Recent Public Trades",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/market/recent-trade"
-    },
-    {
-      "method": "GET",
-      "path": "/v5/spread/tickers",
-      "title": "Get Tickers",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/market/tickers"
-    },
-    {
-      "method": "POST",
-      "path": "/v5/spread/order/amend",
-      "title": "Amend Order",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/trade/amend-order"
-    },
-    {
-      "method": "POST",
-      "path": "/v5/spread/order/cancel-all",
-      "title": "Cancel All Orders",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/trade/cancel-all"
-    },
-    {
-      "method": "POST",
-      "path": "/v5/spread/order/cancel",
-      "title": "Cancel Order",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/trade/cancel-order"
-    },
-    {
-      "method": "POST",
-      "path": "/v5/spread/order/create",
-      "title": "Create Order",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/trade/create-order"
-    },
-    {
-      "method": "GET",
-      "path": "/v5/spread/max-qty",
-      "title": "Get Max Qty",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/trade/max-qty"
-    },
-    {
-      "method": "GET",
-      "path": "/v5/spread/order/realtime",
-      "title": "Get Open Orders",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/trade/open-order"
-    },
-    {
-      "method": "GET",
-      "path": "/v5/spread/order/history",
-      "title": "Get Order History",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/trade/order-history"
-    },
-    {
-      "method": "GET",
-      "path": "/v5/spread/execution/list",
-      "title": "Get Trade History",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/trade/trade-history"
-    },
-    {
       "method": "POST",
       "path": "/v5/rwa/stocks/order/cancel",
       "title": "Cancel Stock Order",
@@ -2897,41 +2789,6 @@
       "channel": "system-status",
       "title": "System Status",
       "official_source": "https://bybit-exchange.github.io/docs/v5/websocket/system/system-status"
-    },
-    {
-      "method": "WS",
-      "path": "/v5/spread",
-      "channel": "execution",
-      "host": "private",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/websocket/private/execution"
-    },
-    {
-      "method": "WS",
-      "path": "/v5/spread",
-      "channel": "order",
-      "host": "private",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/websocket/private/order"
-    },
-    {
-      "method": "WS",
-      "path": "/v5/spread",
-      "channel": "orderbook",
-      "host": "public",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/websocket/public/orderbook"
-    },
-    {
-      "method": "WS",
-      "path": "/v5/spread",
-      "channel": "ticker",
-      "host": "public",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/websocket/public/ticker"
-    },
-    {
-      "method": "WS",
-      "path": "/v5/spread",
-      "channel": "trade",
-      "host": "public",
-      "official_source": "https://bybit-exchange.github.io/docs/v5/spread/websocket/public/trade"
     },
     {
       "method": "WS",

@@ -141,29 +141,18 @@ def submit_transfer(client: Any, route: Route, amount: Decimal) -> None:  # noqa
         if data["status"] != "SUCCESS":
             raise ValueError("Bybit transfer not confirmed; do not retry")
     elif route.exchange == "kraken":
-        if route.stage == "spot":
-            data = response_data(
-                "kraken",
-                client.withdraw_futures_to_spot_wallet(
-                    amount=quantity,
-                    currency="usdt",
-                    sourceWallet="flex",
-                ),
-            )
-            if data["result"] != "success" or not data["uid"]:
-                raise ValueError("Kraken internal withdrawal not acknowledged; do not retry")
-        else:
-            data = response_data(
-                "kraken",
-                client.wallet_transfer_to_futures(
-                    asset="USDT",
-                    amount=quantity,
-                    from_="Spot Wallet",
-                    to="Futures Wallet",
-                ),
-            )
-            if not data["refid"]:
-                raise ValueError("Kraken wallet transfer not acknowledged; do not retry")
+        source, destination = ("flex", "spot") if route.stage == "spot" else ("spot", "flex")
+        data = response_data(
+            "kraken",
+            client.futures_wallet_transfer(
+                amount=quantity,
+                fromAccount=source,
+                toAccount=destination,
+                unit="usdt",
+            ),
+        )
+        if data["result"] != "success":
+            raise ValueError("Kraken wallet transfer not acknowledged; do not retry")
     elif route.exchange == "bingx":
         data = response_data(
             "bingx",
@@ -220,11 +209,7 @@ async def prepare(
     snapshot = await collect(exchange, clients)
     transfers, after = plan_transfers(exchange, snapshot, stage)
     manual = exchange == "kraken" and not callable(
-        getattr(
-            clients[0][0] if clients else None,
-            "withdraw_futures_to_spot_wallet" if stage == "spot" else "wallet_transfer_to_futures",
-            None,
-        )
+        getattr(clients[0][0] if clients else None, "futures_wallet_transfer", None)
     )
     if manual:
         transfers, after = [], dict(snapshot.balances)

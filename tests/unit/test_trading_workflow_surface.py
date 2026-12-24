@@ -126,15 +126,6 @@ WORKFLOWS: dict[str, tuple[str, ...]] = {
         "get_pm_um_open_algo_orders",
         "cancel_pm_um_algo_order",
     ),
-    "bybit:spread": (
-        "get_spread_instruments",
-        "get_spread_orderbook",
-        "place_spread_order",
-        "get_spread_open_orders",
-        "get_spread_trade_history",
-        "cancel_spread_order",
-        "get_spread_max_qty",
-    ),
     "okx:spread": (
         "get_spread_spreads",
         "get_spread_books",

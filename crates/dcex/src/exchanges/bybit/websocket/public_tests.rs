@@ -111,15 +111,8 @@ async fn categories_reject_mismatched_products_and_options() {
         .unwrap();
     assert_eq!(peer.next_json().await["args"], json!(["publicTrade.BTC"]));
 
-    let (mut spread, _peer) = connected("spread").await;
-    assert!(
-        spread
-            .subscribe_klines("SOLUSDT_SOL/USDT", "1h")
-            .await
-            .is_err()
-    );
     assert!(BybitPublicWebSocket::new("perp", Duration::from_secs(1)).is_err());
-    for category in ["spot", "linear", "inverse", "option", "rfq", "spread"] {
+    for category in ["spot", "linear", "inverse", "option", "rfq"] {
         assert!(
             BybitPublicWebSocket::new(category, Duration::from_secs(1)).is_ok(),
             "{category}"

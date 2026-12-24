@@ -57,13 +57,8 @@ impl BackpackClient {
                 ),
                 _ => Value::String(v.to_string()),
             };
-            if ["quantity", "vaultTokenQuantity"].contains(&f.key)
-                && !crate::common::is_positive_plain_decimal(v)
-            {
+            if f.key == "quantity" && !crate::common::is_positive_plain_decimal(v) {
                 return Err(DcexError::InvalidInput("quantity must be positive".into()));
-            }
-            if f.key == "vaultId" && v.parse::<u32>().is_err() {
-                return Err(DcexError::InvalidInput("vaultId must be uint32".into()));
             }
             query.push((f.key.to_string(), v.to_string()));
             body.insert(f.key.to_string(), value);

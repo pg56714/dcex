@@ -34,12 +34,6 @@ def test_get_sub_uid(client):
 
 
 @pytest.mark.private
-def test_get_spot_asset_info(client):
-    res = client.get_spot_asset_info()
-    assert res is not None
-
-
-@pytest.mark.private
 def test_get_coins_balance(client):
     res = client.get_coins_balance(accountType="FUND")
     assert res is not None

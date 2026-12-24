@@ -241,22 +241,6 @@ WRAPPER_CASES = [
         },
     ),
     _case(
-        "private",
-        "export_historical_trades",
-        (),
-        [
-            ("authorization", "test-token"),
-            ("l1_address", "0x1111111111111111111111111111111111111111"),
-            ("date", "2026-09-01"),
-        ],
-        "/api/v1/export/historicalTrades",
-        **{
-            "l1_address": "0x1111111111111111111111111111111111111111",
-            "date": "2026-09-01",
-            "authorization": "test-token",
-        },
-    ),
-    _case(
         "public",
         "get_explorer_account_logs",
         (),

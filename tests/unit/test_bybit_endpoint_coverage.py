@@ -1137,16 +1137,6 @@ CASES: tuple[RouteCase, ...] = (
     _get("get_order_price_limit", "/v5/market/price-limit", LINEAR, signed=False),
     _get("get_adl_alert", "/v5/market/adlAlert", LINEAR, signed=False),
     _get("get_risk_limit", "/v5/market/risk-limit", "linear", signed=False),
-    _get("get_spread_instruments", "/v5/spread/instrument", signed=False),
-    _get(
-        "get_spread_orderbook",
-        "/v5/spread/orderbook",
-        "SOLUSDT_SOL/USDT",
-        signed=False,
-        query={"symbol": "SOLUSDT_SOL/USDT"},
-    ),
-    _get("get_spread_tickers", "/v5/spread/tickers", "SOLUSDT_SOL/USDT", signed=False),
-    _get("get_spread_recent_trades", "/v5/spread/recent-trade", "SOLUSDT_SOL/USDT", signed=False),
     # Trade
     _post(
         "place_order",
@@ -1302,28 +1292,6 @@ CASES: tuple[RouteCase, ...] = (
         "0.05",
     ),
     # Spread trading (private)
-    _post(
-        "place_spread_order",
-        "/v5/spread/order/create",
-        "SOLUSDT_SOL/USDT",
-        "Buy",
-        "Limit",
-        "0.1",
-        price="21",
-    ),
-    _post(
-        "amend_spread_order",
-        "/v5/spread/order/amend",
-        "SOLUSDT_SOL/USDT",
-        order_id="spread-1",
-        price="22",
-    ),
-    _post("cancel_spread_order", "/v5/spread/order/cancel", order_id="spread-1"),
-    _post("cancel_all_spread_orders", "/v5/spread/order/cancel-all", symbol="SOLUSDT_SOL/USDT"),
-    _get("get_spread_open_orders", "/v5/spread/order/realtime"),
-    _get("get_spread_order_history", "/v5/spread/order/history"),
-    _get("get_spread_trade_history", "/v5/spread/execution/list"),
-    _get("get_spread_max_qty", "/v5/spread/max-qty", "SOLUSDT_SOL/USDT", "1", "21"),
     # Position
     _get(
         "get_positions",
@@ -1416,7 +1384,6 @@ CASES: tuple[RouteCase, ...] = (
     # Asset
     _get("get_coin_info", "/v5/asset/coin/query-info", "USDT"),
     _get("get_sub_uid", "/v5/asset/transfer/query-sub-member-list"),
-    _get("get_spot_asset_info", "/v5/asset/transfer/query-asset-info", "USDT"),
     _get(
         "get_coins_balance",
         "/v5/asset/transfer/query-account-coins-balance",

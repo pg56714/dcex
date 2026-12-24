@@ -1,18 +1,16 @@
-"""Official Alpha, Prediction, Backpack, Bitget and Hyperliquid stream messages."""
+"""Official Alpha, Backpack, Bitget and Hyperliquid stream messages."""
 
 import asyncio
 import base64
 import hashlib
 import hmac
 import json
-from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
-from aiohttp import web
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from dcex.ws import aster, backpack, binance, bitget, hyperliquid
+from dcex.ws import backpack, binance, bitget, hyperliquid
 from tests.unit.test_ws_okx_protocol_coverage import peer as login_peer
 from tests.unit.ws_official_examples import load_operations
 from tests.unit.ws_test_peer import echo_peer
@@ -49,8 +47,6 @@ async def test_documented_stream(case):
         private = exchange == "backpack" and stream.startswith("account.")
         if exchange == "binance":
             client = binance.PublicClient(profile="alpha", base_url=url, timeout=10)
-        elif exchange == "aster":
-            client = aster.PredictionPublicClient(testnet=case["testnet"], base_url=url, timeout=10)
         elif private:
             client = backpack.PrivateClient(
                 "offline-key", base64.b64encode(bytes(range(32))).decode(), base_url=url, timeout=10
@@ -63,7 +59,7 @@ async def test_documented_stream(case):
                 request_id = await getattr(client, operation)([stream])
                 event = await asyncio.wait_for(client.recv(), 10)
                 expected = {"method": operation.upper(), "params": [stream]}
-                if exchange in {"binance", "aster"}:
+                if exchange == "binance":
                     expected["id"] = request_id
                 if private and operation == "subscribe":
                     signature = event["signature"]
@@ -160,85 +156,3 @@ async def test_hyperliquid_documented_legacy_web_data():
         finally:
             await client.close()
     assert len(received) == 1
-
-
-@asynccontextmanager
-async def prediction_peer(event):
-    received = []
-
-    async def rest(request):
-        params = dict(request.query)
-        if not params:
-            params = dict(await request.post())
-        received.append((request.method, request.path, params))
-        return web.json_response(
-            {"listenKey": "prediction-key"} if request.method == "POST" else {}
-        )
-
-    async def socket(request):
-        assert request.path == "/ws/prediction-key"
-        ws = web.WebSocketResponse()
-        await ws.prepare(request)
-        await ws.send_json(event)
-        async for _ in ws:
-            pass
-        return ws
-
-    app = web.Application()
-    app.router.add_route("*", "/api/v3/listenKey", rest)
-    app.router.add_get("/ws/prediction-key", socket)
-    runner = web.AppRunner(app)
-    await runner.setup()
-    site = web.TCPSite(runner, "127.0.0.1", 0)
-    await site.start()
-    base = f"http://127.0.0.1:{runner.addresses[0][1]}"
-    try:
-        yield base, base.replace("http:", "ws:"), received
-    finally:
-        await runner.cleanup()
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("testnet", [False, True])
-@pytest.mark.parametrize(
-    "event",
-    [
-        {
-            "e": "outboundAccountPosition",
-            "B": [{"a": "SLP25", "f": "10282.42029415", "l": "653.00000001"}],
-            "T": 1649926447190,
-            "E": 1649926447205,
-            "m": "WITHDRAW",
-        },
-        {
-            "e": "executionReport",
-            "s": "BTC_UP_DOWN_5M_1778483280_YUSDT",
-            "X": "PARTIALLY_FILLED",
-            "i": 27,
-        },
-    ],
-)
-async def test_prediction_private_listen_key_and_events(testnet, event):
-    async with prediction_peer(event) as (http_url, ws_url, received):
-        client = aster.PredictionPrivateClient(
-            "0x" + "11" * 20,
-            "0x" + "11" * 32,
-            testnet=testnet,
-            http_base_url=http_url,
-            ws_base_url=ws_url,
-            timeout=10,
-        )
-        try:
-            assert await client.connect() == "prediction-key"
-            assert await asyncio.wait_for(client.recv(), 10) == event
-            await client.keep_alive()
-        finally:
-            await client.close()
-    assert [(method, path) for method, path, _ in received] == [
-        (method, "/api/v3/listenKey") for method in ("POST", "PUT", "DELETE")
-    ]
-    for method, _, params in received:
-        assert len(params["signature"]) == 132
-        assert params["signer"] == "0x" + "11" * 20
-        if method != "POST":
-            assert params["listenKey"] == "prediction-key"

@@ -8355,20 +8355,6 @@
     },
     {
       "method": "GET",
-      "path": "/fapi/v1/ticker/price",
-      "sdk_method": "symbol_price_ticker",
-      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data#symbol-price-ticker",
-      "parameters": [
-        {
-          "name": "symbol",
-          "type": "Optional[str]",
-          "required": false
-        }
-      ],
-      "doc": "        Symbol Price Ticker\n        GET /fapi/v1/ticker/price\n        https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data#symbol-price-ticker\n\n        Latest price for a symbol or symbols.\n\nWeight: 1 for a single symbol;\n2 when the symbol parameter is omitted\n\nNotes:\n- If the symbol is not sent, prices for all symbols will be returned in an array.\n\n        Args:\n            symbol (Optional[str] = None):\n\n        Returns:\n            ApiResponse[SymbolPriceTickerResponse]\n\n        Raises:\n            RequiredError: If a required parameter is missing."
-    },
-    {
-      "method": "GET",
       "path": "/fapi/v2/ticker/price",
       "sdk_method": "symbol_price_ticker_v2",
       "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data#symbol-price-ticker-v2",
@@ -21093,45 +21079,6 @@
     },
     {
       "method": "POST",
-      "path": "/sapi/v1/asset/dust-convert/convert",
-      "sdk_method": "dust_convert",
-      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#dust-convert",
-      "parameters": [
-        {
-          "name": "asset",
-          "type": "Union[str, None]",
-          "required": true
-        },
-        {
-          "name": "account_type",
-          "type": "Optional[str]",
-          "required": false
-        },
-        {
-          "name": "client_id",
-          "type": "Optional[str]",
-          "required": false
-        },
-        {
-          "name": "target_asset",
-          "type": "Optional[str]",
-          "required": false
-        },
-        {
-          "name": "third_party_client_id",
-          "type": "Optional[str]",
-          "required": false
-        },
-        {
-          "name": "dust_quota_asset_to_target_asset_price",
-          "type": "Optional[float]",
-          "required": false
-        }
-      ],
-      "doc": "        Dust Convert (USER_DATA)\n        POST /sapi/v1/asset/dust-convert/convert\n        https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#dust-convert\n\n        Convert dust assets\n\nWeight(UID): 10\n\nSecurity Type: USER_DATA\n\n        Args:\n            asset (Union[str, None]):\n            account_type (Optional[str] = None): `SPOT` or `MARGIN`, default `SPOT`\n            client_id (Optional[str] = None): A unique id for the request\n            target_asset (Optional[str] = None):\n            third_party_client_id (Optional[str] = None):\n            dust_quota_asset_to_target_asset_price (Optional[float] = None):\n\n        Returns:\n            ApiResponse[DustConvertResponse]\n\n        Raises:\n            RequiredError: If a required parameter is missing."
-    },
-    {
-      "method": "POST",
       "path": "/sapi/v1/asset/dust-convert/query-convertible-assets",
       "sdk_method": "dust_convertible_assets",
       "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#dust-convertible-assets",
@@ -21249,50 +21196,6 @@
         }
       ],
       "doc": "        Get Assets That Can Be Converted Into BNB (USER_DATA)\n        POST /sapi/v1/asset/dust-btc\n        https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#get-assets-that-can-be-converted-into-bnb\n\n        Get Assets That Can Be Converted Into BNB\n\nWeight(IP): 1\n\nSecurity Type: USER_DATA\n\n        Args:\n            account_type (Optional[GetAssetsThatCanBeConvertedIntoBnbAccountTypeEnum] = None):\n            recv_window (Optional[int] = None):\n\n        Returns:\n            ApiResponse[GetAssetsThatCanBeConvertedIntoBnbResponse]\n\n        Raises:\n            RequiredError: If a required parameter is missing."
-    },
-    {
-      "method": "GET",
-      "path": "/sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage",
-      "sdk_method": "get_cloud_mining_payment_and_refund_history",
-      "official_source": "https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#get-cloud-mining-payment-and-refund-history",
-      "parameters": [
-        {
-          "name": "start_time",
-          "type": "Union[int, None]",
-          "required": true
-        },
-        {
-          "name": "end_time",
-          "type": "Union[int, None]",
-          "required": true
-        },
-        {
-          "name": "tran_id",
-          "type": "Optional[int]",
-          "required": false
-        },
-        {
-          "name": "client_tran_id",
-          "type": "Optional[str]",
-          "required": false
-        },
-        {
-          "name": "asset",
-          "type": "Optional[str]",
-          "required": false
-        },
-        {
-          "name": "current",
-          "type": "Optional[int]",
-          "required": false
-        },
-        {
-          "name": "size",
-          "type": "Optional[int]",
-          "required": false
-        }
-      ],
-      "doc": "        Get Cloud-Mining payment and refund history (USER_DATA)\n        GET /sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage\n        https://developers.binance.com/en/docs/catalog/core-trading-wallet/api/rest-api/asset#get-cloud-mining-payment-and-refund-history\n\n        The query of Cloud-Mining payment and refund history\n\nWeight(UID): 600\n\nSecurity Type: USER_DATA\n\nNotes:\n- Just return the SUCCESS records of payment and refund.\n- For response, type = 248 means payment, type = 249 means refund, status =S means SUCCESS.\n\n        Args:\n            start_time (Union[int, None]): inclusive, unit: ms\n            end_time (Union[int, None]): exclusive, unit: ms\n            tran_id (Optional[int] = None): The transaction id\n            client_tran_id (Optional[str] = None): The unique flag\n            asset (Optional[str] = None): If it is blank, we will query all assets\n            current (Optional[int] = None):\n            size (Optional[int] = None):\n\n        Returns:\n            ApiResponse[GetCloudMiningPaymentAndRefundHistoryResponse]\n\n        Raises:\n            RequiredError: If a required parameter is missing."
     },
     {
       "method": "GET",
@@ -25695,46 +25598,6 @@
     },
     {
       "method": "POST",
-      "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
-      "title": "Change Sub Account COIN-Ⓜ Futures Commission Adjustment",
-      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#change-sub-account-coin-futures-commission-adjustment",
-      "parameters": [
-        {
-          "name": "subAccountId"
-        },
-        {
-          "name": "pair"
-        },
-        {
-          "name": "makerAdjustment"
-        },
-        {
-          "name": "takerAdjustment"
-        },
-        {
-          "name": "recvWindow"
-        }
-      ]
-    },
-    {
-      "method": "GET",
-      "path": "/sapi/v1/broker/subAccountApi/commission/coinFutures",
-      "title": "Query Sub Account COIN-Ⓜ Futures Commission Adjustment",
-      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#query-sub-account-coin-futures-commission-adjustment",
-      "parameters": [
-        {
-          "name": "subAccountId"
-        },
-        {
-          "name": "pair"
-        },
-        {
-          "name": "recvWindow"
-        }
-      ]
-    },
-    {
-      "method": "POST",
       "path": "/sapi/v1/broker/subAccountApi/commission",
       "title": "Change Sub Account Commission",
       "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#change-sub-account-commission",
@@ -25753,46 +25616,6 @@
         },
         {
           "name": "marginTakerCommission"
-        },
-        {
-          "name": "recvWindow"
-        }
-      ]
-    },
-    {
-      "method": "POST",
-      "path": "/sapi/v1/broker/subAccountApi/commission/futures",
-      "title": "Change Sub Account USDT-Ⓜ Futures Commission Adjustment",
-      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#change-sub-account-usdt-futures-commission-adjustment",
-      "parameters": [
-        {
-          "name": "subAccountId"
-        },
-        {
-          "name": "symbol"
-        },
-        {
-          "name": "makerAdjustment"
-        },
-        {
-          "name": "takerAdjustment"
-        },
-        {
-          "name": "recvWindow"
-        }
-      ]
-    },
-    {
-      "method": "GET",
-      "path": "/sapi/v1/broker/subAccountApi/commission/futures",
-      "title": "Query Sub Account USDT-Ⓜ Futures Commission Adjustment",
-      "official_source": "https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#query-sub-account-usdt-futures-commission-adjustment",
-      "parameters": [
-        {
-          "name": "subAccountId"
-        },
-        {
-          "name": "symbol"
         },
         {
           "name": "recvWindow"

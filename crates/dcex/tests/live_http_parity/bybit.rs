@@ -116,7 +116,6 @@ async fn bybit_private_read_live_parity() -> dcex::Result<()> {
             Case::new("get_transaction_log", &[]),
             Case::new("get_coin_info", &[]),
             Case::new("get_sub_uid", &[]),
-            Case::new("get_spot_asset_info", &[]),
             Case::new("get_coins_balance", &[("accountType", "FUND")]),
             Case::new(
                 "get_coin_balance",
@@ -155,7 +154,6 @@ async fn bybit_private_read_live_parity() -> dcex::Result<()> {
                         get_internal_transfer_records,
                         get_master_deposit_address,
                         get_positions,
-                        get_spot_asset_info,
                         get_sub_uid,
                         get_transaction_log,
                         get_transferable_amount,

@@ -60,12 +60,7 @@ impl KrakenV1WebSocket {
             .to_string();
         let trading = matches!(
             event.as_str(),
-            "addOrder"
-                | "amendOrder"
-                | "editOrder"
-                | "cancelOrder"
-                | "cancelAll"
-                | "cancelAllOrdersAfter"
+            "addOrder" | "amendOrder" | "cancelOrder" | "cancelAll" | "cancelAllOrdersAfter"
         );
         if !trading && !matches!(event.as_str(), "subscribe" | "unsubscribe" | "ping") {
             return Err(invalid("Unsupported Kraken V1 event."));
@@ -113,14 +108,8 @@ impl KrakenV1WebSocket {
                         }
                     }
                 }
-                "editOrder" | "amendOrder"
-                    if (if event == "editOrder" {
-                        &["orderid"][..]
-                    } else {
-                        &["txid", "cl_ord_id"][..]
-                    })
-                    .iter()
-                    .all(|key| {
+                "amendOrder"
+                    if ["txid", "cl_ord_id"].iter().all(|key| {
                         obj.get(*key)
                             .and_then(Value::as_str)
                             .is_none_or(|v| v.trim().is_empty())

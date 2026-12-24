@@ -159,7 +159,6 @@ FIXTURES: dict[str, dict[str, Any]] = {
 # Method-specific values, including optional parameters an endpoint needs in practice.
 METHOD_FIXTURES: dict[str, dict[str, Any]] = {
     "backpack.get_borrow_lend_market_history": {"interval": "1d"},
-    "backpack.get_vault_history": {"interval": "1d"},
     "bingx.get_content_v1_announcement": {"content_type": "LATEST_ANNOUNCEMENT"},
     "bingx.get_swap_funding_rate": {"product_symbol": "BTC-USDT-SWAP"},
     "bitget.get_uta_position_tiers": {"product_symbol": "BTC-USDT-SWAP"},

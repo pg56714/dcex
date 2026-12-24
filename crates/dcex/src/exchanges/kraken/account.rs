@@ -129,10 +129,6 @@ impl KrakenClient {
                 self.dispatch_futures_wallet_transfer(method_name, params)
                     .await
             }
-            "withdraw_futures_to_spot_wallet" => {
-                self.dispatch_withdraw_futures_to_spot_wallet(method_name, params)
-                    .await
-            }
             _ => return Ok(None),
         };
 

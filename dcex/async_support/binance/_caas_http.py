@@ -765,55 +765,6 @@ class CaasHTTP(AccountHTTP, MarketHTTP):
             ),
         )
 
-    async def set_broker_coin_futures_commission_adjustment(
-        self,
-        *,
-        sub_account_id: str,
-        pair: str,
-        maker_adjustment: int,
-        taker_adjustment: int,
-        recv_window: int | None = None,
-    ) -> Any:  # noqa: ANN401
-        """
-        Change Sub Account COIN-Ⓜ Futures Commission Adjustment.
-
-        POST /sapi/v1/broker/subAccountApi/commission/coinFutures. Adjustments are integers where
-        100 is 0.01%: makerAdjustment 0..100, takerAdjustment 0..500.
-
-        Source:
-        https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#change-sub-account-coin-futures-commission-adjustment
-        """
-        return await self._native_private(
-            "set_broker_coin_futures_commission_adjustment",
-            self._params(
-                subAccountId=sub_account_id,
-                pair=pair,
-                makerAdjustment=maker_adjustment,
-                takerAdjustment=taker_adjustment,
-                recvWindow=recv_window,
-            ),
-        )
-
-    async def get_broker_coin_futures_commission_adjustment(
-        self,
-        *,
-        sub_account_id: str,
-        pair: str,
-        recv_window: int | None = None,
-    ) -> Any:  # noqa: ANN401
-        """
-        Query Sub Account COIN-Ⓜ Futures Commission Adjustment.
-
-        GET /sapi/v1/broker/subAccountApi/commission/coinFutures.
-
-        Source:
-        https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#query-sub-account-coin-futures-commission-adjustment
-        """
-        return await self._native_private(
-            "get_broker_coin_futures_commission_adjustment",
-            self._params(subAccountId=sub_account_id, pair=pair, recvWindow=recv_window),
-        )
-
     async def set_broker_sub_account_commission(
         self,
         *,
@@ -843,57 +794,6 @@ class CaasHTTP(AccountHTTP, MarketHTTP):
                 marginMakerCommission=margin_maker_commission,
                 marginTakerCommission=margin_taker_commission,
                 recvWindow=recv_window,
-            ),
-        )
-
-    async def set_broker_futures_commission_adjustment(
-        self,
-        *,
-        sub_account_id: str,
-        product_symbol: str,
-        maker_adjustment: int,
-        taker_adjustment: int,
-        recv_window: int | None = None,
-    ) -> Any:  # noqa: ANN401
-        """
-        Change Sub Account USDT-Ⓜ Futures Commission Adjustment.
-
-        POST /sapi/v1/broker/subAccountApi/commission/futures. Adjustments are integers where 100 is
-        0.01%: makerAdjustment 0..200, takerAdjustment 0..400.
-
-        Source:
-        https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#change-sub-account-usdt-futures-commission-adjustment
-        """
-        return await self._native_private(
-            "set_broker_futures_commission_adjustment",
-            self._params(
-                subAccountId=sub_account_id,
-                product_symbol=product_symbol,
-                makerAdjustment=maker_adjustment,
-                takerAdjustment=taker_adjustment,
-                recvWindow=recv_window,
-            ),
-        )
-
-    async def get_broker_futures_commission_adjustment(
-        self,
-        *,
-        sub_account_id: str,
-        product_symbol: str,
-        recv_window: int | None = None,
-    ) -> Any:  # noqa: ANN401
-        """
-        Query Sub Account USDT-Ⓜ Futures Commission Adjustment.
-
-        GET /sapi/v1/broker/subAccountApi/commission/futures.
-
-        Source:
-        https://developers.binance.com/en/docs/catalog/vip-and-institutional-caas/api/rest-api/fee#query-sub-account-usdt-futures-commission-adjustment
-        """
-        return await self._native_private(
-            "get_broker_futures_commission_adjustment",
-            self._params(
-                subAccountId=sub_account_id, product_symbol=product_symbol, recvWindow=recv_window
             ),
         )
 

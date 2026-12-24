@@ -310,27 +310,6 @@
     ]
   },
   {
-    "name": "get_futures_price_ticker_v1",
-    "market": "BinanceMarket::Futures",
-    "symbol_market": "BinanceMarket::Futures",
-    "method": "HttpMethod::Get",
-    "path": "/fapi/v1/ticker/price",
-    "public": true,
-    "api_key": false,
-    "allowed": [
-      "symbol",
-      "product_symbol"
-    ],
-    "fields": [
-      {
-        "key": "symbol",
-        "kind": "s",
-        "required": false,
-        "choices": []
-      }
-    ]
-  },
-  {
     "name": "get_futures_price_ticker",
     "market": "BinanceMarket::Futures",
     "symbol_market": "BinanceMarket::Futures",

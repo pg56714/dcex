@@ -19,12 +19,6 @@ impl BackpackClient {
         {
             return Ok(response);
         }
-        if let Some(response) = self
-            .vault_schema_request(method_name, &params, true)
-            .await?
-        {
-            return Ok(response);
-        }
 
         self.validate_public_params(method_name, &params)?;
         let response = match method_name {

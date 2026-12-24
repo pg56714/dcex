@@ -1745,20 +1745,6 @@ fn vault_staking_and_abstraction_actions() {
         vec!["type", "vaultAddress", "isDeposit", "usd"]
     );
     assert!(body.body.get("vaultAddress").is_none());
-    let body = private_payload("enable_agent_dex_abstraction", &[]);
-    assert_eq!(
-        body.body["action"],
-        json!({"type":"agentEnableDexAbstraction"})
-    );
-    assert_eq!(
-        body.body["action"]
-            .as_object()
-            .unwrap()
-            .keys()
-            .map(String::as_str)
-            .collect::<Vec<_>>(),
-        vec!["type"]
-    );
     let body = private_payload(
         "transfer_hip3_liquidator",
         &[("dex", "xyz"), ("ntl", "1000000000"), ("isDeposit", "true")],
@@ -1871,39 +1857,6 @@ fn vault_staking_and_abstraction_actions() {
             "wei",
             "validator",
             "isUndelegate"
-        ]
-    );
-    let body = private_payload(
-        "set_user_dex_abstraction_signed",
-        &[
-            ("user", "0xabababababababababababababababababababab"),
-            ("enabled", "true"),
-            ("nonce", "100"),
-            (
-                "signature",
-                "{\"r\":\"0x1111111111111111111111111111111111111111111111111111111111111111\",\"s\":\"0x2222222222222222222222222222222222222222222222222222222222222222\",\"v\":27}",
-            ),
-            ("signatureChainId", "0xa4b1"),
-        ],
-    );
-    assert_eq!(
-        body.body["action"],
-        json!({"type":"userDexAbstraction","hyperliquidChain":"Mainnet","signatureChainId":"0xa4b1","nonce":100,"user":"0xabababababababababababababababababababab","enabled":true})
-    );
-    assert_eq!(
-        body.body["action"]
-            .as_object()
-            .unwrap()
-            .keys()
-            .map(String::as_str)
-            .collect::<Vec<_>>(),
-        vec![
-            "type",
-            "hyperliquidChain",
-            "signatureChainId",
-            "nonce",
-            "user",
-            "enabled"
         ]
     );
 }

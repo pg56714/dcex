@@ -5,10 +5,9 @@ from typing import Any
 
 from ._http_manager import HTTPManager
 from ._transfers_http import AccountHTTPTransfersHTTP
-from ._withdrawals_http import AccountHTTPWithdrawalsHTTP
 
 
-class AccountHTTP(AccountHTTPTransfersHTTP, AccountHTTPWithdrawalsHTTP, HTTPManager):
+class AccountHTTP(AccountHTTPTransfersHTTP, HTTPManager):
     """Async HTTP client for Kraken private account operations."""
 
     async def get_earn_strategies(

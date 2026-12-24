@@ -642,9 +642,6 @@ impl AsterClient {
         if let Some(response) = self.auxiliary_public_request(method_name, &params).await? {
             return Ok(response);
         }
-        if let Some(response) = self.prediction_dispatch(method_name, &params, true).await? {
-            return Ok(response);
-        }
         if let Some(response) = self
             .market_schema_request(method_name, &params, true)
             .await?

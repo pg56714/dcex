@@ -23,9 +23,6 @@ impl HyperliquidClient {
             if let Some(name) = params.get("agentName") {
                 action["agentName"] = name.into();
             }
-        } else if kind == "userDexAbstraction" {
-            action["user"] = params.address("user")?.into();
-            action["enabled"] = params.required_bool("enabled")?.into();
         } else {
             let wei = params.required_u64("wei")?;
             if wei == 0 {
@@ -845,7 +842,6 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
             "expiresAfter",
         ],
         "transfer_vault_usd" => &["targetVault", "isDeposit", "usd", "nonce", "expiresAfter"],
-        "enable_agent_dex_abstraction" => &["nonce", "expiresAfter"],
         "transfer_hip3_liquidator" => &["dex", "ntl", "isDeposit", "nonce", "expiresAfter"],
         "deposit_staking_signed" => &["wei", "nonce", "signature", "signatureChainId"],
         "deposit_staking_agent" => &["wei", "nonce", "expiresAfter"],
@@ -858,9 +854,6 @@ pub(in crate::exchanges::hyperliquid) fn validate_private_params(
             "signature",
             "signatureChainId",
         ],
-        "set_user_dex_abstraction_signed" => {
-            &["user", "enabled", "nonce", "signature", "signatureChainId"]
-        }
         "place_order" => ORDER_FIELDS,
         "place_future_market_order" => MARKET_FIELDS,
         "place_future_market_buy_order" | "place_future_market_sell_order" => &[

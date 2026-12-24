@@ -136,8 +136,8 @@ async fn subscribe(case: &Case, url: String, symbol: &str, connect: bool) -> cra
             subscribe_orderbook(symbol, 10)
         ),
         "kraken" => send!(
-            crate::ws::kraken::KrakenFuturesWebSocket::with_url(url, timeout),
-            subscribe("book", Some(vec![symbol.into()]))
+            crate::ws::kraken::KrakenUnifiedPublicWebSocket::with_url(url, timeout),
+            subscribe_orderbook(vec![symbol.into()], 10, true)
         ),
         "lighter" => send!(
             crate::ws::lighter::LighterPublicWebSocket::with_url(url, timeout),

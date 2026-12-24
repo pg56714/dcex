@@ -18,8 +18,8 @@ mod tests;
 
 pub use client::{KrakenAuth, KrakenClient};
 pub use websocket::{
-    KrakenFuturesWebSocket, KrakenPrivateWebSocket, KrakenPublicWebSocket,
-    KrakenUnifiedPrivateWebSocket, KrakenUnifiedPublicWebSocket, KrakenV1WebSocket,
+    KrakenPrivateWebSocket, KrakenPublicWebSocket, KrakenUnifiedPrivateWebSocket,
+    KrakenUnifiedPublicWebSocket, KrakenV1WebSocket,
 };
 
 mod schema_requests;

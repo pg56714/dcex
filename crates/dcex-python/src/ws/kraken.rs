@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use dcex::ws::kraken::{
-    KrakenFuturesWebSocket, KrakenPrivateWebSocket, KrakenPublicWebSocket,
-    KrakenUnifiedPrivateWebSocket, KrakenUnifiedPublicWebSocket,
+    KrakenPrivateWebSocket, KrakenPublicWebSocket, KrakenUnifiedPrivateWebSocket,
+    KrakenUnifiedPublicWebSocket,
 };
 
 use super::*;
@@ -427,134 +427,6 @@ impl PythonKrakenPrivateWebSocketClient {
         future_into_py(py, async move {
             let body = client
                 .receive(|client| Box::pin(client.recv_bytes()))
-                .await
-                .map_err(to_py_runtime_error)?;
-            Python::attach(|py| Ok(PyBytes::new(py, &body).unbind()))
-        })
-    }
-}
-
-/// Derivatives WebSocket v1, deprecated by Kraken and stopping on 2027-03-01; the Unified
-/// clients replace it.
-#[pyclass(name = "KrakenFuturesWebSocketClient")]
-struct PythonKrakenFuturesWebSocketClient {
-    client: Arc<WsCell<KrakenFuturesWebSocket>>,
-}
-
-#[pymethods]
-impl PythonKrakenFuturesWebSocketClient {
-    fn set_product_table(
-        &self,
-        py: Python<'_>,
-        table: PyRef<'_, PythonProductTable>,
-    ) -> PyResult<()> {
-        let mut client = self.client.lock_sync(py)?;
-        client.set_product_table(table.table.clone());
-        Ok(())
-    }
-
-    #[new]
-    #[pyo3(signature=(timeout=10.0, base_url=None, api_key=None, api_secret=None))]
-    fn new(
-        timeout: f64,
-        base_url: Option<String>,
-        api_key: Option<String>,
-        api_secret: Option<String>,
-    ) -> PyResult<Self> {
-        let timeout = websocket_timeout(timeout)?;
-        let client = if let Some(url) = base_url {
-            KrakenFuturesWebSocket::with_url(url, timeout)
-        } else {
-            KrakenFuturesWebSocket::new(timeout)
-        }
-        .map_err(to_py_runtime_error)?;
-        let client = match (api_key, api_secret) {
-            (None, None) => client,
-            (Some(key), Some(secret)) => client
-                .with_credentials(key, secret)
-                .map_err(to_py_runtime_error)?,
-            _ => {
-                return Err(pyo3::exceptions::PyValueError::new_err(
-                    "provide both api_key and api_secret",
-                ));
-            }
-        };
-        Ok(Self {
-            client: Arc::new(WsCell::new(client, timeout)),
-        })
-    }
-    fn connect<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.client.clone();
-        future_into_py(py, async move {
-            client
-                .lock()
-                .await
-                .connect()
-                .await
-                .map_err(to_py_runtime_error)
-        })
-    }
-    fn close<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.client.clone();
-        future_into_py(py, async move {
-            client
-                .lock()
-                .await
-                .close()
-                .await
-                .map_err(to_py_runtime_error)
-        })
-    }
-    fn ping<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.client.clone();
-        future_into_py(py, async move {
-            client
-                .lock()
-                .await
-                .ping()
-                .await
-                .map_err(to_py_runtime_error)
-        })
-    }
-    #[pyo3(signature=(feed,product_ids=None))]
-    fn subscribe<'py>(
-        &self,
-        py: Python<'py>,
-        feed: String,
-        product_ids: Option<Vec<String>>,
-    ) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.client.clone();
-        future_into_py(py, async move {
-            client
-                .lock()
-                .await
-                .subscribe(&feed, product_ids)
-                .await
-                .map_err(to_py_runtime_error)
-        })
-    }
-    #[pyo3(signature=(feed,product_ids=None))]
-    fn unsubscribe<'py>(
-        &self,
-        py: Python<'py>,
-        feed: String,
-        product_ids: Option<Vec<String>>,
-    ) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.client.clone();
-        future_into_py(py, async move {
-            client
-                .lock()
-                .await
-                .unsubscribe(&feed, product_ids)
-                .await
-                .map_err(to_py_runtime_error)
-        })
-    }
-    fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.client.clone();
-        future_into_py(py, async move {
-            let body = client
-                .receive(|client| Box::pin(client.recv()))
                 .await
                 .map_err(to_py_runtime_error)?;
             Python::attach(|py| Ok(PyBytes::new(py, &body).unbind()))
@@ -990,7 +862,6 @@ impl PythonKrakenUnifiedPrivateWebSocketClient {
 
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PythonKrakenV1WebSocketClient>()?;
-    m.add_class::<PythonKrakenFuturesWebSocketClient>()?;
     m.add_class::<PythonKrakenUnifiedPublicWebSocketClient>()?;
     m.add_class::<PythonKrakenUnifiedPrivateWebSocketClient>()?;
     m.add_class::<PythonKrakenPublicWebSocketClient>()?;

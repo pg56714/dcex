@@ -186,13 +186,6 @@
     {
       "method": "POST",
       "path": "/exchange",
-      "action": "userDexAbstraction",
-      "title": "Enable HIP-3 DEX abstraction",
-      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint#enable-hip-3-dex-abstraction"
-    },
-    {
-      "method": "POST",
-      "path": "/exchange",
       "action": "userSetAbstraction",
       "title": "Set User Abstraction",
       "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint#set-user-abstraction"
@@ -913,13 +906,6 @@
     {
       "method": "WS",
       "path": "/ws",
-      "channel": "allMids",
-      "title": "allMids",
-      "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions#subscription-messages"
-    },
-    {
-      "method": "WS",
-      "path": "/ws",
       "channel": "bbo",
       "title": "bbo",
       "official_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions#subscription-messages"
@@ -1134,12 +1120,6 @@
       "path": "/exchange",
       "action": "evmUserModify",
       "official_source": "https://github.com/hyperliquid-dex/hyperliquid-python-sdk/blob/2fdb18f9517675ea03695a0962bd19eece9c83f0/hyperliquid/exchange.py#L1130"
-    },
-    {
-      "method": "POST",
-      "path": "/exchange",
-      "action": "agentEnableDexAbstraction",
-      "official_source": "https://github.com/hyperliquid-dex/hyperliquid-python-sdk/blob/2fdb18f9517675ea03695a0962bd19eece9c83f0/hyperliquid/exchange.py#L1150"
     },
     {
       "method": "POST",

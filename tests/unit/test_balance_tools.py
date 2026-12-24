@@ -100,8 +100,7 @@ class TransferMock:
                     r
                     for r in funding.ROUTES
                     if r.exchange == "kraken"
-                    and r.stage
-                    == ("spot" if method == "withdraw_futures_to_spot_wallet" else "perp")
+                    and r.stage == ("spot" if kw["toAccount"] == "spot" else "perp")
                 )
             else:
                 route = next(r for r in funding.ROUTES if r.exchange == self.exchange)
@@ -109,9 +108,7 @@ class TransferMock:
             self.state.balances[route.source] -= amount
             self.state.balances[route.destination] += amount
             return {
-                "kraken": {"result": "success", "uid": "transfer-fixture"}
-                if method == "withdraw_futures_to_spot_wallet"
-                else {"error": [], "result": {"refid": "transfer-fixture"}},
+                "kraken": {"result": "success", "serverTime": "2026-12-24T00:00:00.000Z"},
                 "binance": {"tranId": "transfer-fixture"},
                 "bybit": {"retCode": 0, "result": {"status": "SUCCESS"}},
                 "aster": {"tranId": "transfer-fixture"},
@@ -249,9 +246,7 @@ async def test_preview_is_read_only_and_execute_only_uses_owned_routes(
     ]
     assert len(writes) == 1
     expected = {
-        "kraken": "withdraw_futures_to_spot_wallet"
-        if stage == "spot"
-        else "wallet_transfer_to_futures",
+        "kraken": "futures_wallet_transfer",
         "binance": "create_universal_transfer",
         "bybit": "create_internal_transfer",
         "hyperliquid": "transfer_between_dexes",
@@ -270,6 +265,10 @@ async def test_preview_is_read_only_and_execute_only_uses_owned_routes(
         }
         if exchange == "hyperliquid":
             assert params["token"] == "USDC:0x" + "1" * 32
+        if exchange == "kraken":
+            wallets = ("flex", "spot") if stage == "spot" else ("spot", "flex")
+            assert (params["fromAccount"], params["toAccount"]) == wallets
+            assert params["unit"] == "usdt"
         if exchange == "bingx":
             expected_source = "USDTMPerp" if reverse else "fund" if stage == "spot" else "spot"
             assert params["from_account"] == expected_source
@@ -426,9 +425,9 @@ async def test_kraken_unexpected_cash_credit_stops_and_reports_actual_location(m
         calls.append(kw)
         state.balances["spot_USDT"] -= D(kw["amount"])
         state.balances["cash_USDT"] += D(kw["amount"])
-        return {"error": [], "result": {"refid": "transfer-fixture"}}
+        return {"result": "success", "serverTime": "2026-12-24T00:00:00.000Z"}
 
-    client.wallet_transfer_to_futures = cash_credit
+    client.futures_wallet_transfer = cash_credit
 
     @asynccontextmanager
     async def clients(_):
@@ -457,9 +456,9 @@ async def test_kraken_asynchronous_credit_is_polled_before_failing(monkeypatch):
     def delayed(**kw):
         pending.append(D(kw["amount"]))
         state.balances["spot_USDT"] -= D(kw["amount"])
-        return {"error": [], "result": {"refid": "transfer-fixture"}}
+        return {"result": "success", "serverTime": "2026-12-24T00:00:00.000Z"}
 
-    client.wallet_transfer_to_futures = delayed
+    client.futures_wallet_transfer = delayed
     reads = 0
 
     async def read(*_):
@@ -482,8 +481,8 @@ async def test_kraken_never_credited_stops_after_short_poll_without_retry(monkey
     state.balances.update(spot_USDT=D(12), flex_USDT=D(0))
     client = TransferMock("kraken", state)
     sends = []
-    client.wallet_transfer_to_futures = lambda **kw: (
-        sends.append(kw) or {"error": [], "result": {"refid": "transfer-fixture"}}
+    client.futures_wallet_transfer = lambda **kw: (
+        sends.append(kw) or {"result": "success", "serverTime": "2026-12-24T00:00:00.000Z"}
     )
     reads = []
 

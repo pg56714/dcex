@@ -809,17 +809,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPWithdrawalsHTTP, HTTPManager):
             "register_binary_options_event_order_book", self._native_params(**locals())
         )
 
-    def export_historical_trades(
-        self, *, l1_address: str, date: str, authorization: str | None = None
-    ) -> dict[str, Any] | list[Any]:
-        """Request a historical export URL; server access requirements apply."""
-        return self._native_private(
-            "export_historical_trades",
-            self._native_params(
-                **{"authorization": authorization, "l1_address": l1_address, "date": date}
-            ),
-        )
-
     def set_account_metadata(
         self,
         *,

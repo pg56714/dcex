@@ -131,18 +131,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/v1/prediction",
-      "official_source": "https://docs.backpack.exchange/#tag/Markets/operation/get_prediction_events",
-      "operation_id": "get_prediction_events"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/prediction/tags",
-      "official_source": "https://docs.backpack.exchange/#tag/Markets/operation/get_prediction_tags",
-      "operation_id": "get_prediction_tags"
-    },
-    {
-      "method": "GET",
       "path": "/api/v1/stockSessions",
       "official_source": "https://docs.backpack.exchange/#tag/Markets/operation/get_market_sessions",
       "operation_id": "get_market_sessions"
@@ -245,45 +233,9 @@
     },
     {
       "method": "POST",
-      "path": "/api/v1/rfq/refresh",
-      "official_source": "https://docs.backpack.exchange/#tag/RFQ/operation/refresh_rfq",
-      "operation_id": "refresh_rfq"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/rfq/cancel",
       "official_source": "https://docs.backpack.exchange/#tag/RFQ/operation/cancel_rfq",
       "operation_id": "cancel_rfq"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/strategy",
-      "official_source": "https://docs.backpack.exchange/#tag/Strategy/operation/get_strategy",
-      "operation_id": "get_strategy"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/strategy",
-      "official_source": "https://docs.backpack.exchange/#tag/Strategy/operation/strategy_create",
-      "operation_id": "strategy_create"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/strategy",
-      "official_source": "https://docs.backpack.exchange/#tag/Strategy/operation/cancel_strategy",
-      "operation_id": "cancel_strategy"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/strategies",
-      "official_source": "https://docs.backpack.exchange/#tag/Strategy/operation/get_open_strategies",
-      "operation_id": "get_open_strategies"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/strategies",
-      "official_source": "https://docs.backpack.exchange/#tag/Strategy/operation/cancel_open_strategies",
-      "operation_id": "cancel_open_strategies"
     },
     {
       "method": "GET",
@@ -314,48 +266,6 @@
       "path": "/api/v1/trades/history",
       "official_source": "https://docs.backpack.exchange/#tag/Trades/operation/get_historical_trades",
       "operation_id": "get_historical_trades"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/vaults",
-      "official_source": "https://docs.backpack.exchange/#tag/Vaults/operation/get_vaults",
-      "operation_id": "get_vaults"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/vault/mint",
-      "official_source": "https://docs.backpack.exchange/#tag/Vaults/operation/vault_mint",
-      "operation_id": "vault_mint"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/vault/redeem",
-      "official_source": "https://docs.backpack.exchange/#tag/Vaults/operation/vault_redeem",
-      "operation_id": "vault_redeem"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/vault/redeem",
-      "official_source": "https://docs.backpack.exchange/#tag/Vaults/operation/vault_redeem_cancel",
-      "operation_id": "vault_redeem_cancel"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/vault/redeems/pending",
-      "official_source": "https://docs.backpack.exchange/#tag/Vaults/operation/get_vault_pending_redeems",
-      "operation_id": "get_vault_pending_redeems"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/vault/nav",
-      "official_source": "https://docs.backpack.exchange/#tag/Vaults/operation/get_vault_nav",
-      "operation_id": "get_vault_nav"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/vaults/history",
-      "official_source": "https://docs.backpack.exchange/#tag/Vaults/operation/get_vault_history",
-      "operation_id": "get_vault_history"
     },
     {
       "method": "GET",
@@ -464,12 +374,6 @@
       "path": "/wapi/v1/history/settlement",
       "official_source": "https://docs.backpack.exchange/#tag/Capital/operation/get_settlement_history",
       "operation_id": "get_settlement_history"
-    },
-    {
-      "method": "GET",
-      "path": "/wapi/v1/history/strategies",
-      "official_source": "https://docs.backpack.exchange/#tag/Strategy/operation/get_strategies_history",
-      "operation_id": "get_strategies_history"
     },
     {
       "method": "GET",

@@ -321,45 +321,6 @@
       }
     },
     "aster": {
-      "create_prediction_asset_wallet_transfer": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "format": "decimal",
-            "x-positive": true
-          }
-        }
-      },
-      "create_prediction_order": {
-        "type": "object",
-        "properties": {
-          "price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "quoteOrderQty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "quote_order_qty": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stopPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_price": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
       "get_direct_announcements": {
         "type": "object",
         "properties": {
@@ -1069,26 +1030,6 @@
         "type": "object",
         "properties": {}
       },
-      "cancel_prediction_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_prediction_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_prediction_open_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_prediction_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_prediction_all_orders": {
-        "type": "object",
-        "properties": {}
-      },
       "get_builder_user_open_orders": {
         "type": "object",
         "properties": {}
@@ -1314,63 +1255,6 @@
       }
     },
     "backpack": {
-      "create_strategy": {
-        "type": "object",
-        "properties": {
-          "price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "strategy_type": {
-            "type": "string",
-            "description": "create_strategy/strategy_type: selects the strategy category used by the endpoint."
-          },
-          "slippage_tolerance": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "slippage_tolerance_type": {
-            "type": "string",
-            "description": "create_strategy/slippage_tolerance_type: selects the documented mode, unit, or reference used by this operation."
-          },
-          "strategyType": {
-            "type": "string",
-            "description": "create_strategy/strategyType: selects the strategy category used by the endpoint."
-          },
-          "slippageTolerance": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "slippageToleranceType": {
-            "type": "string",
-            "description": "create_strategy/slippageToleranceType: selects the documented mode, unit, or reference used by this operation."
-          },
-          "duration": {
-            "type": "integer",
-            "description": "For create strategy, specifies a scheduling duration or timestamp in the endpoint time unit."
-          },
-          "client_strategy_id": {
-            "type": "integer",
-            "description": "For create strategy, identifies a strategy rather than specifying its investment."
-          },
-          "randomized_interval_quantity": {
-            "type": "boolean",
-            "description": "For create strategy, enables randomized interval quantities with a boolean flag rather than specifying a quantity."
-          },
-          "clientStrategyId": {
-            "type": "integer",
-            "description": "For create strategy, identifies a strategy rather than specifying its investment."
-          },
-          "randomizedIntervalQuantity": {
-            "type": "boolean",
-            "description": "For create strategy, enables randomized interval quantities with a boolean flag rather than specifying a quantity."
-          }
-        }
-      },
       "create_withdrawal": {
         "type": "object",
         "properties": {
@@ -1742,28 +1626,6 @@
           }
         }
       },
-      "vault_mint": {
-        "type": "object",
-        "properties": {
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "vault_redeem": {
-        "type": "object",
-        "properties": {
-          "vaultTokenQuantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "vault_token_quantity": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
       "place_batch_orders": {
         "type": "object",
         "properties": {
@@ -2067,91 +1929,6 @@
           "offset": {
             "type": "integer",
             "description": "skips an integer number of position history records before returning the next page."
-          }
-        }
-      },
-      "get_open_strategy": {
-        "type": "object",
-        "properties": {
-          "strategy_id": {
-            "type": "string",
-            "description": "get_open_strategy/strategy_id: identifies a strategy rather than specifying its investment."
-          },
-          "strategyId": {
-            "type": "string",
-            "description": "get_open_strategy/strategyId: identifies a strategy rather than specifying its investment."
-          },
-          "client_strategy_id": {
-            "type": "integer",
-            "description": "For get open strategy, identifies a strategy rather than specifying its investment."
-          },
-          "clientStrategyId": {
-            "type": "integer",
-            "description": "For get open strategy, identifies a strategy rather than specifying its investment."
-          }
-        }
-      },
-      "cancel_strategy": {
-        "type": "object",
-        "properties": {
-          "strategy_id": {
-            "type": "string",
-            "description": "cancel_strategy/strategy_id: identifies a strategy rather than specifying its investment."
-          },
-          "strategyId": {
-            "type": "string",
-            "description": "cancel_strategy/strategyId: identifies a strategy rather than specifying its investment."
-          },
-          "client_strategy_id": {
-            "type": "integer",
-            "description": "For cancel strategy, identifies a strategy rather than specifying its investment."
-          },
-          "clientStrategyId": {
-            "type": "integer",
-            "description": "For cancel strategy, identifies a strategy rather than specifying its investment."
-          }
-        }
-      },
-      "get_open_strategies": {
-        "type": "object",
-        "properties": {
-          "strategy_type": {
-            "type": "string",
-            "description": "get_open_strategies/strategy_type: selects the strategy category used by the endpoint."
-          },
-          "strategyType": {
-            "type": "string",
-            "description": "get_open_strategies/strategyType: selects the strategy category used by the endpoint."
-          }
-        }
-      },
-      "cancel_open_strategies": {
-        "type": "object",
-        "properties": {
-          "strategy_type": {
-            "type": "string",
-            "description": "cancel_open_strategies/strategy_type: selects the strategy category used by the endpoint."
-          },
-          "strategyType": {
-            "type": "string",
-            "description": "cancel_open_strategies/strategyType: selects the strategy category used by the endpoint."
-          }
-        }
-      },
-      "get_strategy_history": {
-        "type": "object",
-        "properties": {
-          "strategy_id": {
-            "type": "string",
-            "description": "get_strategy_history/strategy_id: identifies a strategy rather than specifying its investment."
-          },
-          "strategyId": {
-            "type": "string",
-            "description": "get_strategy_history/strategyId: identifies a strategy rather than specifying its investment."
-          },
-          "offset": {
-            "type": "integer",
-            "description": "skips an integer number of strategy history records before returning the next page."
           }
         }
       },
@@ -13397,19 +13174,6 @@
           }
         }
       },
-      "amend_spread_order": {
-        "type": "object",
-        "properties": {
-          "price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "qty": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
       "borrow_fixed_rate": {
         "type": "object",
         "properties": {
@@ -14004,19 +13768,6 @@
         "type": "object",
         "properties": {
           "size": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "get_spread_max_qty": {
-        "type": "object",
-        "properties": {
-          "orderPrice": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "order_price": {
             "type": "string",
             "format": "decimal"
           }
@@ -14619,19 +14370,6 @@
             "format": "decimal"
           },
           "stake_amount": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "place_spread_order": {
-        "type": "object",
-        "properties": {
-          "price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "qty": {
             "type": "string",
             "format": "decimal"
           }
@@ -15853,10 +15591,6 @@
         "type": "object",
         "properties": {}
       },
-      "get_spread_orderbook": {
-        "type": "object",
-        "properties": {}
-      },
       "get_full_orderbook": {
         "type": "object",
         "properties": {}
@@ -15921,22 +15655,6 @@
             "format": "decimal"
           }
         }
-      },
-      "cancel_spread_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_spread_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_spread_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_spread_order_history": {
-        "type": "object",
-        "properties": {}
       },
       "get_strategy_orders": {
         "type": "object",
@@ -17787,51 +17505,6 @@
           }
         }
       },
-      "edit_spot_order": {
-        "type": "object",
-        "properties": {
-          "displayvol": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "price": {
-            "type": "string",
-            "format": "decimal",
-            "x-relative": "kraken_relative_price",
-            "x-positive": true
-          },
-          "price2": {
-            "type": "string",
-            "format": "decimal",
-            "x-relative": "kraken_relative_price"
-          },
-          "volume": {
-            "type": "string",
-            "format": "decimal",
-            "x-positive": true
-          },
-          "close[price]": {
-            "type": "string",
-            "format": "decimal",
-            "x-relative": "kraken_relative_price"
-          },
-          "close[price2]": {
-            "type": "string",
-            "format": "decimal",
-            "x-relative": "kraken_relative_price"
-          },
-          "close_price": {
-            "type": "string",
-            "format": "decimal",
-            "x-relative": "kraken_relative_price"
-          },
-          "close_price2": {
-            "type": "string",
-            "format": "decimal",
-            "x-relative": "kraken_relative_price"
-          }
-        }
-      },
       "futures_wallet_transfer": {
         "type": "object",
         "properties": {
@@ -18540,15 +18213,6 @@
           }
         }
       },
-      "withdraw_futures_to_spot_wallet": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
       "simulate_futures_portfolio": {
         "type": "object",
         "properties": {
@@ -19072,10 +18736,6 @@
             "description": "set_futures_self_trade_strategy/strategy: selects the strategy category used by the endpoint."
           }
         }
-      },
-      "get_futures_transfers": {
-        "type": "object",
-        "properties": {}
       },
       "set_futures_options_mm_greek_limits": {
         "type": "object",
@@ -24919,30 +24579,6 @@
             "x-relative": "kraken_relative_price"
           },
           "leverage": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "editOrder": {
-        "type": "object",
-        "properties": {
-          "price": {
-            "type": "string",
-            "format": "decimal",
-            "x-relative": "kraken_relative_price"
-          },
-          "price2": {
-            "type": "string",
-            "format": "decimal",
-            "x-relative": "kraken_relative_price"
-          },
-          "volume": {
-            "type": "string",
-            "format": "decimal",
-            "x-positive": true
-          },
-          "displayvol": {
             "type": "string",
             "format": "decimal"
           }

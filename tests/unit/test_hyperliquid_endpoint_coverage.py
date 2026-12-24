@@ -197,7 +197,6 @@ WRAPPER_CASES = [
             "usd": 100,
         },
     ),
-    _action("enable_agent_dex_abstraction", (), [], "agentEnableDexAbstraction", **{}),
     _action(
         "transfer_hip3_liquidator",
         (),
@@ -272,32 +271,6 @@ WRAPPER_CASES = [
             "validator": "0xabababababababababababababababababababab",
             "wei": 100,
             "is_undelegate": True,
-            "nonce": 100,
-            "signature": {
-                "r": "0x1111111111111111111111111111111111111111111111111111111111111111",
-                "s": "0x2222222222222222222222222222222222222222222222222222222222222222",
-                "v": 27,
-            },
-            "signature_chain_id": "0xa4b1",
-        },
-    ),
-    _action(
-        "set_user_dex_abstraction_signed",
-        (),
-        [
-            ("user", "0xabababababababababababababababababababab"),
-            ("enabled", "true"),
-            ("nonce", "100"),
-            (
-                "signature",
-                '{"r":"0x1111111111111111111111111111111111111111111111111111111111111111","s":"0x2222222222222222222222222222222222222222222222222222222222222222","v":27}',
-            ),
-            ("signatureChainId", "0xa4b1"),
-        ],
-        "userDexAbstraction",
-        **{
-            "user": "0xabababababababababababababababababababab",
-            "enabled": True,
             "nonce": 100,
             "signature": {
                 "r": "0x1111111111111111111111111111111111111111111111111111111111111111",
@@ -945,7 +918,6 @@ def test_wrapper_params_reach_official_wire_type(case: WrapperCase) -> None:
             "isDeposit": True,
             "usd": 100,
         },
-        "agentEnableDexAbstraction": {"type": "agentEnableDexAbstraction"},
         "hip3LiquidatorTransfer": {
             "type": "hip3LiquidatorTransfer",
             "dex": "xyz",
@@ -974,14 +946,6 @@ def test_wrapper_params_reach_official_wire_type(case: WrapperCase) -> None:
             "wei": 100,
             "validator": USER,
             "isUndelegate": True,
-        },
-        "userDexAbstraction": {
-            "type": "userDexAbstraction",
-            "hyperliquidChain": "Mainnet",
-            "signatureChainId": "0xa4b1",
-            "nonce": 100,
-            "user": USER,
-            "enabled": True,
         },
         "agentSetAbstraction": {"type": "agentSetAbstraction", "abstraction": "u"},
         "reserveRequestWeight": {

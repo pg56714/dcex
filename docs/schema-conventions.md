@@ -59,7 +59,7 @@ Declared decimals reject Python float/bool, scientific strings and non-numbers.
 Callers use exact strings or `Decimal`; integer values retain their existing
 endpoint rules. Negatives are rejected unless the exact field has `x-signed`.
 `x-positive` excludes zero; other zero restrictions remain in endpoint checks.
-Kraken's declared REST place/edit/amend and V1 addOrder/editOrder price fields
+Kraken's declared REST place/amend and V1 addOrder/amendOrder price fields
 use `x-relative: kraken_relative_price`, with the shared grammar
 `[+\-#][0-9]+(\.[0-9]+)?%?`. Other exchanges do not inherit this exception.
 Explicit `x-decimal-sentinels` cover documented OKX market-price selectors and

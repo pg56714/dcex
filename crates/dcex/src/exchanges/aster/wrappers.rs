@@ -155,30 +155,8 @@ crate::exchanges::impl_exchange_method_wrappers! {
     @extend;
     AsterClient;
     public [
-        get_prediction_ping(),
-        get_prediction_time(),
-        get_prediction_depth(symbol => "symbol"),
-        get_prediction_trades(symbol => "symbol"),
-        get_prediction_historical_trades(symbol => "symbol"),
-        get_prediction_agg_trades(symbol => "symbol"),
-        get_prediction_klines(symbol => "symbol", interval => "interval"),
-        get_prediction_ticker_24hr(),
-        get_prediction_ticker_price(),
-        get_prediction_ticker_book_ticker(),
     ];
     private [
-        get_prediction_commission_rate(symbol => "symbol"),
-        create_prediction_order(symbol => "symbol", side => "side", type_ => "type"),
-        cancel_prediction_order(symbol => "symbol"),
-        get_prediction_order(symbol => "symbol"),
-        get_prediction_open_order(symbol => "symbol"),
-        get_prediction_open_orders(),
-        get_prediction_all_orders(symbol => "symbol"),
-        get_prediction_account(),
-        get_prediction_user_trades(),
-        create_prediction_listen_key(),
-        update_prediction_listen_key(listen_key => "listenKey"),
-        cancel_prediction_listen_key(listen_key => "listenKey"),
     ];
 }
 
@@ -211,7 +189,6 @@ mod business_methods {
         private [
             place_spot_batch_orders_raw(),
             cancel_spot_batch_orders_raw(),
-            noop_prediction(nonce => "nonce"),
             get_builder_user_accounts(),
             get_builder_user_open_orders(),
             get_builder_user_balances(),

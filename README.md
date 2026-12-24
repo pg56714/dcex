@@ -67,9 +67,9 @@ Documented withdrawal, market-maker and partner endpoints are in scope; current 
 | Ondo | Yes | Yes | Yes | Yes |
 | Arcus | Yes | Yes | Yes | Yes |
 
-Bitget began migrating accounts to UTA on 2026-09-15. Classic-account private endpoints that Bitget rejects for UTA accounts (error 40085) have been removed; public market-data, tax and institutional-loan endpoints that still work remain. Use a UTA account for trading. See the [official UTA upgrade guide](https://www.bitget.com/docs/classic/uta-api-upgrade-guide) and [account settings](https://www.bitget.com/docs/catalog/account/account-settings).
+Bitget began migrating accounts to UTA on 2026-09-15. dcex covers the UTA account and trading endpoints, plus the classic public market-data, tax and institutional-loan endpoints that still work. Use a UTA account for trading. See the [official UTA upgrade guide](https://www.bitget.com/docs/classic/uta-api-upgrade-guide) and [account settings](https://www.bitget.com/docs/catalog/account/account-settings).
 
-Private WebSocket support includes authenticated or address-scoped user-data streams. Trading WebSocket APIs are available for Binance, Bybit, Bitget, OKX, Kraken Spot and Kraken Derivatives; Hyperliquid and Lighter accept signed actions, and Arcus provides signed request construction. Kraken Derivatives streams and trades over the Unified WebSocket (`dcex.ws.kraken.UnifiedPublicClient`, `UnifiedPrivateClient` and `UnifiedLevel3Client`), which takes a Kraken API key and a `GetWebSocketsToken` token rather than a Derivatives API key. Kraken stops the Derivatives WebSocket v1 behind `FuturesPublicClient` and `FuturesPrivateClient` on 2027-03-01. Lighter Mainnet and Robinhood use separate credential profiles; select the network per client (Mainnet is the default); see [.env.example](.env.example) and the [Lighter examples](examples/async/lighter_private_readonly.py). Ondo Spot trading, transfers and balances use the `*_spot_*` methods (for example `place_spot_order`, `amend_spot_order`, `cancel_spot_order` and `get_spot_balances`) and the Spot WebSocket channels; the perpetual order methods reject a `-SPOT` symbol locally without sending a request. Binance announcements and prediction-trading topics use the signed `dcex.ws.binance.TopicClient`.
+Private WebSocket support includes authenticated or address-scoped user-data streams. Trading WebSocket APIs are available for Binance, Bybit, Bitget, OKX, Kraken Spot and Kraken Derivatives; Hyperliquid and Lighter accept signed actions, and Arcus provides signed request construction. Kraken Derivatives streams and trades over the Unified WebSocket (`dcex.ws.kraken.UnifiedPublicClient`, `UnifiedPrivateClient` and `UnifiedLevel3Client`), which takes a Kraken API key and a `GetWebSocketsToken` token rather than a Derivatives API key. Lighter Mainnet and Robinhood use separate credential profiles; select the network per client (Mainnet is the default); see [.env.example](.env.example) and the [Lighter examples](examples/async/lighter_private_readonly.py). Ondo Spot trading, transfers and balances use the `*_spot_*` methods (for example `place_spot_order`, `amend_spot_order`, `cancel_spot_order` and `get_spot_balances`) and the Spot WebSocket channels; the perpetual order methods reject a `-SPOT` symbol locally without sending a request. Binance announcements and prediction-trading topics use the signed `dcex.ws.binance.TopicClient`.
 
 [Endpoint coverage, limitations and verification](docs/endpoint-audit.md).
 
@@ -100,7 +100,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Additional profiles cover Binance Alpha, Aster Prediction and Kraken Spot V1. Bitget SBE returns raw binary frames for caller-side decoding.
+Additional profiles cover Binance Alpha and Kraken Spot V1. Bitget SBE returns raw binary frames for caller-side decoding.
 
 Public WebSocket:
 

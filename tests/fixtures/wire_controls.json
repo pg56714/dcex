@@ -120,44 +120,6 @@
       ]
     }
   },
-  "backpack/create_strategy": {
-    "strategyType": {
-      "reason": "strategy kind selector",
-      "values": [
-        "Scheduled"
-      ]
-    },
-    "duration": {
-      "reason": "strategy scheduling duration",
-      "values": [
-        60000
-      ]
-    }
-  },
-  "backpack/get_open_strategy": {
-    "strategyId": {
-      "reason": "strategy identifier",
-      "values": [
-        "100"
-      ]
-    }
-  },
-  "backpack/cancel_strategy": {
-    "clientStrategyId": {
-      "reason": "client strategy identifier",
-      "values": [
-        7
-      ]
-    }
-  },
-  "backpack/get_open_strategies": {
-    "strategyType": {
-      "reason": "strategy kind selector",
-      "values": [
-        "Scheduled"
-      ]
-    }
-  },
   "bingx/change_margin_type": {
     "marginType": {
       "reason": "margin mode selector",

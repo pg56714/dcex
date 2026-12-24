@@ -9,7 +9,6 @@ mod params;
 mod private;
 mod rfq;
 mod signing;
-mod strategy;
 #[cfg(test)]
 mod tests;
 mod trade;
@@ -20,7 +19,5 @@ pub use client::{BackpackClient, SignaturePayload};
 mod withdrawals;
 
 mod borrow_lend;
-
-mod vault;
 
 mod batch;

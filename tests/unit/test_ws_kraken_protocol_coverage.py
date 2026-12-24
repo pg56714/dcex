@@ -5,7 +5,7 @@ import copy
 
 import pytest
 
-from dcex.ws.kraken import FuturesPublicClient, PublicClient, V1Client
+from dcex.ws.kraken import PublicClient, V1Client
 from tests.unit.ws_official_examples import json_examples, load_operations
 from tests.unit.ws_test_peer import echo_peer
 
@@ -16,7 +16,6 @@ REQUEST_EVENTS = {
     "ping",
     "addOrder",
     "amendOrder",
-    "editOrder",
     "cancelOrder",
     "cancelAll",
     "cancelAllOrdersAfter",
@@ -77,26 +76,30 @@ async def test_unsolicited_protocol_event(row, event):
 
 
 @pytest.mark.asyncio
-async def test_futures_heartbeat_and_spot_v2_ping():
-    for futures in (True, False):
-        async with echo_peer() as (url, received):
-            client = (
-                FuturesPublicClient(base_url=url, timeout=10)
-                if futures
-                else PublicClient(base_url=url, timeout=10)
-            )
-            try:
-                await client.connect()
-                if futures:
-                    await client.subscribe_heartbeat()
-                    expected = {"event": "subscribe", "feed": "heartbeat"}
-                else:
-                    request_id = await client.ping()
-                    expected = {"method": "ping", "req_id": request_id}
-                assert await asyncio.wait_for(client.recv(), 10) == expected
-            finally:
-                await client.close()
-        assert received == [expected]
+async def test_spot_v2_ping():
+    async with echo_peer() as (url, received):
+        client = PublicClient(base_url=url, timeout=10)
+        try:
+            await client.connect()
+            expected = {"method": "ping", "req_id": await client.ping()}
+            assert await asyncio.wait_for(client.recv(), 10) == expected
+        finally:
+            await client.close()
+    assert received == [expected]
+
+
+@pytest.mark.asyncio
+async def test_retired_edit_order_is_not_sent():
+    # Kraken deprecated editOrder in favor of amendOrder.
+    async with echo_peer() as (url, received):
+        client = V1Client("token", base_url=url, timeout=10)
+        try:
+            await client.connect()
+            with pytest.raises(ValueError, match="event"):
+                await client.send_message({"event": "editOrder", "pair": "XBT/USD"})
+        finally:
+            await client.close()
+    assert received == []
 
 
 @pytest.mark.asyncio

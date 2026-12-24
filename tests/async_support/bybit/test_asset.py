@@ -39,13 +39,6 @@ async def test_get_sub_uid(client):
 
 @pytest.mark.asyncio
 @pytest.mark.private
-async def test_get_spot_asset_info(client):
-    res = await client.get_spot_asset_info()
-    assert res is not None
-
-
-@pytest.mark.asyncio
-@pytest.mark.private
 async def test_get_coins_balance(client):
     res = await client.get_coins_balance(accountType="FUND")
     assert res is not None

@@ -419,7 +419,7 @@ class TradeHTTP(
         post_only: bool | None = None,
         deadline: str | None = None,
     ) -> dict[str, Any]:
-        """Amend in place with AmendOrder; legacy edit_spot_order replaces the order ID."""
+        """Amend in place with AmendOrder; the order keeps its ID."""
         return await self._native_private("amend_spot_order", self._native_params(**locals()))
 
     async def cancel_spot_order(
@@ -1405,19 +1405,6 @@ class TradeHTTP(
             "delete_futures_options_mm_greek_limits", self._native_params(currency=currency)
         )
 
-    async def get_futures_transfers(
-        self, *, last_transfer_time: str | None = None
-    ) -> dict[str, Any]:
-        """
-        GET /derivatives/api/v3/transfers (deposits and withdrawals).
-
-        Kraken deprecated this route and removes it on 30 November 2026.
-        """
-        return await self._native_private(
-            "get_futures_transfers",
-            self._native_params(lastTransferTime=last_transfer_time),
-        )
-
     async def create_spot_subaccount(self, *, username: str, email: str) -> dict[str, Any]:
         """
 
@@ -1449,46 +1436,6 @@ class TradeHTTP(
         if self._native_client is None:
             raise RuntimeError("Kraken native client is required.")
         return await self._native_client.retrieve_spot_export_async(id, packaging)
-
-    async def edit_spot_order(
-        self,
-        *,
-        pair: str,
-        txid: str,
-        userref: int | None = None,
-        volume: str | None = None,
-        displayvol: str | None = None,
-        asset_class: str | None = None,
-        price: str | None = None,
-        price2: str | None = None,
-        oflags: str | None = None,
-        deadline: str | None = None,
-        cancel_response: bool | None = None,
-        validate: bool | None = None,
-    ) -> dict[str, Any] | list[Any]:
-        """
-        Legacy EditOrder cancels and replaces an order with a new txid and loses queue priority.
-
-        Use amend_spot_order for in-place AmendOrder updates. Kraken stops EditOrder on
-        2027-02-01.
-        """
-        return await self._native_private(
-            "edit_spot_order",
-            self._native_params(
-                pair=pair,
-                txid=txid,
-                userref=userref,
-                volume=volume,
-                displayvol=displayvol,
-                asset_class=asset_class,
-                price=price,
-                price2=price2,
-                oflags=oflags,
-                deadline=deadline,
-                cancel_response=cancel_response,
-                validate=validate,
-            ),
-        )
 
     async def get_affiliate_cpa_progress(self, *, iiban: str, otp: str | None = None) -> Any:  # noqa: ANN401
         """

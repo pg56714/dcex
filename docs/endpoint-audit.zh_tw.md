@@ -2,7 +2,7 @@
 
 [English](endpoint-audit.md) | **繁體中文**
 
-核對日期：2026-09-30。原始報表有 3,180 列；目前清冊共 4,675 列，另保存 13 家交易所的官方文件清冊。
+核對日期：2026-09-30。原始報表有 3,180 列；目前清冊共 4,477 列，另保存 13 家交易所的官方文件清冊。
 
 所有官方端點均納入範圍，包含提款、地址管理、做市商、RFQ、經紀商、推薦與合作夥伴操作。原先 111 個 excluded 列已處理，沒有保留範圍排除；這不代表所有新發現端點均已實作。
 
@@ -16,10 +16,10 @@ API 提款沒有第二次確認，送出即執行。建議交易用 API 金鑰�
 
 | 狀態 | 列數 | 定義 |
 | --- | ---: | --- |
-| `implemented` | 3,387 | 具備精確離線 HTTP 路由證據及 Rust／Python 公開方法 |
-| `protocol` | 342 | 非同步 WebSocket 協定支援，附離線驗證證據；不代表線上認證 |
-| `superseded` | 822 | 歷史端點或群組列，已由目前的明確列取代 |
-| `unavailable` | 81 | 官方停用、目前不可用的操作，或沒有獨立端點的文件章節 |
+| `implemented` | 3,323 | 具備精確離線 HTTP 路由證據及 Rust／Python 公開方法 |
+| `protocol` | 301 | 非同步 WebSocket 協定支援，附離線驗證證據；不代表線上認證 |
+| `superseded` | 801 | 歷史端點或群組列，已由目前的明確列取代 |
+| `unavailable` | 9 | 官方停用、目前不可用的操作，或沒有獨立端點的文件章節 |
 | `unverified` | 8 | 已有包裝，但部分官方規格不完整 |
 | `blocked` | 30 | 缺少必要簽章或授權規格 |
 | `partial` | 0 | 群組能力仍有明確記錄的缺口 |
@@ -31,16 +31,16 @@ API 提款沒有第二次確認，送出即執行。建議交易用 API 金鑰�
 
 | 交易所 | 公開方法 | 已實作列 | 待處理列 |
 | --- | ---: | ---: | ---: |
-| [binance](official-endpoint-inventory/binance.json) | 939 | 935 | 0 |
-| [bybit](official-endpoint-inventory/bybit.json) | 490 | 476 | 0 |
-| [okx](official-endpoint-inventory/okx.json) | 418 | 404 | 3 |
+| [binance](official-endpoint-inventory/binance.json) | 934 | 930 | 0 |
+| [bybit](official-endpoint-inventory/bybit.json) | 477 | 463 | 0 |
+| [okx](official-endpoint-inventory/okx.json) | 416 | 402 | 3 |
 | [bitget](official-endpoint-inventory/bitget.json) | 401 | 401 | 0 |
-| [bingx](official-endpoint-inventory/bingx.json) | 209 | 192 | 0 |
-| [kraken](official-endpoint-inventory/kraken.json) | 229 | 214 | 1 |
-| [hyperliquid](official-endpoint-inventory/hyperliquid.json) | 152 | 126 | 1 |
-| [lighter](official-endpoint-inventory/lighter.json) | 169 | 145 | 0 |
-| [backpack](official-endpoint-inventory/backpack.json) | 81 | 78 | 0 |
-| [aster](official-endpoint-inventory/aster.json) | 174 | 170 | 0 |
+| [bingx](official-endpoint-inventory/bingx.json) | 208 | 191 | 0 |
+| [kraken](official-endpoint-inventory/kraken.json) | 226 | 211 | 1 |
+| [hyperliquid](official-endpoint-inventory/hyperliquid.json) | 150 | 124 | 1 |
+| [lighter](official-endpoint-inventory/lighter.json) | 168 | 144 | 0 |
+| [backpack](official-endpoint-inventory/backpack.json) | 68 | 65 | 0 |
+| [aster](official-endpoint-inventory/aster.json) | 150 | 146 | 0 |
 | [extended](official-endpoint-inventory/extended.json) | 76 | 77 | 0 |
 | [ondo](official-endpoint-inventory/ondo.json) | 98 | 96 | 0 |
 | [arcus](official-endpoint-inventory/arcus.json) | 91 | 73 | 0 |

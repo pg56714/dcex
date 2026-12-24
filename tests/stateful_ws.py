@@ -637,11 +637,9 @@ def stream_spec(exchange: str, market: str, options: dict[str, Any]) -> StreamSp
                 lambda c: c.subscribe_executions(snap_orders=False),
             )
         return spec(
-            "FuturesPrivateClient.subscribe_open_orders (open_orders)",
-            lambda: ws.FuturesPrivateClient(
-                o["futures_api_key"], o["futures_api_secret"], timeout=t
-            ),
-            lambda c: c.subscribe_open_orders(),
+            "UnifiedPrivateClient.subscribe_executions (executions)",
+            lambda: ws.UnifiedPrivateClient(o["spot_api_key"], o["spot_api_secret"], timeout=t),
+            lambda c: c.subscribe_executions(),
         )
     if exchange == "backpack":
         return spec(

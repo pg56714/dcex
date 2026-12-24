@@ -180,8 +180,6 @@ pub(super) fn endpoint(name: &str) -> Option<&'static RiskEndpoint> {
         "get_fiat_buy_sell_history",
         "create_fiat_withdrawal",
         "cancel_fiat_withdrawal",
-        "get_glp_today_performance",
-        "get_glp_historical_performance",
         "get_glp_v2_overview",
         "get_glp_v2_assessment_details",
         "get_glp_v2_performance_history",

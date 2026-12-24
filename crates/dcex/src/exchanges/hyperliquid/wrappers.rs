@@ -154,7 +154,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
     ];
     private [
 
-        enable_agent_dex_abstraction(),
 
         deposit_staking_signed(
             wei => "wei",
@@ -169,13 +168,6 @@ crate::exchanges::impl_exchange_method_wrappers! {
             validator => "validator",
             wei => "wei",
             is_undelegate => "isUndelegate",
-            nonce => "nonce",
-            signature => "signature",
-            signature_chain_id => "signatureChainId"
-        ),
-        set_user_dex_abstraction_signed(
-            user => "user",
-            enabled => "enabled",
             nonce => "nonce",
             signature => "signature",
             signature_chain_id => "signatureChainId"

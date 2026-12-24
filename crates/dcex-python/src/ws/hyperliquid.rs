@@ -119,24 +119,6 @@ impl PythonHyperliquidPublicWebSocketClient {
         })
     }
 
-    #[pyo3(signature = (dex=None))]
-    fn subscribe_all_mids<'py>(
-        &self,
-        py: Python<'py>,
-        dex: Option<String>,
-    ) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.client.clone();
-        future_into_py(py, async move {
-            let mut client = client.lock().await;
-            if let Some(dex) = dex {
-                client.subscribe_all_mids_for_dex(&dex).await
-            } else {
-                client.subscribe_all_mids().await
-            }
-            .map_err(to_py_runtime_error)
-        })
-    }
-
     fn subscribe_trades<'py>(
         &self,
         py: Python<'py>,

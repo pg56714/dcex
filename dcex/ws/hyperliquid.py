@@ -59,10 +59,6 @@ class PublicClient(AsyncWebSocketMixin):
         """Unsubscribe from a raw Hyperliquid subscription object."""
         await self._native_client.unsubscribe(_subscription_bytes(subscription))
 
-    async def subscribe_all_mids(self, dex: str | None = None) -> None:
-        """Subscribe to all mids events."""
-        await self._native_client.subscribe_all_mids(dex)
-
     async def subscribe_trades(self, product_symbol: str) -> None:
         """Subscribe to trade events for a product."""
         await self._native_client.subscribe_trades(product_symbol)

@@ -34,7 +34,6 @@ pub(super) const FUTURES_ACCOUNTS: &str = "/derivatives/api/v3/accounts";
 pub(super) const FUTURES_OPEN_POSITIONS: &str = "/derivatives/api/v3/openpositions";
 pub(super) const FUTURES_FILLS: &str = "/derivatives/api/v3/fills";
 pub(super) const FUTURES_TRANSFER: &str = "/derivatives/api/v3/transfer";
-pub(super) const FUTURES_WITHDRAWAL: &str = "/derivatives/api/v3/withdrawal";
 
 pub(super) const SPOT_ADD_ORDER: &str = "/0/private/AddOrder";
 pub(super) const SPOT_AMEND_ORDER: &str = "/0/private/AmendOrder";

@@ -47,34 +47,6 @@
     "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-mmp-config"
   },
   {
-    "name": "get_glp_today_performance",
-    "method": "GET",
-    "path": "/api/v5/users/glp/todayperformance",
-    "kwargs": {},
-    "wire": {},
-    "public": false,
-    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-today-performance"
-  },
-  {
-    "name": "get_glp_historical_performance",
-    "method": "GET",
-    "path": "/api/v5/users/glp/historicalperformance",
-    "kwargs": {
-      "program": "SPOT",
-      "begin": "1700000000000",
-      "end": "1700000001000",
-      "limit": "10"
-    },
-    "wire": {
-      "program": "SPOT",
-      "begin": "1700000000000",
-      "end": "1700000001000",
-      "limit": "10"
-    },
-    "public": false,
-    "official_source": "https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-historical-performance"
-  },
-  {
     "name": "mass_cancel_options_orders",
     "method": "POST",
     "path": "/api/v5/trade/mass-cancel",

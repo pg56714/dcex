@@ -78,14 +78,3 @@ impl AsterClient {
 }
 
 use crate::exchanges::aster::params::invalid;
-
-impl super::client::AsterClient {
-    pub(in crate::exchanges::aster) async fn withdrawals_prediction_dispatch(
-        &self,
-        name: &str,
-        p: &super::params::AsterParams,
-        public: bool,
-    ) -> crate::Result<Option<crate::exchange::ValidatedResponse>> {
-        self.prediction_dispatch_transport(name, p, public).await
-    }
-}

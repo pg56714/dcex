@@ -134,9 +134,6 @@ async fn trading_requests_carry_the_token() {
     ws.amend_order(json!({"order_id": "OABC", "order_qty": 2}))
         .await
         .unwrap();
-    ws.edit_order(json!({"order_id": "OABC", "symbol": "BTC/USD", "order_qty": 3}))
-        .await
-        .unwrap();
     ws.cancel_order(json!({"order_id": ["OABC"]}))
         .await
         .unwrap();
@@ -152,7 +149,6 @@ async fn trading_requests_carry_the_token() {
     ws.cancel_after(60).await.unwrap();
     for method in [
         "amend_order",
-        "edit_order",
         "cancel_order",
         "batch_cancel",
         "add_group",

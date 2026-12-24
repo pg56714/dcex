@@ -42,7 +42,6 @@ pub struct AsterClient {
     transport: AsyncHttpClient,
     spot_base_url: String,
     futures_base_url: String,
-    prediction_base_url: String,
     chain_base_url: String,
     announcement_base_url: String,
     user_address: Option<String>,
@@ -116,16 +115,10 @@ impl AsterClient {
                 "Aster network mismatch: configure both spot and futures URLs for testnet".into(),
             ));
         }
-        let prediction_base_url = if spot_testnet {
-            "https://papi.asterdex-testnet.com"
-        } else {
-            "https://papi.asterdex.com"
-        };
         Ok(Self {
             transport: AsyncHttpClient::new(timeout)?,
             spot_base_url: spot_base_url.trim_end_matches('/').to_string(),
             futures_base_url: futures_base_url.trim_end_matches('/').to_string(),
-            prediction_base_url: prediction_base_url.into(),
             chain_base_url: "https://chainapi.asterdex.com".into(),
             announcement_base_url: "https://www.asterdex.com".into(),
             user_address,
@@ -239,42 +232,6 @@ impl AsterClient {
         }))
     }
 
-    pub fn with_prediction_base_url(mut self, url: String) -> Result<Self> {
-        if url.trim().is_empty() {
-            return Err(DcexError::InvalidInput(
-                "prediction base URL cannot be empty".into(),
-            ));
-        }
-        self.prediction_base_url = url.trim_end_matches('/').into();
-        Ok(self)
-    }
-    pub(super) async fn prediction_request(
-        &self,
-        method: HttpMethod,
-        path: &str,
-        params: Vec<(String, String)>,
-        signed: bool,
-    ) -> Result<ValidatedResponse> {
-        let mut client = self.clone();
-        client.spot_base_url = self.prediction_base_url.clone();
-        client
-            .request(method, AsterMarket::Spot, path, params, signed)
-            .await
-    }
-
-    pub(super) async fn prediction_noop(&self, nonce: u64) -> Result<ValidatedResponse> {
-        let mut client = self.clone();
-        client.spot_base_url = self.prediction_base_url.clone();
-        client
-            .signed_at_nonce(
-                HttpMethod::Post,
-                AsterMarket::Spot,
-                "/api/v3/noop",
-                vec![],
-                Some(nonce),
-            )
-            .await
-    }
     /// Sends Aster's `nonceWindow` on every signed write request: the sequencer rejects a
     /// request (`-4227`) that it has not processed within this many milliseconds of the
     /// request's nonce, and never executes it later. Reads ignore the parameter, a guarded

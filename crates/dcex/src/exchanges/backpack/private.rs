@@ -27,16 +27,6 @@ impl BackpackClient {
         {
             return Ok(response);
         }
-        if let Some(response) = self
-            .vault_schema_request(method_name, &params, false)
-            .await?
-        {
-            return Ok(response);
-        }
-
-        if let Some(response) = self.strategy_private_request(method_name, &params).await? {
-            return Ok(response);
-        }
         if let Some(response) = self.account_private_request(method_name, &params).await? {
             return Ok(response);
         }

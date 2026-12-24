@@ -569,7 +569,6 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("GET", "/fapi/v1/symbolConfig") => Some(&["recvwindow", "symbol"]),
         ("GET", "/fapi/v1/ticker/24hr") => Some(&["symbol"]),
         ("GET", "/fapi/v1/ticker/bookTicker") => Some(&["symbol"]),
-        ("GET", "/fapi/v1/ticker/price") => Some(&["symbol"]),
         ("GET", "/fapi/v1/time") => Some(&[]),
         ("GET", "/fapi/v1/trade/asyn") => Some(&["endtime", "recvwindow", "starttime"]),
         ("GET", "/fapi/v1/trade/asyn/id") => Some(&["downloadid", "recvwindow"]),
@@ -961,15 +960,6 @@ pub(in crate::exchanges::binance) fn official_fields(
         ("GET", "/sapi/v1/asset/dribblet") => {
             Some(&["accounttype", "endtime", "recvwindow", "starttime"])
         }
-        ("GET", "/sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage") => Some(&[
-            "asset",
-            "clienttranid",
-            "current",
-            "endtime",
-            "size",
-            "starttime",
-            "tranid",
-        ]),
         ("GET", "/sapi/v1/asset/tradeFee") => Some(&["recvwindow", "symbol"]),
         ("GET", "/sapi/v1/asset/transfer") => Some(&[
             "current",
@@ -1057,12 +1047,6 @@ pub(in crate::exchanges::binance) fn official_fields(
             "subaccountapikey",
             "subaccountid",
         ]),
-        ("GET", "/sapi/v1/broker/subAccountApi/commission/coinFutures") => {
-            Some(&["pair", "recvwindow", "subaccountid"])
-        }
-        ("GET", "/sapi/v1/broker/subAccountApi/commission/futures") => {
-            Some(&["recvwindow", "subaccountid", "symbol"])
-        }
         ("GET", "/sapi/v1/broker/subAccountApi/ipRestriction") => {
             Some(&["recvwindow", "subaccountapikey", "subaccountid"])
         }
@@ -3099,14 +3083,6 @@ pub(in crate::exchanges::binance) fn official_fields(
         }
         ("POST", "/sapi/v1/asset/dust") => Some(&["accounttype", "asset", "recvwindow"]),
         ("POST", "/sapi/v1/asset/dust-btc") => Some(&["accounttype", "recvwindow"]),
-        ("POST", "/sapi/v1/asset/dust-convert/convert") => Some(&[
-            "accounttype",
-            "asset",
-            "clientid",
-            "dustquotaassettotargetassetprice",
-            "targetasset",
-            "thirdpartyclientid",
-        ]),
         ("POST", "/sapi/v1/asset/dust-convert/query-convertible-assets") => Some(&[
             "accounttype",
             "dustquotaassettotargetassetprice",
@@ -3161,20 +3137,6 @@ pub(in crate::exchanges::binance) fn official_fields(
             "recvwindow",
             "subaccountid",
             "takercommission",
-        ]),
-        ("POST", "/sapi/v1/broker/subAccountApi/commission/coinFutures") => Some(&[
-            "makeradjustment",
-            "pair",
-            "recvwindow",
-            "subaccountid",
-            "takeradjustment",
-        ]),
-        ("POST", "/sapi/v1/broker/subAccountApi/commission/futures") => Some(&[
-            "makeradjustment",
-            "recvwindow",
-            "subaccountid",
-            "symbol",
-            "takeradjustment",
         ]),
         ("POST", "/sapi/v1/broker/subAccountApi/permission") => Some(&[
             "cantrade",

@@ -3447,12 +3447,6 @@ fn additional_risk_endpoints_use_documented_routes() {
             "/fapi/v1/trades",
         ),
         public(
-            "get_futures_price_ticker_v1",
-            &[("product_symbol", "BTC-USDT-SWAP")],
-            "GET",
-            "/fapi/v1/ticker/price",
-        ),
-        public(
             "get_futures_price_ticker",
             &[("product_symbol", "BTC-USDT-SWAP")],
             "GET",
@@ -6320,23 +6314,6 @@ fn caas_routes_match_official_paths() {
             "/sapi/v1/broker/universalTransfer",
         ),
         private(
-            "set_broker_coin_futures_commission_adjustment",
-            &[
-                ("subAccountId", "1"),
-                ("pair", "BTCUSD"),
-                ("makerAdjustment", "100"),
-                ("takerAdjustment", "100"),
-            ],
-            "POST",
-            "/sapi/v1/broker/subAccountApi/commission/coinFutures",
-        ),
-        private(
-            "get_broker_coin_futures_commission_adjustment",
-            &[("subAccountId", "1"), ("pair", "BTCUSD")],
-            "GET",
-            "/sapi/v1/broker/subAccountApi/commission/coinFutures",
-        ),
-        private(
             "set_broker_sub_account_commission",
             &[
                 ("subAccountId", "1"),
@@ -6345,23 +6322,6 @@ fn caas_routes_match_official_paths() {
             ],
             "POST",
             "/sapi/v1/broker/subAccountApi/commission",
-        ),
-        private(
-            "set_broker_futures_commission_adjustment",
-            &[
-                ("subAccountId", "1"),
-                ("product_symbol", "BTC-USDT-SWAP"),
-                ("makerAdjustment", "100"),
-                ("takerAdjustment", "100"),
-            ],
-            "POST",
-            "/sapi/v1/broker/subAccountApi/commission/futures",
-        ),
-        private(
-            "get_broker_futures_commission_adjustment",
-            &[("subAccountId", "1"), ("product_symbol", "BTC-USDT-SWAP")],
-            "GET",
-            "/sapi/v1/broker/subAccountApi/commission/futures",
         ),
         private(
             "get_broker_spot_rebate_records",
@@ -6438,24 +6398,6 @@ fn caas_documented_rules_are_checked_before_sending() {
             ],
         ),
         (
-            "set_broker_coin_futures_commission_adjustment",
-            &[
-                ("subAccountId", "1"),
-                ("pair", "BTCUSD"),
-                ("makerAdjustment", "101"),
-                ("takerAdjustment", "100"),
-            ],
-        ),
-        (
-            "set_broker_coin_futures_commission_adjustment",
-            &[
-                ("subAccountId", "1"),
-                ("pair", "BTCUSD"),
-                ("makerAdjustment", "100"),
-                ("takerAdjustment", "501"),
-            ],
-        ),
-        (
             "set_broker_sub_account_commission",
             &[
                 ("subAccountId", "1"),
@@ -6470,24 +6412,6 @@ fn caas_documented_rules_are_checked_before_sending() {
                 ("makerCommission", "0.001"),
                 ("takerCommission", "0.002"),
                 ("marginTakerCommission", "0.00201"),
-            ],
-        ),
-        (
-            "set_broker_futures_commission_adjustment",
-            &[
-                ("subAccountId", "1"),
-                ("symbol", "BTCUSDT"),
-                ("makerAdjustment", "201"),
-                ("takerAdjustment", "100"),
-            ],
-        ),
-        (
-            "set_broker_futures_commission_adjustment",
-            &[
-                ("subAccountId", "1"),
-                ("symbol", "BTCUSDT"),
-                ("makerAdjustment", "100"),
-                ("takerAdjustment", "401"),
             ],
         ),
         (

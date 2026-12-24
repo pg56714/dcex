@@ -2296,15 +2296,6 @@ CASES = [
         False,
     ),
     (
-        "get_futures_price_ticker_v1",
-        {"product_symbol": "BTC-USDT-SWAP"},
-        "GET",
-        "/fapi/v1/ticker/price",
-        {"symbol": "BTCUSDT"},
-        False,
-        False,
-    ),
-    (
         "get_futures_price_ticker",
         {"product_symbol": "BTC-USDT-SWAP"},
         "GET",

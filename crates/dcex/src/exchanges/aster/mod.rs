@@ -20,8 +20,6 @@ pub use params::{
 };
 pub use signing::sign_message;
 
-mod prediction;
-
 mod funding;
 
 mod subaccount;

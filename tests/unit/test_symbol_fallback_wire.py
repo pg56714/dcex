@@ -22,9 +22,7 @@ def _client_options(exchange: str, base_url: str) -> dict[str, object]:
         options["futures_base_url"] = base_url
     if exchange == "aster":
         options.pop("base_url")
-        options.update(
-            spot_base_url=base_url, futures_base_url=base_url, prediction_base_url=base_url
-        )
+        options.update(spot_base_url=base_url, futures_base_url=base_url)
     return options
 
 

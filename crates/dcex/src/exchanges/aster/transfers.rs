@@ -68,12 +68,6 @@ mod wrappers {
                 client_tran_id => "clientTranId",
                 kind_type => "kindType"
             ),
-    create_prediction_asset_wallet_transfer(
-                amount => "amount",
-                asset => "asset",
-                client_tran_id => "clientTranId",
-                kind_type => "kindType"
-            )
      ];
     }
 }
@@ -106,17 +100,6 @@ mod fund_dispatch {
             )
             .await
         }
-    }
-}
-
-impl super::client::AsterClient {
-    pub(in crate::exchanges::aster) async fn transfers_prediction_dispatch(
-        &self,
-        name: &str,
-        p: &super::params::AsterParams,
-        public: bool,
-    ) -> crate::Result<Option<crate::exchange::ValidatedResponse>> {
-        self.prediction_dispatch_transport(name, p, public).await
     }
 }
 

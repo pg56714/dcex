@@ -2782,16 +2782,6 @@ fn explorer_uses_separate_origin_and_official_paths() {
             ],
         ),
         (
-            "export_historical_trades",
-            true,
-            "/api/v1/export/historicalTrades",
-            vec![
-                ("l1_address", "0x1111111111111111111111111111111111111111"),
-                ("date", "2026-09-01"),
-                ("authorization", "test-token"),
-            ],
-        ),
-        (
             "get_explorer_account_logs",
             false,
             "/accounts/1/logs",

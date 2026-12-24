@@ -181,14 +181,6 @@ class PrivateClient(AsyncWebSocketMixin):
         """Send amend_order; numeric order fields must be JSON numbers and symbols use BTC/USD."""
         return await self.trade_request("amend_order", params)
 
-    async def edit_order(self, params: dict[str, Any]) -> int:
-        """
-        Send edit_order by order_id and symbol; Kraken replaces the order under a new id.
-
-        Kraken stops edit_order on 2027-02-01; use amend_order.
-        """
-        return await self.trade_request("edit_order", params)
-
     async def cancel_order(self, params: dict[str, Any]) -> int:
         """Send cancel_order; numeric order fields must be JSON numbers and symbols use BTC/USD."""
         return await self.trade_request("cancel_order", params)
@@ -248,119 +240,6 @@ def private(
 __all__ = ["PrivateClient", "PublicClient", "private", "public"]
 
 
-class FuturesPublicClient(AsyncWebSocketMixin):
-    """
-    Kraken Derivatives WebSocket v1 streaming (wss://futures.kraken.com/ws/v1).
-
-    Deprecated by Kraken; it stops working on 2027-03-01. Use UnifiedPublicClient. Ping every
-    60 seconds and resubscribe after reconnect.
-    """
-
-    def set_product_table(self, table: Any) -> None:  # noqa: ANN401
-        """Use exact canonical/native symbols from a native ProductTable."""
-        self._native_client.set_product_table(table)
-
-    def __init__(self, timeout: float = 10.0, base_url: str | None = None) -> None:
-        """Create a public derivatives stream client."""
-        self._native_client = _native.KrakenFuturesWebSocketClient(
-            timeout=timeout, base_url=base_url
-        )
-
-    async def connect(self) -> None:
-        """Open the WebSocket connection."""
-        await self._native_client.connect()
-
-    async def close(self) -> None:
-        """Close the connection."""
-        await self._native_client.close()
-
-    async def ping(self) -> None:
-        """Send a WebSocket ping frame."""
-        await self._native_client.ping()
-
-    async def subscribe(self, feed: str, product_ids: list[str] | None = None) -> None:
-        """
-        Subscribe; canonical SWAP symbols map to PF_ contracts, other contracts use native IDs.
-        """
-        await self._native_client.subscribe(feed, product_ids)
-
-    async def unsubscribe(self, feed: str, product_ids: list[str] | None = None) -> None:
-        """Remove a feed subscription."""
-        await self._native_client.unsubscribe(feed, product_ids)
-
-    async def recv(self) -> dict[str, Any]:
-        """Receive one event, including subscription errors and sequence fields unchanged."""
-        event = json.loads(bytes(await self._native_client.recv()))
-        if not isinstance(event, dict):
-            raise TypeError("Unexpected Kraken futures event")
-        return event
-
-    async def subscribe_orderbook(self, product_ids: list[str]) -> None:
-        """Subscribe to the book feed."""
-        await self.subscribe("book", product_ids)
-
-    async def subscribe_ticker(self, product_ids: list[str]) -> None:
-        """Subscribe to the ticker feed."""
-        await self.subscribe("ticker", product_ids)
-
-    async def subscribe_ticker_lite(self, product_ids: list[str]) -> None:
-        """Subscribe to the ticker_lite feed."""
-        await self.subscribe("ticker_lite", product_ids)
-
-    async def subscribe_trades(self, product_ids: list[str]) -> None:
-        """Subscribe to the trade feed."""
-        await self.subscribe("trade", product_ids)
-
-    async def subscribe_heartbeat(self) -> None:
-        """Subscribe to exchange heartbeat events."""
-        await self.subscribe("heartbeat")
-
-
-class FuturesPrivateClient(FuturesPublicClient):
-    """
-    Kraken Derivatives WebSocket v1 account streams with signed-challenge authentication.
-
-    Deprecated by Kraken; it stops working on 2027-03-01. Use UnifiedPrivateClient, which
-    also places orders and takes a Kraken API key instead of a Derivatives API key.
-    """
-
-    def __init__(
-        self, api_key: str, api_secret: str, timeout: float = 10.0, base_url: str | None = None
-    ) -> None:
-        """Create a private derivatives client with a Base64 API secret."""
-        self._native_client = _native.KrakenFuturesWebSocketClient(
-            timeout=timeout, base_url=base_url, api_key=api_key, api_secret=api_secret
-        )
-
-    async def subscribe_fills(self, product_ids: list[str] | None = None) -> None:
-        """Subscribe to executions, optionally filtered by contract."""
-        await self.subscribe("fills", product_ids)
-
-    async def subscribe_open_orders(self) -> None:
-        """Subscribe to the open_orders account feed."""
-        await self.subscribe("open_orders")
-
-    async def subscribe_open_orders_verbose(self) -> None:
-        """Subscribe to the open_orders_verbose account feed."""
-        await self.subscribe("open_orders_verbose")
-
-    async def subscribe_positions(self) -> None:
-        """Subscribe to the open_position account feed."""
-        await self.subscribe("open_position")
-
-    async def subscribe_balances(self) -> None:
-        """Subscribe to the balances account feed."""
-        await self.subscribe("balances")
-
-    async def subscribe_account_log(self) -> None:
-        """Subscribe to the account_log account feed."""
-        await self.subscribe("account_log")
-
-    async def subscribe_notifications(self) -> None:
-        """Subscribe to the notifications account feed."""
-        await self.subscribe("notifications")
-
-
 UNIFIED_PUBLIC_URL = "wss://uws.kraken.com/v2/public"
 
 
@@ -368,7 +247,6 @@ class UnifiedPublicClient(AsyncWebSocketMixin):
     """
     Kraken Unified WebSocket market data for Derivatives (``asset_class`` derivatives).
 
-    Replaces FuturesPublicClient: Kraken stops the Derivatives WebSocket v1 on 2027-03-01.
     Symbols are native ids such as PF_XBTUSD; without a product table BASE-QUOTE-SWAP maps to
     PF_. Each subscribe returns its req_id and Kraken acknowledges every symbol separately.
     Once any channel is subscribed, Kraken sends a heartbeat about once a second when nothing
@@ -469,7 +347,7 @@ class UnifiedPrivateClient(AsyncWebSocketMixin):
     """
     Kraken Unified WebSocket account channels and order entry for Derivatives.
 
-    Replaces FuturesPrivateClient. Use a Kraken API key with the Access WebSocket API
+    Use a Kraken API key with the Access WebSocket API
     permission, not a Derivatives API key: connect() requests a fresh GetWebSocketsToken token
     and every request carries it. Requests return their req_id; a successful send does not mean
     Kraken accepted an order, so read the response and the executions stream with recv().

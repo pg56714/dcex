@@ -3723,37 +3723,6 @@ class TradeHTTP(TradeHTTPBatchHTTP, TradeHTTPTransfersHTTP, TradeHTTPWithdrawals
             self._native_params(**{"instFamily": inst_family}),
         )
 
-    def get_glp_today_performance(
-        self,
-    ) -> Any:  # noqa: ANN401
-        """
-        GET /api/v5/users/glp/todayperformance.
-
-        Source: https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-today-performance
-        """
-        return self._native_private(
-            "get_glp_today_performance",
-            self._native_params(**{}),
-        )
-
-    def get_glp_historical_performance(
-        self,
-        *,
-        program: str,
-        begin: str | None = None,
-        end: str | None = None,
-        limit: str | None = None,
-    ) -> Any:  # noqa: ANN401
-        """
-        GET /api/v5/users/glp/historicalperformance.
-
-        Source: https://www.okx.com/docs-v5/en/#trading-account-rest-api-get-get-glp-historical-performance
-        """
-        return self._native_private(
-            "get_glp_historical_performance",
-            self._native_params(**{"program": program, "begin": begin, "end": end, "limit": limit}),
-        )
-
     def get_glp_v2_overview(
         self,
     ) -> Any:  # noqa: ANN401

@@ -865,8 +865,6 @@ def _case_kwargs(case: EndpointCase, method: Any) -> dict[str, Any]:
         kwargs["confirm"] = True
     if "all_symbols" in signature.parameters and not kwargs.get("product_symbol"):
         kwargs["all_symbols"] = True
-    if case.exchange == "backpack" and case.method_name == "vault_redeem":
-        kwargs["all"] = True
     if case.exchange == "bybit" and case.method_name == "modify_api_key":
         kwargs["read_only"] = 1
     if case.exchange == "hyperliquid" and case.method_name == "transfer_vault_usd":

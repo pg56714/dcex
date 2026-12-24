@@ -49,7 +49,7 @@ wire schema 保留既有型別與結構約束。
 已宣告的 decimal 拒絕 Python float／bool、科學記號字串及非數字；呼叫者提供精確
 字串或 `Decimal`，整數值仍遵循既有端點規則。負數預設拒絕，僅明確標示 `x-signed`
 的欄位允許。`x-positive` 排除零值，其他零值限制仍由端點檢查。
-Kraken 已宣告的 REST place／edit／amend 與 V1 addOrder／editOrder 價格欄位使用
+Kraken 已宣告的 REST place／amend 與 V1 addOrder／amendOrder 價格欄位使用
 `x-relative: kraken_relative_price`，共用規則為 `[+\-#][0-9]+(\.[0-9]+)?%?`；
 其他交易所不繼承此例外。`x-decimal-sentinels` 明確列出 OKX 市價選擇值，以及
 Bitget／Bybit 不變更或未使用投資欄位的空字串。Hyperliquid builder 費率以

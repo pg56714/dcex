@@ -3,8 +3,8 @@
 use serde_json::json;
 
 use crate::exchanges::hyperliquid::websocket::{
-    all_mids_subscription, candle_subscription, coin_subscription, l2_book_subscription,
-    subscription_payload, user_subscription,
+    candle_subscription, coin_subscription, l2_book_subscription, subscription_payload,
+    user_subscription,
 };
 
 const USER: &str = "0xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
@@ -13,11 +13,6 @@ const USER_LOWER: &str = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 #[test]
 fn helper_subscriptions_match_official_shapes() {
     let cases = vec![
-        (all_mids_subscription(None), json!({"type": "allMids"})),
-        (
-            all_mids_subscription(Some("xyz")),
-            json!({"type": "allMids", "dex": "xyz"}),
-        ),
         (
             coin_subscription("trades", "BTC".into()),
             json!({"type": "trades", "coin": "BTC"}),
@@ -102,7 +97,6 @@ fn helper_subscriptions_reject_invalid_inputs() {
     assert!(l2_book_subscription("BTC".into(), None, Some(2)).is_err());
     assert!(user_subscription("userFills", "0x1234", None).is_err());
     assert!(user_subscription("openOrders", USER, Some("bad dex")).is_err());
-    assert!(all_mids_subscription(Some("")).is_err());
     assert!(coin_subscription("trades", String::new()).is_err());
     assert!(subscription_payload("post", json!({"type": "trades"})).is_err());
 }

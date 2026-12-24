@@ -20,7 +20,6 @@ mod rfq;
 mod rwa_earn;
 mod schema_requests;
 mod signing;
-mod spread;
 mod strategy;
 #[cfg(test)]
 mod tests;

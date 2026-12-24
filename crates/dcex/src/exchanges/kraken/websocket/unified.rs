@@ -1,8 +1,6 @@
 //! Kraken Unified WebSocket for Derivatives (`asset_class: derivatives`).
 //!
-//! Kraken deprecated the Derivatives WebSocket v1 (`wss://futures.kraken.com/ws/v1`, served by
-//! [`super::KrakenFuturesWebSocket`]) on 2026-11-12 and stops it on 2027-03-01. The Unified
-//! WebSocket replaces it with the v2 `method`/`params`/`req_id` format and adds order entry.
+//! It uses the v2 `method`/`params`/`req_id` format and includes order entry.
 //! Market channels take native derivatives symbols such as `PF_XBTUSD`; without a product table
 //! `BASE-QUOTE-SWAP` maps to `PF_`. Private channels and order entry carry a token from the Spot
 //! REST `GetWebSocketsToken` endpoint, requested with a Kraken API key: Derivatives API keys and

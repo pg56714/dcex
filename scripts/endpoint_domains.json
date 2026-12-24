@@ -1382,8 +1382,6 @@
       "reset_mmp": "trading",
       "set_mmp_config": "trading",
       "get_mmp_config": "trading",
-      "get_glp_today_performance": "glp",
-      "get_glp_historical_performance": "glp",
       "mass_cancel_options_orders": "options",
       "create_rfq_quote": "rfq",
       "cancel_rfq_quote": "rfq",

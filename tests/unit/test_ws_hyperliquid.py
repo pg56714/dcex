@@ -32,12 +32,6 @@ class _FakeNativeHyperliquidPublicWebSocketClient:
     async def unsubscribe(self, subscription_json: bytes) -> None:
         self.unsubscriptions.append(json.loads(subscription_json))
 
-    async def subscribe_all_mids(self, dex: str | None = None) -> None:
-        subscription: dict[str, object] = {"type": "allMids"}
-        if dex is not None:
-            subscription["dex"] = dex
-        self.subscriptions.append(subscription)
-
     async def subscribe_trades(self, product_symbol: str) -> None:
         self.subscriptions.append({"type": "trades", "coin": product_symbol})
 
@@ -201,14 +195,12 @@ async def test_hyperliquid_public_ws_wrapper(monkeypatch: pytest.MonkeyPatch) ->
         assert native_client.base_url == "wss://example.test/ws"
 
         await ws.subscribe({"type": "trades", "coin": "BTC"})
-        await ws.subscribe_all_mids(dex="main")
         await ws.subscribe_l2_book("BTC", n_sig_figs=5, mantissa=1)
         await ws.subscribe_klines("ETH", "1m")
         event = await ws.recv()
 
     assert native_client.subscriptions == [
         {"type": "trades", "coin": "BTC"},
-        {"type": "allMids", "dex": "main"},
         {"type": "l2Book", "coin": "BTC", "nSigFigs": 5, "mantissa": 1},
         {"type": "candle", "coin": "ETH", "interval": "1m"},
     ]

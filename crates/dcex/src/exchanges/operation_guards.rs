@@ -31,7 +31,7 @@ pub(super) fn validate(
             method,
             "close_coin_swap_all_positions" | "cancel_coin_swap_all_orders"
         ),
-        "backpack" => matches!(method, "cancel_open_strategies" | "convert_dust"),
+        "backpack" => method == "convert_dust",
         "ondo" => method == "cancel_spot_orders",
         _ => false,
     };
@@ -52,18 +52,6 @@ pub(super) fn validate(
             return Err(invalid(
                 method,
                 "provide a symbol or all_symbols=true, exclusively",
-            ));
-        }
-    }
-    if exchange == "backpack" && method == "vault_redeem" {
-        let all = take_flag(&mut params, "all")?;
-        let quantity = params
-            .iter()
-            .any(|(k, v)| k == "vaultTokenQuantity" && !v.trim().is_empty());
-        if all == quantity {
-            return Err(invalid(
-                method,
-                "provide vaultTokenQuantity or all=true, exclusively",
             ));
         }
     }
@@ -146,20 +134,6 @@ mod tests {
             validate("backpack", "convert_dust", vec![all])
                 .unwrap()
                 .is_empty()
-        );
-    }
-
-    #[test]
-    fn vault_redemption_requires_explicit_all_flag() {
-        assert!(validate("backpack", "vault_redeem", vec![]).is_err());
-        assert!(
-            validate(
-                "backpack",
-                "vault_redeem",
-                vec![("all".into(), "true".into())]
-            )
-            .unwrap()
-            .is_empty()
         );
     }
 }

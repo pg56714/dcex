@@ -348,7 +348,6 @@ mod business_methods {
         @extend;
         BingxClient;
         public [
-            get_spot_server_time(),
         ];
         private [
             /// API withdrawals and external transfers have no second confirmation; they execute on submit.

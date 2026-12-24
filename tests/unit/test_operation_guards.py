@@ -35,7 +35,6 @@ SCOPED = [
     ("bitget", "close_uta_positions", {"category": "USDT-FUTURES"}),
     ("bingx", "close_coin_swap_all_positions", {}),
     ("bingx", "cancel_coin_swap_all_orders", {}),
-    ("backpack", "cancel_open_strategies", {}),
     ("backpack", "convert_dust", {}),
 ]
 
@@ -92,14 +91,3 @@ async def test_scope_required_before_dispatch(asynchronous, exchange, method, kw
     client._native_private.assert_not_called()
     await call(client, method, dict(kwargs, all_symbols=True))
     assert dict(client._native_private.call_args.args[1])["all_symbols"] == "true"
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("asynchronous", [False, True])
-async def test_vault_full_redemption_is_explicit(asynchronous):
-    client = stub_client("backpack", asynchronous)
-    with pytest.raises(ValueError, match="all"):
-        await call(client, "vault_redeem", {"vault_id": 1})
-    client._native_private.assert_not_called()
-    await call(client, "vault_redeem", {"vault_id": 1, "all": True})
-    assert dict(client._native_private.call_args.args[1])["all"] == "true"

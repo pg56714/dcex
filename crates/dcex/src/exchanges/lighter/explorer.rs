@@ -55,15 +55,6 @@ impl LighterClient {
                 let path = "/api/v1/pnlLeaderboard".to_string();
                 (path, false, false)
             }
-            "export_historical_trades" => {
-                p.ensure_allowed(&["authorization", "l1_address", "date"])?;
-                p.required("l1_address")?;
-                query.extend(p.query(&["l1_address"]));
-                p.required("date")?;
-                query.extend(p.query(&["date"]));
-                let path = "/api/v1/export/historicalTrades".to_string();
-                (path, false, true)
-            }
             "get_explorer_account_logs" => {
                 p.ensure_allowed(&["param", "pub_data_type", "limit", "offset"])?;
                 p.required("param")?;

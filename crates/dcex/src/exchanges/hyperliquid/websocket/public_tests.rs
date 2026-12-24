@@ -27,8 +27,6 @@ async fn ping_sends_the_documented_heartbeat() {
 #[tokio::test]
 async fn market_channels_name_the_coin() {
     let (mut client, mut peer) = connected().await;
-    client.subscribe_all_mids().await.unwrap();
-    client.subscribe_all_mids_for_dex("xyz").await.unwrap();
     client.subscribe_trades("BTC-USDC-SWAP").await.unwrap();
     client.subscribe_orderbook("ETH").await.unwrap();
     client.subscribe_l2_book("ETH").await.unwrap();
@@ -48,8 +46,6 @@ async fn market_channels_name_the_coin() {
     client.subscribe_klines("BTC", "15m").await.unwrap();
     client.subscribe_active_asset_ctx("@107").await.unwrap();
     for subscription in [
-        json!({"type": "allMids"}),
-        json!({"type": "allMids", "dex": "xyz"}),
         json!({"type": "trades", "coin": "BTC"}),
         json!({"type": "l2Book", "coin": "ETH"}),
         json!({"type": "l2Book", "coin": "ETH"}),

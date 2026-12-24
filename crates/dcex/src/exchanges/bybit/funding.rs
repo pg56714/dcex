@@ -20,12 +20,6 @@ impl BybitClient {
                 params.ensure_allowed(&[])?;
                 self.get_request(GET_SUB_UID, Vec::new()).await
             }
-            "get_spot_asset_info" => {
-                params.ensure_allowed(&["coin"])?;
-                let mut query = vec![("accountType".to_string(), "SPOT".to_string())];
-                push_optional(&mut query, "coin", params.get("coin"));
-                self.get_request(GET_SPOT_ASSET_INFO, query).await
-            }
             "get_coins_balance" => {
                 params.ensure_allowed(&["accountType", "coin", "memberId", "withBonus"])?;
                 let mut query = vec![(

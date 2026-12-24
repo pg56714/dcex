@@ -60,11 +60,6 @@ impl BingxClient {
             return Ok(response);
         }
         match method_name {
-            "get_spot_server_time" => {
-                params.ensure_allowed(&[])?;
-                self.market_get("/openApi/spot/v1/server/time", vec![])
-                    .await
-            }
             "get_swap_instrument_info" => {
                 params.ensure_allowed(&["product_symbol", "symbol"])?;
                 let mut query = Vec::new();

@@ -150,9 +150,6 @@ impl KrakenClient {
                 query.push((field.key.to_string(), value));
             }
         }
-        if name == "edit_spot_order" && params.required("txid")?.contains(',') {
-            return Err(invalid("EditOrder requires one order identifier"));
-        }
         if let Some(ids) = params.get("txid") {
             let ids: Vec<_> = ids.split(',').collect();
             if ids.len() > 20 || ids.iter().any(|v| v.trim().is_empty()) {

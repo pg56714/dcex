@@ -16,7 +16,6 @@ impl PythonAsterHttpClient {
         timeout=10.0,
         spot_base_url=None,
         futures_base_url=None,
-        prediction_base_url=None,
         nonce_window=None
     ))]
     fn new(
@@ -26,7 +25,6 @@ impl PythonAsterHttpClient {
         timeout: f64,
         spot_base_url: Option<String>,
         futures_base_url: Option<String>,
-        prediction_base_url: Option<String>,
         nonce_window: Option<u64>,
     ) -> PyResult<Self> {
         let timeout = http_timeout(timeout)?;
@@ -39,10 +37,6 @@ impl PythonAsterHttpClient {
                 spot_base_url.unwrap_or_else(|| "https://sapi.asterdex.com".to_string()),
                 futures_base_url.unwrap_or_else(|| "https://fapi.asterdex.com".to_string()),
             )
-            .and_then(|client| match prediction_base_url {
-                Some(url) => client.with_prediction_base_url(url),
-                None => Ok(client),
-            })
             .and_then(|client| client.with_nonce_window(nonce_window))
             .map_err(to_py_runtime_error)?,
         })
