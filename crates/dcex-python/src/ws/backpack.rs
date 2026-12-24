@@ -262,12 +262,8 @@ impl PythonBackpackPublicWebSocketClient {
 
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
-        future_into_py(py, async move {
-            let body = client
-                .receive(|client| Box::pin(client.recv_bytes()))
-                .await
-                .map_err(to_py_runtime_error)?;
-            Python::attach(|py| Ok(PyBytes::new(py, &body).unbind()))
+        receive_into_py(py, async move {
+            client.receive(|client| Box::pin(client.recv_bytes())).await
         })
     }
 }
@@ -432,12 +428,8 @@ impl PythonBackpackPrivateWebSocketClient {
 
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
-        future_into_py(py, async move {
-            let body = client
-                .receive(|client| Box::pin(client.recv_bytes()))
-                .await
-                .map_err(to_py_runtime_error)?;
-            Python::attach(|py| Ok(PyBytes::new(py, &body).unbind()))
+        receive_into_py(py, async move {
+            client.receive(|client| Box::pin(client.recv_bytes())).await
         })
     }
 }

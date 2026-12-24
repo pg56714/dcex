@@ -192,12 +192,8 @@ impl PythonKrakenPublicWebSocketClient {
 
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
-        future_into_py(py, async move {
-            let body = client
-                .receive(|client| Box::pin(client.recv_bytes()))
-                .await
-                .map_err(to_py_runtime_error)?;
-            Python::attach(|py| Ok(PyBytes::new(py, &body).unbind()))
+        receive_into_py(py, async move {
+            client.receive(|client| Box::pin(client.recv_bytes())).await
         })
     }
 }
@@ -424,12 +420,8 @@ impl PythonKrakenPrivateWebSocketClient {
 
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
-        future_into_py(py, async move {
-            let body = client
-                .receive(|client| Box::pin(client.recv_bytes()))
-                .await
-                .map_err(to_py_runtime_error)?;
-            Python::attach(|py| Ok(PyBytes::new(py, &body).unbind()))
+        receive_into_py(py, async move {
+            client.receive(|client| Box::pin(client.recv_bytes())).await
         })
     }
 }
@@ -617,12 +609,8 @@ impl PythonKrakenUnifiedPublicWebSocketClient {
 
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
-        future_into_py(py, async move {
-            let body = client
-                .receive(|client| Box::pin(client.recv_bytes()))
-                .await
-                .map_err(to_py_runtime_error)?;
-            Python::attach(|py| Ok(PyBytes::new(py, &body).unbind()))
+        receive_into_py(py, async move {
+            client.receive(|client| Box::pin(client.recv_bytes())).await
         })
     }
 }
@@ -850,12 +838,8 @@ impl PythonKrakenUnifiedPrivateWebSocketClient {
 
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
-        future_into_py(py, async move {
-            let body = client
-                .receive(|client| Box::pin(client.recv_bytes()))
-                .await
-                .map_err(to_py_runtime_error)?;
-            Python::attach(|py| Ok(PyBytes::new(py, &body).unbind()))
+        receive_into_py(py, async move {
+            client.receive(|client| Box::pin(client.recv_bytes())).await
         })
     }
 }
@@ -914,12 +898,8 @@ impl PythonKrakenV1WebSocketClient {
     }
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.client.clone();
-        future_into_py(py, async move {
-            let bytes = client
-                .receive(|client| Box::pin(client.recv_bytes()))
-                .await
-                .map_err(to_py_runtime_error)?;
-            Python::attach(|py| Ok(PyBytes::new(py, &bytes).unbind()))
+        receive_into_py(py, async move {
+            client.receive(|client| Box::pin(client.recv_bytes())).await
         })
     }
     #[pyo3(signature = (message, all_symbols=false))]

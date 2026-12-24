@@ -230,111 +230,6 @@ where
     pyo3_async_runtimes::tokio::future_into_py(py, future)
 }
 
-type ReceiveFuture<'a> = std::pin::Pin<Box<dyn Future<Output = dcex::Result<Vec<u8>>> + Send + 'a>>;
-
-/// A WebSocket client shared by the Python-facing calls.
-///
-/// A receive holds the client while it waits for the next message, which on a quiet
-/// stream lasts the whole receive timeout. Every other call announces itself first, so a
-/// waiting receive lets go of the client, queues behind that call and then resumes: a
-/// ping or subscription is sent at once instead of after the next message.
-pub(crate) struct WsCell<T> {
-    client: tokio::sync::Mutex<T>,
-    /// Calls that want the client and do not hold it yet.
-    waiting: std::sync::atomic::AtomicUsize,
-    interrupt: tokio::sync::Notify,
-    /// The client's receive timeout, enforced here across interruptions.
-    timeout: Duration,
-}
-
-impl<T> WsCell<T> {
-    pub(crate) fn new(client: T, timeout: Duration) -> Self {
-        Self {
-            client: tokio::sync::Mutex::new(client),
-            waiting: std::sync::atomic::AtomicUsize::new(0),
-            interrupt: tokio::sync::Notify::new(),
-            timeout,
-        }
-    }
-
-    /// Take the client for any call but a receive, interrupting a waiting receive.
-    pub(crate) async fn lock(&self) -> tokio::sync::MutexGuard<'_, T> {
-        struct Waiting<'a>(&'a std::sync::atomic::AtomicUsize);
-        impl Drop for Waiting<'_> {
-            fn drop(&mut self) {
-                self.0.fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
-            }
-        }
-        self.waiting
-            .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
-        // Dropped once the client is held, or if the caller gives up waiting for it.
-        let _waiting = Waiting(&self.waiting);
-        self.interrupt.notify_one();
-        self.client.lock().await
-    }
-
-    /// Wait for the next message, stepping aside whenever another call needs the client.
-    /// `receive` restarts after each interruption, so it must lose nothing when dropped
-    /// while waiting; a message that is already there always wins over an interruption.
-    pub(crate) async fn receive(
-        &self,
-        mut receive: impl for<'a> FnMut(&'a mut T) -> ReceiveFuture<'a>,
-    ) -> dcex::Result<Vec<u8>> {
-        // The client's own timeout restarts with every interruption. This deadline keeps
-        // the call to one timeout however often it steps aside, so frequent pings cannot
-        // hide a connection that has gone silent.
-        let deadline = tokio::time::Instant::now() + self.timeout;
-        let mut interrupted = false;
-        loop {
-            let mut client = self.client.lock().await;
-            // A call that announced itself but is not queued on the mutex yet goes first.
-            if self.waiting.load(std::sync::atomic::Ordering::Acquire) > 0 {
-                drop(client);
-                tokio::task::yield_now().await;
-                continue;
-            }
-            tokio::select! {
-                biased;
-                received = receive(&mut client) => return received,
-                () = self.interrupt.notified() => interrupted = true,
-                // Until the first interruption the client's own timeout is the same one.
-                () = tokio::time::sleep_until(deadline), if interrupted => {
-                    return Err(dcex::DcexError::Transport(
-                        "WebSocket receive timed out.".to_string(),
-                    ));
-                }
-            }
-        }
-    }
-}
-
-/// How long a synchronous call (a getter or a setting) waits for the client before it
-/// reports the client busy. It blocks the asyncio thread, so the wait stays short; a
-/// receive waiting for a message steps aside at once.
-const SYNC_CALL_WAIT: Duration = Duration::from_millis(200);
-
-impl<T: Send> WsCell<T> {
-    /// Take the client for a synchronous call. A receive waiting for a message steps
-    /// aside as it does for any other call, so a getter answers while a stream is being
-    /// read; only a call that keeps the client longer, such as a connect, makes it fail.
-    pub(crate) fn lock_sync(&self, py: Python<'_>) -> PyResult<tokio::sync::MutexGuard<'_, T>> {
-        if let Ok(client) = self.client.try_lock() {
-            return Ok(client);
-        }
-        let busy = || PyRuntimeError::new_err("WebSocket client is busy; try again later.");
-        // Blocking on the runtime from one of its own threads would panic.
-        if tokio::runtime::Handle::try_current().is_ok() {
-            return Err(busy());
-        }
-        py.detach(|| {
-            // The timer is created inside the runtime: it needs the runtime's clock.
-            dcex::http::shared_runtime()
-                .block_on(async { tokio::time::timeout(SYNC_CALL_WAIT, self.lock()).await.ok() })
-        })
-        .ok_or_else(busy)
-    }
-}
-
 fn python_validated_json_request_async<'py, F, Fut>(
     py: Python<'py>,
     method_name: String,
@@ -465,6 +360,9 @@ mod okx_ws;
 mod ondo_client;
 #[path = "ws/ondo.rs"]
 mod ondo_ws;
+
+mod ws_cell;
+use ws_cell::{WsCell, receive_into_py};
 
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
