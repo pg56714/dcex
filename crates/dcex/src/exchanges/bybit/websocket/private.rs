@@ -2,8 +2,11 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
+use super::super::signing::{TIMESTAMP_REFUSED, extract_server_time_ms};
 use crate::crypto::hmac_sha256_hex;
-use crate::exchange::{ServerClock, unix_timestamp_ms};
+use crate::exchange::unix_timestamp_ms;
+use crate::http::body_has_error_code;
+use crate::server_clock::RestClock;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
@@ -19,7 +22,7 @@ pub struct BybitPrivateWebSocket {
     authenticated: bool,
     trade_mode: bool,
     timeout: Duration,
-    pub(super) clock: ServerClock,
+    pub(super) clock: RestClock,
 }
 
 impl BybitPrivateWebSocket {
@@ -60,10 +63,7 @@ impl BybitPrivateWebSocket {
             authenticated: false,
             trade_mode,
             timeout,
-            clock: ServerClock::new(
-                official_time_url,
-                super::super::signing::extract_server_time_ms,
-            ),
+            clock: RestClock::new(official_time_url, extract_server_time_ms),
         })
     }
 
@@ -189,11 +189,16 @@ impl BybitPrivateWebSocket {
     }
 
     pub async fn recv(&mut self) -> Result<Value> {
-        self.connection.recv_json().await
+        serde_json::from_slice(&self.recv_bytes().await?)
+            .map_err(|error| DcexError::Decode(format!("failed to decode WebSocket JSON: {error}")))
     }
 
     pub async fn recv_bytes(&mut self) -> Result<Vec<u8>> {
-        self.connection.recv_bytes().await
+        let message = self.connection.recv_bytes().await?;
+        if self.trade_mode && body_has_error_code(&message, TIMESTAMP_REFUSED) {
+            self.clock.refused();
+        }
+        Ok(message)
     }
 
     async fn send_topics(&mut self, op: &str, topics: Vec<String>) -> Result<String> {

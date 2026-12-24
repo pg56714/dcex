@@ -1,22 +1,24 @@
-use std::sync::{Arc, Mutex};
-
 use serde_json::Value;
 
 use crate::crypto::hmac_sha256_hex;
 use crate::exchange::{RequestSigner, ResponseValidator};
 use crate::http::{HttpRequest, HttpResponse, RequestBody};
+use crate::server_clock::ServerClock;
 use crate::{DcexError, Result};
+
+/// INVALID_TIMESTAMP: outside recvWindow, or more than a second ahead of the server.
+pub(super) const TIMESTAMP_REFUSED: &str = "-1021";
 
 #[derive(Clone)]
 pub(super) struct BinanceSigner {
     pub(super) api_key: String,
     pub(super) api_secret: String,
-    pub(super) timestamp_offset_ms: Arc<Mutex<Option<i64>>>,
+    pub(super) clock: ServerClock,
 }
 
 impl RequestSigner for BinanceSigner {
     fn sign(&self, request: &mut HttpRequest, timestamp_ms: u64) -> Result<()> {
-        let timestamp_ms = self.adjust_timestamp(timestamp_ms)?;
+        let timestamp_ms = self.clock.correct(timestamp_ms)?;
         let literal_brackets = request.path == "/sapi/v1/w3w/wallet/prediction/trade/batch-cancel";
         let params = match &mut request.body {
             RequestBody::Empty => &mut request.query,
@@ -61,17 +63,11 @@ impl RequestSigner for BinanceSigner {
             .insert("X-MBX-APIKEY".to_string(), self.api_key.clone());
         Ok(())
     }
-}
 
-impl BinanceSigner {
-    fn adjust_timestamp(&self, timestamp_ms: u64) -> Result<u64> {
-        let offset = self.timestamp_offset_ms.lock().map_err(|error| {
-            DcexError::Runtime(format!("Binance timestamp offset lock poisoned: {error}"))
-        })?;
-        let Some(offset) = *offset else {
-            return Ok(timestamp_ms);
-        };
-        Ok((timestamp_ms as i64 + offset).max(0) as u64)
+    fn answered(&self, response: &HttpResponse) {
+        if response.has_error_code(TIMESTAMP_REFUSED) {
+            self.clock.refused();
+        }
     }
 }
 

@@ -289,3 +289,36 @@ async fn custom_urls_sign_with_the_local_clock() {
         .unwrap();
     assert!((sent - now_ms()).abs() < 1_000);
 }
+
+#[tokio::test]
+async fn a_refused_timestamp_is_followed_by_a_new_server_time() {
+    use crate::ws::test_peer::http_sequence;
+
+    let mut peer = TestPeer::start().await;
+    let time = |ahead_ms: i64| json!({"serverTime": now_ms() + ahead_ms}).to_string();
+    let (http, calls) = http_sequence(vec![time(0), time(60_000)]);
+    let api = BinanceWebSocketApi::with_url(
+        BinanceWebSocketApiMarket::Spot,
+        Some("api-key".into()),
+        Some("secret".into()),
+        None,
+        Duration::from_secs(5),
+        peer.url.clone(),
+    )
+    .unwrap()
+    .with_server_time_url(Some(format!("{http}/api/v3/time")));
+    api.connect().await.unwrap();
+    for ahead_ms in [0, 60_000] {
+        api.request("account.status", json!({})).await.unwrap();
+        let frame = peer.next_json().await;
+        let sent = frame["params"]["timestamp"].as_i64().unwrap();
+        assert!((sent - now_ms() - ahead_ms).abs() < 1_000, "{ahead_ms}");
+        peer.push_json(&json!({
+            "id": frame["id"],
+            "status": 400,
+            "error": {"code": -1021, "msg": "Timestamp for this request is outside of the recvWindow."},
+        }));
+        assert_eq!(api.recv().await.unwrap()["error"]["code"], -1021);
+    }
+    assert_eq!(calls.join().unwrap().len(), 2);
+}

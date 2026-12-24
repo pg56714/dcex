@@ -1,15 +1,18 @@
 use serde_json::Value;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
 
-use crate::exchange::{ExchangeHttpClient, ValidatedResponse, unix_timestamp_ms};
+use crate::exchange::{ExchangeHttpClient, ValidatedResponse};
 use crate::http::{HttpMethod, HttpRequest, HttpResponse, block_on};
 use crate::product_table::ProductTable;
+use crate::server_clock::ServerClock;
 use crate::{DcexError, Result};
 
 use super::endpoints::*;
 use super::params::{exchange_symbol_fallback, market_for_product_symbol_fallback};
-use super::signing::{BinanceResponseValidator, BinanceSigner, extract_server_time_ms};
+use super::signing::{
+    BinanceResponseValidator, BinanceSigner, TIMESTAMP_REFUSED, extract_server_time_ms,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BinanceMarket {
@@ -88,9 +91,7 @@ pub struct BinanceClient {
     spot_base_url: String,
     alpha_base_url: String,
     api_key: Option<String>,
-    timestamp_offset_ms: Arc<Mutex<Option<i64>>>,
-    /// Held while the server time is fetched.
-    time_sync: Arc<tokio::sync::Mutex<()>>,
+    clock: ServerClock,
     pub(super) product_table: Option<Arc<ProductTable>>,
 }
 
@@ -144,14 +145,14 @@ impl BinanceClient {
         futures_base_url: String,
         options_base_url: String,
     ) -> Result<Self> {
-        let timestamp_offset_ms = Arc::new(Mutex::new(None));
+        let clock = ServerClock::default();
         let mut inner = ExchangeHttpClient::new(timeout, Arc::new(BinanceResponseValidator))?;
         let api_key_header = api_key.clone();
         if let (Some(api_key), Some(api_secret)) = (api_key, api_secret) {
             inner = inner.with_signer(Arc::new(BinanceSigner {
                 api_key,
                 api_secret,
-                timestamp_offset_ms: timestamp_offset_ms.clone(),
+                clock: clock.clone(),
             }));
         }
         Ok(Self {
@@ -163,8 +164,7 @@ impl BinanceClient {
             spot_base_url,
             alpha_base_url: "https://www.binance.com".into(),
             api_key: api_key_header,
-            timestamp_offset_ms,
-            time_sync: Arc::default(),
+            clock,
             product_table: None,
         })
     }
@@ -294,51 +294,28 @@ impl BinanceClient {
     }
 
     async fn sync_server_time(&self, market: BinanceMarket) -> Result<()> {
-        let synced = || {
-            self.timestamp_offset_ms
-                .lock()
-                .map(|offset| offset.is_some())
-                .map_err(|error| {
-                    DcexError::Runtime(format!("Binance timestamp offset lock poisoned: {error}"))
-                })
-        };
-        if synced()? {
-            return Ok(());
-        }
-        // Concurrent first calls share one sync: the others find the offset on their turn.
-        let _syncing = self.time_sync.lock().await;
-        if synced()? {
-            return Ok(());
-        }
-
-        let local_start = unix_timestamp_ms()?;
-        let path = match market {
-            BinanceMarket::CoinFutures => COIN_FUTURES_SERVER_TIME,
-            BinanceMarket::Equity => SPOT_SERVER_TIME,
-            BinanceMarket::Futures => FUTURES_SERVER_TIME,
-            BinanceMarket::Options => OPTIONS_SERVER_TIME,
-            BinanceMarket::PortfolioMargin => SPOT_SERVER_TIME,
-            BinanceMarket::Spot => SPOT_SERVER_TIME,
-        };
-        let time_market = if market == BinanceMarket::PortfolioMargin {
-            BinanceMarket::Spot
-        } else {
-            market
-        };
-        let request = self.build_request(HttpMethod::Get, time_market, path, Vec::new());
-        let response = self.inner.execute(request, false).await?;
-        let local_end = unix_timestamp_ms()?;
-        let server_time = extract_server_time_ms(&response.data).ok_or_else(|| {
-            DcexError::Decode(format!(
-                "Binance server time response did not include serverTime: {response:?}"
-            ))
-        })?;
-        let midpoint = ((local_start + local_end) / 2) as i64;
-        let mut offset = self.timestamp_offset_ms.lock().map_err(|error| {
-            DcexError::Runtime(format!("Binance timestamp offset lock poisoned: {error}"))
-        })?;
-        *offset = Some(server_time as i64 - midpoint);
-        Ok(())
+        self.clock
+            .sync(|| {
+                let (market, path) = match market {
+                    BinanceMarket::CoinFutures => (market, COIN_FUTURES_SERVER_TIME),
+                    BinanceMarket::Futures => (market, FUTURES_SERVER_TIME),
+                    BinanceMarket::Options => (market, OPTIONS_SERVER_TIME),
+                    BinanceMarket::Equity
+                    | BinanceMarket::PortfolioMargin
+                    | BinanceMarket::Spot => (BinanceMarket::Spot, SPOT_SERVER_TIME),
+                };
+                let request = self.build_request(HttpMethod::Get, market, path, Vec::new());
+                let inner = self.inner.clone();
+                async move {
+                    let response = inner.execute(request, false).await?;
+                    extract_server_time_ms(&response.data).ok_or_else(|| {
+                        DcexError::Decode(format!(
+                            "Binance server time response did not include serverTime: {response:?}"
+                        ))
+                    })
+                }
+            })
+            .await
     }
 
     fn build_request(
@@ -418,21 +395,19 @@ impl BinanceClient {
     ) -> Result<ValidatedResponse> {
         let mut params = ensure_request_rules(method, path, params)?;
         self.sync_server_time(market).await?;
-        let local_timestamp = unix_timestamp_ms()? as i64;
-        let offset = {
-            let offset = self.timestamp_offset_ms.lock().map_err(|error| {
-                DcexError::Runtime(format!("Binance timestamp offset lock poisoned: {error}"))
-            })?;
-            offset.unwrap_or_default()
-        };
-        let timestamp = (local_timestamp + offset).max(0);
         if !params.iter().any(|(key, _)| key == "timestamp") {
-            params.push(("timestamp".to_string(), timestamp.to_string()));
+            params.push(("timestamp".to_string(), self.clock.now_ms()?.to_string()));
         }
         if !params.iter().any(|(key, _)| key == "recvWindow") {
             params.push(("recvWindow".to_string(), "5000".to_string()));
         }
-        self.api_key_request(method, market, path, params).await
+        let result = self.api_key_request(method, market, path, params).await;
+        if matches!(&result, Err(DcexError::HttpStatus { message, .. })
+            if message.contains(&format!("[{TIMESTAMP_REFUSED}]")))
+        {
+            self.clock.refused();
+        }
+        result
     }
 
     pub fn request_raw_blocking(

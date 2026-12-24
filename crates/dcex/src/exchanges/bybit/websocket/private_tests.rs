@@ -242,3 +242,39 @@ async fn private_stream_rejects_malformed_topics_and_trade_args() {
     assert!(error.contains("args must be a JSON object"), "{error}");
     assert!(BybitPrivateWebSocket::new("k".into(), "s".into(), Duration::from_secs(1)).is_ok());
 }
+
+#[tokio::test]
+async fn a_refused_order_timestamp_is_followed_by_a_new_server_time() {
+    use crate::ws::test_peer::http_sequence;
+
+    let mut peer = TestPeer::start().await;
+    let time = |ahead_ms: u64| json!({"retCode": 0, "time": now_ms() + ahead_ms}).to_string();
+    let (http, calls) = http_sequence(vec![time(0), time(60_000)]);
+    let mut client = BybitPrivateWebSocket::with_url(
+        "api-key".into(),
+        "api-secret".into(),
+        format!("{}/v5/trade", peer.url),
+        Duration::from_secs(5),
+    )
+    .expect("client")
+    .with_server_time_url(Some(format!("{http}/v5/market/time")));
+    peer.push_json(&json!({"op": "auth", "retCode": 0, "retMsg": "OK"}));
+    client.connect().await.expect("connect");
+    peer.next_json().await;
+    let order = json!({"category": "linear", "symbol": "BTCUSDT", "orderId": "1"});
+    for ahead_ms in [0, 60_000] {
+        client
+            .send_trade_order("order.cancel", order.clone())
+            .await
+            .unwrap();
+        let header: u64 = peer.next_json().await["header"]["X-BAPI-TIMESTAMP"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!(header.abs_diff(now_ms() + ahead_ms) < 1_000, "{ahead_ms}");
+        peer.push_json(&json!({"reqId": "1", "retCode": 10002, "retMsg": "invalid timestamp"}));
+        assert_eq!(client.recv().await.unwrap()["retCode"], 10002);
+    }
+    assert_eq!(calls.join().unwrap().len(), 2);
+}

@@ -1,4 +1,3 @@
-pub(super) use std::sync::{Arc, Mutex};
 pub(super) use std::time::Duration;
 pub(super) use std::{
     io::{ErrorKind, Read, Write},

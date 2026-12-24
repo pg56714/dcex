@@ -15,7 +15,8 @@ use serde_json::{Map, Value, json};
 use tokio::sync::{Mutex, mpsc, oneshot};
 
 use crate::crypto::hmac_sha256_hex;
-use crate::exchange::ServerClock;
+use crate::exchanges::binance::signing::{TIMESTAMP_REFUSED, extract_server_time_ms};
+use crate::server_clock::RestClock;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
@@ -49,7 +50,7 @@ pub struct BinanceWebSocketApi {
     signer: Option<ApiSigner>,
     next_id: AtomicU64,
     session: Mutex<Option<Session>>,
-    clock: ServerClock,
+    clock: RestClock,
 }
 
 impl BinanceWebSocketApi {
@@ -122,10 +123,7 @@ impl BinanceWebSocketApi {
             signer,
             next_id: AtomicU64::new(1),
             session: Mutex::new(None),
-            clock: ServerClock::new(
-                official_time_url,
-                super::super::signing::extract_server_time_ms,
-            ),
+            clock: RestClock::new(official_time_url, extract_server_time_ms),
         })
     }
 
@@ -183,10 +181,14 @@ impl BinanceWebSocketApi {
     pub async fn recv_bytes(&self) -> Result<Vec<u8>> {
         let session = self.current().await?;
         let mut events = session.events.lock().await;
-        tokio::time::timeout(self.config.timeout, events.recv())
+        let event = tokio::time::timeout(self.config.timeout, events.recv())
             .await
             .map_err(|_| DcexError::Transport("Binance WebSocket API receive timed out".into()))?
-            .ok_or_else(disconnected)?
+            .ok_or_else(disconnected)??;
+        if crate::http::body_has_error_code(&event, TIMESTAMP_REFUSED) {
+            self.clock.refused();
+        }
+        Ok(event)
     }
 
     pub async fn recv(&self) -> Result<Value> {

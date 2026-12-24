@@ -511,21 +511,6 @@ async fn a_failed_server_time_fetch_falls_back_to_the_local_clock_for_a_while() 
 }
 
 #[test]
-fn server_time_is_fetched_again_after_a_failure_and_kept_after_a_success() {
-    use super::super::client::ServerTime;
-    use std::time::Instant;
-
-    let start = Instant::now();
-    let mut time = ServerTime::default();
-    assert!(time.needs_fetch(start));
-    time.record(None, start);
-    assert!(!time.needs_fetch(start + Duration::from_secs(1)));
-    assert!(time.needs_fetch(start + Duration::from_secs(30)));
-    time.record(Some(250), start + Duration::from_secs(30));
-    assert!(!time.needs_fetch(start + Duration::from_secs(3_600)));
-}
-
-#[test]
 fn an_html_error_page_reports_its_http_status() {
     let error =
         super::super::signing::validate_response(&crate::http::html_error_page(502)).unwrap_err();
@@ -965,4 +950,55 @@ fn p2p_errors_in_ret_code_are_errors() {
     ))
     .expect("ret_code success");
     assert_eq!(data["result"]["url"], "/fiat/a.png");
+}
+
+#[tokio::test]
+async fn a_refused_timestamp_is_followed_by_a_new_server_time() {
+    use crate::ws::test_peer::http_sequence;
+
+    let time = |ahead_ms: u64| {
+        let now = crate::exchange::unix_timestamp_ms().expect("time") + ahead_ms;
+        format!(r#"{{"retCode":0,"retMsg":"OK","result":{{}},"time":{now}}}"#)
+    };
+    let ok = r#"{"retCode":0,"retMsg":"OK","result":{}}"#;
+    let (url, calls) = http_sequence(vec![
+        time(0),
+        r#"{"retCode":10002,"retMsg":"invalid request, please check your server timestamp"}"#
+            .into(),
+        time(60_000),
+        ok.into(),
+        ok.into(),
+    ]);
+    let client = BybitClient::with_base_url(
+        Some("api-key".to_string()),
+        Some("api-secret".to_string()),
+        5_000,
+        true,
+        Duration::from_secs(5),
+        url,
+    )
+    .expect("client");
+    let balance = || {
+        client.private_request(
+            "get_wallet_balance",
+            vec![("accountType".into(), "UNIFIED".into())],
+        )
+    };
+    balance().await.expect_err("refused");
+    balance().await.expect("balance");
+    balance().await.expect("balance");
+
+    let calls = calls.join().expect("server");
+    let timed: Vec<_> = calls
+        .iter()
+        .map(|call| call.target.starts_with("/v5/market/time"))
+        .collect();
+    assert_eq!(timed, [true, false, true, false, false]);
+    let timestamp = |index: usize| -> u64 {
+        calls[index]
+            .header("X-BAPI-TIMESTAMP")
+            .and_then(|value| value.parse().ok())
+            .expect("timestamp")
+    };
+    assert!(timestamp(3) - timestamp(1) >= 59_000);
 }

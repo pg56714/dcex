@@ -1,45 +1,17 @@
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use serde_json::{Map, Value};
-use tokio::sync::Mutex;
 
 use super::endpoints::{BASE_URL, TIME_ENDPOINT};
 use super::params::{canonical_category_fallback, exchange_symbol_fallback};
-use super::signing::{encode_params, extract_server_time_ms, validate_response};
+use super::signing::{TIMESTAMP_REFUSED, encode_params, extract_server_time_ms, validate_response};
 use crate::crypto::hmac_sha256_hex;
 use crate::exchange::{ValidatedResponse, unix_timestamp_ms};
 use crate::http::{AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, block_on};
 use crate::product_table::ProductTable;
+use crate::server_clock::ServerClock;
 use crate::{DcexError, Result};
-
-/// How long the local clock stands in after the server time could not be fetched.
-const SERVER_TIME_RETRY: Duration = Duration::from_secs(30);
-
-/// The server clock offset for signed requests, fetched on the first one.
-#[derive(Debug, Default)]
-pub(super) struct ServerTime {
-    offset_ms: Option<i64>,
-    /// After a failed fetch, the local clock is used until this moment, then the fetch
-    /// is tried again; one network error must not turn the sync off for good.
-    retry_at: Option<Instant>,
-}
-
-impl ServerTime {
-    pub(super) fn needs_fetch(&self, now: Instant) -> bool {
-        self.offset_ms.is_none() && self.retry_at.is_none_or(|retry_at| now >= retry_at)
-    }
-
-    pub(super) fn record(&mut self, offset_ms: Option<i64>, now: Instant) {
-        match offset_ms {
-            Some(offset_ms) => {
-                self.offset_ms = Some(offset_ms);
-                self.retry_at = None;
-            }
-            None => self.retry_at = Some(now + SERVER_TIME_RETRY),
-        }
-    }
-}
 
 #[derive(Clone)]
 pub struct BybitClient {
@@ -49,7 +21,7 @@ pub struct BybitClient {
     api_secret: Option<String>,
     recv_window: u64,
     sync_server_time: bool,
-    server_time: Arc<Mutex<ServerTime>>,
+    clock: ServerClock,
     product_table: Option<Arc<ProductTable>>,
 }
 
@@ -92,7 +64,7 @@ impl BybitClient {
             api_secret,
             recv_window,
             sync_server_time,
-            server_time: Arc::default(),
+            clock: ServerClock::with_local_fallback(),
             product_table: None,
         })
     }
@@ -134,7 +106,9 @@ impl BybitClient {
     ) -> Result<HttpResponse> {
         let timestamp = self.timestamp(signed).await?;
         let request = self.build_request(method, path, params, body, signed, timestamp)?;
-        self.transport.execute(request).await
+        let response = self.transport.execute(request).await?;
+        self.check_timestamp(&response, signed);
+        Ok(response)
     }
 
     /// Sends a signed POST whose body is not JSON, such as multipart/form-data.
@@ -157,6 +131,7 @@ impl BybitClient {
             .headers
             .insert("Content-Type".to_string(), content_type.to_string());
         let response = self.transport.execute(request).await?;
+        self.check_timestamp(&response, true);
         let data = validate_response(&response)?;
         Ok(ValidatedResponse {
             status: response.status,
@@ -387,28 +362,25 @@ impl BybitClient {
         if !signed || !self.sync_server_time {
             return unix_timestamp_ms();
         }
-        let mut server_time = self.server_time.lock().await;
-        if server_time.needs_fetch(Instant::now()) {
-            let local_start = unix_timestamp_ms()?;
-            let response = self
-                .transport
-                .execute(HttpRequest::new(
-                    HttpMethod::Get,
-                    &self.base_url,
-                    TIME_ENDPOINT,
-                ))
-                .await;
-            let local_end = unix_timestamp_ms()?;
-            let calculated = response
-                .ok()
-                .and_then(|response| response.json().ok())
-                .and_then(|data| extract_server_time_ms(&data))
-                .map(|server_ms| server_ms as i64 - ((local_start + local_end) / 2) as i64);
-            server_time.record(calculated, Instant::now());
+        self.clock
+            .sync(|| {
+                let request = HttpRequest::new(HttpMethod::Get, &self.base_url, TIME_ENDPOINT);
+                let transport = self.transport.clone();
+                async move {
+                    let data = transport.execute(request).await?.json()?;
+                    extract_server_time_ms(&data).ok_or_else(|| {
+                        DcexError::Decode("Bybit server time response missing its time".into())
+                    })
+                }
+            })
+            .await?;
+        self.clock.now_ms()
+    }
+
+    fn check_timestamp(&self, response: &HttpResponse, signed: bool) {
+        if signed && response.has_error_code(TIMESTAMP_REFUSED) {
+            self.clock.refused();
         }
-        let local = unix_timestamp_ms()? as i64;
-        let adjusted = local + server_time.offset_ms.unwrap_or(0);
-        u64::try_from(adjusted).map_err(|error| DcexError::Runtime(error.to_string()))
     }
 
     fn build_request(

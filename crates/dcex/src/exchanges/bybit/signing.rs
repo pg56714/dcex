@@ -4,6 +4,9 @@ use url::form_urlencoded;
 use crate::Result;
 use crate::http::HttpResponse;
 
+/// The request time is outside recv_window, or ahead of the server.
+pub(super) const TIMESTAMP_REFUSED: &str = "10002";
+
 pub(super) fn encode_params(params: &[(String, String)]) -> String {
     let mut serializer = form_urlencoded::Serializer::new(String::new());
     serializer.extend_pairs(

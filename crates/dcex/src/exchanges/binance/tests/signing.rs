@@ -1,11 +1,14 @@
+use super::super::signing::TIMESTAMP_REFUSED;
 use super::helpers::*;
+use crate::http::HttpResponse;
+use crate::server_clock::ServerClock;
 
 #[test]
 fn signer_matches_python_implementation() {
     let signer = BinanceSigner {
         api_key: "api-key".to_string(),
         api_secret: "secret".to_string(),
-        timestamp_offset_ms: Arc::new(Mutex::new(None)),
+        clock: ServerClock::default(),
     };
     let mut request = HttpRequest::new(HttpMethod::Get, SPOT_BASE_URL, "/api/v3/order");
     request.query = vec![
@@ -41,7 +44,7 @@ fn signer_applies_timestamp_offset() {
     let signer = BinanceSigner {
         api_key: "api-key".to_string(),
         api_secret: "secret".to_string(),
-        timestamp_offset_ms: Arc::new(Mutex::new(Some(-1_500))),
+        clock: ServerClock::with_offset(-1_500),
     };
     let mut request = HttpRequest::new(HttpMethod::Get, SPOT_BASE_URL, "/api/v3/order");
 
@@ -161,7 +164,7 @@ fn signer_preserves_a_custom_recv_window() {
     let signer = BinanceSigner {
         api_key: "api-key".to_string(),
         api_secret: "secret".to_string(),
-        timestamp_offset_ms: Arc::new(Mutex::new(None)),
+        clock: ServerClock::default(),
     };
     let mut request = HttpRequest::new(
         HttpMethod::Post,
@@ -517,6 +520,95 @@ fn an_html_error_page_reports_its_http_status() {
         .unwrap_err();
     assert!(
         matches!(error, crate::DcexError::HttpStatus { status: 502, .. }),
+        "{error}"
+    );
+}
+
+#[tokio::test]
+async fn a_refused_timestamp_is_followed_by_a_new_server_time() {
+    use crate::ws::test_peer::http_sequence;
+
+    let time = |ahead_ms: u64| {
+        let now = crate::exchange::unix_timestamp_ms().expect("time");
+        format!(r#"{{"serverTime":{}}}"#, now + ahead_ms)
+    };
+    let refused =
+        r#"{"code":-1021,"msg":"Timestamp for this request is outside of the recvWindow."}"#;
+    // The last two calls send only the key and a timestamp; the refusal arrives as HTTP 200
+    // for the signed call, as the test server knows no other status.
+    let (url, calls) = http_sequence(vec![
+        time(0),
+        refused.into(),
+        time(60_000),
+        "{}".into(),
+        "{}".into(),
+    ]);
+    let client = BinanceClient::with_all_base_urls(
+        Some("api-key".into()),
+        Some("secret".into()),
+        Duration::from_secs(5),
+        url.clone(),
+        url.clone(),
+        url,
+    )
+    .expect("client");
+    let account = || {
+        client.request(
+            HttpMethod::Get,
+            BinanceMarket::Spot,
+            "/api/v3/account",
+            vec![],
+            true,
+        )
+    };
+    account().await.expect_err("refused");
+    account().await.expect("account");
+    account().await.expect("account");
+
+    let calls = calls.join().expect("server");
+    let paths: Vec<_> = calls
+        .iter()
+        .map(|call| call.target.split('?').next().unwrap_or_default())
+        .collect();
+    assert_eq!(
+        paths,
+        [
+            "/api/v3/time",
+            "/api/v3/account",
+            "/api/v3/time",
+            "/api/v3/account",
+            "/api/v3/account"
+        ]
+    );
+    let timestamp = |index: usize| -> u64 {
+        url::form_urlencoded::parse(
+            calls[index]
+                .target
+                .split('?')
+                .nth(1)
+                .expect("query")
+                .as_bytes(),
+        )
+        .find(|(key, _)| key == "timestamp")
+        .and_then(|(_, value)| value.parse().ok())
+        .expect("timestamp")
+    };
+    assert!(timestamp(3) - timestamp(1) >= 59_000);
+}
+
+#[test]
+fn the_refusal_text_matches_the_error_the_unsigned_path_raises() {
+    let response = HttpResponse {
+        status: 400,
+        headers: Default::default(),
+        body: br#"{"code":-1021,"msg":"outside of the recvWindow"}"#.to_vec(),
+    };
+    assert!(response.has_error_code(TIMESTAMP_REFUSED));
+    let error = response.ensure_success("Binance").expect_err("refused");
+    assert!(
+        error
+            .to_string()
+            .contains(&format!("[{TIMESTAMP_REFUSED}]")),
         "{error}"
     );
 }

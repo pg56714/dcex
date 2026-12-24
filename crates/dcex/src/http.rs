@@ -162,6 +162,12 @@ impl HttpResponse {
         }
     }
 
+    /// Whether the body reports the exchange error `code`. Error bodies are short, so a
+    /// long one is not parsed.
+    pub(crate) fn has_error_code(&self, code: &str) -> bool {
+        body_has_error_code(&self.body, code)
+    }
+
     /// A non-2xx status becomes an exchange error with the body's code and message.
     pub fn ensure_success(&self, exchange: &str) -> Result<()> {
         if (200..300).contains(&self.status) {
@@ -214,6 +220,13 @@ pub fn error_parts(body: &[u8]) -> (Option<String>, String) {
         message = message.or_else(|| MESSAGE_KEYS.iter().find_map(|key| scalar(scope.get(*key)?)));
     }
     (code, message.unwrap_or(text))
+}
+
+/// See [`HttpResponse::has_error_code`]; WebSocket replies use the same body shapes.
+pub(crate) fn body_has_error_code(body: &[u8], code: &str) -> bool {
+    body.len() <= 1_024
+        && body.windows(code.len()).any(|part| part == code.as_bytes())
+        && error_parts(body).0.as_deref() == Some(code)
 }
 
 fn scalar(value: &Value) -> Option<String> {
