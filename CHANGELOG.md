@@ -1,3 +1,13 @@
+## 0.44.1 (2026-12-24)
+
+### Fix
+
+- keep the message when a receive is cancelled, and read bursts faster
+
+### Perf
+
+- send WebSocket messages without waiting for earlier acknowledgements
+
 ## 0.44.0 (2026-12-24)
 
 ### BREAKING CHANGE

@@ -1,3 +1,9 @@
+## 0.22.1 (2026-12-24)
+
+### Perf
+
+- send WebSocket messages without waiting for earlier acknowledgements
+
 ## 0.22.0 (2026-12-24)
 
 ### BREAKING CHANGE
