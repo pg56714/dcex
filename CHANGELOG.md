@@ -1,3 +1,33 @@
+## 0.44.0 (2026-12-24)
+
+### BREAKING CHANGE
+
+- remove the deprecated spot funding endpoints
+- remove deprecated and undocumented endpoints
+- align every exchange with its December docs
+- remove integration
+- add the OTC, Prime settlement and Pay APIs and the account-wide PnL preference
+- add P2P, tax and broker APIs, Lighter ECDSA keys and Kraken option IV simulation
+- make documented optional parameters optional and drop the ones exchanges retired
+- raise FailedRequestError from public requests on every exchange
+- check paging, time ranges and order lists before sending and accept every documented filter
+- follow the exchanges' November change logs
+- add Aster Chain, Binance margin streams and the new Extended referral routes
+- follow the exchanges' API changes since October
+- remove retired Aster prediction and Binance loan and mining routes
+
+### Feat
+
+- add spot collateral, interest and loan settlement endpoints
+- add the Custody v0 API
+- add institutional, stock, option, securities lending, broker and VIP endpoints
+- add the REST endpoints and WebSocket streams exchanges documented since October
+
+### Fix
+
+- reject invalid paging values, zero order sizes and reversed time ranges before sending
+- keep batch results, nonces and WebSocket reads correct across reconnects and concurrent calls
+
 ## 0.43.1 (2026-11-15)
 
 ### Perf
