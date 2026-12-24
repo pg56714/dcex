@@ -18,7 +18,7 @@ use serde_json::Value;
 
 use crate::exchange::{ExchangeHttpClient, ValidatedResponse};
 use crate::http::{HttpMethod, HttpRequest, HttpResponse, block_on};
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::{DcexError, Result};
 
 use super::endpoints::BASE_URL;
@@ -30,7 +30,7 @@ pub struct BingxClient {
     inner: ExchangeHttpClient,
     base_url: String,
     api_key: Option<String>,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
     pub(super) symbol_product_type: Option<&'static str>,
 }
 
@@ -71,12 +71,12 @@ impl BingxClient {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -223,7 +223,7 @@ impl BingxClient {
     }
 
     pub(super) fn exchange_symbol(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol("bingx", product_symbol, self.symbol_product_type, None)?
                 .exchange_symbol
@@ -235,7 +235,7 @@ impl BingxClient {
     /// Coin-M symbols resolve in the separate `bingx_coinm` table namespace; without a
     /// table, `BASE-USD-SWAP` maps to the native `BASE-USD`.
     pub(super) fn coin_swap_symbol(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol_in("bingx_coinm", product_symbol, |_| true)?
                 .exchange_symbol

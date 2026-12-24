@@ -1,7 +1,15 @@
 """Async product table manager module."""
 
+import asyncio
+from weakref import WeakKeyDictionary
+
 from ... import _native
-from ...product_table._query import ProductTableError, ProductTableQueryMixin, instance_key
+from ...product_table._query import (
+    ProductTableError,
+    ProductTableQueryMixin,
+    check_exchange_name,
+    instance_key,
+)
 from ...registry import ASYNC_EXCHANGES
 from . import fetch
 
@@ -28,6 +36,15 @@ class ProductTableManager(ProductTableQueryMixin):
     """
 
     _instance = {}
+    # An asyncio lock belongs to one event loop, so each loop has its own.
+    _loading: WeakKeyDictionary[asyncio.AbstractEventLoop, dict[object, asyncio.Lock]] = (
+        WeakKeyDictionary()
+    )
+
+    @classmethod
+    def _loading_lock(cls, key: object) -> asyncio.Lock:
+        locks = cls._loading.setdefault(asyncio.get_running_loop(), {})
+        return locks.setdefault(key, asyncio.Lock())
 
     @classmethod
     async def get_instance(
@@ -44,19 +61,16 @@ class ProductTableManager(ProductTableQueryMixin):
         Returns:
             ProductTableManager instance.
         """
-        # Validate exchange_name if provided
-        if exchange_name is not None:
-            valid_names = {func.__name__ for func in VALID_EXCHANGES}
-            if exchange_name not in valid_names:
-                raise ProductTableError(
-                    f"Invalid exchange_name: {exchange_name}. Valid: {sorted(valid_names)}"
-                )
+        check_exchange_name(exchange_name)
 
         key = instance_key(exchange_name, perp_dexs)
         if key not in cls._instance:
-            instance = cls()
-            await instance._initialize(exchange_name=exchange_name, perp_dexs=perp_dexs)
-            cls._instance[key] = instance
+            # Calls that arrive meanwhile wait for this download instead of starting their own.
+            async with cls._loading_lock(key):
+                if key not in cls._instance:
+                    instance = cls()
+                    await instance._initialize(exchange_name=exchange_name, perp_dexs=perp_dexs)
+                    cls._instance[key] = instance
         return cls._instance[key]
 
     async def _initialize(
@@ -68,8 +82,8 @@ class ProductTableManager(ProductTableQueryMixin):
         Args:
             exchange_name: Optional exchange name to filter data for specific exchange.
         """
-        self.product_table = await self._fetch_product_tables(exchange_name, perp_dexs)
-        self._build_indexes()
+        table = await self._fetch_product_tables(exchange_name, perp_dexs)
+        self._apply(table, exchange_name, perp_dexs)
 
     async def _fetch_product_tables(
         self, exchange_name: str | None = None, perp_dexs: list[str] | None = None
@@ -98,13 +112,13 @@ class ProductTableManager(ProductTableQueryMixin):
         self, exchange_name: str | None = None, perp_dexs: list[str] | None = None
     ) -> None:
         """
-        Refresh product table and indexes.
-        If exchange_name is provided, only that exchange is fetched.
+        Load the product table again. Clients that use this table see the new rows at once.
+
+        Args:
+            exchange_name: One exchange of a table that holds every exchange; the others
+                keep their rows. None loads again what the table holds.
+            perp_dexs: Hyperliquid only. The builder perp DEXs to load from now on; None
+                keeps the current choice.
         """
-        if exchange_name is not None:
-            valid_names = {func.__name__ for func in VALID_EXCHANGES}
-            if exchange_name not in valid_names:
-                raise ProductTableError(
-                    f"Invalid exchange_name: {exchange_name}. Valid: {sorted(valid_names)}"
-                )
+        exchange_name, perp_dexs = self._refresh_scope(exchange_name, perp_dexs)
         await self._initialize(exchange_name=exchange_name, perp_dexs=perp_dexs)

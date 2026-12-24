@@ -1,9 +1,8 @@
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
@@ -109,7 +108,7 @@ impl OkxWebSocketArg {
 
 pub struct OkxPublicWebSocket {
     connection: WebSocketConnection,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
     timeout: Duration,
     managed_route: Option<OkxWebSocketRoute>,
     route_base: String,
@@ -148,12 +147,12 @@ impl OkxPublicWebSocket {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -314,7 +313,7 @@ impl OkxPublicWebSocket {
     }
 
     fn exchange_symbol(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol("okx", product_symbol, None, None)?
                 .exchange_symbol

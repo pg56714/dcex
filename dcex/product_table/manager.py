@@ -1,9 +1,16 @@
 """Product table management module."""
 
+import threading
+
 from .. import _native
 from ..registry import SYNC_EXCHANGES
 from . import fetch
-from ._query import ProductTableError, ProductTableQueryMixin, instance_key
+from ._query import (
+    ProductTableError,
+    ProductTableQueryMixin,
+    check_exchange_name,
+    instance_key,
+)
 
 # Re-exported so ``from dcex.product_table.manager import ProductTableError`` keeps working.
 __all__ = ["ProductTableError", "ProductTableManager", "VALID_EXCHANGES"]
@@ -27,6 +34,7 @@ class ProductTableManager(ProductTableQueryMixin):
     """
 
     _instance = {}
+    _loading: dict[object, threading.Lock] = {}
 
     @classmethod
     def get_instance(
@@ -43,26 +51,24 @@ class ProductTableManager(ProductTableQueryMixin):
         Returns:
             ProductTableManager: The singleton instance
         """
-        if exchange_name is not None:
-            valid_names = {func.__name__ for func in VALID_EXCHANGES}
-            if exchange_name not in valid_names:
-                raise ProductTableError(
-                    f"Invalid exchange_name: {exchange_name}. Valid: {sorted(valid_names)}"
-                )
+        check_exchange_name(exchange_name)
 
         key = instance_key(exchange_name, perp_dexs)
         if key not in cls._instance:
-            instance = cls()
-            instance._initialize(exchange_name=exchange_name, perp_dexs=perp_dexs)
-            cls._instance[key] = instance
+            # Calls that arrive meanwhile wait for this download instead of starting their own.
+            with cls._loading.setdefault(key, threading.Lock()):
+                if key not in cls._instance:
+                    instance = cls()
+                    instance._initialize(exchange_name=exchange_name, perp_dexs=perp_dexs)
+                    cls._instance[key] = instance
         return cls._instance[key]
 
     def _initialize(
         self, exchange_name: str | None = None, perp_dexs: list[str] | None = None
     ) -> None:
         """Initialize the product table by fetching data from valid exchanges."""
-        self.product_table = self._fetch_product_tables(exchange_name, perp_dexs)
-        self._build_indexes()
+        table = self._fetch_product_tables(exchange_name, perp_dexs)
+        self._apply(table, exchange_name, perp_dexs)
 
     def _fetch_product_tables(
         self, exchange_name: str | None = None, perp_dexs: list[str] | None = None
@@ -83,14 +89,13 @@ class ProductTableManager(ProductTableQueryMixin):
 
     def refresh(self, exchange_name: str | None = None, perp_dexs: list[str] | None = None) -> None:
         """
-        Refresh product table and indexes.
+        Load the product table again. Clients that use this table see the new rows at once.
 
-        If exchange_name is provided, only that exchange is fetched.
+        Args:
+            exchange_name: One exchange of a table that holds every exchange; the others
+                keep their rows. None loads again what the table holds.
+            perp_dexs: Hyperliquid only. The builder perp DEXs to load from now on; None
+                keeps the current choice.
         """
-        if exchange_name is not None:
-            valid_names = {func.__name__ for func in VALID_EXCHANGES}
-            if exchange_name not in valid_names:
-                raise ProductTableError(
-                    f"Invalid exchange_name: {exchange_name}. Valid: {sorted(valid_names)}"
-                )
+        exchange_name, perp_dexs = self._refresh_scope(exchange_name, perp_dexs)
         self._initialize(exchange_name=exchange_name, perp_dexs=perp_dexs)

@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use crate::Result;
 use crate::exchange::unix_timestamp_ms;
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 
 use super::super::client::BackpackClient;
@@ -52,7 +52,7 @@ impl BackpackPrivateWebSocket {
         Self::with_url(api_key, api_secret, window, url, timeout)
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<std::sync::Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.client.set_product_table(product_table);
     }
 

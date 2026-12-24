@@ -1,9 +1,8 @@
-use std::sync::Arc;
 use std::time::Duration;
 
 use crate::exchange::ValidatedResponse;
 use crate::http::{AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, block_on};
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::{DcexError, Result};
 
 use super::endpoints::{FUTURES_BASE_URL, SPOT_BASE_URL};
@@ -27,7 +26,7 @@ pub struct KrakenClient {
     spot_api_secret: Option<String>,
     futures_api_key: Option<String>,
     futures_api_secret: Option<String>,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
 }
 
 impl KrakenClient {
@@ -121,12 +120,12 @@ impl KrakenClient {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -397,7 +396,7 @@ impl KrakenClient {
         product_symbol: &str,
         futures_prefix: &str,
     ) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             let row = table.resolve_symbol_in("kraken", product_symbol, |row| {
                 if futures_prefix.is_empty() {
                     row.product_type == "spot"
@@ -415,7 +414,7 @@ impl KrakenClient {
     }
 
     pub(super) fn spot_asset_class(&self, product_symbol: &str) -> Result<Option<String>> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             let row = table.resolve_symbol("kraken", product_symbol, Some("spot"), None)?;
             return Ok((row.exchange_type == "tokenized_asset").then(|| row.exchange_type.clone()));
         }

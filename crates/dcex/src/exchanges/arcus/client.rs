@@ -13,7 +13,7 @@ use crate::{DcexError, Result};
 
 #[derive(Clone)]
 pub struct ArcusClient {
-    pub(super) product_table: Option<std::sync::Arc<crate::product_table::ProductTable>>,
+    pub(super) product_table: Option<crate::product_table::SharedProductTable>,
     pub(super) transport: AsyncHttpClient,
     pub(super) base_url: String,
     pub(super) address: Option<String>,
@@ -103,7 +103,7 @@ impl ArcusClient {
 
     pub fn with_product_table(
         mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) -> Self {
         self.set_product_table(table);
         self
@@ -111,7 +111,7 @@ impl ArcusClient {
 
     pub fn set_product_table(
         &mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) {
         self.product_table = Some(table.into());
     }
@@ -119,7 +119,9 @@ impl ArcusClient {
     pub(super) fn exchange_symbol(&self, symbol: &str) -> Result<String> {
         // Arcus takes a numeric market ID wherever it takes a display name.
         let market_id = !symbol.is_empty() && symbol.bytes().all(|byte| byte.is_ascii_digit());
-        if let Some(table) = self.product_table.as_ref().filter(|_| !market_id) {
+        if let Some(table) =
+            crate::product_table::current(&self.product_table).filter(|_| !market_id)
+        {
             return Ok(table
                 .resolve_symbol("arcus", symbol, Some("swap"), None)?
                 .exchange_symbol

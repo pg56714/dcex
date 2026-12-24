@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
@@ -9,7 +8,7 @@ use crate::http::{
     AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, api_error_message,
     block_on,
 };
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::{DcexError, Result};
 
 use super::endpoints::{EXCHANGE, INFO, MAINNET_URL, TESTNET_URL};
@@ -24,7 +23,7 @@ pub struct HyperliquidClient {
     testnet: bool,
     pub(super) wallet_address: Option<String>,
     private_key: Option<[u8; 32]>,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
 }
 
 impl HyperliquidClient {
@@ -73,12 +72,12 @@ impl HyperliquidClient {
         self.testnet
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -279,7 +278,7 @@ impl HyperliquidClient {
     }
 
     pub(super) fn symbol_parts(&self, product_symbol: &str) -> Result<(String, u64)> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             let row = table.resolve_symbol("hyperliquid", product_symbol, None, None)?;
             return parse_exchange_symbol(&row.exchange_symbol);
         }
@@ -292,7 +291,7 @@ impl HyperliquidClient {
     }
 
     pub(super) fn coin(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             let row = table.resolve_symbol("hyperliquid", product_symbol, None, None)?;
             return Ok(parse_exchange_symbol(&row.exchange_symbol)?.0);
         }

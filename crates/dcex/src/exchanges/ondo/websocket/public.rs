@@ -50,13 +50,13 @@ impl OndoSubscriptionOptions {
 }
 
 pub struct OndoPublicWebSocket {
-    product_table: Option<std::sync::Arc<crate::product_table::ProductTable>>,
+    product_table: Option<crate::product_table::SharedProductTable>,
     connection: WebSocketConnection,
 }
 
 impl OndoPublicWebSocket {
     fn exchange_symbol(&self, symbol: &str, spot: bool) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol(
                     "ondo",
@@ -76,7 +76,7 @@ impl OndoPublicWebSocket {
 
     pub fn set_product_table(
         &mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) {
         self.product_table = Some(table.into());
     }

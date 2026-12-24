@@ -27,8 +27,8 @@ class PublicClient(AsyncWebSocketMixin):
     """Ondo public market streams on one multiplexed connection."""
 
     def set_product_table(self, table: Any) -> None:  # noqa: ANN401
-        """Use exact canonical/native symbols from a native ProductTable."""
-        self._native_client.set_product_table(table)
+        """Resolve symbols with a ProductTableManager, refreshes included, or a ProductTable."""
+        self._native_client.set_product_table(getattr(table, "_native_table", table))
 
     def __init__(self, timeout: float = 10.0, base_url: str | None = None) -> None:
         self._native_client = load_native().OndoPublicWebSocketClient(

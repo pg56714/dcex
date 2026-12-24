@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Map, Value};
@@ -9,7 +8,7 @@ use super::signing::{TIMESTAMP_REFUSED, encode_params, extract_server_time_ms, v
 use crate::crypto::hmac_sha256_hex;
 use crate::exchange::{ValidatedResponse, unix_timestamp_ms};
 use crate::http::{AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, block_on};
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::server_clock::ServerClock;
 use crate::{DcexError, Result};
 
@@ -22,7 +21,7 @@ pub struct BybitClient {
     recv_window: u64,
     sync_server_time: bool,
     clock: ServerClock,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
 }
 
 impl BybitClient {
@@ -69,12 +68,12 @@ impl BybitClient {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -209,7 +208,7 @@ impl BybitClient {
                 _ => None,
             }
         }
-        let Some(table) = &self.product_table else {
+        let Some(table) = crate::product_table::current(&self.product_table) else {
             return Ok(None);
         };
         let row = table.resolve_symbol_in("bybit", symbol, |row| {
@@ -245,7 +244,7 @@ impl BybitClient {
             }
             _ => Ok(()),
         };
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             let canonical = table.has_product_symbol(&["bybit"], symbol);
             // Canonical symbols determine the category; native symbols are narrowed only by
             // the category and otherwise must be unique across all Bybit markets.
@@ -296,7 +295,7 @@ impl BybitClient {
         symbol: &str,
         allowed: &[&str],
     ) -> Result<(String, String)> {
-        let resolved = match &self.product_table {
+        let resolved = match crate::product_table::current(&self.product_table) {
             Some(table) => {
                 let row = table.resolve_symbol_in("bybit", symbol, |row| {
                     allowed.contains(&row.exchange_type.as_str())

@@ -21,7 +21,7 @@ use dcex::exchanges::okx::OkxClient;
 use dcex::exchanges::ondo::OndoClient;
 use dcex::http::{HttpMethod, HttpResponse, block_on};
 use dcex::lighter;
-use dcex::product_table::{MarketInfo, ProductFilter, ProductTable};
+use dcex::product_table::{MarketInfo, ProductFilter, ProductTable, SharedProductTable};
 use pyo3::IntoPyObjectExt;
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;

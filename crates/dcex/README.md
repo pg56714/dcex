@@ -146,6 +146,19 @@ async fn main() -> dcex::Result<()> {
 }
 ```
 
+Clients accept a `ProductTable`, or a `SharedProductTable` whose rows can be replaced while they run; every client given a clone of it then uses the new rows:
+
+```rust
+use dcex::exchanges::bybit::BybitClient;
+use dcex::product_table::SharedProductTable;
+
+let timeout = Duration::from_secs(10);
+let table = SharedProductTable::from(ProductTable::fetch(Some(Exchange::Bybit), timeout).await?);
+let client = BybitClient::public(5_000, true, timeout)?.with_product_table(table.clone());
+// Later, after a new listing:
+table.replace(ProductTable::fetch(Some(Exchange::Bybit), timeout).await?);
+```
+
 ## Examples and license
 
 The repository's [Rust examples](https://github.com/pg56714/dcex/tree/main/crates/dcex/examples) focus on public calls and read-only private queries. From the repository root:

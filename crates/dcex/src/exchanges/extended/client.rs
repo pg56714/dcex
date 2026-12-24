@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use crate::exchange::ValidatedResponse;
 use crate::http::{AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, block_on};
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::{DcexError, Result};
 
 use super::endpoints::{BASE_URL, USER_AGENT};
@@ -20,7 +20,7 @@ pub struct ExtendedClient {
     signing: Option<ExtendedSigningCredentials>,
     signing_domain: StarknetDomain,
     user_agent: String,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
     /// Signing config of the markets orders were placed on, shared by clones.
     markets: Arc<Mutex<HashMap<String, (Instant, ExtendedMarket)>>>,
 }
@@ -112,12 +112,12 @@ impl ExtendedClient {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -300,7 +300,7 @@ impl ExtendedClient {
     }
 
     pub(super) fn exchange_symbol(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol("extended", product_symbol, None, None)?
                 .exchange_symbol

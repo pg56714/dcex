@@ -10,13 +10,13 @@ use super::{market_channel, normalize_resolution, subscription_payload, validate
 
 pub struct LighterPublicWebSocket {
     network: Option<LighterNetwork>,
-    product_table: Option<std::sync::Arc<crate::product_table::ProductTable>>,
+    product_table: Option<crate::product_table::SharedProductTable>,
     connection: WebSocketConnection,
 }
 
 impl LighterPublicWebSocket {
     pub fn resolve_market_symbol(&self, symbol: &str) -> Result<u64> {
-        let native = if let Some(table) = &self.product_table {
+        let native = if let Some(table) = crate::product_table::current(&self.product_table) {
             table
                 .resolve_symbol(
                     self.network
@@ -26,9 +26,9 @@ impl LighterPublicWebSocket {
                     None,
                 )?
                 .exchange_symbol
-                .as_str()
+                .clone()
         } else {
-            symbol
+            symbol.to_string()
         };
         native.parse().map_err(|_| {
             crate::DcexError::InvalidInput(
@@ -39,14 +39,14 @@ impl LighterPublicWebSocket {
 
     pub fn set_product_table(
         &mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) {
         self.product_table = Some(table.into());
     }
 
     pub fn with_product_table(
         mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) -> Self {
         self.set_product_table(table);
         self

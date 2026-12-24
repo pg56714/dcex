@@ -9,7 +9,7 @@ use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
 pub struct ArcusWebSocket {
-    product_table: Option<std::sync::Arc<crate::product_table::ProductTable>>,
+    product_table: Option<crate::product_table::SharedProductTable>,
     connection: WebSocketConnection,
 }
 
@@ -51,7 +51,7 @@ pub struct ArcusSubscription {
 impl ArcusWebSocket {
     pub fn set_product_table(
         &mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) {
         self.product_table = Some(table.into());
     }
@@ -250,7 +250,7 @@ impl ArcusWebSocket {
 
     /// A market display name, resolved through the product table when one is loaded.
     fn market_symbol(&self, symbol: &str) -> Result<String> {
-        match &self.product_table {
+        match crate::product_table::current(&self.product_table) {
             Some(table) => table
                 .resolve_symbol("arcus", symbol, Some("swap"), None)
                 .map(|row| row.exchange_symbol.clone()),

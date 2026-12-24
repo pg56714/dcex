@@ -16,8 +16,8 @@ class PublicClient(AsyncWebSocketMixin):
     """Async Kraken Spot public market WebSocket client."""
 
     def set_product_table(self, table: Any) -> None:  # noqa: ANN401
-        """Use exact canonical/native symbols from a native ProductTable."""
-        self._native_client.set_product_table(table)
+        """Resolve symbols with a ProductTableManager, refreshes included, or a ProductTable."""
+        self._native_client.set_product_table(getattr(table, "_native_table", table))
 
     def __init__(self, timeout: float = 10.0, base_url: str | None = None) -> None:
         """Create a Kraken public WebSocket client."""
@@ -260,8 +260,8 @@ class UnifiedPublicClient(AsyncWebSocketMixin):
         )
 
     def set_product_table(self, table: Any) -> None:  # noqa: ANN401
-        """Use exact canonical/native symbols from a native ProductTable."""
-        self._native_client.set_product_table(table)
+        """Resolve symbols with a ProductTableManager, refreshes included, or a ProductTable."""
+        self._native_client.set_product_table(getattr(table, "_native_table", table))
 
     async def connect(self) -> None:
         """Open the WebSocket connection."""
@@ -371,8 +371,8 @@ class UnifiedPrivateClient(AsyncWebSocketMixin):
         )
 
     def set_product_table(self, table: Any) -> None:  # noqa: ANN401
-        """Use exact canonical/native symbols from a native ProductTable."""
-        self._native_client.set_product_table(table)
+        """Resolve symbols with a ProductTableManager, refreshes included, or a ProductTable."""
+        self._native_client.set_product_table(getattr(table, "_native_table", table))
 
     async def connect(self) -> str:
         """Fetch a fresh token and open the connection; returns the token."""
@@ -540,8 +540,8 @@ class UnifiedLevel3Client(AsyncWebSocketMixin):
         )
 
     def set_product_table(self, table: Any) -> None:  # noqa: ANN401
-        """Use exact canonical/native symbols from a native ProductTable."""
-        self._native_client.set_product_table(table)
+        """Resolve symbols with a ProductTableManager, refreshes included, or a ProductTable."""
+        self._native_client.set_product_table(getattr(table, "_native_table", table))
 
     async def connect(self) -> str:
         """Fetch a token and connect; returns the token."""

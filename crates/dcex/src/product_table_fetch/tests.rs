@@ -539,3 +539,18 @@ fn malformed_ondo_spot_rows_do_not_discard_perpetual_products() {
         assert_eq!(rows[1].product_symbol, "SPY-USDC-SPOT");
     }
 }
+
+#[test]
+fn aster_dated_contracts_carry_their_delivery_date() {
+    let name = |symbol: &str, kind: &str| {
+        super::exchanges::aster_market_info(
+            &serde_json::json!({"symbol": symbol, "baseAsset": "BTC", "quoteAsset": "USDT"}),
+            kind,
+        )
+        .expect("row")
+        .product_symbol
+    };
+    assert_eq!(name("BTCUSDT", "spot"), "BTC-USDT-SPOT");
+    assert_eq!(name("BTCUSDT", "swap"), "BTC-USDT-SWAP");
+    assert_eq!(name("BTCUSDT_270326", "futures"), "BTC-USDT-270326-FUTURES");
+}

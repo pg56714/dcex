@@ -1,10 +1,9 @@
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::Value;
 
 use crate::Result;
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 
 use super::{
@@ -15,7 +14,7 @@ use super::{
 pub struct HyperliquidPrivateWebSocket {
     connection: WebSocketConnection,
     user: String,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
 }
 
 impl HyperliquidPrivateWebSocket {
@@ -32,7 +31,7 @@ impl HyperliquidPrivateWebSocket {
     }
 
     /// Resolves canonical product symbols (for example `BTC-USDC-SWAP`) like the public client.
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -292,7 +291,10 @@ impl HyperliquidPrivateWebSocket {
     pub async fn subscribe_active_asset_data(&mut self, product_symbol: &str) -> Result<()> {
         let mut subscription = coin_subscription(
             "activeAssetData",
-            resolve_coin(self.product_table.as_deref(), product_symbol)?,
+            resolve_coin(
+                crate::product_table::current(&self.product_table).as_deref(),
+                product_symbol,
+            )?,
         )?
         .as_object()
         .expect("coin subscription object")

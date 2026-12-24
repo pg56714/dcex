@@ -1,9 +1,8 @@
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
@@ -160,7 +159,7 @@ impl BitgetWebSocketArg {
 pub struct BitgetPublicWebSocket {
     connection: WebSocketConnection,
     default_inst_type: String,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
     uta_v3: bool,
 }
 
@@ -191,12 +190,12 @@ impl BitgetPublicWebSocket {
         self.uta_v3
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -303,7 +302,7 @@ impl BitgetPublicWebSocket {
     }
 
     fn instrument(&self, product_symbol: &str) -> Result<(String, String)> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             let canonical = table.has_product_symbol(&["bitget"], product_symbol);
             let row = table.resolve_symbol_in("bitget", product_symbol, |row| {
                 canonical

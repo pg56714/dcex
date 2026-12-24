@@ -1,4 +1,5 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, PoisonError, RwLock};
 
 use serde::{Deserialize, Serialize};
 
@@ -67,6 +68,53 @@ pub struct ProductTable {
     by_exchange_exchange_symbol_exchange_type: TypedUniqueIndex,
 }
 
+/// A product table that several clients share. Clients given clones of one handle all use
+/// the new table after [`replace`](Self::replace), without being built again.
+#[derive(Clone, Debug, Default)]
+pub struct SharedProductTable {
+    current: Arc<RwLock<Arc<ProductTable>>>,
+}
+
+impl SharedProductTable {
+    /// The table in use now. It does not change; load again to see a later one.
+    pub fn load(&self) -> Arc<ProductTable> {
+        self.current
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    pub fn replace(&self, table: impl Into<Arc<ProductTable>>) {
+        *self.current.write().unwrap_or_else(PoisonError::into_inner) = table.into();
+    }
+}
+
+impl From<Arc<ProductTable>> for SharedProductTable {
+    fn from(table: Arc<ProductTable>) -> Self {
+        Self {
+            current: Arc::new(RwLock::new(table)),
+        }
+    }
+}
+
+impl From<ProductTable> for SharedProductTable {
+    fn from(table: ProductTable) -> Self {
+        Arc::new(table).into()
+    }
+}
+
+/// Whether a row's `namespace` is exchange `name` or one of its others (`binance_coinm`).
+fn in_exchange(namespace: &str, name: &str) -> bool {
+    namespace
+        .strip_prefix(name)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('_'))
+}
+
+/// The table a client resolves symbols with, if it was given one.
+pub(crate) fn current(table: &Option<SharedProductTable>) -> Option<Arc<ProductTable>> {
+    table.as_ref().map(SharedProductTable::load)
+}
+
 impl ProductTable {
     pub fn new(rows: Vec<MarketInfo>) -> Self {
         let mut table = Self {
@@ -88,6 +136,51 @@ impl ProductTable {
         fetch::fetch_product_rows(exchange, timeout)
             .await
             .map(Self::new)
+    }
+
+    /// This table with `older`'s rows for every exchange that has none here: a load skips an
+    /// exchange that does not answer. Namespaces such as `lighter_robinhood` count on their own.
+    pub fn with_missing_exchanges_from(&self, older: &ProductTable) -> Self {
+        let loaded = self.namespaces();
+        let kept = older
+            .rows
+            .iter()
+            .filter(|row| !loaded.contains(row.exchange.as_str()));
+        Self::new(self.rows.iter().chain(kept).cloned().collect())
+    }
+
+    /// This table with the rows of `exchange` taken from `newer`, in the same place. An
+    /// exchange's rows include its other namespaces, such as `binance_coinm`; one that
+    /// `newer` lacks keeps its rows.
+    pub fn with_exchange_from(
+        &self,
+        exchange: crate::exchange::Exchange,
+        newer: &ProductTable,
+    ) -> Self {
+        let loaded: HashSet<_> = newer
+            .namespaces()
+            .into_iter()
+            .filter(|namespace| in_exchange(namespace, exchange.as_str()))
+            .collect();
+        let replaced = |row: &&MarketInfo| loaded.contains(row.exchange.as_str());
+        let at = self
+            .rows
+            .iter()
+            .position(|row| replaced(&row))
+            .unwrap_or(self.rows.len());
+        let (before, after) = self.rows.split_at(at);
+        Self::new(
+            before
+                .iter()
+                .chain(newer.rows.iter().filter(replaced))
+                .chain(after.iter().filter(|row| !replaced(row)))
+                .cloned()
+                .collect(),
+        )
+    }
+
+    fn namespaces(&self) -> HashSet<&str> {
+        self.rows.iter().map(|row| row.exchange.as_str()).collect()
     }
 
     /// Hyperliquid's table limited to the named builder-deployed (HIP-3) perp DEXs; the
@@ -614,7 +707,6 @@ fn row_value<'a>(row: &'a MarketInfo, key: &str) -> Option<&'a str> {
     }
 }
 
-/// Hyperliquid rows store `[coin, asset_id]` JSON; compare parsed pairs, or the coin alone.
 fn display_option(value: Option<&str>) -> &str {
     value.unwrap_or("None")
 }
@@ -657,6 +749,88 @@ mod tests {
             row("binance", "BTC-USDT-SWAP", "BTCUSDT", "swap", "PERPETUAL"),
             row("okx", "ETH-USDT-SWAP", "ETH-USDT-SWAP", "swap", "SWAP"),
         ])
+    }
+
+    fn symbols(table: &ProductTable) -> Vec<(&str, &str)> {
+        table
+            .rows
+            .iter()
+            .map(|row| (row.exchange.as_str(), row.exchange_symbol.as_str()))
+            .collect()
+    }
+
+    #[test]
+    fn one_exchange_is_replaced_in_place_with_its_other_namespaces() {
+        let native = |exchange, symbol| row(exchange, symbol, symbol, "swap", "swap");
+        let table = ProductTable::new(vec![
+            native("okx", "A"),
+            native("binance", "OLD"),
+            native("binance_coinm", "OLD_COIN"),
+            native("bybit", "B"),
+        ]);
+        let newer = ProductTable::new(vec![
+            native("binance", "NEW"),
+            native("binance_coinm", "NEW_COIN"),
+            native("okx", "IGNORED"),
+        ]);
+        let merged = table.with_exchange_from(crate::exchange::Exchange::Binance, &newer);
+        assert_eq!(
+            symbols(&merged),
+            [
+                ("okx", "A"),
+                ("binance", "NEW"),
+                ("binance_coinm", "NEW_COIN"),
+                ("bybit", "B")
+            ]
+        );
+        assert!(merged.get_exchange_symbol("binance", "OLD").is_err());
+        // An exchange the table does not hold yet is added.
+        let newer = ProductTable::new(vec![native("kraken", "K")]);
+        let merged = table.with_exchange_from(crate::exchange::Exchange::Kraken, &newer);
+        assert_eq!(symbols(&merged).last(), Some(&("kraken", "K")));
+
+        // A namespace that did not load keeps its rows.
+        let newer = ProductTable::new(vec![native("binance", "NEW")]);
+        let merged = table.with_exchange_from(crate::exchange::Exchange::Binance, &newer);
+        assert_eq!(
+            symbols(&merged),
+            [
+                ("okx", "A"),
+                ("binance", "NEW"),
+                ("binance_coinm", "OLD_COIN"),
+                ("bybit", "B")
+            ]
+        );
+
+        // A reload that missed Binance keeps its rows and takes the others as they are.
+        let reloaded = ProductTable::new(vec![native("okx", "A2"), native("bybit", "B2")]);
+        assert_eq!(
+            symbols(&reloaded.with_missing_exchanges_from(&table)),
+            [
+                ("okx", "A2"),
+                ("bybit", "B2"),
+                ("binance", "OLD"),
+                ("binance_coinm", "OLD_COIN")
+            ]
+        );
+    }
+
+    #[test]
+    fn every_holder_of_a_shared_table_sees_a_replacement() {
+        let shared = SharedProductTable::from(table());
+        let client = Some(shared.clone());
+        let before = current(&client).expect("table");
+        shared.replace(ProductTable::new(vec![row(
+            "bybit",
+            "NEW-USDT-SWAP",
+            "NEWUSDT",
+            "swap",
+            "linear",
+        )]));
+        let now = current(&client).expect("table");
+        assert_eq!(symbols(&now), [("bybit", "NEWUSDT")]);
+        assert_eq!(before.rows.len(), 3, "a loaded table does not change");
+        assert!(current(&None).is_none());
     }
 
     #[test]

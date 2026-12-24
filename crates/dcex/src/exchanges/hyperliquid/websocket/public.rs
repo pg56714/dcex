@@ -1,10 +1,9 @@
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::Value;
 
 use crate::Result;
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 
 use super::{
@@ -14,7 +13,7 @@ use super::{
 
 pub struct HyperliquidPublicWebSocket {
     connection: WebSocketConnection,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
 }
 
 impl HyperliquidPublicWebSocket {
@@ -29,7 +28,7 @@ impl HyperliquidPublicWebSocket {
         })
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -157,6 +156,9 @@ impl HyperliquidPublicWebSocket {
     }
 
     fn coin(&self, product_symbol: &str) -> Result<String> {
-        super::resolve_coin(self.product_table.as_deref(), product_symbol)
+        super::resolve_coin(
+            crate::product_table::current(&self.product_table).as_deref(),
+            product_symbol,
+        )
     }
 }

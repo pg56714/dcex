@@ -1,12 +1,11 @@
 use std::collections::BTreeMap;
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::Value;
 
 use crate::exchange::ValidatedResponse;
 use crate::http::{AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, block_on};
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::{DcexError, Result};
 
 use super::chains::{LighterEndpointProfile, LighterNetwork};
@@ -36,7 +35,7 @@ pub struct LighterClient {
     pub(super) api_key_index: Option<u64>,
     /// API private keys by index: 32-byte ECDSA or 40-byte Schnorr keys.
     pub(super) api_private_keys: BTreeMap<u64, Vec<u8>>,
-    pub(super) product_table: Option<Arc<ProductTable>>,
+    pub(super) product_table: Option<SharedProductTable>,
 }
 
 impl LighterClient {
@@ -234,12 +233,12 @@ impl LighterClient {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -473,7 +472,7 @@ impl LighterClient {
     }
 
     pub(super) fn market_id(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol(self.product_table_exchange(), product_symbol, None, None)?
                 .exchange_symbol
@@ -493,7 +492,7 @@ impl LighterClient {
     /// `txtypes`), so the type comes only from the product table built from
     /// `orderBookDetails`. Unknown markets return `false` and are left to the exchange.
     pub(super) fn is_known_spot_market(&self, market_index: i64) -> bool {
-        self.product_table.as_ref().is_some_and(|table| {
+        crate::product_table::current(&self.product_table).is_some_and(|table| {
             table
                 .get_product_type(
                     self.product_table_exchange(),

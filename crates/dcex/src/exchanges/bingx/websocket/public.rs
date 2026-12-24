@@ -22,7 +22,7 @@ enum BingxPublicMarket {
 }
 
 pub struct BingxPublicWebSocket {
-    product_table: Option<std::sync::Arc<crate::product_table::ProductTable>>,
+    product_table: Option<crate::product_table::SharedProductTable>,
     connection: WebSocketConnection,
     next_request_id: u64,
     market: BingxPublicMarket,
@@ -31,14 +31,14 @@ pub struct BingxPublicWebSocket {
 impl BingxPublicWebSocket {
     pub fn set_product_table(
         &mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) {
         self.product_table = Some(table.into());
     }
 
     pub fn with_product_table(
         mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) -> Self {
         self.set_product_table(table);
         self
@@ -233,7 +233,7 @@ impl BingxPublicWebSocket {
     }
 
     fn symbol_for_connection(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             // Coin-M rows live in the separate `bingx_coinm` namespace.
             if self.market == BingxPublicMarket::CoinSwap {
                 return Ok(table

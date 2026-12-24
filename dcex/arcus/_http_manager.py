@@ -59,7 +59,7 @@ class HTTPManager(BaseHTTPManager):
         )
         if self.preload_product_table:
             self.ptm = ProductTableManager.get_instance(Common.ARCUS)
-            self._native_client.set_product_table(self.ptm.product_table)
+            self._native_client.set_product_table(self.ptm._native_table)
 
     def _call(self, kind: str, method_name: str, params: list[tuple[str, str]]) -> Any:  # noqa: ANN401
         try:

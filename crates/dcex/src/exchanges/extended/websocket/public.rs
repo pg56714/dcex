@@ -9,7 +9,7 @@ use super::{
 };
 
 pub struct ExtendedPublicWebSocket {
-    product_table: Option<std::sync::Arc<crate::product_table::ProductTable>>,
+    product_table: Option<crate::product_table::SharedProductTable>,
     base_url: String,
     timeout: Duration,
     connection: Option<WebSocketConnection>,
@@ -17,7 +17,7 @@ pub struct ExtendedPublicWebSocket {
 
 impl ExtendedPublicWebSocket {
     fn exchange_symbol(&self, symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol("extended", symbol, None, None)?
                 .exchange_symbol
@@ -37,14 +37,14 @@ impl ExtendedPublicWebSocket {
 
     pub fn set_product_table(
         &mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) {
         self.product_table = Some(table.into());
     }
 
     pub fn with_product_table(
         mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) -> Self {
         self.set_product_table(table);
         self

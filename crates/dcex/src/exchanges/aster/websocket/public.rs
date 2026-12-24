@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
@@ -39,15 +39,12 @@ impl AsterPublicWebSocket {
         })
     }
 
-    pub fn with_product_table(
-        mut self,
-        product_table: impl Into<std::sync::Arc<ProductTable>>,
-    ) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.client = self.client.with_product_table(product_table);
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<std::sync::Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.client.set_product_table(product_table);
     }
 

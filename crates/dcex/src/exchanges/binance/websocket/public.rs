@@ -1,10 +1,9 @@
 use std::collections::HashSet;
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
@@ -17,7 +16,7 @@ const SPOT_PUBLIC_WS_URL: &str = "wss://stream.binance.com:9443/ws";
 pub struct BinancePublicWebSocket {
     connection: WebSocketConnection,
     next_request_id: u64,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
     subscriptions: HashSet<String>,
     profile: String,
 }
@@ -64,12 +63,12 @@ impl BinancePublicWebSocket {
         &self.connection.config().url
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -144,7 +143,7 @@ impl BinancePublicWebSocket {
             )));
         }
 
-        let symbol = if let Some(table) = &self.product_table {
+        let symbol = if let Some(table) = crate::product_table::current(&self.product_table) {
             let market = if self.profile == "spot" {
                 super::super::BinanceMarket::Spot
             } else if self.profile == "coin_futures" {
@@ -333,13 +332,15 @@ mod tests {
             client.stream_symbol("XRP-261030-2.2-C").unwrap(),
             "xrp-261030-2.2-c"
         );
-        client.set_product_table(ProductTable::new(vec![crate::product_table::MarketInfo {
-            exchange: "binance".into(),
-            product_symbol: "XRP-USDT-261030-2.2-C-OPTION".into(),
-            exchange_symbol: "XRP-261030-2.2-C".into(),
-            product_type: "option".into(),
-            ..Default::default()
-        }]));
+        client.set_product_table(crate::product_table::ProductTable::new(vec![
+            crate::product_table::MarketInfo {
+                exchange: "binance".into(),
+                product_symbol: "XRP-USDT-261030-2.2-C-OPTION".into(),
+                exchange_symbol: "XRP-261030-2.2-C".into(),
+                product_type: "option".into(),
+                ..Default::default()
+            },
+        ]));
         assert_eq!(
             client
                 .stream_symbol("XRP-USDT-261030-2.2-C-OPTION")
@@ -352,13 +353,15 @@ mod tests {
     fn coin_stream_uses_the_coin_margined_namespace() {
         let client = BinancePublicWebSocket::with_profile("coin_futures", Duration::from_secs(1))
             .unwrap()
-            .with_product_table(ProductTable::new(vec![crate::product_table::MarketInfo {
-                exchange: "binance_coinm".into(),
-                product_symbol: "BTC-USD-SWAP".into(),
-                exchange_symbol: "BTCUSD_PERP".into(),
-                product_type: "swap".into(),
-                ..Default::default()
-            }]));
+            .with_product_table(crate::product_table::ProductTable::new(vec![
+                crate::product_table::MarketInfo {
+                    exchange: "binance_coinm".into(),
+                    product_symbol: "BTC-USD-SWAP".into(),
+                    exchange_symbol: "BTCUSD_PERP".into(),
+                    product_type: "swap".into(),
+                    ..Default::default()
+                },
+            ]));
         assert_eq!(client.stream_symbol("BTC-USD-SWAP").unwrap(), "btcusd_perp");
     }
 

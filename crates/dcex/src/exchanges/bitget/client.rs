@@ -1,11 +1,10 @@
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Map, Value};
 
 use crate::exchange::{ValidatedResponse, unix_timestamp_ms};
 use crate::http::{AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, block_on};
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::{DcexError, Result};
 
 use super::endpoints::BASE_URL;
@@ -19,7 +18,7 @@ pub struct BitgetClient {
     api_key: Option<String>,
     api_secret: Option<String>,
     passphrase: Option<String>,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
 }
 
 impl BitgetClient {
@@ -61,12 +60,12 @@ impl BitgetClient {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -223,7 +222,7 @@ impl BitgetClient {
         product_symbol: &str,
         category: Option<&str>,
     ) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol_in("bitget", product_symbol, |row| {
                     category_accepts_row(category, &row.exchange_type)

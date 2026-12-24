@@ -143,6 +143,19 @@ async fn main() -> dcex::Result<()> {
 }
 ```
 
+客戶端可接受 `ProductTable`，或可在執行中替換資料的 `SharedProductTable`；替換後，取得同一份的所有客戶端都會使用新的資料：
+
+```rust
+use dcex::exchanges::bybit::BybitClient;
+use dcex::product_table::SharedProductTable;
+
+let timeout = Duration::from_secs(10);
+let table = SharedProductTable::from(ProductTable::fetch(Some(Exchange::Bybit), timeout).await?);
+let client = BybitClient::public(5_000, true, timeout)?.with_product_table(table.clone());
+// 之後有新商品上架時：
+table.replace(ProductTable::fetch(Some(Exchange::Bybit), timeout).await?);
+```
+
 ## 範例與授權
 
 儲存庫中的 [Rust 範例](https://github.com/pg56714/dcex/tree/main/crates/dcex/examples) 以公開呼叫與唯讀私人查詢為主。在儲存庫根目錄執行：

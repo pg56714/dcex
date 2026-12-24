@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::exchange::{ValidatedResponse, unix_timestamp_ms};
 use crate::http::{AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, block_on};
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::{DcexError, Result};
 
 use super::endpoints::BASE_URL;
@@ -20,7 +20,7 @@ pub struct OndoClient {
     api_key_id: Option<String>,
     api_secret: Option<String>,
     timestamp_offset_ms: Arc<AtomicI64>,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
 }
 
 impl OndoClient {
@@ -56,12 +56,12 @@ impl OndoClient {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -325,7 +325,7 @@ impl OndoClient {
     }
 
     pub(super) fn spot_exchange_symbol(&self, symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol("ondo", symbol, Some("spot"), None)?
                 .exchange_symbol
@@ -335,7 +335,7 @@ impl OndoClient {
     }
 
     pub(super) fn exchange_symbol(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol("ondo", product_symbol, Some("swap"), None)?
                 .exchange_symbol

@@ -1,9 +1,11 @@
 """Python compatibility layer for the Rust product table."""
 
+import threading
 from pathlib import Path
 from typing import Any, cast
 
 from .. import _native
+from ..registry import SYNC_EXCHANGES
 
 
 class ProductTableError(Exception):
@@ -21,16 +23,70 @@ def instance_key(
     return (exchange_name, tuple(sorted(set(perp_dexs))))
 
 
+def check_exchange_name(exchange_name: str | None) -> None:
+    """Reject a name that is not an exchange; ``None`` stands for every exchange."""
+    if exchange_name is not None and exchange_name not in SYNC_EXCHANGES:
+        raise ProductTableError(
+            f"Invalid exchange_name: {exchange_name}. Valid: {sorted(SYNC_EXCHANGES)}"
+        )
+
+
+# Held while a manager's table is changed, which takes milliseconds; never while fetching.
+_UPDATE_LOCK = threading.Lock()
+
+
 class ProductTableQueryMixin:
     """Expose the existing Python query API through the Rust product table."""
 
+    # The rows as last loaded; a refresh assigns a new table and leaves this one as it is.
     product_table: _native.ProductTable
+    # The handle clients hold; a refresh changes it in place, so they see the new rows.
     _native_table: _native.ProductTable
+    # What is loaded: the exchange (None for all) and its Hyperliquid perp DEXs.
+    _scope: tuple[str | None, list[str] | None] | None = None
 
     def _build_indexes(self) -> None:
         """Build the Rust indexes from the current table rows."""
         self.product_table = _coerce_product_table(self.product_table)
-        self._native_table = self.product_table
+        if "_native_table" in self.__dict__:
+            self._native_table._replace(self.product_table)
+        else:
+            self._native_table = self.product_table._share()
+
+    def _refresh_scope(
+        self, exchange_name: str | None, perp_dexs: list[str] | None
+    ) -> tuple[str | None, list[str] | None]:
+        """Return what a refresh fetches: what is loaded, or one exchange of a full table."""
+        check_exchange_name(exchange_name)
+        if self._scope is None:
+            return exchange_name, perp_dexs
+        loaded, loaded_dexs = self._scope
+        if exchange_name is None:
+            exchange_name = loaded
+        elif loaded is not None and exchange_name != loaded:
+            raise ProductTableError(
+                f"This table holds {loaded} only; "
+                f"load {exchange_name} with ProductTableManager.get_instance({exchange_name!r})"
+            )
+        return exchange_name, loaded_dexs if perp_dexs is None else perp_dexs
+
+    def _apply(
+        self, table: _native.ProductTable, exchange_name: str | None, perp_dexs: list[str] | None
+    ) -> None:
+        """Take fetched rows, keeping the loaded rows of exchanges they do not cover."""
+        table = _coerce_product_table(table)
+        with _UPDATE_LOCK:
+            if self._scope is None:
+                self._scope = (exchange_name, perp_dexs)
+            else:
+                loaded = self._scope[0]
+                if loaded is None and exchange_name is not None:
+                    table = self.product_table._with_exchange_from(exchange_name, table)
+                else:
+                    table = table._with_missing_exchanges_from(self.product_table)
+                self._scope = (loaded, perp_dexs)
+            self.product_table = table
+            self._build_indexes()
 
     @property
     def df(self) -> _native.ProductTable:

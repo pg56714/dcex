@@ -8,7 +8,7 @@ pub(in crate::exchanges::aster) use crate::exchange::ValidatedResponse;
 pub(in crate::exchanges::aster) use crate::http::{
     AsyncHttpClient, HttpMethod, HttpRequest, HttpResponse, RequestBody, block_on,
 };
-pub(in crate::exchanges::aster) use crate::product_table::ProductTable;
+pub(in crate::exchanges::aster) use crate::product_table::SharedProductTable;
 pub(in crate::exchanges::aster) use crate::{DcexError, Result};
 
 pub(in crate::exchanges::aster) use super::endpoints::{FUTURES_BASE_URL, SPOT_BASE_URL};
@@ -50,7 +50,7 @@ pub struct AsterClient {
     last_nonce: Arc<AtomicU64>,
     /// Aster's `nonceWindow` request deadline in milliseconds, sent on signed writes.
     nonce_window: Option<u64>,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
     pub(super) symbol_product_type: Option<&'static str>,
 }
 
@@ -248,12 +248,12 @@ impl AsterClient {
         Ok(self)
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -477,7 +477,7 @@ impl AsterClient {
         product_symbol: &str,
         market: AsterMarket,
     ) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol_in("aster", product_symbol, |row| {
                     if market == AsterMarket::Spot {
@@ -493,7 +493,7 @@ impl AsterClient {
     }
 
     pub(super) fn exchange_symbol(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol_in("aster", product_symbol, |row| {
                     self.symbol_product_type.is_none_or(|kind| {

@@ -1,10 +1,9 @@
 use std::collections::HashSet;
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
@@ -20,7 +19,7 @@ pub struct BybitPublicWebSocket {
     connection: WebSocketConnection,
     category: String,
     next_request_id: u64,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
     subscriptions: HashSet<String>,
 }
 
@@ -48,12 +47,12 @@ impl BybitPublicWebSocket {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -142,7 +141,7 @@ impl BybitPublicWebSocket {
     }
 
     fn exchange_symbol(&self, product_symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol("bybit", product_symbol, None, Some(&self.category))?
                 .exchange_symbol
@@ -449,7 +448,7 @@ mod tests {
             size_per_contract: "1".into(),
             ..Default::default()
         };
-        let table = ProductTable::new(vec![
+        let table = crate::product_table::ProductTable::new(vec![
             make("BTC-USDT-SPOT", "spot"),
             make("BTC-USDT-SWAP", "linear"),
         ]);
@@ -459,7 +458,7 @@ mod tests {
                 .with_product_table(table.clone());
             assert_eq!(client.exchange_symbol("BTCUSDT").unwrap(), "BTCUSDT");
         }
-        let wrong = ProductTable::new(vec![make("BTC-USDT-SWAP", "inverse")]);
+        let wrong = crate::product_table::ProductTable::new(vec![make("BTC-USDT-SWAP", "inverse")]);
         let client = BybitPublicWebSocket::new("linear", Duration::from_secs(1))
             .unwrap()
             .with_product_table(wrong);

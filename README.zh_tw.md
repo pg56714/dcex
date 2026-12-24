@@ -144,6 +144,17 @@ print(table.get_product_symbol("binance", "BTCUSDT", product_type="swap"))
 print(table.rows()[0])
 ```
 
+商品表在每個行程只載入一次，由該交易所的所有客戶端共用；同步與非同步套件各有一份。商品表不會自動更新：呼叫 `refresh()` 會重新載入，使用該表的客戶端隨即認得新的商品代號，不需要重新建立。更新失敗時，原本的商品表維持不變。在非同步套件中，`get_instance` 與 `refresh` 需要 `await`。
+
+```python
+table.refresh()  # 有新商品上架後
+
+everything = ProductTableManager.get_instance()
+everything.refresh("bybit")  # 其他交易所的資料維持不變
+```
+
+WebSocket 客戶端可以直接傳入管理物件：`ws.set_product_table(table)`，之後也會跟著更新。
+
 Hyperliquid 預設載入第一個永續 DEX、現貨，以及所有 builder 部署的（HIP-3）永續 DEX。傳入 `perp_dexs` 可只載入要交易的 builder DEX；名稱取自 `get_perp_dexs`，未知名稱會被拒絕，asset id 與載入完整表時相同：
 
 ```python

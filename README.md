@@ -146,6 +146,17 @@ print(table.get_product_symbol("binance", "BTCUSDT", product_type="swap"))
 print(table.rows()[0])
 ```
 
+A table is loaded once per process and shared by the clients of that exchange; the sync and async packages each have their own. It does not update by itself. `refresh()` loads it again, and every client that uses the table then knows the new symbols, without being created again. A refresh that fails leaves the table as it was. In the async package, `get_instance` and `refresh` are awaited.
+
+```python
+table.refresh()  # after a new listing
+
+everything = ProductTableManager.get_instance()
+everything.refresh("bybit")  # the other exchanges keep their rows
+```
+
+A WebSocket client takes the manager itself, `ws.set_product_table(table)`, and then follows its refreshes too.
+
 Hyperliquid loads its first perp DEX, spot and every builder-deployed (HIP-3) perp DEX by default. Pass `perp_dexs` to load only the builder DEXs you trade; names come from `get_perp_dexs`, unknown names are rejected, and asset ids stay the same as with the full table:
 
 ```python

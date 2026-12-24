@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use crate::exchange::{ExchangeHttpClient, ValidatedResponse};
 use crate::http::{HttpMethod, HttpRequest, HttpResponse, block_on};
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::server_clock::ServerClock;
 use crate::{DcexError, Result};
 
@@ -92,7 +92,7 @@ pub struct BinanceClient {
     alpha_base_url: String,
     api_key: Option<String>,
     clock: ServerClock,
-    pub(super) product_table: Option<Arc<ProductTable>>,
+    pub(super) product_table: Option<SharedProductTable>,
 }
 
 impl BinanceClient {
@@ -169,7 +169,7 @@ impl BinanceClient {
         })
     }
 
-    pub fn with_product_table(mut self, product_table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, product_table: impl Into<SharedProductTable>) -> Self {
         self.product_table = Some(product_table.into());
         self
     }
@@ -245,7 +245,7 @@ impl BinanceClient {
         self
     }
 
-    pub fn set_product_table(&mut self, product_table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, product_table: impl Into<SharedProductTable>) {
         self.product_table = Some(product_table.into());
     }
 
@@ -444,8 +444,7 @@ impl BinanceClient {
         symbol: &str,
         market: BinanceMarket,
     ) -> Result<Option<String>> {
-        self.product_table
-            .as_ref()
+        crate::product_table::current(&self.product_table)
             .map(|table| {
                 table
                     .resolve_symbol_in(market.table_exchange(), symbol, |row| market.accepts(row))
@@ -477,7 +476,7 @@ impl BinanceClient {
         symbol: &str,
         market: BinanceMarket,
     ) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol_in(market.table_exchange(), symbol, |row| market.accepts(row))?
                 .exchange_symbol
@@ -494,7 +493,7 @@ impl BinanceClient {
     }
 
     pub(super) fn market_for_product_symbol(&self, product_symbol: &str) -> Result<BinanceMarket> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             // Without an explicit market, a symbol must be unique across every Binance market.
             let row = table
                 .resolve_symbol_across(&["binance", "binance_coinm"], product_symbol, |_| true)

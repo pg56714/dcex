@@ -7,7 +7,6 @@
 //! the v1 signed challenge are not used. Spot on this socket is planned for Q1 2027, so every
 //! market request selects `derivatives`.
 
-use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Map, Value, json};
@@ -15,7 +14,7 @@ use serde_json::{Map, Value, json};
 use super::private::{SPOT_HTTP_BASE_URL, TOKEN_PATH, extract_token, validate_credential};
 use crate::exchanges::kraken::{KrakenAuth, KrakenClient};
 use crate::http::HttpMethod;
-use crate::product_table::ProductTable;
+use crate::product_table::SharedProductTable;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
 use crate::{DcexError, Result};
 
@@ -27,7 +26,7 @@ const ASSET_CLASS: &str = "derivatives";
 /// The connection, request ids and symbol mapping both Unified clients share.
 struct Socket {
     connection: WebSocketConnection,
-    product_table: Option<Arc<ProductTable>>,
+    product_table: Option<SharedProductTable>,
     next_request_id: u64,
 }
 
@@ -41,7 +40,7 @@ impl Socket {
     }
 
     fn symbol(&self, symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             return Ok(table
                 .resolve_symbol_in("kraken", symbol, |row| {
                     matches!(row.product_type.as_str(), "swap" | "futures")
@@ -105,11 +104,11 @@ impl KrakenUnifiedPublicWebSocket {
         })
     }
 
-    pub fn set_product_table(&mut self, table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, table: impl Into<SharedProductTable>) {
         self.socket.product_table = Some(table.into());
     }
 
-    pub fn with_product_table(mut self, table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, table: impl Into<SharedProductTable>) -> Self {
         self.set_product_table(table);
         self
     }
@@ -303,11 +302,11 @@ impl KrakenUnifiedPrivateWebSocket {
         })
     }
 
-    pub fn set_product_table(&mut self, table: impl Into<Arc<ProductTable>>) {
+    pub fn set_product_table(&mut self, table: impl Into<SharedProductTable>) {
         self.socket.product_table = Some(table.into());
     }
 
-    pub fn with_product_table(mut self, table: impl Into<Arc<ProductTable>>) -> Self {
+    pub fn with_product_table(mut self, table: impl Into<SharedProductTable>) -> Self {
         self.set_product_table(table);
         self
     }

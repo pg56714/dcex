@@ -75,7 +75,7 @@ pub(super) async fn fetch_aster(client: &AsterClient) -> Result<Vec<MarketInfo>>
     Ok(rows)
 }
 
-fn aster_market_info(market: &Value, product_type: &str) -> Result<MarketInfo> {
+pub(super) fn aster_market_info(market: &Value, product_type: &str) -> Result<MarketInfo> {
     let symbol = required_string(market, "symbol")?;
     let base = required_string(market, "baseAsset")?;
     let quote = required_string(market, "quoteAsset")?;
@@ -85,12 +85,9 @@ fn aster_market_info(market: &Value, product_type: &str) -> Result<MarketInfo> {
     let notional = find_filter(filters, &["MIN_NOTIONAL", "NOTIONAL"]);
     Ok(MarketInfo {
         exchange: "aster".to_string(),
+        // An expiry after `_` marks a dated contract, as in Binance's symbols.
+        product_symbol: binance_product_symbol(&base, &quote, &symbol, product_type == "spot"),
         exchange_symbol: symbol,
-        product_symbol: if product_type == "spot" {
-            format!("{base}-{quote}-SPOT")
-        } else {
-            format!("{base}-{quote}-SWAP")
-        },
         product_type: product_type.to_string(),
         exchange_type: if product_type == "spot" {
             "spot".to_string()

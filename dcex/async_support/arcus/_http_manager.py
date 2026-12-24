@@ -60,7 +60,7 @@ class HTTPManager(BaseHTTPManager):
         )
         if self.preload_product_table:
             self.ptm = await ProductTableManager.get_instance(Common.ARCUS)
-            self._native_client.set_product_table(self.ptm.product_table)
+            self._native_client.set_product_table(self.ptm._native_table)
 
         return self
 

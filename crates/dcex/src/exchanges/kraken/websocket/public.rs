@@ -8,14 +8,14 @@ use crate::{DcexError, Result};
 const PUBLIC_WS_URL: &str = "wss://ws.kraken.com/v2";
 
 pub struct KrakenPublicWebSocket {
-    product_table: Option<std::sync::Arc<crate::product_table::ProductTable>>,
+    product_table: Option<crate::product_table::SharedProductTable>,
     connection: WebSocketConnection,
     next_request_id: u64,
 }
 
 impl KrakenPublicWebSocket {
     fn exchange_symbol(&self, symbol: &str) -> Result<String> {
-        if let Some(table) = &self.product_table {
+        if let Some(table) = crate::product_table::current(&self.product_table) {
             let row = table.resolve_symbol("kraken", symbol, Some("spot"), None)?;
             if row.base_currency.is_empty() || row.quote_currency.is_empty() {
                 return Err(DcexError::InvalidInput(
@@ -29,14 +29,14 @@ impl KrakenPublicWebSocket {
 
     pub fn set_product_table(
         &mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) {
         self.product_table = Some(table.into());
     }
 
     pub fn with_product_table(
         mut self,
-        table: impl Into<std::sync::Arc<crate::product_table::ProductTable>>,
+        table: impl Into<crate::product_table::SharedProductTable>,
     ) -> Self {
         self.set_product_table(table);
         self

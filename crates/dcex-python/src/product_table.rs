@@ -144,7 +144,7 @@ impl PythonProductColumn {
 
 #[pyclass(name = "ProductTable")]
 pub(crate) struct PythonProductTable {
-    pub(crate) table: std::sync::Arc<ProductTable>,
+    pub(crate) table: SharedProductTable,
 }
 
 #[pymethods]
@@ -160,8 +160,42 @@ impl PythonProductTable {
         })
     }
 
+    /// A handle clients share: it starts as this table and `_replace` changes it for all
+    /// of them, while this table stays as it is.
+    fn _share(&self) -> Self {
+        Self {
+            table: self.table.load().into(),
+        }
+    }
+
+    fn _replace(&self, table: PyRef<'_, Self>) {
+        self.table.replace(table.table.load());
+    }
+
+    /// This table with `older`'s rows for every exchange that has none here.
+    fn _with_missing_exchanges_from(&self, older: PyRef<'_, Self>) -> Self {
+        let table = self.table.load();
+        Self {
+            table: table
+                .with_missing_exchanges_from(&older.table.load())
+                .into(),
+        }
+    }
+
+    /// This table with one exchange's rows taken from `newer`.
+    fn _with_exchange_from(&self, exchange: &str, newer: PyRef<'_, Self>) -> PyResult<Self> {
+        let exchange = exchange_from_name(exchange)?;
+        Ok(Self {
+            table: self
+                .table
+                .load()
+                .with_exchange_from(exchange, &newer.table.load())
+                .into(),
+        })
+    }
+
     fn rows(&self) -> Vec<BTreeMap<String, String>> {
-        market_rows_to_maps(self.table.rows())
+        market_rows_to_maps(self.table.load().rows())
     }
 
     fn to_dicts(&self) -> Vec<BTreeMap<String, String>> {
@@ -170,23 +204,23 @@ impl PythonProductTable {
 
     #[getter]
     fn height(&self) -> usize {
-        self.table.rows().len()
+        self.table.load().rows().len()
     }
 
     fn __len__(&self) -> usize {
-        self.table.rows().len()
+        self.table.load().rows().len()
     }
 
     fn __getitem__<'py>(&self, py: Python<'py>, item: &Bound<'py, PyAny>) -> PyResult<Py<PyAny>> {
         if let Ok(key) = item.extract::<String>() {
-            let values = column_values(&self.table, &key)?;
+            let values = column_values(&self.table.load(), &key)?;
             return Ok(Py::new(py, PythonProductColumn { values })?.into_any());
         }
 
         if let Ok(index) = item.extract::<isize>() {
-            let index = normalize_index(index, self.table.rows().len())?;
+            let index = normalize_index(index, self.table.load().rows().len())?;
             let dict = PyDict::new(py);
-            for (key, value) in market_info_to_map(&self.table.rows()[index]) {
+            for (key, value) in market_info_to_map(&self.table.load().rows()[index]) {
                 dict.set_item(key, value)?;
             }
             return Ok(dict.into_any().unbind());
@@ -206,7 +240,7 @@ impl PythonProductTable {
         write_csv_record(&mut writer, &PRODUCT_TABLE_COLUMNS).map_err(|error| {
             PyRuntimeError::new_err(format!("failed to write product table CSV: {error}"))
         })?;
-        for row in self.table.rows() {
+        for row in self.table.load().rows() {
             let values = PRODUCT_TABLE_COLUMNS
                 .iter()
                 .map(|key| market_info_field(row, key).unwrap_or_default())
@@ -239,6 +273,7 @@ impl PythonProductTable {
         exchange_symbol: Option<&str>,
     ) -> PyResult<String> {
         self.table
+            .load()
             .get(
                 key,
                 ProductFilter {
@@ -254,6 +289,7 @@ impl PythonProductTable {
 
     fn get_exchange_symbol(&self, exchange: &str, product_symbol: &str) -> PyResult<String> {
         self.table
+            .load()
             .get_exchange_symbol(exchange, product_symbol)
             .map_err(to_py_value_error)
     }
@@ -267,6 +303,7 @@ impl PythonProductTable {
         exchange_type: Option<&str>,
     ) -> PyResult<String> {
         self.table
+            .load()
             .get_product_symbol(exchange, exchange_symbol, product_type, exchange_type)
             .map_err(to_py_value_error)
     }
@@ -279,6 +316,7 @@ impl PythonProductTable {
         exchange_symbol: Option<&str>,
     ) -> PyResult<String> {
         self.table
+            .load()
             .get_product_type(exchange, product_symbol, exchange_symbol)
             .map_err(to_py_value_error)
     }
@@ -291,18 +329,21 @@ impl PythonProductTable {
         exchange_symbol: Option<&str>,
     ) -> PyResult<String> {
         self.table
+            .load()
             .get_exchange_type(exchange, product_symbol, exchange_symbol)
             .map_err(to_py_value_error)
     }
 
     fn get_base_currency(&self, exchange: &str, product_symbol: &str) -> PyResult<String> {
         self.table
+            .load()
             .get_base_currency(exchange, product_symbol)
             .map_err(to_py_value_error)
     }
 
     fn get_quote_currency(&self, exchange: &str, product_symbol: &str) -> PyResult<String> {
         self.table
+            .load()
             .get_quote_currency(exchange, product_symbol)
             .map_err(to_py_value_error)
     }
@@ -314,6 +355,7 @@ impl PythonProductTable {
     ) -> PyResult<BTreeMap<String, String>> {
         let details = self
             .table
+            .load()
             .get_trading_details(exchange, product_symbol)
             .map_err(to_py_value_error)?;
         Ok(BTreeMap::from([
@@ -333,6 +375,7 @@ impl PythonProductTable {
         exchange_type: Option<&str>,
     ) -> Vec<String> {
         self.table
+            .load()
             .get_exchange_symbols(exchange, product_type, exchange_type)
     }
 
@@ -344,6 +387,7 @@ impl PythonProductTable {
         exchange_type: Option<&str>,
     ) -> Vec<String> {
         self.table
+            .load()
             .get_product_symbols(exchange, product_type, exchange_type)
     }
 }
