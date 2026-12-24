@@ -735,7 +735,6 @@ pub(super) fn extract_market_from_response(
     let market = markets
         .iter()
         .find(|market| market.get("name").and_then(Value::as_str) == Some(market_name))
-        .or_else(|| markets.first())
         .ok_or_else(|| {
             DcexError::InvalidInput(format!("Extended market not found: {market_name}"))
         })?;
@@ -1140,5 +1139,29 @@ mod tests {
         spec(&[("expiryEpochMillis", far.as_str())])
             .validate(StarknetDomain::mainnet())
             .expect("40 days is within the mainnet limit");
+    }
+
+    #[test]
+    fn an_order_is_never_signed_for_another_market() {
+        let market = |name: &str| {
+            json!({
+                "name": name,
+                "l2Config": {
+                    "collateralId": "0x1",
+                    "collateralResolution": 1_000_000,
+                    "syntheticId": "0x2",
+                    "syntheticResolution": 100
+                }
+            })
+        };
+        let data = json!({"data": [market("BTC-USD"), market("ETH-USD")]});
+        assert_eq!(
+            extract_market_from_response(&data, "ETH-USD").unwrap().name,
+            "ETH-USD"
+        );
+        let error = extract_market_from_response(&data, "SOL-USD")
+            .expect_err("a missing market")
+            .to_string();
+        assert!(error.contains("market not found: SOL-USD"), "{error}");
     }
 }
