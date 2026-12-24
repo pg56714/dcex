@@ -519,46 +519,6 @@
     }
   },
   {
-    "name": "cancel_spot_withdrawal",
-    "method": "POST",
-    "path": "/0/private/WithdrawCancel",
-    "auth": "spot",
-    "kwargs": {
-      "asset": "XBT",
-      "refid": "withdraw-1"
-    },
-    "query": {},
-    "body": {
-      "asset": "XBT",
-      "refid": "withdraw-1"
-    }
-  },
-  {
-    "name": "create_spot_withdrawal",
-    "method": "POST",
-    "path": "/0/private/Withdraw",
-    "auth": "spot",
-    "kwargs": {
-      "asset": "XBT",
-      "aclass": "currency",
-      "key": "saved-address",
-      "address": "bc1testaddress",
-      "amount": "1.230000000000000001",
-      "max_fee": "0.0100",
-      "rebase_multiplier": "base"
-    },
-    "query": {},
-    "body": {
-      "asset": "XBT",
-      "aclass": "currency",
-      "key": "saved-address",
-      "address": "bc1testaddress",
-      "amount": "1.230000000000000001",
-      "max_fee": "0.0100",
-      "rebase_multiplier": "base"
-    }
-  },
-  {
     "name": "accept_rfq_offer",
     "method": "POST",
     "path": "/derivatives/api/v3/rfqs/open-rfqs/accept-offer/d4ec4d52-b159-428e-ba64-f45455a978a1",

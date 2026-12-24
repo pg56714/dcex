@@ -2,7 +2,7 @@
 
 **English** | [繁體中文](endpoint-audit.zh_tw.md)
 
-Reviewed: 2026-09-30. The original report contained 3,180 rows; the reconciled ledger contains 4,477 rows, with official documentation inventories for all 13 exchanges.
+Reviewed: 2026-09-30. The original report contained 3,180 rows; the reconciled ledger contains 4,467 rows, with official documentation inventories for all 13 exchanges.
 
 All documented endpoints are in scope, including withdrawals, address management, market making, RFQ, broker, referral and partner operations. All 111 originally excluded rows have been addressed; there are no scope exclusions. This does not mean every newly discovered endpoint is implemented.
 
@@ -16,10 +16,10 @@ Historical, grouped and overlapping rows prevent converting these counts into an
 
 | Status | Rows | Definition |
 | --- | ---: | --- |
-| `implemented` | 3,323 | Exact offline HTTP route and public Rust/Python wrappers |
+| `implemented` | 3,313 | Exact offline HTTP route and public Rust/Python wrappers |
 | `protocol` | 301 | Asynchronous WebSocket protocol support with cited offline evidence; no live certification |
 | `superseded` | 801 | Historical or grouped row replaced by explicit current rows |
-| `unavailable` | 9 | Retired/unavailable operation, or documentation-only section with no endpoint |
+| `unavailable` | 9 | Documented but not callable through dcex, or a documentation section with no endpoint |
 | `unverified` | 8 | Wrapper exists, but part of the official specification is incomplete |
 | `blocked` | 30 | Required signing or authorization specification is missing |
 | `partial` | 0 | Grouped capability still has a documented gap |
@@ -36,7 +36,7 @@ Method counts include aliases and signing helpers, not endpoints.
 | [okx](official-endpoint-inventory/okx.json) | 416 | 402 | 3 |
 | [bitget](official-endpoint-inventory/bitget.json) | 401 | 401 | 0 |
 | [bingx](official-endpoint-inventory/bingx.json) | 208 | 191 | 0 |
-| [kraken](official-endpoint-inventory/kraken.json) | 226 | 211 | 1 |
+| [kraken](official-endpoint-inventory/kraken.json) | 216 | 201 | 1 |
 | [hyperliquid](official-endpoint-inventory/hyperliquid.json) | 150 | 124 | 1 |
 | [lighter](official-endpoint-inventory/lighter.json) | 168 | 144 | 0 |
 | [backpack](official-endpoint-inventory/backpack.json) | 68 | 65 | 0 |

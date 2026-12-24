@@ -5,14 +5,12 @@ pub(super) static ENDPOINTS: std::sync::LazyLock<Vec<Endpoint>> = std::sync::Laz
     schema::load_tables(&[
         include_str!("../schemas/table_account.json"),
         include_str!("../schemas/table_api_keys.json"),
-        include_str!("../schemas/table_deposits.json"),
         include_str!("../schemas/table_market.json"),
         include_str!("../schemas/table_portfolio_margin.json"),
         include_str!("../schemas/table_subaccount.json"),
         include_str!("../schemas/table_trading.json"),
         include_str!("../schemas/table_transfers.json"),
         include_str!("../schemas/table_wallet.json"),
-        include_str!("../schemas/table_withdrawals.json"),
     ])
     .iter()
     .map(|row| Endpoint {

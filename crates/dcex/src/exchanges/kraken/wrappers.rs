@@ -70,11 +70,8 @@ get_futures_position_events(),
 get_futures_trigger_events(),
 /// Kraken's record of the account's REST requests and responses (`futures-history-rest.yaml`).
 get_futures_rest_transactions(),
-get_spot_deposit_addresses(asset => "asset",method => "method"),
-get_spot_deposit_methods(asset => "asset"),
 transfer_spot_sub_account(asset => "asset",amount => "amount",from_account => "from",to_account => "to"),
 transfer_futures_sub_account(from_user => "fromUser",to_user => "toUser",from_account => "fromAccount",to_account => "toAccount",unit => "unit",amount => "amount"),
-get_spot_deposit_status(),
 get_spot_level3_orderbook(product_symbol => "product_symbol"),
 
         get_spot_extended_balance(),
@@ -134,11 +131,6 @@ get_spot_level3_orderbook(product_symbol => "product_symbol"),
     ];
 }
 
-crate::exchanges::impl_exchange_method_wrappers! {@extend;KrakenClient;public [];private [get_withdrawal_addresses(),
-get_withdrawal_information(asset => "asset",key => "key",amount => "amount"),
-get_withdrawal_methods(),
-get_withdrawal_status(),];}
-
 crate::exchanges::impl_exchange_method_wrappers! {@extend;KrakenClient;public [get_futures_chart_types()];private [];}
 
 crate::exchanges::impl_exchange_method_wrappers! {@extend;KrakenClient;public [get_futures_chart_markets(tick_type => "tick_type")];private [];}
@@ -190,9 +182,6 @@ mod business_methods {
             get_funding_withdrawal_limits(asset_class => "asset_class", asset => "asset"),
             get_funding_withdrawals(),
             update_funding_address(address_id => "id", body => "body"),
-            cancel_spot_withdrawal(asset => "asset", refid => "refid"),
-            /// API withdrawals and external transfers have no second confirmation; they execute on submit.
-            create_spot_withdrawal(asset => "asset", key => "key", amount => "amount"),
             accept_rfq_offer(rfq_uid => "rfqUid"),
             cancel_user_rfq(rfq_uid => "rfqUid"),
             cancel_rfq_offer(rfq_uid => "rfqUid"),

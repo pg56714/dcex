@@ -394,7 +394,6 @@ fn rust_direct_clients_expose_python_method_names() {
     place_spot_post_only_limit_buy_order,
     place_spot_post_only_limit_order,
     place_spot_post_only_limit_sell_order,
-    wallet_transfer_to_futures,
     );
 
     assert_methods!(

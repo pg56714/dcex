@@ -23,7 +23,6 @@ pub(super) const SPOT_TRADE_BALANCE: &str = "/0/private/TradeBalance";
 pub(super) const SPOT_OPEN_POSITIONS: &str = "/0/private/OpenPositions";
 pub(super) const SPOT_LEDGERS: &str = "/0/private/Ledgers";
 pub(super) const SPOT_TRADE_VOLUME: &str = "/0/private/TradeVolume";
-pub(super) const SPOT_WALLET_TRANSFER: &str = "/0/private/WalletTransfer";
 pub(super) const EARN_STRATEGIES: &str = "/0/private/Earn/Strategies";
 pub(super) const EARN_ALLOCATIONS: &str = "/0/private/Earn/Allocations";
 pub(super) const EARN_ALLOCATE: &str = "/0/private/Earn/Allocate";

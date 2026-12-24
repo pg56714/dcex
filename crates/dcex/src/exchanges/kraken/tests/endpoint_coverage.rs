@@ -60,34 +60,6 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
     ),
     (
         false,
-        "get_withdrawal_addresses",
-        &[],
-        "POST",
-        "/0/private/WithdrawAddresses",
-    ),
-    (
-        false,
-        "get_withdrawal_information",
-        &[("asset", "XBT"), ("key", "destination"), ("amount", "1")],
-        "POST",
-        "/0/private/WithdrawInfo",
-    ),
-    (
-        false,
-        "get_withdrawal_methods",
-        &[],
-        "POST",
-        "/0/private/WithdrawMethods",
-    ),
-    (
-        false,
-        "get_withdrawal_status",
-        &[],
-        "POST",
-        "/0/private/WithdrawStatus",
-    ),
-    (
-        false,
         "delete_spot_export_report",
         &[("id", "report1"), ("type", "cancel")],
         "POST",
@@ -409,20 +381,6 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
         "/api/history/v3/resttransactions",
     ),
     (
-        false,
-        "get_spot_deposit_addresses",
-        &[("asset", "XBT"), ("method", "Bitcoin")],
-        "POST",
-        "/0/private/DepositAddresses",
-    ),
-    (
-        false,
-        "get_spot_deposit_methods",
-        &[("asset", "XBT")],
-        "POST",
-        "/0/private/DepositMethods",
-    ),
-    (
         true,
         "get_futures_instrument_status",
         &[("product_symbol", "BTC-USD-SWAP")],
@@ -461,13 +419,6 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
         ],
         "POST",
         "/derivatives/api/v3/transfer/subaccount",
-    ),
-    (
-        false,
-        "get_spot_deposit_status",
-        &[("cursor", "true"), ("limit", "10")],
-        "POST",
-        "/0/private/DepositStatus",
     ),
     (
         false,
@@ -667,18 +618,6 @@ const ROUTE_CASES: &[(bool, &str, &[(&str, &str)], &str, &str)] = &[
         &[],
         "POST",
         "/0/private/TradeVolume",
-    ),
-    (
-        false,
-        "wallet_transfer_to_futures",
-        &[
-            ("asset", "USD"),
-            ("amount", "1"),
-            ("from", "Spot Wallet"),
-            ("to", "Futures Wallet"),
-        ],
-        "POST",
-        "/0/private/WalletTransfer",
     ),
     (
         false,

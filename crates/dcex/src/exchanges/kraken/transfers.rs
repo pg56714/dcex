@@ -8,22 +8,6 @@ mod account_requests {
 
     use crate::exchanges::kraken::params::KrakenParams;
     impl KrakenClient {
-        pub(in crate::exchanges::kraken) async fn dispatch_wallet_transfer_to_futures(
-            &self,
-            _method_name: &str,
-            params: &KrakenParams,
-        ) -> Result<ValidatedResponse> {
-            params.ensure_allowed(&["asset", "amount", "to", "from"])?;
-            {
-                params.required("asset")?;
-                params.required("amount")?;
-                params.required("to")?;
-                params.required("from")?;
-                let query = params.only(&["asset", "from", "to", "amount"]);
-                self.private_post(KrakenAuth::Spot, SPOT_WALLET_TRANSFER, query)
-                    .await
-            }
-        }
         pub(in crate::exchanges::kraken) async fn dispatch_futures_wallet_transfer(
             &self,
             _method_name: &str,
@@ -54,7 +38,6 @@ mod wrappers {
             /// Moves funds between Futures wallets, or to and from Spot when `fromAccount` or
             /// `toAccount` is `spot` (needs withdrawal permission).
     futures_wallet_transfer(amount => "amount", from_account => "fromAccount", to_account => "toAccount", unit => "unit"),
-    wallet_transfer_to_futures(asset => "asset", amount => "amount")
      ];
     }
 }

@@ -352,66 +352,6 @@
     {
       "spec": "/openapi/spot-rest.yaml",
       "method": "POST",
-      "path": "/0/private/DepositMethods",
-      "official_source": "https://docs.kraken.com/api-reference/funding/get-deposit-methods"
-    },
-    {
-      "spec": "/openapi/spot-rest.yaml",
-      "method": "POST",
-      "path": "/0/private/DepositAddresses",
-      "official_source": "https://docs.kraken.com/api-reference/funding/get-deposit-addresses"
-    },
-    {
-      "spec": "/openapi/spot-rest.yaml",
-      "method": "POST",
-      "path": "/0/private/DepositStatus",
-      "official_source": "https://docs.kraken.com/api-reference/funding/get-status-of-recent-deposits"
-    },
-    {
-      "method": "POST",
-      "path": "/0/private/WithdrawMethods",
-      "official_source": "https://docs.kraken.com/api-reference/funding/get-withdrawal-methods",
-      "title": "Get Withdrawal Methods"
-    },
-    {
-      "method": "POST",
-      "path": "/0/private/WithdrawAddresses",
-      "official_source": "https://docs.kraken.com/api-reference/funding/get-withdrawal-addresses",
-      "title": "Get Withdrawal Addresses"
-    },
-    {
-      "method": "POST",
-      "path": "/0/private/WithdrawInfo",
-      "official_source": "https://docs.kraken.com/api-reference/funding/get-withdrawal-information",
-      "title": "Get Withdrawal Information"
-    },
-    {
-      "method": "POST",
-      "path": "/0/private/Withdraw",
-      "official_source": "https://docs.kraken.com/api-reference/funding/withdraw-funds",
-      "title": "Withdraw Funds"
-    },
-    {
-      "method": "POST",
-      "path": "/0/private/WithdrawStatus",
-      "official_source": "https://docs.kraken.com/api-reference/funding/get-status-of-recent-withdrawals",
-      "title": "Get Status of Recent Withdrawals"
-    },
-    {
-      "method": "POST",
-      "path": "/0/private/WithdrawCancel",
-      "official_source": "https://docs.kraken.com/api-reference/funding/request-withdrawal-cancellation",
-      "title": "Request Withdrawal Cancellation"
-    },
-    {
-      "spec": "/openapi/spot-rest.yaml",
-      "method": "POST",
-      "path": "/0/private/WalletTransfer",
-      "official_source": "https://docs.kraken.com/api-reference/funding/request-wallet-transfer"
-    },
-    {
-      "spec": "/openapi/spot-rest.yaml",
-      "method": "POST",
       "path": "/0/private/CreateSubaccount",
       "official_source": "https://docs.kraken.com/api-reference/subaccounts/create-subaccount"
     },

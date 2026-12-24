@@ -290,14 +290,6 @@ fn validate_endpoint(name: &str, fields: &Map<String, Value>) -> Result<()> {
                 return Err(invalid("maxLeverage must be positive"));
             }
         }
-        "create_spot_withdrawal" => {
-            if !fields["amount"]
-                .as_str()
-                .is_some_and(crate::common::is_positive_plain_decimal)
-            {
-                return Err(invalid("amount must be a positive plain decimal string"));
-            }
-        }
         "get_affiliate_daily_activity" => {
             if has("activity_date") {
                 if has("iiban") || has("start_date") || has("end_date") {

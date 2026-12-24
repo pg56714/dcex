@@ -102,10 +102,6 @@ impl KrakenClient {
                 self.private_post(KrakenAuth::Spot, SPOT_TRADE_VOLUME, query)
                     .await
             }
-            "wallet_transfer_to_futures" => {
-                self.dispatch_wallet_transfer_to_futures(method_name, params)
-                    .await
-            }
             "get_futures_accounts" => {
                 params.ensure_allowed(&[])?;
                 self.private_get(KrakenAuth::Futures, FUTURES_ACCOUNTS, Vec::new())

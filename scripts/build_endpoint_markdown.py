@@ -65,8 +65,8 @@ def build_markdown() -> dict[Path, str]:
             "歷史端點或群組列，已由目前的明確列取代",
         ),
         "unavailable": (
-            "Retired/unavailable operation, or documentation-only section with no endpoint",
-            "官方停用、目前不可用的操作，或沒有獨立端點的文件章節",
+            "Documented but not callable through dcex, or a documentation section with no endpoint",
+            "官方文件有列但無法透過 dcex 使用的操作，或沒有獨立端點的文件章節",
         ),
         "unverified": (
             "Wrapper exists, but part of the official specification is incomplete",

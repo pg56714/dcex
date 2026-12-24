@@ -167,12 +167,6 @@ impl KrakenClient {
         {
             return Err(invalid("amount must be positive"));
         }
-        if name == "get_spot_deposit_addresses"
-            && params.get("method") == Some("Bitcoin Lightning")
-            && params.get("amount").is_none()
-        {
-            return Err(invalid("Bitcoin Lightning requires amount"));
-        }
         for (start, end) in [("since", "before"), ("from", "to")] {
             if name.starts_with("get_futures_")
                 && let (Some(a), Some(b)) = (params.get(start), params.get(end))

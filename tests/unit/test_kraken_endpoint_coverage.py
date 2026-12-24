@@ -66,15 +66,6 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
     ),
     "get_futures_chart_markets": ({"tick_type": "trade"}, "GET", "/api/charts/v1/trade", FUTURES),
     "get_futures_chart_types": ({}, "GET", "/api/charts/v1/", FUTURES),
-    "get_withdrawal_addresses": ({}, "POST", "/0/private/WithdrawAddresses", SPOT),
-    "get_withdrawal_information": (
-        {"asset": "XBT", "key": "destination", "amount": "1"},
-        "POST",
-        "/0/private/WithdrawInfo",
-        SPOT,
-    ),
-    "get_withdrawal_methods": ({}, "POST", "/0/private/WithdrawMethods", SPOT),
-    "get_withdrawal_status": ({}, "POST", "/0/private/WithdrawStatus", SPOT),
     "delete_spot_export_report": (
         {"id": "report1", "report_action": "cancel"},
         "POST",
@@ -305,13 +296,6 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
         "/api/history/v3/resttransactions",
         FUTURES,
     ),
-    "get_spot_deposit_addresses": (
-        {"asset": "XBT", "method": "Bitcoin"},
-        "POST",
-        "/0/private/DepositAddresses",
-        SPOT,
-    ),
-    "get_spot_deposit_methods": ({"asset": "XBT"}, "POST", "/0/private/DepositMethods", SPOT),
     "get_futures_instrument_status": (
         {"product_symbol": "BTC-USD-SWAP"},
         "GET",
@@ -342,12 +326,6 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
         "POST",
         "/derivatives/api/v3/transfer/subaccount",
         FUTURES,
-    ),
-    "get_spot_deposit_status": (
-        {"cursor": True, "limit": 10},
-        "POST",
-        "/0/private/DepositStatus",
-        SPOT,
     ),
     "get_spot_level3_orderbook": (
         {"product_symbol": "BTC-USD-SPOT", "depth": 0},
@@ -467,12 +445,6 @@ CASES: dict[str, tuple[dict[str, Any], str, str, str]] = {
     "get_spot_open_positions": ({}, "POST", "/0/private/OpenPositions", SPOT),
     "get_spot_ledgers": ({}, "POST", "/0/private/Ledgers", SPOT),
     "get_spot_trade_volume": ({}, "POST", "/0/private/TradeVolume", SPOT),
-    "wallet_transfer_to_futures": (
-        {"asset": "USD", "amount": "1"},
-        "POST",
-        "/0/private/WalletTransfer",
-        SPOT,
-    ),
     # Earn
     "get_earn_strategies": ({}, "POST", "/0/private/Earn/Strategies", SPOT),
     "get_earn_allocations": ({}, "POST", "/0/private/Earn/Allocations", SPOT),
@@ -960,8 +932,6 @@ RISK_FIELDS = {
         ("continuation_token", "dG9rZW4="),
         ("count", "10"),
     ],
-    "get_spot_deposit_addresses": [("asset", "XBT"), ("method", "Bitcoin")],
-    "get_spot_deposit_methods": [("asset", "XBT")],
     "get_futures_instrument_status": [],
     "get_futures_instrument_statuses": [
         ("contractType", "futures_inverse"),
@@ -981,7 +951,6 @@ RISK_FIELDS = {
         ("unit", "USD"),
         ("amount", "1.25"),
     ],
-    "get_spot_deposit_status": [("cursor", "true"), ("limit", "10")],
     "get_spot_level3_orderbook": [("pair", "XBTUSD"), ("depth", "0")],
 }
 
@@ -1272,7 +1241,6 @@ _CUSTODY_VAULT = _CUSTODY_WITHDRAWAL["vault_id"]
         ("get_spot_level3_orderbook", {"product_symbol": "BTC-USD-SPOT", "depth": 50}),
         ("get_spot_trades_info", {"txid": ",".join(["id"] * 21)}),
         ("get_spot_trades_info", {"txid": "id,,other"}),
-        ("get_spot_deposit_addresses", {"asset": "BTC", "method": "Bitcoin Lightning"}),
         (
             "transfer_spot_sub_account",
             {"asset": "BTC", "amount": "NaN", "from_account": "master", "to_account": "sub"},
@@ -1435,9 +1403,5 @@ RISK_FIELDS.update(
 
 RISK_FIELDS.update(
     {
-        "get_withdrawal_addresses": [],
-        "get_withdrawal_information": [("asset", "XBT"), ("key", "destination"), ("amount", "1")],
-        "get_withdrawal_methods": [],
-        "get_withdrawal_status": [],
     }
 )

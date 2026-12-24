@@ -17396,19 +17396,6 @@
           }
         }
       },
-      "create_spot_withdrawal": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "max_fee": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
       "create_user_rfq": {
         "type": "object",
         "properties": {
@@ -17515,15 +17502,6 @@
           }
         }
       },
-      "get_spot_deposit_addresses": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
       "get_spot_trade_volume": {
         "type": "object",
         "properties": {
@@ -17534,15 +17512,6 @@
           "fee_schedule": {
             "type": "boolean",
             "description": "For get spot trade volume, controls an integer or boolean option rather than a transferred balance."
-          }
-        }
-      },
-      "get_withdrawal_information": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "format": "decimal"
           }
         }
       },
@@ -18203,16 +18172,6 @@
           }
         }
       },
-      "wallet_transfer_to_futures": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "format": "decimal",
-            "x-positive": true
-          }
-        }
-      },
       "simulate_futures_portfolio": {
         "type": "object",
         "properties": {
@@ -18672,18 +18631,6 @@
           }
         }
       },
-      "get_withdrawal_addresses": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_withdrawal_methods": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_withdrawal_status": {
-        "type": "object",
-        "properties": {}
-      },
       "get_funding_withdrawal_limits": {
         "type": "object",
         "properties": {
@@ -18705,10 +18652,6 @@
             "description": "For get funding withdrawals, carries identity, signing, permission, or travel-rule metadata for this operation."
           }
         }
-      },
-      "cancel_spot_withdrawal": {
-        "type": "object",
-        "properties": {}
       },
       "get_earn_allocation_status": {
         "type": "object",

@@ -9,19 +9,6 @@ from ._http_manager import HTTPManager
 class AccountHTTPTransfersHTTP(HTTPManager):
     """Transfers methods moved from AccountHTTP."""
 
-    async def wallet_transfer_to_futures(
-        self,
-        asset: str,
-        amount: str,
-        from_: str = "Spot Wallet",
-        to: str = "Futures Wallet",
-    ) -> dict[str, Any]:
-        """Transfer funds from Kraken spot wallet to Futures wallet."""
-        return await self._native_private(
-            "wallet_transfer_to_futures",
-            self._native_params(asset=asset, amount=amount, from_=from_, to=to),
-        )
-
     async def futures_wallet_transfer(
         self,
         amount: str,
