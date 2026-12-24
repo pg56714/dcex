@@ -8,7 +8,7 @@ use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::error::{Error as WsError, ProtocolError};
 use tokio_tungstenite::tungstenite::http::header::{HeaderName, HeaderValue};
 use tokio_tungstenite::tungstenite::protocol::Message;
-use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async_with_config};
 
 use crate::{DcexError, Result};
 
@@ -81,11 +81,16 @@ impl WebSocketConnection {
             })?;
             request.headers_mut().insert(header_name, header_value);
         }
-        let connect_result = timeout(self.config.timeout, connect_async(request))
-            .await
-            .map_err(|_| {
-                DcexError::Transport(format!("WebSocket connect timed out: {}", endpoint(&url)))
-            })?;
+        // Nagle's algorithm is off, as it is for REST: with it, an order sent right after
+        // another message waits until the exchange has acknowledged that one.
+        let connect_result = timeout(
+            self.config.timeout,
+            connect_async_with_config(request, None, true),
+        )
+        .await
+        .map_err(|_| {
+            DcexError::Transport(format!("WebSocket connect timed out: {}", endpoint(&url)))
+        })?;
         let (stream, _) = connect_result
             .map_err(|error| DcexError::Transport(format!("WebSocket connect failed: {error}")))?;
         self.stream = Some(stream);
@@ -246,7 +251,7 @@ fn endpoint(url: &str) -> String {
 mod tests {
     use std::time::Duration;
 
-    use super::{WebSocketConfig, WebSocketConnection, endpoint};
+    use super::{MaybeTlsStream, WebSocketConfig, WebSocketConnection, endpoint};
 
     async fn connect_error(url: String) -> String {
         let config = WebSocketConfig::new(url, Duration::from_millis(300)).expect("config");
@@ -287,6 +292,30 @@ mod tests {
         drop(held.join());
         assert!(message.contains("timed out"), "{message}");
         assert!(!message.contains("listen-key-secret"), "{message}");
+    }
+
+    #[tokio::test]
+    async fn small_messages_are_sent_without_waiting_for_an_acknowledgement() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind");
+        let port = listener.local_addr().expect("address").port();
+        let peer = tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.expect("accept");
+            tokio_tungstenite::accept_async(stream)
+                .await
+                .expect("handshake")
+        });
+        let config = WebSocketConfig::new(format!("ws://127.0.0.1:{port}"), Duration::from_secs(5))
+            .expect("config");
+        let mut connection = WebSocketConnection::new(config);
+        connection.connect().await.expect("connect");
+        let MaybeTlsStream::Plain(socket) = connection.stream.as_ref().expect("stream").get_ref()
+        else {
+            panic!("ws:// uses a plain socket");
+        };
+        assert!(socket.nodelay().expect("nodelay"));
+        drop(peer.await.expect("peer"));
     }
 
     #[test]
