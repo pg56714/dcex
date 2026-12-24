@@ -1,11 +1,6 @@
-use std::sync::atomic::{AtomicU64, Ordering};
-
 use serde_json::{Map, Value};
 
-use crate::exchange::unix_timestamp_ms;
 use crate::{DcexError, Result};
-
-static TRANSFER_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 pub(super) struct BybitParams(Vec<(String, String)>);
 
@@ -192,19 +187,21 @@ pub(super) fn string_body(pairs: &[(&str, &str)]) -> Map<String, Value> {
         .collect()
 }
 
-pub(super) fn generate_transfer_id() -> String {
-    let now = unix_timestamp_ms().unwrap_or(0) as u128;
-    let counter = TRANSFER_COUNTER.fetch_add(1, Ordering::Relaxed) as u128;
-    let value = (now << 64) | counter;
-    let hex = format!("{value:032x}");
-    format!(
-        "{}-{}-4{}-a{}-{}",
-        &hex[0..8],
+/// A random (version 4) UUID, so clients in different programs never pick the same one.
+pub(super) fn generate_transfer_id() -> Result<String> {
+    let mut bytes = [0u8; 16];
+    getrandom::getrandom(&mut bytes).map_err(|error| DcexError::Runtime(error.to_string()))?;
+    bytes[6] = bytes[6] & 0x0f | 0x40;
+    bytes[8] = bytes[8] & 0x3f | 0x80;
+    let hex = hex::encode(bytes);
+    Ok(format!(
+        "{}-{}-{}-{}-{}",
+        &hex[..8],
         &hex[8..12],
-        &hex[13..16],
-        &hex[17..20],
-        &hex[20..32]
-    )
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..]
+    ))
 }
 
 pub(in crate::exchanges::bybit) fn invalid(message: impl std::fmt::Display) -> crate::DcexError {

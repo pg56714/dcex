@@ -1002,3 +1002,22 @@ async fn a_refused_timestamp_is_followed_by_a_new_server_time() {
     };
     assert!(timestamp(3) - timestamp(1) >= 59_000);
 }
+
+#[test]
+fn generated_transfer_ids_are_random_uuids() {
+    let new_id = || crate::exchanges::bybit::params::generate_transfer_id().expect("id");
+    let ids: std::collections::HashSet<_> = (0..1000).map(|_| new_id()).collect();
+    assert_eq!(ids.len(), 1000);
+    for id in &ids {
+        let parts: Vec<_> = id.split('-').collect();
+        assert_eq!(
+            parts.iter().map(|part| part.len()).collect::<Vec<_>>(),
+            [8, 4, 4, 4, 12]
+        );
+        assert!(parts[2].starts_with('4'), "{id}");
+        assert!(parts[3].starts_with(['8', '9', 'a', 'b']), "{id}");
+    }
+    // Two programs that start together must not agree on the first characters either.
+    let starts: std::collections::HashSet<_> = ids.iter().map(|id| &id[..8]).collect();
+    assert!(starts.len() > 990, "{}", starts.len());
+}

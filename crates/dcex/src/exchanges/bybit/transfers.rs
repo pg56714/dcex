@@ -118,8 +118,7 @@ mod asset_requests {
                 ]);
                 let transfer_id = params
                     .get("transferId")
-                    .map(str::to_string)
-                    .unwrap_or_else(generate_transfer_id);
+                    .map_or_else(generate_transfer_id, |id| Ok(id.to_string()))?;
                 body.insert("transferId".to_string(), Value::String(transfer_id));
                 self.post_request(CREATE_INTERNAL_TRANSFER, body).await
             }
@@ -150,8 +149,7 @@ mod asset_requests {
                 }
                 let transfer_id = params
                     .get("transferId")
-                    .map(str::to_string)
-                    .unwrap_or_else(generate_transfer_id);
+                    .map_or_else(generate_transfer_id, |id| Ok(id.to_string()))?;
                 body.insert("transferId".to_string(), Value::String(transfer_id));
                 self.post_request(CREATE_UNIVERSAL_TRANSFER, body).await
             }
