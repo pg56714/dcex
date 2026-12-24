@@ -2,15 +2,15 @@
   "reviewed": "2026-09-30",
   "source_file": "dcex 端點覆蓋表.html",
   "source_sha256": "6479d7c578f35b2bd9b6a243c37b239dbea399f17054dbecd1edfe98ffd92e07",
-  "row_count": 4467,
+  "row_count": 4476,
   "note": "All documented endpoints are in scope. Every official inventory row has an explicit disposition; pending rows name documented operations dcex does not implement yet. Rows may group or duplicate operations; counts are not an endpoint coverage percentage. Implemented/protocol mean offline wire evidence, not live certification. Documentation-only sections and incomplete official contracts have explicit reasons.",
   "counts": {
     "protocol": 301,
-    "implemented": 3313,
+    "implemented": 3318,
     "superseded": 801,
-    "unavailable": 9,
+    "unavailable": 16,
     "unverified": 8,
-    "blocked": 30,
+    "blocked": 27,
     "pending": 5
   },
   "rows": [
@@ -54596,63 +54596,6 @@
       "http_method": "POST"
     },
     {
-      "row": 2846,
-      "source_index": 2845,
-      "exchange": "backpack",
-      "kind": "REST",
-      "category": "Withdrawal Delays",
-      "endpoint": "GET /wapi/v1/capital/withdrawals/delay",
-      "source_status": "missing",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "Official Withdrawal Delays OpenAPI omits the signing instruction/security schema for this operation. Confirm its Ed25519 instruction name and canonical signed fields against an official SDK or published signature vector before implementing.",
-      "evidence": [],
-      "official_source": "https://docs.backpack.exchange/#tag/Withdrawal-Delays/operation/get_withdrawal_delay",
-      "http_method": "GET",
-      "path": "/wapi/v1/capital/withdrawals/delay"
-    },
-    {
-      "row": 2847,
-      "source_index": 2846,
-      "exchange": "backpack",
-      "kind": "REST",
-      "category": "Withdrawal Delays",
-      "endpoint": "POST /wapi/v1/capital/withdrawals/delay",
-      "source_status": "missing",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "Official Withdrawal Delays OpenAPI omits the signing instruction/security schema for this operation. Confirm its Ed25519 instruction name and canonical signed fields against an official SDK or published signature vector before implementing.",
-      "evidence": [],
-      "official_source": "https://docs.backpack.exchange/#tag/Withdrawal-Delays/operation/create_withdrawal_delay",
-      "http_method": "POST",
-      "path": "/wapi/v1/capital/withdrawals/delay"
-    },
-    {
-      "row": 2848,
-      "source_index": 2847,
-      "exchange": "backpack",
-      "kind": "REST",
-      "category": "Withdrawal Delays",
-      "endpoint": "PATCH /wapi/v1/capital/withdrawals/delay",
-      "source_status": "missing",
-      "status": "blocked",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "Official Withdrawal Delays OpenAPI omits the signing instruction/security schema for this operation. Confirm its Ed25519 instruction name and canonical signed fields against an official SDK or published signature vector before implementing.",
-      "evidence": [],
-      "official_source": "https://docs.backpack.exchange/#tag/Withdrawal-Delays/operation/update_withdrawal_delay",
-      "http_method": "PATCH",
-      "path": "/wapi/v1/capital/withdrawals/delay"
-    },
-    {
       "row": 2849,
       "source_index": 2848,
       "exchange": "backpack",
@@ -59688,6 +59631,28 @@
       "http_method": "POST"
     },
     {
+      "row": 3050,
+      "source_index": 3049,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "Auth",
+      "endpoint": "GET /v1/auth/invalidate_jwt",
+      "source_status": "missing",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Not wrapped: Ondo API keys can only be granted view, trade and transfer permissions; API-key management and JWT session calls need a web-session JWT, which this library does not support (live: key_not_allowed_for_action, 2026-10-05).",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/auth/invalidate-jwt",
+      "path": "/v1/auth/invalidate_jwt",
+      "http_method": "GET"
+    },
+    {
       "row": 3051,
       "source_index": 3050,
       "exchange": "ondo",
@@ -60091,6 +60056,116 @@
       ],
       "official_source": "https://docs.ondoperps.xyz/api-reference/wallet/remove-address-book-entry",
       "path": "/v1/wallet/address_book",
+      "http_method": "DELETE"
+    },
+    {
+      "row": 3068,
+      "source_index": 3067,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "API keys",
+      "endpoint": "GET /v1/api_keys",
+      "source_status": "supported",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Not wrapped: Ondo API keys can only be granted view, trade and transfer permissions; API-key management and JWT session calls need a web-session JWT, which this library does not support (live: key_not_allowed_for_action, 2026-10-05).",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/list-api-keys",
+      "path": "/v1/api_keys",
+      "http_method": "GET"
+    },
+    {
+      "row": 3069,
+      "source_index": 3068,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "API keys",
+      "endpoint": "POST /v1/api_keys",
+      "source_status": "supported",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Not wrapped: Ondo API keys can only be granted view, trade and transfer permissions; API-key management and JWT session calls need a web-session JWT, which this library does not support (live: key_not_allowed_for_action, 2026-10-05).",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/create-api-key",
+      "path": "/v1/api_keys",
+      "http_method": "POST"
+    },
+    {
+      "row": 3070,
+      "source_index": 3069,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "API keys",
+      "endpoint": "DELETE /v1/api_keys/{apiKeyID}",
+      "source_status": "supported",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Not wrapped: Ondo API keys can only be granted view, trade and transfer permissions; API-key management and JWT session calls need a web-session JWT, which this library does not support (live: key_not_allowed_for_action, 2026-10-05).",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/delete-api-key",
+      "path": "/v1/api_keys/{apiKeyID}",
+      "http_method": "DELETE"
+    },
+    {
+      "row": 3071,
+      "source_index": 3070,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "API keys",
+      "endpoint": "POST /v1/api_keys/{apiKeyID}/ip_whitelist",
+      "source_status": "supported",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Not wrapped: Ondo API keys can only be granted view, trade and transfer permissions; API-key management and JWT session calls need a web-session JWT, which this library does not support (live: key_not_allowed_for_action, 2026-10-05).",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/set-api-key-ip-whitelist",
+      "path": "/v1/api_keys/{apiKeyID}/ip_whitelist",
+      "http_method": "POST"
+    },
+    {
+      "row": 3072,
+      "source_index": 3071,
+      "exchange": "ondo",
+      "kind": "REST",
+      "category": "API keys",
+      "endpoint": "DELETE /v1/api_keys/{apiKeyID}/ip_whitelist",
+      "source_status": "supported",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "Not wrapped: Ondo API keys can only be granted view, trade and transfer permissions; API-key management and JWT session calls need a web-session JWT, which this library does not support (live: key_not_allowed_for_action, 2026-10-05).",
+      "evidence": [
+        "crates/dcex/src/exchanges/ondo/tests/endpoint_coverage.rs",
+        "tests/unit/test_ondo_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/remove-api-key-ip-whitelist-entry",
+      "path": "/v1/api_keys/{apiKeyID}/ip_whitelist",
       "http_method": "DELETE"
     },
     {
@@ -61348,6 +61423,29 @@
       "http_method": "GET"
     },
     {
+      "row": 3124,
+      "source_index": 3123,
+      "exchange": "arcus",
+      "kind": "REST",
+      "category": "Read",
+      "endpoint": "GET /v1/spotAssets",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_spot_assets"
+      ],
+      "note": "Added to the production API on 2026-10-19. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_arcus_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-spot-collateral-assets",
+      "path": "/v1/spotAssets",
+      "http_method": "GET"
+    },
+    {
       "row": 3126,
       "source_index": 3125,
       "exchange": "arcus",
@@ -61578,6 +61676,29 @@
       "http_method": "GET"
     },
     {
+      "row": 3136,
+      "source_index": 3135,
+      "exchange": "arcus",
+      "kind": "REST",
+      "category": "Read",
+      "endpoint": "GET /v1/spotFills",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_spot_fills"
+      ],
+      "note": "Added to the production API on 2026-10-19. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_arcus_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-spot-fills",
+      "path": "/v1/spotFills",
+      "http_method": "GET"
+    },
+    {
       "row": 3137,
       "source_index": 3136,
       "exchange": "arcus",
@@ -61644,6 +61765,29 @@
       ],
       "official_source": "https://docs.arcus.xyz/api-reference/public/get-funding-payments",
       "path": "/v1/funding",
+      "http_method": "GET"
+    },
+    {
+      "row": 3140,
+      "source_index": 3139,
+      "exchange": "arcus",
+      "kind": "REST",
+      "category": "Read",
+      "endpoint": "GET /v1/interest",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_interest_payments"
+      ],
+      "note": "Added to the production API on 2026-10-19. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_arcus_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-interest-payments",
+      "path": "/v1/interest",
       "http_method": "GET"
     },
     {
@@ -61736,6 +61880,29 @@
       ],
       "official_source": "https://docs.arcus.xyz/api-reference/public/get-positions",
       "path": "/v1/positions",
+      "http_method": "GET"
+    },
+    {
+      "row": 3145,
+      "source_index": 3144,
+      "exchange": "arcus",
+      "kind": "REST",
+      "category": "Read",
+      "endpoint": "GET /v1/spotPositions",
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "get_spot_positions"
+      ],
+      "note": "Added to the production API on 2026-10-19. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_arcus_endpoint_coverage.py"
+      ],
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-spot-positions",
+      "path": "/v1/spotPositions",
       "http_method": "GET"
     },
     {
@@ -62115,14 +62282,18 @@
       "kind": "REST",
       "category": "Account",
       "endpoint": "POST /v1/settleLoan",
-      "source_status": "missing",
-      "status": "unavailable",
-      "rust": false,
-      "python_sync": false,
-      "python_async": false,
-      "methods": [],
-      "note": "Official Arcus settle-loan documentation says spot lending is not enabled (zero supply cap). settleLoanResults stream support does not imply a REST wrapper.",
-      "evidence": [],
+      "source_status": "official inventory",
+      "status": "implemented",
+      "rust": true,
+      "python_sync": true,
+      "python_async": true,
+      "methods": [
+        "settle_loan"
+      ],
+      "note": "Added to the production API on 2026-10-19. HTTP verb/path matched route fixture(s); Python sync/async method exposure checked. Offline tests do not prove live account eligibility or every optional parameter.",
+      "evidence": [
+        "tests/unit/test_arcus_endpoint_coverage.py"
+      ],
       "official_source": "https://docs.arcus.xyz/api-reference/exchange/sell-spot-collateral-to-settle-the-accounts-loan",
       "http_method": "POST",
       "path": "/v1/settleLoan"
@@ -86281,6 +86452,44 @@
       "official_source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/announcement/api-reference.md#L7",
       "http_method": "GET",
       "path": "/openApi/content/v1/announcement"
+    },
+    {
+      "row": 4447,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "GET /openApi/copyTrading/v1/swap/trace/currentTrack",
+      "source_status": "official inventory",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "The official docs list this route, but the API answers 100400 \"Endpoint does not exist\" to an unsigned GET (checked 2026-12-24).",
+      "evidence": [],
+      "official_source": "https://bingx-api.github.io/docs-v3/",
+      "http_method": "GET",
+      "path": "/openApi/copyTrading/v1/swap/trace/currentTrack"
+    },
+    {
+      "row": 4448,
+      "source_index": null,
+      "exchange": "bingx",
+      "kind": "REST",
+      "category": "Official documentation inventory",
+      "endpoint": "POST /openApi/copyTrading/v1/swap/trace/closeTrackOrder",
+      "source_status": "official inventory",
+      "status": "unavailable",
+      "rust": false,
+      "python_sync": false,
+      "python_async": false,
+      "methods": [],
+      "note": "The official docs list this route, but the API answers 100400 \"Endpoint does not exist\"; the sibling currentTrack route gives the same answer (checked 2026-12-24).",
+      "evidence": [],
+      "official_source": "https://bingx-api.github.io/docs-v3/",
+      "http_method": "POST",
+      "path": "/openApi/copyTrading/v1/swap/trace/closeTrackOrder"
     },
     {
       "row": 4449,

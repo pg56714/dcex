@@ -287,24 +287,6 @@
     },
     {
       "method": "GET",
-      "path": "/wapi/v1/capital/withdrawals/delay",
-      "official_source": "https://docs.backpack.exchange/#tag/Withdrawal-Delays/operation/get_withdrawal_delay",
-      "operation_id": "get_withdrawal_delay"
-    },
-    {
-      "method": "POST",
-      "path": "/wapi/v1/capital/withdrawals/delay",
-      "official_source": "https://docs.backpack.exchange/#tag/Withdrawal-Delays/operation/create_withdrawal_delay",
-      "operation_id": "create_withdrawal_delay"
-    },
-    {
-      "method": "PATCH",
-      "path": "/wapi/v1/capital/withdrawals/delay",
-      "official_source": "https://docs.backpack.exchange/#tag/Withdrawal-Delays/operation/update_withdrawal_delay",
-      "operation_id": "update_withdrawal_delay"
-    },
-    {
-      "method": "GET",
       "path": "/wapi/v1/history/borrowLend",
       "official_source": "https://docs.backpack.exchange/#tag/Borrow-Lend/operation/get_borrow_lend_history",
       "operation_id": "get_borrow_lend_history"

@@ -47,6 +47,12 @@
     },
     {
       "method": "GET",
+      "path": "/v1/auth/invalidate_jwt",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/auth/invalidate-jwt",
+      "operation_id": "invalidateJWT"
+    },
+    {
+      "method": "GET",
       "path": "/v1/markets",
       "official_source": "https://docs.ondoperps.xyz/api-reference/markets/get-markets",
       "operation_id": "getMarkets"
@@ -146,6 +152,36 @@
       "path": "/v1/wallet/address_book",
       "official_source": "https://docs.ondoperps.xyz/api-reference/wallet/remove-address-book-entry",
       "operation_id": "deleteAddressBookEntry"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/api_keys",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/list-api-keys",
+      "operation_id": "listApiKeys"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/api_keys",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/create-api-key",
+      "operation_id": "createApiKey"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/api_keys/{apiKeyID}",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/delete-api-key",
+      "operation_id": "deleteApiKey"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/api_keys/{apiKeyID}/ip_whitelist",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/set-api-key-ip-whitelist",
+      "operation_id": "setApiKeyIpWhitelist"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/api_keys/{apiKeyID}/ip_whitelist",
+      "official_source": "https://docs.ondoperps.xyz/api-reference/api-keys/remove-api-key-ip-whitelist-entry",
+      "operation_id": "deleteApiKeyIpWhitelist"
     },
     {
       "method": "GET",

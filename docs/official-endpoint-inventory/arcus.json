@@ -177,6 +177,12 @@
     },
     {
       "method": "GET",
+      "path": "/v1/interest",
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-interest-payments",
+      "title": "Get interest payments"
+    },
+    {
+      "method": "GET",
       "path": "/v1/l2OrderBook/{market}",
       "official_source": "https://docs.arcus.xyz/api-reference/public/get-l2-orderbook-snapshot",
       "title": "Get L2 orderbook snapshot"
@@ -252,6 +258,24 @@
       "path": "/v1/commissionrates",
       "official_source": "https://docs.arcus.xyz/api-reference/public/get-referral-commission-rate-schedule",
       "title": "Get referral commission rate schedule"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/spotAssets",
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-spot-collateral-assets",
+      "title": "Get spot collateral assets"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/spotFills",
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-spot-fills",
+      "title": "Get spot fills"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/spotPositions",
+      "official_source": "https://docs.arcus.xyz/api-reference/public/get-spot-positions",
+      "title": "Get spot positions"
     },
     {
       "method": "GET",

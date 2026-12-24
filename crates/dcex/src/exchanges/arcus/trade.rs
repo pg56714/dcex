@@ -140,6 +140,7 @@ impl ArcusClient {
                 | "schedule_cancel"
                 | "disarm_scheduled_cancel"
                 | "adjust_isolated_margin"
+                | "settle_loan"
         ) {
             return self.legacy_private_request(method_name, params).await;
         }

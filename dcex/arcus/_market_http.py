@@ -53,6 +53,15 @@ class MarketHTTP(HTTPManager):
         """
         return self.public_request("get_lending_attributes")
 
+    def get_spot_assets(self, *, spot_asset: str | int | None = None) -> Any:  # noqa: ANN401
+        """
+        GET /v1/spotAssets: the spot assets accepted as loan collateral.
+
+        spot_asset (display name such as SPY-USD-SPOT, or numeric ID) returns only that asset.
+        Source: https://docs.arcus.xyz/api-reference/public/get-spot-collateral-assets
+        """
+        return self.public_request("get_spot_assets", spotAsset=spot_asset)
+
     def get_bbo(self, market: str) -> Any:  # noqa: ANN401
         """Get the best bid and offer for a market such as BTC-USD."""
         return self.public_request("get_bbo", market=market)

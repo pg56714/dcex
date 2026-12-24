@@ -12,6 +12,64 @@
           }
         }
       },
+      "batch_cancel_orders": {
+        "type": "object",
+        "properties": {
+          "cancels": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "For batch cancel orders, identifies existing orders or requests to query or cancel; contains no order quantities."
+          }
+        }
+      },
+      "batch_modify_orders": {
+        "type": "object",
+        "properties": {
+          "modifies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "batch_place_orders": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "price": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "quantity": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "stop_price": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              }
+            }
+          }
+        }
+      },
       "build_signed_quote": {
         "type": "object",
         "properties": {
@@ -20,6 +78,14 @@
             "format": "decimal"
           }
         }
+      },
+      "cancel_all_orders": {
+        "type": "object",
+        "properties": {}
+      },
+      "cancel_order": {
+        "type": "object",
+        "properties": {}
       },
       "claim_affiliate_commission": {
         "type": "object",
@@ -56,194 +122,6 @@
           }
         }
       },
-      "get_price": {
-        "type": "object",
-        "properties": {
-          "builderFeeBps": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "builder_fee_bps": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "sellAmount": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "sell_amount": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "get_quote": {
-        "type": "object",
-        "properties": {
-          "builderFeeBps": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "builder_fee_bps": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "sellAmount": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "sell_amount": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "slippage_bps": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "modify_order": {
-        "type": "object",
-        "properties": {
-          "price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "place_order": {
-        "type": "object",
-        "properties": {
-          "price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "quantity": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "stop_price": {
-            "type": "string",
-            "format": "decimal"
-          },
-          "min_size": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "batch_place_orders": {
-        "type": "object",
-        "properties": {
-          "orders": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "stop_price": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          }
-        }
-      },
-      "batch_modify_orders": {
-        "type": "object",
-        "properties": {
-          "modifies": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "price": {
-                  "type": "string",
-                  "format": "decimal"
-                },
-                "quantity": {
-                  "type": "string",
-                  "format": "decimal"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get_open_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_order_status": {
-        "type": "object",
-        "properties": {}
-      },
-      "set_leverage": {
-        "type": "object",
-        "properties": {
-          "leverage": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
-      "get_order_history": {
-        "type": "object",
-        "properties": {}
-      },
-      "batch_cancel_orders": {
-        "type": "object",
-        "properties": {
-          "cancels": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "For batch cancel orders, identifies existing orders or requests to query or cancel; contains no order quantities."
-          }
-        }
-      },
-      "get_l2_orderbook": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_all_orders": {
-        "type": "object",
-        "properties": {}
-      },
-      "cancel_order": {
-        "type": "object",
-        "properties": {}
-      },
-      "get_transfer_updates": {
-        "type": "object",
-        "properties": {}
-      },
-      "submit_internal_transfer": {
-        "type": "object",
-        "properties": {}
-      },
-      "transfer_between_subaccounts": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "format": "decimal"
-          }
-        }
-      },
       "get_invite_codes": {
         "type": "object",
         "properties": {
@@ -252,6 +130,14 @@
             "description": "skips an integer number of invite codes records before returning the next page."
           }
         }
+      },
+      "get_l2_orderbook": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_open_orders": {
+        "type": "object",
+        "properties": {}
       },
       "get_option_price": {
         "type": "object",
@@ -314,6 +200,141 @@
             "format": "decimal"
           },
           "slippageBps": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "get_order_history": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_order_status": {
+        "type": "object",
+        "properties": {}
+      },
+      "get_price": {
+        "type": "object",
+        "properties": {
+          "builderFeeBps": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "builder_fee_bps": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sellAmount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sell_amount": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "get_quote": {
+        "type": "object",
+        "properties": {
+          "builderFeeBps": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "builder_fee_bps": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sellAmount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "sell_amount": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "slippage_bps": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "get_transfer_updates": {
+        "type": "object",
+        "properties": {}
+      },
+      "modify_order": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "place_order": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "stop_price": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "min_size": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "set_leverage": {
+        "type": "object",
+        "properties": {
+          "leverage": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "settle_loan": {
+        "type": "object",
+        "properties": {
+          "maxQuantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "max_quantity": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "minPrice": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "min_price": {
+            "type": "string",
+            "format": "decimal"
+          }
+        }
+      },
+      "submit_internal_transfer": {
+        "type": "object",
+        "properties": {}
+      },
+      "transfer_between_subaccounts": {
+        "type": "object",
+        "properties": {
+          "amount": {
             "type": "string",
             "format": "decimal"
           }

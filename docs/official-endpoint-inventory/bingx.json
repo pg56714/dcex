@@ -950,6 +950,16 @@
       "official_source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/bingx-trade-review/api-reference.md#L7"
     },
     {
+      "method": "GET",
+      "path": "/openApi/copyTrading/v1/swap/trace/currentTrack",
+      "official_source": "https://bingx-api.github.io/docs-v3/"
+    },
+    {
+      "method": "POST",
+      "path": "/openApi/copyTrading/v1/swap/trace/closeTrackOrder",
+      "official_source": "https://bingx-api.github.io/docs-v3/"
+    },
+    {
       "method": "POST",
       "path": "/openApi/cswap/v1/trade/order",
       "official_source": "https://github.com/BingX-API/api-ai-skills/blob/5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6/skills/cswap-trade/api-reference.md#L11"

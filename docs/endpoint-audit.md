@@ -2,7 +2,7 @@
 
 **English** | [繁體中文](endpoint-audit.zh_tw.md)
 
-Reviewed: 2026-09-30. The original report contained 3,180 rows; the reconciled ledger contains 4,467 rows, with official documentation inventories for all 13 exchanges.
+Reviewed: 2026-09-30. The original report contained 3,180 rows; the reconciled ledger contains 4,476 rows, with official documentation inventories for all 13 exchanges.
 
 All documented endpoints are in scope, including withdrawals, address management, market making, RFQ, broker, referral and partner operations. All 111 originally excluded rows have been addressed; there are no scope exclusions. This does not mean every newly discovered endpoint is implemented.
 
@@ -16,12 +16,12 @@ Historical, grouped and overlapping rows prevent converting these counts into an
 
 | Status | Rows | Definition |
 | --- | ---: | --- |
-| `implemented` | 3,313 | Exact offline HTTP route and public Rust/Python wrappers |
+| `implemented` | 3,318 | Exact offline HTTP route and public Rust/Python wrappers |
 | `protocol` | 301 | Asynchronous WebSocket protocol support with cited offline evidence; no live certification |
 | `superseded` | 801 | Historical or grouped row replaced by explicit current rows |
-| `unavailable` | 9 | Documented but not callable through dcex, or a documentation section with no endpoint |
+| `unavailable` | 16 | Documented but not callable through dcex, or a documentation section with no endpoint |
 | `unverified` | 8 | Wrapper exists, but part of the official specification is incomplete |
-| `blocked` | 30 | Required signing or authorization specification is missing |
+| `blocked` | 27 | Required signing or authorization specification is missing |
 | `partial` | 0 | Grouped capability still has a documented gap |
 | `pending` | 5 | Documented operation awaiting implementation or dedicated verification |
 
@@ -43,7 +43,7 @@ Method counts include aliases and signing helpers, not endpoints.
 | [aster](official-endpoint-inventory/aster.json) | 150 | 146 | 0 |
 | [extended](official-endpoint-inventory/extended.json) | 76 | 77 | 0 |
 | [ondo](official-endpoint-inventory/ondo.json) | 98 | 96 | 0 |
-| [arcus](official-endpoint-inventory/arcus.json) | 91 | 73 | 0 |
+| [arcus](official-endpoint-inventory/arcus.json) | 96 | 78 | 0 |
 
 ## Verification and limits
 

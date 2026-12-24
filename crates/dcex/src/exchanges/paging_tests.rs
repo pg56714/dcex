@@ -123,6 +123,15 @@ async fn paging_values_below_the_documented_minimum_are_not_sent() {
     let cases: &[Case<'_>] = &[
         ("arcus", true, "get_open_orders", ARCUS, "limit", BELOW_ONE),
         ("arcus", true, "get_fills", ARCUS, "limit", BELOW_ONE),
+        ("arcus", true, "get_spot_fills", ARCUS, "limit", BELOW_ONE),
+        (
+            "arcus",
+            true,
+            "get_interest_payments",
+            ARCUS,
+            "limit",
+            &["1001"],
+        ),
         ("arcus", true, "get_fills", ARCUS, "limit", &["1001"]),
         (
             "arcus",

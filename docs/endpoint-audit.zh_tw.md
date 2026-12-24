@@ -2,7 +2,7 @@
 
 [English](endpoint-audit.md) | **繁體中文**
 
-核對日期：2026-09-30。原始報表有 3,180 列；目前清冊共 4,467 列，另保存 13 家交易所的官方文件清冊。
+核對日期：2026-09-30。原始報表有 3,180 列；目前清冊共 4,476 列，另保存 13 家交易所的官方文件清冊。
 
 所有官方端點均納入範圍，包含提款、地址管理、做市商、RFQ、經紀商、推薦與合作夥伴操作。原先 111 個 excluded 列已處理，沒有保留範圍排除；這不代表所有新發現端點均已實作。
 
@@ -16,12 +16,12 @@ API 提款沒有第二次確認，送出即執行。建議交易用 API 金鑰�
 
 | 狀態 | 列數 | 定義 |
 | --- | ---: | --- |
-| `implemented` | 3,313 | 具備精確離線 HTTP 路由證據及 Rust／Python 公開方法 |
+| `implemented` | 3,318 | 具備精確離線 HTTP 路由證據及 Rust／Python 公開方法 |
 | `protocol` | 301 | 非同步 WebSocket 協定支援，附離線驗證證據；不代表線上認證 |
 | `superseded` | 801 | 歷史端點或群組列，已由目前的明確列取代 |
-| `unavailable` | 9 | 官方文件有列但無法透過 dcex 使用的操作，或沒有獨立端點的文件章節 |
+| `unavailable` | 16 | 官方文件有列但無法透過 dcex 使用的操作，或沒有獨立端點的文件章節 |
 | `unverified` | 8 | 已有包裝，但部分官方規格不完整 |
-| `blocked` | 30 | 缺少必要簽章或授權規格 |
+| `blocked` | 27 | 缺少必要簽章或授權規格 |
 | `partial` | 0 | 群組能力仍有明確記錄的缺口 |
 | `pending` | 5 | 已列入官方清冊，待實作或專屬驗證 |
 
@@ -43,7 +43,7 @@ API 提款沒有第二次確認，送出即執行。建議交易用 API 金鑰�
 | [aster](official-endpoint-inventory/aster.json) | 150 | 146 | 0 |
 | [extended](official-endpoint-inventory/extended.json) | 76 | 77 | 0 |
 | [ondo](official-endpoint-inventory/ondo.json) | 98 | 96 | 0 |
-| [arcus](official-endpoint-inventory/arcus.json) | 91 | 73 | 0 |
+| [arcus](official-endpoint-inventory/arcus.json) | 96 | 78 | 0 |
 
 ## 驗證與限制
 

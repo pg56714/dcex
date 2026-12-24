@@ -26,6 +26,7 @@ crate::exchanges::impl_exchange_method_wrappers! {
 
         get_markets(), get_market_fee_schedules(), get_corporate_actions(),
         get_market_corporate_actions(market => "market"), get_lending_attributes(),
+        get_spot_assets(), get_spot_positions(), get_spot_fills(), get_interest_payments(),
         get_fee_tiers(),
         get_account(), get_bbo(market => "market"),
         get_l2_orderbook(market => "market"), get_positions(),
@@ -37,12 +38,12 @@ crate::exchanges::impl_exchange_method_wrappers! {
         cancel_all_orders(), set_leverage(product_symbol => "product_symbol", leverage => "leverage"),
         schedule_cancel(time => "time"), disarm_scheduled_cancel(),
         adjust_isolated_margin(product_symbol => "product_symbol", amount => "amount"),
+        /// Sells spot collateral to repay the loan; it executes on submit.
+        settle_loan(spot_asset_id => "spotAssetId", max_quantity => "maxQuantity", min_price => "minPrice"),
 
         place_order(product_symbol => "product_symbol", side => "side", price => "price", quantity => "quantity"),
         modify_order(product_symbol => "product_symbol", side => "side", price => "price", quantity => "quantity", order_id => "order_id", good_til_time => "good_til_time", time_in_force => "time_in_force", reduce_only => "reduce_only"),
         cancel_order(product_symbol => "product_symbol"),
-
-
 
     ];
 }

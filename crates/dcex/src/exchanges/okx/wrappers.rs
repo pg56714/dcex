@@ -142,7 +142,6 @@ get_spread_order_history_archive(),
         get_spot_borrow_repay_history(),
         get_saving_balance(),
         purchase_redeem_savings(ccy => "ccy", amt => "amt", side => "side"),
-        // Deprecated: set-lending-rate is no longer in the OKX v5 docs.
         get_savings_lending_history(),
         set_auto_earn(ccy => "ccy", action => "action"),
         get_staking_offers(),
@@ -168,7 +167,6 @@ get_spread_order_history_archive(),
         get_subaccount_bills(sub_account => "subAcct"),
 
         get_entrusted_subaccount_list(),
-        // Deprecated: subaccount/interest-limits is no longer in the OKX v5 docs.
         get_flexible_loan_borrow_currencies(),
         get_flexible_loan_collateral_assets(),
         get_flexible_loan_max_loan(borrow_ccy => "borrowCcy", supported_collateral => "supCollateral"),
@@ -209,7 +207,6 @@ get_spread_order_history_archive(),
         get_position_risk(),
         get_positions(),
         get_positions_history(),
-
 
         place_limit_buy_order(product_symbol => "product_symbol", td_mode => "tdMode", sz => "sz", px => "px"),
         place_limit_order(product_symbol => "product_symbol", td_mode => "tdMode", side => "side", sz => "sz", px => "px"),

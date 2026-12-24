@@ -95,6 +95,68 @@ class AccountHTTP(HTTPManager):
             },
         )
 
+    def get_spot_positions(self, address: str | None = None) -> Any:  # noqa: ANN401
+        """
+        GET /v1/spotPositions: open spot collateral positions, keyed by spot market ID.
+
+        Source: https://docs.arcus.xyz/api-reference/public/get-spot-positions
+        """
+        return self.public_request(
+            "get_spot_positions",
+            address=address or self.address,
+            accountIndex=self.account_index,
+        )
+
+    def get_spot_fills(
+        self,
+        address: str | None = None,
+        *,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /v1/spotFills: collateral seizures and loan settlements, latest first.
+
+        start_time/end_time are epoch microseconds; limit is 1..1000 (default 1000).
+        Source: https://docs.arcus.xyz/api-reference/public/get-spot-fills
+        """
+        return self.public_request(
+            "get_spot_fills",
+            **{
+                "address": address or self.address,
+                "accountIndex": self.account_index,
+                "limit": limit,
+                "from": start_time,
+                "to": end_time,
+            },
+        )
+
+    def get_interest_payments(
+        self,
+        address: str | None = None,
+        *,
+        limit: int | None = None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+    ) -> Any:  # noqa: ANN401
+        """
+        GET /v1/interest: borrow interest settlements, latest first (30 days by default).
+
+        start_time/end_time are epoch microseconds; limit is 1..1000 (default 1000).
+        Source: https://docs.arcus.xyz/api-reference/public/get-interest-payments
+        """
+        return self.public_request(
+            "get_interest_payments",
+            **{
+                "address": address or self.address,
+                "accountIndex": self.account_index,
+                "limit": limit,
+                "from": start_time,
+                "to": end_time,
+            },
+        )
+
     def get_leverages(self, address: str | None = None, *, market: str | None = None) -> Any:  # noqa: ANN401
         """Get effective leverage and margin mode across markets, or one market."""
         return self.public_request(
@@ -108,6 +170,19 @@ class AccountHTTP(HTTPManager):
         """Move signed dollar amount between cross collateral and an isolated leg."""
         return self.private_request(
             "adjust_isolated_margin", product_symbol=product_symbol, amount=amount
+        )
+
+    def settle_loan(self, *, spot_asset_id: int, max_quantity: str, min_price: str) -> Any:  # noqa: ANN401
+        """
+        POST /v1/settleLoan: sell spot collateral to repay the loan; it executes on submit.
+
+        spot_asset_id comes from get_spot_assets. Arcus sells at most max_quantity (asset
+        units), never below min_price (USD per unit) and never more than the loan needs.
+        Source:
+        https://docs.arcus.xyz/api-reference/exchange/sell-spot-collateral-to-settle-the-accounts-loan
+        """
+        return self.private_request(
+            "settle_loan", spotAssetId=spot_asset_id, maxQuantity=max_quantity, minPrice=min_price
         )
 
     def set_leverage(

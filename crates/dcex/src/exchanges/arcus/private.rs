@@ -174,6 +174,36 @@ mod legacy {
                     body.insert("amount".into(), json!(amount));
                     ("adjustIsolatedMargin", "/v1/adjustIsolatedMargin")
                 }
+                "settle_loan" => {
+                    if let Some(key) = values.keys().find(|key| {
+                        !["spotAssetId", "maxQuantity", "minPrice"].contains(&key.as_str())
+                    }) {
+                        return Err(DcexError::InvalidInput(format!(
+                            "unknown Arcus settle_loan parameter: {key}"
+                        )));
+                    }
+                    // Asset 0 is USDG, the quote currency, which is not collateral.
+                    let asset = required(&values, "spotAssetId")?
+                        .parse::<u32>()
+                        .ok()
+                        .filter(|asset| *asset > 0)
+                        .ok_or_else(|| {
+                            DcexError::InvalidInput(
+                                "Arcus spotAssetId must be a positive integer".into(),
+                            )
+                        })?;
+                    body.insert("spotAssetId".into(), json!(asset));
+                    for key in ["maxQuantity", "minPrice"] {
+                        let value = required(&values, key)?;
+                        if decimal_parts(value)?.0 == 0 {
+                            return Err(DcexError::InvalidInput(format!(
+                                "Arcus {key} must be positive"
+                            )));
+                        }
+                        body.insert(key.into(), json!(value));
+                    }
+                    ("settleLoan", "/v1/settleLoan")
+                }
                 "set_leverage" => {
                     if let Some(key) = values.keys().find(|key| {
                         *key != "product_symbol" && *key != "leverage" && *key != "isolated"

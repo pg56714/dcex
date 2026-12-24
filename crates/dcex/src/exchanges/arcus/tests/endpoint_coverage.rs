@@ -208,6 +208,30 @@ const PUBLIC_CASES: &[(&str, &[(&str, &str)], &str)] = &[
         "/v1/corporateActions/7",
     ),
     ("get_lending_attributes", &[], "/v1/lendingAttributes"),
+    (
+        "get_spot_assets",
+        &[("spotAsset", "SPY-USD-SPOT")],
+        "/v1/spotAssets?spotAsset=SPY-USD-SPOT",
+    ),
+    (
+        "get_spot_positions",
+        &[("address", ADDRESS), ("accountIndex", "1")],
+        "/v1/spotPositions?accountIndex=1&address=0x4444444444444444444444444444444444444444",
+    ),
+    (
+        "get_spot_fills",
+        &[
+            ("address", ADDRESS),
+            ("from", "1785801600123456"),
+            ("limit", "10"),
+        ],
+        "/v1/spotFills?address=0x4444444444444444444444444444444444444444&from=1785801600123456&limit=10",
+    ),
+    (
+        "get_interest_payments",
+        &[("address", ADDRESS), ("to", "1785805200000000")],
+        "/v1/interest?address=0x4444444444444444444444444444444444444444&to=1785805200000000",
+    ),
     ("get_fee_tiers", &[], "/v1/feetiers"),
     ("get_commission_rates", &[], "/v1/commissionrates"),
     ("get_bbo", &[("market", "BTC-USD")], "/v1/bbo/BTC-USD"),
@@ -1280,6 +1304,21 @@ fn scheduled_cancel_and_isolated_margin_use_legacy_signed_routes() {
     let sent = assert_signed_post(requests.last().expect("post"), "/v1/adjustIsolatedMargin");
     assert_eq!(sent["marketId"], 7);
 
+    let settle = |asset: &str, quantity: &str, price: &str| {
+        pairs(&[
+            ("spotAssetId", asset),
+            ("maxQuantity", quantity),
+            ("minPrice", price),
+        ])
+    };
+    let (result, requests) = run(Kind::Private, "settle_loan", settle("1", "2.5", "498.75"));
+    result.expect("settle loan");
+    assert_eq!(requests.len(), 1);
+    let sent = assert_signed_post(&requests[0], "/v1/settleLoan");
+    assert_eq!(sent["spotAssetId"], 1);
+    assert_eq!(sent["maxQuantity"], "2.5");
+    assert_eq!(sent["minPrice"], "498.75");
+
     let too_soon = (now_us() + 1_000_000).to_string();
     for (name, params, reason) in [
         (
@@ -1316,6 +1355,32 @@ fn scheduled_cancel_and_isolated_margin_use_legacy_signed_routes() {
             "adjust_isolated_margin",
             pairs(&[("amount", "1"), ("side", "BUY")]),
             "unknown Arcus adjust_isolated_margin parameter",
+        ),
+        (
+            "settle_loan",
+            settle("0", "2.5", "498.75"),
+            "spotAssetId must be a positive integer",
+        ),
+        (
+            "settle_loan",
+            settle("1", "0", "498.75"),
+            "maxQuantity must be positive",
+        ),
+        (
+            "settle_loan",
+            settle("1", "2.5", "0.0"),
+            "minPrice must be positive",
+        ),
+        ("settle_loan", settle("1", "-1", "498.75"), "maxQuantity"),
+        (
+            "settle_loan",
+            pairs(&[("spotAssetId", "1"), ("maxQuantity", "1")]),
+            "minPrice",
+        ),
+        (
+            "settle_loan",
+            pairs(&[("spotAssetId", "1"), ("side", "BUY")]),
+            "unknown Arcus settle_loan parameter",
         ),
         (
             "cancel_all_orders",
