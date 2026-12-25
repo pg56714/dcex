@@ -4,7 +4,6 @@ use serde_json::{Value, json};
 
 use super::super::signing::{TIMESTAMP_REFUSED, extract_server_time_ms};
 use crate::crypto::hmac_sha256_hex;
-use crate::exchange::unix_timestamp_ms;
 use crate::http::body_has_error_code;
 use crate::server_clock::RestClock;
 use crate::ws::{WebSocketConfig, WebSocketConnection};
@@ -30,9 +29,9 @@ impl BybitPrivateWebSocket {
         Self::with_url(api_key, api_secret, PRIVATE_WS_URL.to_string(), timeout)
     }
 
-    /// Correct trade-order `X-BAPI-TIMESTAMP` headers with this REST time URL, fetched once
-    /// before the first order. The official trade URL uses Bybit's time endpoint; other
-    /// URLs use the local clock unless this is called.
+    /// Correct the login expiry and trade-order `X-BAPI-TIMESTAMP` headers with this REST time
+    /// URL, fetched before the login. The official URLs use Bybit's time endpoint; other URLs
+    /// use the local clock unless this is called.
     pub fn with_server_time_url(mut self, url: Option<String>) -> Self {
         self.clock.set_url(url);
         self
@@ -47,7 +46,8 @@ impl BybitPrivateWebSocket {
         validate_credential("Bybit API key", &api_key)?;
         validate_credential("Bybit API secret", &api_secret)?;
         let url = url.into();
-        let official_time_url = (url.trim_end_matches('/') == TRADE_WS_URL).then(|| {
+        let official = [PRIVATE_WS_URL, TRADE_WS_URL].contains(&url.trim_end_matches('/'));
+        let official_time_url = official.then(|| {
             use super::super::endpoints::{BASE_URL, TIME_ENDPOINT};
             format!("{BASE_URL}{TIME_ENDPOINT}")
         });
@@ -83,7 +83,10 @@ impl BybitPrivateWebSocket {
 
     pub async fn auth(&mut self) -> Result<()> {
         self.authenticated = false;
-        let expires = auth_expires_ms(unix_timestamp_ms()?);
+        // The expiry leaves room for a small clock error, so a login still goes out with the
+        // local clock when the server time cannot be read.
+        let _ = self.clock.sync("Bybit", self.timeout).await;
+        let expires = auth_expires_ms(self.clock.now_ms()?);
         let signature = auth_signature(&self.api_secret, expires)?;
         let request_id = self.next_request_id();
         let payload = if self.trade_mode {
@@ -93,7 +96,8 @@ impl BybitPrivateWebSocket {
         };
         self.connection.send_json(&payload).await?;
         let event = self.connection.recv_json().await?;
-        validate_auth_ack(&event)?;
+        // Bybit does not say when an expired login is the reason, so read its clock again.
+        validate_auth_ack(&event).inspect_err(|_| self.clock.refused())?;
         self.authenticated = true;
         Ok(())
     }
@@ -236,8 +240,9 @@ impl BybitPrivateWebSocket {
     }
 }
 
+/// When a login stops being valid. Bybit refuses one that has expired on arrival.
 fn auth_expires_ms(timestamp_ms: u64) -> u64 {
-    timestamp_ms + 1_000
+    timestamp_ms + 10_000
 }
 
 fn auth_signature(api_secret: &str, expires_ms: u64) -> Result<String> {
@@ -307,8 +312,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn auth_expires_adds_one_second() {
-        assert_eq!(auth_expires_ms(1_700_000_000_000), 1_700_000_001_000);
+    fn auth_expires_adds_ten_seconds() {
+        assert_eq!(auth_expires_ms(1_700_000_000_000), 1_700_000_010_000);
     }
 
     #[test]

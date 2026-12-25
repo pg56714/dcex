@@ -178,7 +178,7 @@ async fn trade_headers_use_the_server_clock_once_synced() {
 }
 
 #[test]
-fn only_the_official_trade_url_syncs_the_server_clock() {
+fn only_the_official_urls_sync_the_server_clock() {
     let build = |url: &str| {
         BybitPrivateWebSocket::with_url(
             "k".into(),
@@ -188,15 +188,20 @@ fn only_the_official_trade_url_syncs_the_server_clock() {
         )
         .unwrap()
     };
-    assert_eq!(
-        build("wss://stream.bybit.com/v5/trade/").clock.url(),
-        Some("https://api.bybit.com/v5/market/time")
-    );
-    assert_eq!(build("wss://stream.bybit.com/v5/private").clock.url(), None);
-    assert_eq!(
-        build("wss://stream-testnet.bybit.com/v5/trade").clock.url(),
-        None
-    );
+    for path in ["trade/", "private"] {
+        assert_eq!(
+            build(&format!("wss://stream.bybit.com/v5/{path}"))
+                .clock
+                .url(),
+            Some("https://api.bybit.com/v5/market/time")
+        );
+        assert_eq!(
+            build(&format!("wss://stream-testnet.bybit.com/v5/{path}"))
+                .clock
+                .url(),
+            None
+        );
+    }
 }
 
 #[tokio::test]
@@ -277,4 +282,51 @@ async fn a_refused_order_timestamp_is_followed_by_a_new_server_time() {
         assert_eq!(client.recv().await.unwrap()["retCode"], 10002);
     }
     assert_eq!(calls.join().unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn a_login_expires_by_the_server_clock() {
+    use crate::ws::test_peer::http_sequence;
+
+    let mut peer = TestPeer::start().await;
+    let time = |ahead_ms: u64| json!({"retCode": 0, "time": now_ms() + ahead_ms}).to_string();
+    let (http, calls) = http_sequence(vec![time(60_000), time(120_000)]);
+    let mut client = BybitPrivateWebSocket::with_url(
+        "api-key".into(),
+        "api-secret".into(),
+        format!("{}/v5/private", peer.url),
+        Duration::from_secs(5),
+    )
+    .expect("client")
+    .with_server_time_url(Some(format!("{http}/v5/market/time")));
+    // A refused login is followed by a new reading of the server's clock.
+    for (ahead_ms, accepted) in [(60_000, false), (120_000, true)] {
+        peer.push_json(&json!({"op": "auth", "success": accepted, "ret_msg": "Params Error"}));
+        let result = if client.is_connected() {
+            client.auth().await
+        } else {
+            client.connect().await
+        };
+        assert_eq!(result.is_ok(), accepted);
+        let expires = peer.next_json().await["args"][1].as_u64().expect("expires");
+        assert!(expires.abs_diff(now_ms() + ahead_ms + 10_000) < 1_000);
+    }
+    assert_eq!(calls.join().unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn a_login_uses_the_local_clock_when_the_server_time_cannot_be_read() {
+    let mut peer = TestPeer::start().await;
+    let mut client = BybitPrivateWebSocket::with_url(
+        "api-key".into(),
+        "api-secret".into(),
+        format!("{}/v5/private", peer.url),
+        Duration::from_secs(5),
+    )
+    .expect("client")
+    .with_server_time_url(Some("http://127.0.0.1:9/time".into()));
+    peer.push_json(&json!({"op": "auth", "success": true}));
+    client.connect().await.expect("connect");
+    let expires = peer.next_json().await["args"][1].as_u64().expect("expires");
+    assert!(expires.abs_diff(now_ms() + 10_000) < 5_000);
 }
