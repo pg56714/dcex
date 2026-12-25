@@ -81,3 +81,48 @@ fn an_html_error_page_reports_its_http_status() {
         "{error}"
     );
 }
+
+#[test]
+fn a_query_is_signed_exactly_as_it_is_sent() {
+    let client = OkxClient::new(
+        Some("key".to_string()),
+        Some("secret".to_string()),
+        Some("passphrase".to_string()),
+        "0".to_string(),
+        Duration::from_secs(1),
+    )
+    .expect("client");
+    for (value, sent) in [
+        ("BTC-USDT-SWAP,ETH", "BTC-USDT-SWAP,ETH"),
+        ("2026-12-25T00:00:00.000Z", "2026-12-25T00:00:00.000Z"),
+        ("a b", "a%20b"),
+        ("a&b=c", "a%26b%3Dc"),
+        ("a#b", "a%23b"),
+        ("a+b", "a%2Bb"),
+        ("100%", "100%25"),
+        ("\u{6e2c}", "%E6%B8%AC"),
+        ("[\"x\"]", "%5B%22x%22%5D"),
+    ] {
+        let request = client
+            .build_request(
+                HttpMethod::Get,
+                "/api/v5/asset/deposit-history",
+                vec![("txId".to_string(), value.to_string())],
+                None,
+                true,
+                "1700000000",
+            )
+            .expect("request");
+        let path = format!("/api/v5/asset/deposit-history?txId={sent}");
+        assert_eq!(request.path, path, "{value}");
+        // The HTTP client leaves the signed text alone, and the server reads one value back.
+        let url = url::Url::parse(&format!("https://www.okx.com{path}")).expect("url");
+        assert_eq!(url.query(), Some(format!("txId={sent}").as_str()));
+        let pairs: Vec<_> = url.query_pairs().into_owned().collect();
+        assert_eq!(pairs, [("txId".to_string(), value.to_string())]);
+        let expected =
+            crate::crypto::hmac_sha256_base64(b"secret", format!("1700000000GET{path}").as_bytes())
+                .expect("signature");
+        assert_eq!(request.headers.get("OK-ACCESS-SIGN"), Some(&expected));
+    }
+}

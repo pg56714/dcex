@@ -10,7 +10,7 @@ use crate::{DcexError, Result};
 
 use super::endpoints::BASE_URL;
 use super::params::{OkxParams, exchange_symbol_fallback};
-use super::signing::{http_method_name, iso_timestamp, validate_response};
+use super::signing::{encode_query_value, http_method_name, iso_timestamp, validate_response};
 
 #[derive(Clone)]
 pub struct OkxClient {
@@ -140,7 +140,7 @@ impl OkxClient {
             params
                 .iter()
                 .filter(|(_, value)| !value.is_empty())
-                .map(|(key, value)| format!("{key}={value}"))
+                .map(|(key, value)| format!("{key}={}", encode_query_value(value)))
                 .collect::<Vec<_>>()
                 .join("&")
         } else {

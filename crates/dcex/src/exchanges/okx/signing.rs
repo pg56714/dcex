@@ -3,6 +3,21 @@ use serde_json::Value;
 use crate::http::{HttpMethod, HttpResponse, api_error_message};
 use crate::{DcexError, Result};
 
+/// A query value as it is sent, which is also what OKX signs. Characters that separate
+/// parameters, or that the HTTP client would encode by itself, are percent-encoded; symbols,
+/// comma-separated lists and times stay as they are.
+pub(super) fn encode_query_value(value: &str) -> String {
+    let mut encoded = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-._~,:/@".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
 /// OKX's top-level code for a batch in which some items succeeded and others failed.
 const PARTIAL_SUCCESS: &str = "2";
 
