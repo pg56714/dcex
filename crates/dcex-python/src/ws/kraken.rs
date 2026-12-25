@@ -694,14 +694,14 @@ impl PythonKrakenUnifiedPrivateWebSocketClient {
         unified_call!(self, py, |client| client.ping())
     }
 
-    #[pyo3(signature = (snap_orders=true, snap_trades=false, order_status=true, ratecounter=false))]
+    #[pyo3(signature = (snap_orders=true, snap_trades=false, order_status=None, ratecounter=None))]
     fn subscribe_executions<'py>(
         &self,
         py: Python<'py>,
         snap_orders: bool,
         snap_trades: bool,
-        order_status: bool,
-        ratecounter: bool,
+        order_status: Option<bool>,
+        ratecounter: Option<bool>,
     ) -> PyResult<Bound<'py, PyAny>> {
         unified_call!(self, py, |client| client.subscribe_executions(
             snap_orders,

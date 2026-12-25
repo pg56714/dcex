@@ -152,8 +152,16 @@ async def test_account_channels_use_a_fresh_token_and_asset_class_where_document
                     "executions",
                     snap_orders=True,
                     snap_trades=False,
-                    order_status=True,
-                    ratecounter=False,
+                ),
+            ),
+            (
+                lambda: client.subscribe_executions(order_status=False, ratecounter=True),
+                _account(
+                    "executions",
+                    snap_orders=True,
+                    snap_trades=False,
+                    order_status=False,
+                    ratecounter=True,
                 ),
             ),
             (client.subscribe_balances, _account("balances", asset_class=False, snapshot=True)),

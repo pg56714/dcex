@@ -214,7 +214,10 @@ async fn product_table_symbols_reach_the_frame() {
 #[tokio::test]
 async fn account_channels_carry_the_token_and_asset_class_only_where_documented() {
     let (mut ws, mut peer) = private().await;
-    ws.subscribe_executions(true, false, true, true)
+    ws.subscribe_executions(true, false, Some(true), Some(false))
+        .await
+        .unwrap();
+    ws.subscribe_executions(true, false, None, None)
         .await
         .unwrap();
     ws.subscribe_balances(false).await.unwrap();
@@ -239,7 +242,11 @@ async fn account_channels_carry_the_token_and_asset_class_only_where_documented(
     for (index, params) in [
         derivatives(
             "executions",
-            json!({"snap_orders": true, "snap_trades": false, "order_status": true, "ratecounter": true}),
+            json!({"snap_orders": true, "snap_trades": false, "order_status": true, "ratecounter": false}),
+        ),
+        derivatives(
+            "executions",
+            json!({"snap_orders": true, "snap_trades": false}),
         ),
         json!({"channel": "balances", "token": "ws-token", "snapshot": false}),
         json!({"channel": "ledgers", "token": "ws-token"}),
@@ -441,7 +448,7 @@ async fn requests_need_a_token_and_credentials() {
     .unwrap();
     assert!(ws.token().is_none());
     assert!(
-        ws.subscribe_executions(true, false, true, false)
+        ws.subscribe_executions(true, false, None, None)
             .await
             .is_err()
     );

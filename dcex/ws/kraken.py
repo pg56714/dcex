@@ -399,10 +399,15 @@ class UnifiedPrivateClient(AsyncWebSocketMixin):
         self,
         snap_orders: bool = True,
         snap_trades: bool = False,
-        order_status: bool = True,
-        ratecounter: bool = False,
+        order_status: bool | None = None,
+        ratecounter: bool | None = None,
     ) -> int:
-        """Subscribe to order acknowledgements, fills and amends (v1 open_orders and fills)."""
+        """
+        Subscribe to order acknowledgements, fills and amends (v1 open_orders and fills).
+
+        order_status and ratecounter are sent only when set: Kraken documents both but refuses
+        the subscription when derivatives send either.
+        """
         return int(
             await self._native_client.subscribe_executions(
                 snap_orders, snap_trades, order_status, ratecounter

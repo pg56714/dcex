@@ -365,19 +365,23 @@ impl KrakenUnifiedPrivateWebSocket {
     }
 
     /// Order acknowledgements, fills and amends: the order-state stream that replaces the
-    /// v1 `open_orders` and `fills` feeds.
+    /// v1 `open_orders` and `fills` feeds. `order_status` and `ratecounter` are sent only when
+    /// set: Kraken documents both but refuses the subscription when derivatives send either.
     pub async fn subscribe_executions(
         &mut self,
         snap_orders: bool,
         snap_trades: bool,
-        order_status: bool,
-        ratecounter: bool,
+        order_status: Option<bool>,
+        ratecounter: Option<bool>,
     ) -> Result<u64> {
         let mut params = channel_params("executions", true);
         params.insert("snap_orders".into(), snap_orders.into());
         params.insert("snap_trades".into(), snap_trades.into());
-        params.insert("order_status".into(), order_status.into());
-        params.insert("ratecounter".into(), ratecounter.into());
+        for (key, value) in [("order_status", order_status), ("ratecounter", ratecounter)] {
+            if let Some(value) = value {
+                params.insert(key.into(), value.into());
+            }
+        }
         self.account("subscribe", params).await
     }
 
