@@ -283,7 +283,8 @@ class HyperliquidAdapter(CexAdapter):
                 "place_order",
                 product_symbol=self.symbol,
                 isBuy=True,
-                price=str(plan.price),
+                # Hyperliquid refuses trailing zeros, so the client has to drop this one.
+                price=f"{plan.price:f}" + ("0" if "." in f"{plan.price:f}" else ".0"),
                 size=str(plan.size),
                 reduceOnly=self.reduce,
                 tif="Ioc" if self.tif == "IOC" else "Alo",

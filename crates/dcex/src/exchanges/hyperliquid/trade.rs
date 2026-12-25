@@ -230,7 +230,7 @@ impl HyperliquidClient {
                         uint(self.asset_id(params.required("product_symbol")?)?),
                     ),
                     ("b", bool_value(params.required_bool("isBuy")?)),
-                    ("s", string(params.positive_decimal("size")?)),
+                    ("s", string(params.order_decimal("size")?)),
                     ("r", bool_value(params.required_bool("reduceOnly")?)),
                     ("m", uint(positive_u64(params, "minutes")?)),
                     ("t", bool_value(params.required_bool("randomize")?)),
@@ -248,12 +248,9 @@ impl HyperliquidClient {
         let retracement = match (params.get("retracementPct"), params.get("retracementPx")) {
             (Some(_), None) => object(vec![(
                 "pct",
-                string(&format!("{}%", params.positive_decimal("retracementPct")?)),
+                string(&format!("{}%", params.order_decimal("retracementPct")?)),
             )]),
-            (None, Some(_)) => object(vec![(
-                "px",
-                string(params.positive_decimal("retracementPx")?),
-            )]),
+            (None, Some(_)) => object(vec![("px", string(params.order_decimal("retracementPx")?))]),
             _ => {
                 return Err(DcexError::InvalidInput(
                     "Hyperliquid trailing stop requires exactly one of retracementPct or retracementPx"
@@ -262,7 +259,7 @@ impl HyperliquidClient {
             }
         };
         let activation = match params.get("activationPx") {
-            Some(_) => string(params.positive_decimal("activationPx")?),
+            Some(_) => string(params.order_decimal("activationPx")?),
             None => OrderedValue::Null,
         };
         let action = object(vec![
@@ -272,7 +269,7 @@ impl HyperliquidClient {
                 uint(self.asset_id(params.required("product_symbol")?)?),
             ),
             ("isBuy", bool_value(params.required_bool("isBuy")?)),
-            ("sz", string(params.positive_decimal("size")?)),
+            ("sz", string(params.order_decimal("size")?)),
             (
                 "reduceOnly",
                 bool_value(params.required_bool("reduceOnly")?),
@@ -358,8 +355,8 @@ impl HyperliquidClient {
             Some(value) => value,
             None => params.required_bool("reduceOnly")?,
         };
-        let price = params.positive_decimal("price")?;
-        let size = params.positive_decimal("size")?;
+        let price = params.order_decimal("price")?;
+        let size = params.order_decimal("size")?;
         let mut fields = vec![
             (
                 "a",
@@ -389,7 +386,7 @@ impl HyperliquidClient {
             || params.get("triggerPx").is_some()
             || params.get("tpsl").is_some()
         {
-            let trigger_price = params.positive_decimal("triggerPx")?;
+            let trigger_price = params.order_decimal("triggerPx")?;
             let tpsl = params.required_one_of("tpsl", &["tp", "sl"])?;
             fields.push((
                 "t",
@@ -1215,7 +1212,7 @@ pub(in crate::exchanges::hyperliquid) fn normalize_positive_string(
             "Hyperliquid {key} must be a finite positive decimal string"
         )));
     }
-    Ok(string(value))
+    Ok(string(super::params::without_trailing_zeros(value)))
 }
 
 pub(in crate::exchanges::hyperliquid) fn exact_object<'a>(
@@ -1297,6 +1294,8 @@ pub(in crate::exchanges::hyperliquid) fn format_market_order_price(
 mod tests {
     use std::time::Duration;
 
+    use serde_json::json;
+
     use super::*;
 
     #[test]
@@ -1311,6 +1310,58 @@ mod tests {
         ]);
 
         assert!(client.order_value_from_params(&params, None, None).is_err());
+    }
+
+    #[test]
+    pub(in crate::exchanges::hyperliquid) fn orders_carry_no_trailing_zeros() {
+        for (value, sent) in [
+            ("0.067680", "0.06768"),
+            ("44706.0", "44706"),
+            ("10.00", "10"),
+            ("100", "100"),
+            ("0.5", "0.5"),
+        ] {
+            let client = HyperliquidClient::public(false, Duration::from_secs(1)).expect("client");
+            let pairs = |extra: &[(&str, &str)]| {
+                let mut pairs = vec![
+                    ("product_symbol".to_string(), r#"["BTC",0]"#.to_string()),
+                    ("isBuy".to_string(), "true".to_string()),
+                    ("price".to_string(), value.to_string()),
+                    ("size".to_string(), value.to_string()),
+                    ("reduceOnly".to_string(), "false".to_string()),
+                ];
+                pairs.extend(extra.iter().map(|(k, v)| (k.to_string(), v.to_string())));
+                HyperliquidParams::from_pairs(pairs)
+            };
+            let order = client
+                .order_value_from_params(&pairs(&[("tif", "Gtc")]), None, None)
+                .expect("limit order")
+                .to_json();
+            assert_eq!((&order["p"], &order["s"]), (&json!(sent), &json!(sent)));
+            let trigger = client
+                .order_value_from_params(
+                    &pairs(&[("triggerPx", value), ("tpsl", "sl")]),
+                    None,
+                    None,
+                )
+                .expect("trigger order")
+                .to_json();
+            assert_eq!(trigger["t"]["trigger"]["triggerPx"], sent);
+
+            let wire = object(vec![
+                ("a", uint(0)),
+                ("b", bool_value(true)),
+                ("p", string(value)),
+                ("s", string(value)),
+                ("r", bool_value(false)),
+                (
+                    "t",
+                    object(vec![("limit", object(vec![("tif", string("Gtc"))]))]),
+                ),
+            ]);
+            let modify = normalize_wire_order(&wire).expect("modify order").to_json();
+            assert_eq!((&modify["p"], &modify["s"]), (&json!(sent), &json!(sent)));
+        }
     }
 
     #[test]

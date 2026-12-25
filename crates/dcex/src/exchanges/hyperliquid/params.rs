@@ -131,6 +131,21 @@ impl HyperliquidParams {
         }
         Ok(value)
     }
+
+    /// A positive price or size as an order carries it.
+    pub(super) fn order_decimal(&self, key: &str) -> Result<&str> {
+        self.positive_decimal(key).map(without_trailing_zeros)
+    }
+}
+
+/// Hyperliquid refuses an order whose price or size has trailing zeros after the decimal
+/// point (HTTP 422), so `"0.0670"` is sent as `"0.067"` and `"10.0"` as `"10"`.
+pub(super) fn without_trailing_zeros(value: &str) -> &str {
+    if crate::common::is_positive_plain_decimal(value) && value.contains('.') {
+        value.trim_end_matches('0').trim_end_matches('.')
+    } else {
+        value
+    }
 }
 
 pub(super) fn normalize_address(value: &str, key: &str) -> Result<String> {
