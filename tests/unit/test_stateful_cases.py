@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from dcex.utils.errors import FailedRequestError
 from tests.stateful_adapters import CexAdapter
 from tests.stateful_arcus import ArcusAdapter
 from tests.stateful_dex import ExtendedAdapter, HyperliquidAdapter, LighterAdapter, OndoAdapter
@@ -537,6 +538,14 @@ class DexCaseMock(DexMock):
             data = super().response(method, kw)
             if ex == "hyperliquid" and self.hl_status is not None:
                 self.placed = False
+                if "error" in self.hl_status:
+                    # The client raises for a refused order, as every exchange's client does.
+                    message = f"[HTTP 200] {self.hl_status['error']} (1 of 1 items failed)"
+                    raise FailedRequestError(
+                        request="POST /exchange",
+                        message=f"Hyperliquid API Error: {message} (HTTP 200)",
+                        status_code=200,
+                    )
                 data["response"]["data"]["statuses"] = [self.hl_status]
             elif self.case in {"ioc", "fok"}:
                 self.cancelled = True

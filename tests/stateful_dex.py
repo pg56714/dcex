@@ -278,24 +278,28 @@ class HyperliquidAdapter(CexAdapter):
     async def place(self, plan):
         if self.tif == "FOK":
             raise self.unsupported("FOK orders")
-        data = await self.call(
-            "place_order",
-            product_symbol=self.symbol,
-            isBuy=True,
-            price=str(plan.price),
-            size=str(plan.size),
-            reduceOnly=self.reduce,
-            tif="Ioc" if self.tif == "IOC" else "Alo",
-            cloid=self.client_order_id,
-        )
+        try:
+            data = await self.call(
+                "place_order",
+                product_symbol=self.symbol,
+                isBuy=True,
+                price=str(plan.price),
+                size=str(plan.size),
+                reduceOnly=self.reduce,
+                tif="Ioc" if self.tif == "IOC" else "Alo",
+                cloid=self.client_order_id,
+            )
+        except OrderClosed:
+            raise
+        except LifecycleError as error:
+            # The client raises when the exchange refuses the order itself; a transport or
+            # request failure does not carry this count.
+            if "(1 of 1 items failed)" in str(error):
+                raise OrderRejected(str(error)) from None
+            raise
         status = self.acknowledgement(data, "order")
         if isinstance(status, dict) and "filled" in status:
             raise LifecycleError("UNEXPECTED FILL: stop; position was not automatically closed")
-        if isinstance(status, dict) and isinstance(status.get("error"), str):
-            message = "hyperliquid: " + redact(status["error"])
-            if self.tif and "could not immediately match" in status["error"].lower():
-                raise OrderClosed(message)
-            raise OrderRejected(message)
         if not isinstance(status, dict) or "resting" not in status:
             raise LifecycleError(
                 "hyperliquid: order did not rest; unexpected fill or rejection; inspect account"

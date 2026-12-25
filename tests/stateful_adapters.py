@@ -47,6 +47,7 @@ TAKER_KILLED_AT_PLACEMENT = {
     "aster": ("[-5021]",),
     "backpack": ("Fill or kill order would not complete fill immediately",),
     "kraken": ("[EOrder] Unfilled FOK precheck",),  # Spot FOK refused before booking.
+    "hyperliquid": ("Order could not immediately match against any resting",),
 }
 
 # Documented executed-quantity fields of placement acknowledgements.

@@ -265,18 +265,22 @@ def validate_order(order: Order, plan: Plan, identifier: str) -> None:
         )
 
 
+QUERY_ATTEMPTS = 60
+
+
 async def query_order(
     adapter: Adapter, identifier: str, plan: Plan, poll_delay: float, *, final: bool = False
 ) -> Order:
     """Poll until the order is visible; with final, until it leaves the open state."""
     order = None
-    for attempt in range(20):
+    # Hyperliquid has taken about seven seconds to show a new order.
+    for attempt in range(QUERY_ATTEMPTS):
         order = await adapter.order(identifier)
         if order is not None:
             validate_order(order, plan, identifier)
             if not final or order.state != "open":
                 return order
-        if attempt < 19:
+        if attempt < QUERY_ATTEMPTS - 1:
             await asyncio.sleep(poll_delay)
     if order is not None:
         raise LifecycleError("order is still resting open; it must not rest")
