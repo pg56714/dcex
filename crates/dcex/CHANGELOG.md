@@ -1,3 +1,21 @@
+## 0.22.2 (2026-12-25)
+
+### Fix
+
+- let the derivatives executions stream subscribe
+- drop trailing zeros from order prices and sizes
+- keep the private WebSocket login valid when the local clock is slow
+- sign query values with special characters as they are sent
+- use a random UUID for generated transfer IDs
+- never take a spot price or asset ID from a list position
+- let existing clients use a refreshed product table
+- refuse to sign an order when its market is missing
+- keep signed timestamps right after the local clock changes
+
+### Refactor
+
+- sign Ethereum-style requests with k256 and sha3
+
 ## 0.22.1 (2026-12-24)
 
 ### Perf
