@@ -531,16 +531,10 @@ def _ack(exchange: str, market: str) -> Callable[[object], str | None] | None:
             if "code" in p and "id" in p:
                 return _ok_if(str(p.get("code")) == "0", str(p.get("code")) != "0")
             return None
-        if exchange == "kraken" and market == "spot":
+        if exchange == "kraken":  # Spot v2 and the derivatives Unified socket answer alike.
             if p.get("method") == "subscribe":
                 return _ok_if(p.get("success") is True, p.get("success") is False)
             return None
-        if exchange == "kraken":
-            event = str(p.get("event", ""))
-            return _ok_if(
-                event == "subscribed" and p.get("feed") == "open_orders",
-                event in {"error", "subscribed_failed", "alert"},
-            )
         if exchange == "hyperliquid":
             return _ok_if(p.get("channel") == "subscriptionResponse", p.get("channel") == "error")
         if exchange == "lighter":

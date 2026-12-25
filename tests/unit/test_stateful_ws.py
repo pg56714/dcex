@@ -359,7 +359,11 @@ def test_ack_detection():
     assert _verdict("okx", "spot", {"event": "error", "code": "60011"}) == "error"
     assert _verdict("binance", "spot", {"id": 1, "status": 200, "result": {}}) == "ok"
     assert _verdict("binance", "spot", {"id": 1, "status": 401, "error": {}}) == "error"
-    assert _verdict("kraken", "swap", {"event": "subscribed", "feed": "open_orders"}) == "ok"
+    for market in ("spot", "swap"):
+        for success, verdict in ((True, "ok"), (False, "error")):
+            answer = {"method": "subscribe", "success": success}
+            assert _verdict("kraken", market, answer) == verdict
+        assert _verdict("kraken", market, {"channel": "status", "type": "update"}) is None
     assert _verdict("hyperliquid", "swap", {"channel": "subscriptionResponse"}) == "ok"
     assert _verdict("bybit", "linear", {"topic": "order", "data": []}) is None
     assert _ack("binance", "swap") is None  # listenKey push-only
